@@ -1,0 +1,9 @@
+{
+ "version": "v6",
+ "split": "train",
+ "bundles": 400,
+ "patients": 400,
+ "items": 6000,
+ "cards_sha256": "a08ccb535c1c9953fabcfca96a1012057249b74c5306094d33805db35f5f7fd5",
+ "items_sha256": "409330bd583dbd4d72f073de180ff43904435cf0315ba19579bead8a5f8f9694"
+}

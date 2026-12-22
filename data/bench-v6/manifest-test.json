@@ -1,0 +1,9 @@
+{
+ "version": "v6",
+ "split": "test",
+ "bundles": 240,
+ "patients": 240,
+ "items": 4560,
+ "cards_sha256": "fc8642b15de6b75ff1bed960e522b6bf5c7a75d731ac543b1374d5f97a22aae5",
+ "items_sha256": "23129be012dd9cc739f836b0cc61b9dbbd6c26fd8800f3890441b0cc5abd711b"
+}
