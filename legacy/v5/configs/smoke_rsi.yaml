@@ -1,0 +1,10 @@
+# Step-3 smoke (todo §五; GOAL §4 执行顺序 "用 200 对跑通一轮训练"): one PatientRSI round on 200 admitted bank pairs.
+# Bench v2-smoke = bench v2 dev + train batches 002-003 written so far (smoke only, not a bench release). Admission
+# (GOAL §3.1) = the 14B check of that train split. The numbers are for the chain and throughput, not for any decision.
+extends: base.yaml
+run: smoke-rsi
+bench: {version: v2-smoke}
+rsi:
+  rounds: 1
+  pairs: 200
+  admission: ${paths.runs}/checks-v2-smoke-20261207/checks-train/results.json

@@ -1,0 +1,20 @@
+# GOAL §4.5(b) Likert realism (as likert.yaml: J_test Qwen3-14B, the roundcheck pairs of dev v3, all 16 replies per pair)
+# of the 12-07 17:00 arms: does the holistic rubric see GRPO's shorter, templated replies (todo 九)? GPUs 4, 5 only
+# (only `judge` is used; the other roles are placed on 4, 5 so that nothing lands on 6, 7).
+extends: base.yaml
+run: likert-g15-20261207
+split: dev
+judge: ${models.qwen3_14b}
+workers:
+  judge: [{gpu: 4, fraction: 0.85}, {gpu: 5, fraction: 0.85}]
+  patient: [{gpu: 4, fraction: 0.05}]
+  judge_hi: [{gpu: 5, fraction: 0.05}]
+likert:
+  max_tokens: 400
+  key: ${paths.runs}/roundcheck-20261207/key.json
+  sources:
+    theta0: ${paths.runs}/rsi-g13-v3-20261207/dev/round-0
+    psi: ${paths.runs}/core-dev-v3-20261207/qwen3_4b_psi
+    g15_theta3: ${paths.runs}/rsi-g15-v3-20261207/dev/round-3
+    grpo: ${paths.runs}/grpo-g13-v3-20261207/dev/grpo
+    sft: ${paths.runs}/sft-v3-20261207/dev/sft

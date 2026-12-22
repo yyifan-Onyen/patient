@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Speaking style recall on 24 development cards (\%). Chance is 25\%.}\label{tab:style}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{2.0pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Avg.} & \textbf{Dir.} & \textbf{Res.} & \textbf{Irr.} & \textbf{Pls.} \\
+\midrule
+4B base & $56.8$ & $47.2$ & $78.5$ & $40.6$ & $60.8$ \\
+4B profile & $56.1$ & $69.1$ & $45.1$ & $42.7$ & $67.4$ \\
+4B rules & $55.5$ & $48.6$ & $74.3$ & $41.0$ & $58.0$ \\
+8B base & $54.9$ & $48.6$ & $69.8$ & $46.2$ & $54.9$ \\
+\midrule
+SFT & $71.2$ & $63.1$ & $79.1$ & $59.6$ & $83.1$ \\
+DPO & $50.5$ & $38.3$ & $63.8$ & $37.2$ & $62.8$ \\
+Vanilla GRPO & $31.7$ & $26.3$ & $25.3$ & $36.1$ & $39.1$ \\
+\Ours{} & $32.6$ & $22.8$ & $41.3$ & $38.8$ & $27.5$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

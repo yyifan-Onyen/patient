@@ -1,0 +1,26 @@
+\section{Experiments}
+\label{sec:experiments}
+\input{tables/main_results}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Patients.}
+We use the Qwen3 family~\citep{yang2025qwen3} with thinking disabled. We evaluate the original 4B and 8B patients, a 4B patient told the expected response rules, and a 4B patient given a structured case and detailed style instructions inspired by PATIENT-$\Psi$~\citep{wang2024patient}. These prompting variants receive the same facts. All trained patients start from Qwen3-4B and use the same standard prompt for evaluation.
+
+\paragraph{Offline training.}
+Supervised fine-tuning (SFT) learns from 3,804 distinct patient turns in the synthetic histories. We mask the prompt and train on the next patient turn. For DPO~\citep{rafailov2023direct}, we sample 32,000 replies once from the base policy. We use the initial rule with half credit for ties and median agreement on controls to rank replies to each \emph{individual} clinician turn. We retain at most one strict preference per turn, choosing the largest gap with a faithful winner. \input{tables/preference_count}
+Both offline methods revisit examples to fill the update budget. The data differ in content as well as supervision, so their contrast cannot identify an optimizer effect alone.
+
+\paragraph{Single-prompt learning.}
+Vanilla GRPO uses the same clinician lines, target $t$ and case check as the revised \Ours{}. A correction scores one after a faulty summary and zero after an accurate one. Vanilla GRPO directly rewards $t$ and normalizes eight replies per prompt. The revised method uses $t$ on controls and ties, scores strict comparisons by their outcome and normalizes across both branches.
+
+\paragraph{Budget.}
+We use the SFT, DPO and GRPO trainers in TRL~\citep{vonwerra2020trl}, LoRA~\citep{hu2022lora} and vLLM~\citep{kwon2023efficient}. Each of 125 updates consumes 256 replies, counted as 256 SFT targets, 128 preferences, 32 single prompts with eight draws, or 16 paired prompts with eight draws per branch. The two online methods see identical prompts in the same order within a seed. They generate 32,000 replies each. Equal reply counts do not imply equal token counts, unique training examples or compute. Appendix~\ref{app:training} details these differences.
+
+\paragraph{Evaluation.}
+We use $K=8$, temperature 0.7, top-$p$ 0.8 and top-$k$ 20, with a 128-token limit. The training reader $\Jtrain$ is Qwen3-8B. The primary reader $\Jtest$ is Qwen3-14B with separately validated questions (Appendix~\ref{app:readers}). Both decode greedily. We match generation seeds across models. The unit of inference is a patient. We align patient scores between methods, average differences over paired training seeds and bootstrap patients 10,000 times. Intervals describe patient sampling uncertainty conditional on the fitted models. We report sample standard deviations over training seeds separately.
+
+For each test patient we use the six contrasts and the separate wording control. These yield 26,880 replies and 3,360 case checks per run. We reserve the twelve matched paraphrase controls per development patient for the wording analysis. Distinct/8 counts unique nonempty strings in each set of eight. Copy measures the fraction of replies repeated verbatim for at least three patients.
+
+\input{tables/results}

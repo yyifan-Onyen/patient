@@ -1,0 +1,8 @@
+# Exploratory (12-07 15:02, dev only, not GOAL; experiment record row): one DPO round on the cached G15 round-1 rollout
+# of θ0 (chosen = the G15 picks, rejected = lowest-u replies of the same side, margin ≥ 0.5; 2,441 pairs), to test
+# whether PatientRSI's gap to GRPO comes from SFT having no negative signal. Compare with rsi-g15-v3-20261207 dev round-1.
+extends: rsi_g15.yaml
+run: explore-dpo-g15r1-20261207
+split: dev
+arms:
+  dpo_r1: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/explore-dpo-g15r1-20261207/attempt-1/merged", prompt: standard}

@@ -1,0 +1,5 @@
+# Learning-rate sensitivity of the exploratory DPO pilot (12-07 15:40, dev only, not GOAL): lr 2e-4 instead of 5e-5,
+# otherwise explore_dpo_dev.yaml (GPUs 4, 5). GPU 6 was taken by another user's vLLM at 15:40, so not on 6, 7.
+extends: explore_dpo_dev.yaml
+arms:
+  dpo_r1_lr2e4: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/explore-dpo-g15r1-20261207/attempt-lr2e4/merged", prompt: standard}

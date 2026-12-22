@@ -1,0 +1,17 @@
+# Reuse the five development reply files. Match the original v5 14B reading plan.
+extends: base.yaml
+run: reread-v5-variants-20261214-567
+split: dev
+bench: {version: v5, slot_nulls: [dev, test]}
+gpus: [5, 6, 7]
+judge: ${models.qwen3_14b}
+workers:
+  judge: [{gpu: 5, fraction: 0.85}, {gpu: 6, fraction: 0.85}, {gpu: 7, fraction: 0.85}]
+fidelity_boost: null
+source_run: ${paths.runs}/dev-v5-variants-20261214-567
+arms:
+  no_veto: {replies: "${source_run}/no_veto", fidelity: false}
+  no_null: {replies: "${source_run}/no_null", fidelity: false}
+  absolute: {replies: "${source_run}/absolute", fidelity: false}
+  seed2: {replies: "${source_run}/seed2", fidelity: false}
+  seed3: {replies: "${source_run}/seed3", fidelity: false}

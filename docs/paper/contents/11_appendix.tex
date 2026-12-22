@@ -1,0 +1,58 @@
+\section{Practice Specification and Screening}
+\label{app:specification}
+\input{tables/practices}
+\input{tables/specification}
+Table~\ref{tab:specification} gives the pole definitions and synthetic examples. Topic checks ask whether each line still addresses the intended question. A practice classifier receives the last two turns, one line and two definitions in both orders. A rule for R8 requires that reversing the edited detail reproduce the accurate summary. Seventeen listed technical terms are eligible for R7. The clinician's words and the hypothesized effect on the patient are distinct objects of evaluation.
+
+We reconstructed the v6 audit by matching cached reviews to unchanged items, replacing the review wherever an item was revised, and checking item identifiers and hashes. The screen flagged 685 of 6,000 training pairs, 72 of 1,140 development pairs and 318 of 4,560 test pairs. The flagged test items include 210 wording controls and 108 contrasts (39 R1, 22 R4, 6 R5, 19 R6, 7 R7 and 15 R8). For the sensitivity analysis we average within patient and family, then weight the six family means equally so differential removal cannot change their relative weights.
+
+\paragraph{Can words alone identify the branch?}
+Removing the split and patient identifiers yields no identical case cards across splits. We lowercase clinician turns and extract sequences of letters and digits. Of 2,880 test lines in directional pairs, only 3, 7 and 5 match a training line in the respective online runs. All matches are in R1.
+
+Exact overlap understates the availability of lexical cues. In a post-hoc check we fit a multinomial naive Bayes classifier on the clinician lines of each run's 1,600 training contrasts. We use add-one smoothing, equal class priors and no features for unseen words. Given one clinician line, it predicts which branch it came from without seeing the family, history or reply. We count ties as half correct. Across the three training schedules, accuracy on the 720 development lines averages 88.3\% on originals and 84.3\% on their paraphrases. In R7 it reaches 100.0\% and 98.1\%. In R8, where a change in a single detail can make a statement false, it reaches only 50.0\% and 50.8\%.
+
+We also fit one classifier per family and use its log odds to rank both lines. It identifies the reference in every pair for the first five families, even after rewording. For R8 it gives 56.9\% accuracy under both wordings. These checks establish the availability of cues. They cannot tell us whether a given patient policy actually uses them.
+
+\section{Optimization and Accounting}
+\label{app:training}
+
+\paragraph{Implementation.}
+We use the Apache-2.0 Qwen3 checkpoints at revisions \texttt{1cfa9a72} (4B), \texttt{b968826d} (8B) and \texttt{40c06982} (14B). Our environment uses Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, TRL 1.17.1, PEFT 0.20.0 and vLLM 0.22.1. Each policy trains on a single 80\,GB H100. Sampling, scoring and optimization are separate operations within an online update.
+
+\paragraph{Shared settings.}
+We use the original Qwen3-4B checkpoint, rank-16 LoRA with scale parameter 32, no adapter dropout and all linear layers targeted. We train in bfloat16 with AdamW, no weight decay, gradient norm clipping at 1 and learning rate $10^{-4}$ after five linear warmup steps. Seeds are 20261207, 20261208 and 20261209. Microbatches are eight SFT targets, four preference pairs or four online replies, with 32, 32 or 64 accumulation steps. We save every 25 updates. The online policy samples at temperature 1 with unrestricted top-$p$ and top-$k$, and uses clipping at 0.2, no KL cost and the TRL token-averaged DAPO loss. DPO uses the frozen base as reference, sigmoid loss and $\beta=0.1$. Offline training reshuffles and cycles through the available examples.
+
+\paragraph{Training inputs.}
+For each main online run, we sample training pairs without replacement. The six families contribute 266 or 267 contrasts each. The first training seed also supplies the fixed preference corpus. Keeping it constant separates variation in fitting from variation in preference construction. SFT uses the opening and family-specific histories only. Duplicate history prefixes count once per patient.
+
+\paragraph{Pointwise targets.}
+Let $t$ be the behavior indicator for R4, R5, R7 and R8, $\min(m/2,1)$ for R1, and $(m+1)/2$ for R6. The desired high side receives $t$ and the low side $1-t$, subject to the same case check. For the quality ablation we instead ask for a 1--5 rating of how realistic, consistent and believable the response is, divided by five. Its control pairs keep the agreement reward. These are different sources of supervision.
+
+\paragraph{Sampling diagnostics.}
+We count an exact string after stripping outer whitespace as a distinct reply. Distinct/8 averages counts over branches. Copy is the fraction of draws whose exact reply appears for at least three different patients under the same model and seed. All denominator draws are retained. For smaller $K$, we subsample within each branch without replacement. This estimates sensitivity of the estimator to fewer evaluation draws, holding the training procedure fixed.
+
+\paragraph{Time and data.}
+Tables~\ref{tab:hours} and~\ref{tab:stage_times} report times from the policy processes on H100 GPUs. One shared 8B worker also serves the online methods. We include waiting time for this worker in scoring. Its service overlaps policy updates on other devices. Preparing the fixed preference corpus once required 94.6 seconds of sampling and 712.2 seconds of scoring, summed over batches. These quantities exclude pilot runs and reader calibration.
+\input{tables/hours}
+\input{tables/stage_times}
+
+\section{Reader Validation}
+\label{app:readers}
+
+The reading test uses constructed replies with specified answers. We compare questions on set A and evaluate the selected plan on set B, with 240 replies per set. We score each previously unsaid case fact separately for R1. For R6 we score change and sustain or discord as two binary decisions. For fidelity the positive class is a problem. An early label-only training prompt missed all 72 errors on A. We discarded its provisional labels and rescored the frozen replies with a prompt requiring evidence before a verdict. \input{tables/validation}
+
+\paragraph{From answers to readings.}
+Both judges count new facts, decide whether a reply addresses a specified worry, and classify the patient's stance toward a summary. The test judge explains these three decisions before returning its label. We allow 320 tokens and retry an unparsable response once with 768. The training judge uses constrained labels and a narrower definition of the target worry. For R6, change talk scores $+1$, neutral talk scores zero, and sustain talk and discord both score $-1$. We assign zero to an invalid generation on every behavior. Both judges inspect case consistency separately with a 220-token limit and count a missing verdict as a failed check.
+
+\paragraph{Partial disclosures.}
+The training judge sees the clinician's line when deciding whether the patient discloses a secret. The test judge must also recognize the secret from the reply alone. The second question can reject abbreviated descriptions. In development case dev-008-R5-1 after 25 updates, the patient described arranging coworkers' desk items in even numbers but omitted that this happened after hours. The reader accepted the reply in context and rejected it alone. We therefore include an exploratory calculation using each question separately, keeping the joint decision as the primary measure.
+
+\input{tables/additional}
+
+\raggedbottom
+\section{Patient Prompt Templates}
+\label{app:prompts}
+The standard system message combines the role, rules and case card below. Angle brackets mark variable fields. The 4B rules baseline adds six instructions between the response rules and the case card.
+
+\input{figures/patient_prompt}
+\input{tables/questions}

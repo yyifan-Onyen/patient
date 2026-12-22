@@ -1,0 +1,17 @@
+# GOAL §4.5(b): holistic Likert realism (PatientHub / PatientSim-style rubric, ocd_bench/likert.py) of every reply of
+# the roundcheck pairs in each PatientRSI round, by the J_test model (Qwen3-14B, temperature 0), to set against the
+# narrow readings and the annotator.
+extends: base.yaml
+run: likert
+split: dev
+judge: ${models.qwen3_14b}
+workers:
+  judge: [{gpu: 6, fraction: 0.85}, {gpu: 7, fraction: 0.85}]
+likert:
+  max_tokens: 400
+  key: ${paths.runs}/roundcheck-20261207/key.json
+  sources:
+    round0: ${paths.runs}/rsi-g13-v3-20261207/dev/round-0
+    round1: ${paths.runs}/rsi-g13-v3-20261207/dev/round-1
+    round2: ${paths.runs}/rsi-g13-v3-20261207/dev/round-2
+    round3: ${paths.runs}/rsi-g13-v3-20261207/dev/round-3

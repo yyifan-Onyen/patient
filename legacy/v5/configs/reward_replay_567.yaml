@@ -1,0 +1,6 @@
+# Score the existing training replies offline. No policy updates.
+extends: performance.yaml
+run: reward-replay-20261214-567
+gpus: [5, 6, 7]
+workers:
+  judge: [{gpu: 5, fraction: 0.45}]

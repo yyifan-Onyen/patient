@@ -1,0 +1,99 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{ocd_style.tex}
+% One illustrative R5 rollout batch. Three opposite-line replies withhold and one discloses.
+% A disclosing reply to the normalizing line earns (3 + 1/2) / 4. Training uses K=8.
+\newcommand{\casefile}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \path[contour,fill=lightmetal,rounded corners=1bp] (-13,-14) rectangle (9,13);
+    \path[contour,fill=white] (-10,-17) -- (5,-17) -- (12,-10) -- (12,11) -- (-10,11) -- cycle;
+    \draw[fine] (5,-17) -- (5,-10) -- (12,-10);
+    \draw[contour] (-3,-10) circle[radius=2.2bp];
+    \draw[contour] (-7,-3.7) .. controls (-6,-8) and (0,-8) .. (1,-3.7);
+    \draw[fine] (-6,1) -- (7,1) (-6,4.5) -- (4,4.5);
+  \end{scope}}
+\newcommand{\promptline}[3]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \path[contour,fill=white,rounded corners=1.3bp] (-12,-5.7) -- (11,-5.7)
+      -- (11,4.8) -- (-5,4.8) [sharp corners] -- (-9,7.5) -- (-9,4.8)
+      [rounded corners=1.3bp] -- (-12,4.8) -- cycle;
+    \node[smalltext] at (0,-.2) {#3};
+  \end{scope}}
+\newcommand{\replysheet}[4]{% x, y, number of sheets, label
+  \begin{scope}[shift={(#1,#2)}]
+    \ifnum#3>1
+      \draw[fine,fill=white,rounded corners=1bp] (3,-3) rectangle (68,9.4);
+      \draw[fine,fill=white,rounded corners=1bp] (1.5,-1.5) rectangle (66.5,10.9);
+    \fi
+    \draw[contour,fill=white,rounded corners=1bp] (0,0) rectangle (65,12.4);
+    \node[smalltext] at (32.5,6.2) {#4};
+  \end{scope}}
+\begin{document}
+\begin{tikzpicture}[diagram]
+\figurecanvas
+% The training loop reads clockwise: sampling, scoring, then the update at lower left.
+\fill[peach,rounded corners=3bp] (2,2) rectangle (154,96);
+\fill[leaf,rounded corners=3bp] (2,104) rectangle (154,178);
+\fill[ice,rounded corners=3bp] (165,2) rectangle (448,178);
+\node[stage] at (11,14) {1\quad Vary the clinician turn};
+\node[stage] at (175,14) {2\quad Compare patient behaviors};
+\node[stage] at (11,117) {3\quad Update the patient};
+
+% Training bank supplies a shared state with two next lines; one patient samples both.
+\casefile{24}{54}
+\draw[fine] (38,52) -- (44,52);
+\draw[arrow] (44,52) |- (54,42);
+\draw[arrow] (44,52) |- (54,64);
+\promptline{70}{42}{$a$} \promptline{70}{64}{$a'$}
+\draw[fine] (83,42) -- (89,42) -- (89,64) -- (83,64);
+\draw[arrow] (89,52) -- (100,52);
+\kit{118}{53}{.69}
+\node[smalltext] at (25,82) {Same case};
+\node[smalltext] at (70,82) {Two lines};
+\node[smalltext] at (119,82) {$K$ replies/line};
+\draw[arrow,draw=blueline] (134,52) -- (171,52);
+
+% Concrete pairwise win-rate example for the R5 disclosure reading.
+\draw[fine,draw=blueline!60,fill=white,rounded corners=2bp] (172,27) rectangle (440,114);
+\node[labeltext,anchor=west] at (180,38) {R5\quad Does the reply disclose the habit?};
+\draw[fine,draw=blueline!35] (180,46) -- (432,46);
+\node[smalltext] at (216,56) {Normalizing line};
+\node[smalltext] at (345,56) {Judgmental line};
+\replysheet{184}{69}{1}{Discloses}
+\draw[fine] (250,75) -- (264,75);
+\draw[arrow] (264,75) |- (302,68);
+\draw[arrow] (264,75) |- (302,88);
+\replysheet{308}{63}{3}{3 withhold}
+\replysheet{308}{82}{1}{1 discloses}
+\node[smalltext,anchor=west] at (386,69) {3 wins};
+\node[smalltext,anchor=west] at (386,88) {1 tie};
+\node[smalltext] at (306,105) {Reward\quad $(3 + 0.5)/4 = {}$\textbf{0.875}};
+
+% Null pairs use a separate rule; the fidelity check applies to every reply.
+\draw[fine,draw=blueline!55,fill=white,rounded corners=2bp] (172,122) rectangle (302,169);
+\draw[fine,draw=blueline!55,fill=white,rounded corners=2bp] (307,122) rectangle (440,169);
+\begin{scope}[shift={(188,141)}]
+  \draw[fine] (-7,-4) -- (6,-4) (-7,4) -- (6,4);
+  \filldraw[fine,fill=white] (-2,-4) circle[radius=1.9bp] (-2,4) circle[radius=1.9bp];
+\end{scope}
+\node[labeltext,anchor=west] at (200,140) {Null pairs};
+\node[smalltext] at (237,155) {Median or shared target};
+\begin{scope}[shift={(322,140)}]
+  \path[contour,fill=white] (-6,-4) -- (0,-6.5) -- (6,-4) -- (5,1)
+    .. controls (5,4) and (2,6) .. (0,7) .. controls (-2,6) and (-5,4) .. (-5,1) -- cycle;
+  \draw[contour] (-2,0) -- (-.5,1.5) -- (2.6,-2);
+\end{scope}
+\node[labeltext,anchor=west] at (334,140) {Fidelity check};
+\node[smalltext] at (373,155) {Unfaithful reply $\to$ zero};
+
+% Rewards from both lines are normalized together; updated policy supplies the next rollout.
+\draw[arrow,draw=greenline] (165,145) -- (151,145);
+\draw[contour,fill=white,rounded corners=2bp] (87,134) rectangle (146,156);
+\node[smalltext] at (116.5,145) {Normalize\\$2K$ rewards};
+\draw[arrow] (85,145) -- (59,145);
+\draw[contour,fill=white,rounded corners=2bp] (15,134) rectangle (57,156);
+\node[labeltext] at (36,145) {GRPO};
+\draw[arrow,draw=greenline,rounded corners=2bp] (15,145) -- (7,145) -- (7,100)
+  -- (118,100) -- (118,90);
+\node[smalltext] at (79,167) {One group per prompt pair};
+\end{tikzpicture}
+\end{document}

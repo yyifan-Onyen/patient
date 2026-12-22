@@ -1,0 +1,19 @@
+\begin{table}[ht]
+    \caption{Benchmark counts. The last column gives the pool available for training and the pairs evaluated on development above the divider, then the pairs passing the uniform v6 audit. Each development and test case includes 13 null pairs. Test counts describe items only.}
+    \label{tab:bench_statistics}
+    \centering \footnotesize \setlength{\tabcolsep}{2.2pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        \textbf{Split} & \textbf{Cases} & \textbf{Pairs} & \textbf{Null} & \textbf{Kept} \\
+        \midrule
+        Training v3 & 200 & 3,000 & 600 & 2,652 \\
+        Development v5 & 60 & 1,140 & 780 & 1,105 \\
+        \quad Selection subset & 20 & 380 & 260 & 380 \\
+        \midrule
+        \multicolumn{4}{l}{\textbf{Uniform pair checks on v6}} & \textbf{Passed} \\
+        Training & 400 & 6,000 & 1,200 & 5,315 \\
+        Development & 60 & 1,140 & 780 & 1,068 \\
+        Test & 240 & 4,560 & 3,120 & 4,242 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

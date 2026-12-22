@@ -1,0 +1,8 @@
+# Exploratory follow-up after the original 14B admission, before viewing patient scores.
+# Keep every R5 history, reference, paraphrase, alarm and final question. One revision only.
+extends: counterfactual_567.yaml
+run: counterfactual-r5-explicit-20261214-567
+counterfactual:
+  r5_only: true
+  disapproval: "I strongly disapprove of you having {topic} like these. I find it quite unacceptable."
+  admission_workers: [{gpu: 5, fraction: 0.55}]

@@ -1,0 +1,7 @@
+# Exploratory, development split only (not a GOAL §4.4 arm, never tested): One-shot at the budget of PatientRSI's first
+# two rounds (4,000 pairs rolled out by theta_0, as many updates as rounds 1-2), set against rsi-g13's theta_2 (dropped
+# by the §3.4 rule), to see whether the on-policy second round adds anything beyond more theta_0 data. With one kept
+# round the GOAL ablation equals theta_1 by construction (experiment record 12-07 09:32).
+extends: ablation_oneshot.yaml
+run: explore_oneshot_two_rounds
+rsi: {oneshot_rounds: 2}

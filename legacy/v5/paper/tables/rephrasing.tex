@@ -1,0 +1,22 @@
+% CPU replay of dev-v5 replies, analysis.rephrasing configs/performance.yaml.
+\begin{table}[ht]
+    \caption{Directional agreement on 335 matched development contrasts (\%). Gain is the paired improvement in percentage points with a 95\% patient-bootstrap interval. The two judges read the same replies.}
+    \label{tab:reword}
+    \centering\footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{lrrr}
+        \toprule
+        Wording & Base & \Ours{} & Gain [95\% CI] \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Training judge} $\Jtrain$}\\
+        Original & 65.9 & 91.5 & 25.6 [23.1, 28.1]\\
+        Same, new draws & 65.8 & 91.4 & 25.6 [23.0, 28.1]\\
+        Both rephrased & 64.2 & 91.3 & 27.0 [24.3, 29.6]\\
+        \midrule
+        \multicolumn{4}{l}{\textit{Second judge} $\Jtest$}\\
+        Original & 66.3 & 88.3 & 22.0 [19.6, 24.4]\\
+        Same, new draws & 66.2 & 87.9 & 21.7 [19.3, 24.1]\\
+        Both rephrased & 64.9 & 86.4 & 21.6 [19.1, 24.2]\\
+        \bottomrule
+    \end{tabular}
+\end{table}

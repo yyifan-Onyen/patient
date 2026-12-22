@@ -1,0 +1,7 @@
+# Dev-only sensitivity of PatientRSI's per-round SFT strength (GOAL §二, decided 12-07 06:20 after round 1 gained DA
+# +0.013): theta0 trained again on round 1's selected rows (rsi-v3-20261207) with 3 epochs at the GOAL learning rate (1e-4), checked like
+# a round. Candidates and decision rule are in the experiment record, written before any pilot ran.
+extends: rsi.yaml
+run: pilot-sft-ep3
+sft: {epochs: 3, learning_rate: 1.0e-4}
+retrain: {from_run: rsi-v3-20261207, round: 1}

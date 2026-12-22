@@ -1,0 +1,9 @@
+# Step 0 / step 3 smoke: the minimal "sample -> read -> metrics" chain on the smoke bench (bench-v0, two dev patients).
+extends: base.yaml
+run: smoke
+bench: {version: v0}
+split: dev
+k: 4
+bootstrap: 200
+arms:
+  qwen3_4b: {model: "${models.qwen3_4b}", prompt: standard}

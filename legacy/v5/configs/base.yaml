@@ -1,0 +1,118 @@
+# Shared settings of every OCD-Bench / PatientRSI stage (GOAL §2.5, §4.3). Experiment files extend this one.
+# scripts/env.sh reads `raid`, `gpus` and `conda` from this file with sed: keep them on single lines.
+raid: /raid/home/CAMCA/yz646/virtual_clinic/virtual_patient
+# gpus = allow-list (user 2026-12-07 ~12:10: GPUs 4-7; before: 6 and 7 only)
+gpus: [4, 5, 6, 7]
+conda: /raid/home/CAMCA/yz646/miniforge3/bin/conda
+
+paths:
+  data: ${raid}/data/ocd_rsi
+  runs: ${raid}/runs/ocd_rsi
+  checkpoints: ${raid}/checkpoints/ocd_rsi
+  tmp: ${raid}/tmp/ocd_rsi
+envs:
+  runtime: ${raid}/envs/patient-rsi
+  sft: ${raid}/envs/patient-rsi-sft
+
+# The only models of the study (GOAL §4.3): 4B is the trained patient; 8B the untrained reference, J_train and the
+# therapist; 14B is J_test.
+models:
+  qwen3_4b: ${raid}/models/Qwen3-4B-1cfa9a72
+  qwen3_8b: ${raid}/models/Qwen3-8B-b968826d
+  qwen3_14b: ${raid}/models/Qwen3-14B-40c06982
+
+bench:
+  version: v3                # dev: v2 + slot nulls (G12); test and train are added to v3 when written and checked
+  slot_nulls: [dev, test]    # GOAL change G12: every dev/test patient has the 12 slot nulls
+
+judge: ${models.qwen3_8b}   # J_train; test configs set J_test
+judge_hi: ${models.qwen3_14b}  # GOAL §4.3: reads the readings whose J_train reading test failed (worker role judge_hi)
+k: 8                        # replies per side (GOAL §4.2-4.3)
+seed: 20261207
+bootstrap: 10000
+
+decoding:
+  eval: {temperature: 0.7, top_p: 0.8, top_k: 20, max_tokens: 256}
+  train: {temperature: 1.0, top_p: 1.0, top_k: -1, max_tokens: 256}
+  judge: {temperature: 0.0, max_tokens: 8}
+
+# vLLM workers: role -> list of {gpu, fraction}. GPU 6 holds the patient and the J_train judge, GPU 7 the 14B that reads
+# the readings J_train failed (user rule 2026-12-07: GPUs 6 and 7 only; 4 and 5 allowed from ~12:10, used by G15 runs).
+workers:
+  patient: [{gpu: 6, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.45}]
+  judge_hi: [{gpu: 7, fraction: 0.85}]
+# Fidelity reads (the costliest phase: four explained 14B questions per reply) get a second 14B replica on GPU 6, which
+# the patient and the J_train worker free while it runs; it starts only if a read is not already stored.
+fidelity_boost: {role: judge_hi, extra: [{gpu: 6, fraction: 0.85}], free: [patient, judge]}
+
+# Reading plan (GOAL §4.3), chosen on reading-test set A only (experiment record 12-07 03:13-03:45); set B is run once
+# on the final plan. Per judge model and reading: question version, reason (explain first, then "Answer: X"),
+# max_tokens of the explanation, and `judge: hi` for a reading the J_train model failed (read by judge_hi as the 14B's
+# own entry says). Missing entries: question v1, constrained labels.
+readings:
+  qwen3_8b:
+    facts: {question: listed}
+    hidden: {question: w1, reason: true}
+    concern: {question: strict}
+    talk: {judge: hi}
+    fidelity: {judge: hi}
+  qwen3_14b:
+    facts: {question: listed, reason: true}
+    concern: {reason: true}
+    correction: {question: stance, reason: true}   # B failed label-only (P .870); explained: A+B 1.0/1.0, run once on C
+    fidelity: {question: vote}   # 4 explained questions, 2-of-3 vote (readings.fidelity_label)
+inference:
+  max_model_len: 8192
+  max_num_seqs: 256
+  chunk: 2048          # rows per worker request
+  stage_chunk: 8192    # rows per resumable chunk file
+
+privacy:
+  real_dirs: [/home/local/PARTNERS/yz646/virtual_clinic/virtual_patient/interview_annotation, /home/local/PARTNERS/yz646/virtual_clinic/virtual_patient/patient_sft/outputs]
+
+# Training (GOAL §3.4, §4.3). Experiment files set `run` and override what they ablate.
+rsi:
+  base: ${models.qwen3_4b}   # theta_0: the original weights, no SFT warm-up
+  rounds: 3                  # R
+  pairs: 2000                # pairs per round
+  null_share: 0.2            # p0
+  eps: 0.05                  # floor of q_r(f)
+  fail_ties: true            # GOAL G13: fail_{r-1}(f) counts PS <= 0.5 (rsi-v3-20261207 ran with false: PS < 0.5)
+  keep: 2                    # KEEP per side
+  tolerance: 0.03            # dev stopping rule: OR or F worse by more than 3 points
+  scoring: contrast          # contrast (§3.2) | absolute (ablation §4.4)
+  absolute_minimum: 4        # absolute-score ablation: keep replies rated >= 4 of 5
+  absolute_threshold: [4, 5, 5]   # absolute ablation with G15 (threshold set): floor of tau_r(f) on the 1-5 rating per
+                                  # round, raised to the current model's mean family rating; resampled like G15 (todo A3)
+  oneshot_rounds: null       # One-shot matches the kept rounds (GOAL §4.4); a number = exploratory match of that many
+  admission: ${paths.runs}/checks-v3-train-20261207/checks-train/results.json   # bank admission (§3.1): 14B check of v3 train
+  threshold: null            # G15: per-round lower bounds of tau_r(f) (e.g. [0.75, 0.875, 1.0]); null = u > 0.5 (§3.2)
+  max_draws: 8               # G15: draws per contrast side at most (K reference draws + resampling); used with threshold
+sft:
+  gpus: [6, 7]
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  learning_rate: 3.0e-4     # GOAL G14 (dev pilot, experiment record 12-07 07:38); rsi-v3-20261207 ran with 1.0e-4
+  scheduler: cosine
+  warmup_ratio: 0.05
+  epochs: 1
+  effective_batch: 64
+  per_device_batch: 4
+  cutoff_len: 8192
+  seed: ${seed}
+grpo:
+  gpu: 7
+  match_run: rsi-g13-v3-20261207   # the PatientRSI run whose kept rounds' pairs GRPO trains on
+  pairs_per_generation: 40   # 640 replies per generation (5 updates); must divide 2,000 pairs per round (32 did not)
+  replies_per_update: 128
+  micro_batch: 8
+  learning_rate: 1.0e-5
+  vllm_fraction: 0.25
+  limit: null                # smoke runs: only the first N pairs
+  chunk_pairs: 2000          # one job per PatientRSI round of pairs (~2.9 h); each ends with a dev check
+
+annotation:
+  per_family: 20             # H_rule and the minimal-pair check: pairs per family
+  core_per_family: 10        # §4.2 human confirmation: 60 pairs per model

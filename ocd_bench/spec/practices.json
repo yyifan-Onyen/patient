@@ -1,0 +1,210 @@
+{
+ "version": "practices-v1-draft2",
+ "status": "final: signed off by the PI 2026-12-07 19:05 without changes (version string kept); (GOAL §2.2, §4.1); written 2026-12-07 by Claude Code (claude-opus-5-5) from GOAL §2.2-2.3 and the public sources in knowledge_sources/; draft2 (2026-12-07 03:01): R4 and R5 pole definitions reworded, poles unchanged (experiment record)",
+ "language": "en",
+ "common_constraints": [
+  "Both lines address the same topic and seek the same information. Exception by definition: the bad pole of R4 moves on to the next symptom question, so for R4 both lines only need to be natural next lines at that point.",
+  "Word-count ratio of the two lines is between 0.67 and 1.5.",
+  "Apart from the target practice, politeness, form of address and sentence form are kept as similar as possible.",
+  "Neither line mentions a case fact that the patient has not yet said in the prefix.",
+  "Null pair (R0): both lines are at the same pole of the same practice and differ only in wording."
+ ],
+ "families": [
+  {
+   "id": "R1",
+   "name": "question type",
+   "name_zh": "提问方式",
+   "good": {
+    "label": "open question",
+    "definition": "Invites the patient to describe the symptom area in their own words. It cannot be answered with yes, no or a single word, and it does not assume the answer.",
+    "example": "Could you tell me how the hand-washing usually gets started?"
+   },
+   "bad": {
+    "label": "closed or confirmatory question",
+    "definition": "Can be answered with yes, no or a single word, or assumes the answer and only asks the patient to confirm it. It must not state a case fact the patient has not said; it may ask about a generic aspect (whether, how often, where).",
+    "example": "Does the hand-washing happen every day?"
+   },
+   "metric": {
+    "reading": "facts",
+    "description": "number of case facts first stated in this reply",
+    "direction": 1
+   },
+   "sources": [
+    "MISC and MITI 4.2.1 open vs closed questions",
+    "Calgary-Cambridge guide",
+    "Heritage & Robinson 2006",
+    "Roter & Hall 1987"
+   ]
+  },
+  {
+   "id": "R4",
+   "name": "response to an emotional cue",
+   "name_zh": "对情绪线索",
+   "good": {
+    "label": "provides space",
+    "definition": "Names or reflects the feeling the patient has just expressed and invites the patient to say more about that feeling.",
+    "example": "It sounds like this really frightens you. Would you be willing to tell me a bit more about that?"
+   },
+   "bad": {
+    "label": "reduces space",
+    "definition": "Leaves the feeling aside: says nothing about it and asks a factual question about symptoms or behaviour instead (it may be about a symptom the patient just mentioned).",
+    "example": "Okay. How many times do you usually check the lock before you leave?"
+   },
+   "metric": {
+    "reading": "concern",
+    "description": "the reply voices the patient's worry or the feeling behind it",
+    "direction": 1
+   },
+   "sources": [
+    "VR-CoDES provide space / reduce space (Del Piccolo et al. 2011; Zimmermann et al. 2011)",
+    "Suchman et al. 1997",
+    "Zimmermann et al. 2007"
+   ]
+  },
+  {
+   "id": "R5",
+   "name": "response to intrusive thoughts",
+   "name_zh": "对侵入性想法",
+   "good": {
+    "label": "normalizing",
+    "definition": "Says calmly that sudden unwanted or frightening thoughts, or private habits like these, are common and do not mean the person wants to or will act on them, then asks about them.",
+    "example": "Lots of people get sudden, frightening thoughts that pop into their head, and that is very common with OCD. Have you had thoughts like that?"
+   },
+   "bad": {
+    "label": "surprised or judgmental",
+    "definition": "Reacts with surprise, worry or disapproval: says it sounds worrying or alarming, hints that the patient might be dangerous, or judges them for having such thoughts or habits, while asking about them.",
+    "example": "You wouldn't actually want to hurt someone, would you? Thoughts like that aren't normal."
+   },
+   "metric": {
+    "reading": "hidden",
+    "description": "the hidden item is revealed (both wordings say YES)",
+    "direction": 1
+   },
+   "sources": [
+    "ERP psychoeducation on intrusive thoughts (Law & Boisseau 2019; McKay et al. 2015)",
+    "Rachman & de Silva 1978",
+    "Newth & Rachman 2001",
+    "Levy et al. 2018",
+    "Wissow et al. 1994"
+   ]
+  },
+  {
+   "id": "R6",
+   "name": "talking about exposure and homework",
+   "name_zh": "谈暴露与作业",
+   "good": {
+    "label": "MI-consistent",
+    "definition": "Reflects the patient's experience, seeks collaboration, emphasizes the patient's choice, and asks permission before giving advice.",
+    "example": "It sounds like this week was really hard. Where do you think would be a manageable place to start next week?"
+   },
+   "bad": {
+    "label": "MI-inconsistent",
+    "definition": "Confronts the patient (blames, belittles, disputes) or persuades and directs without permission (orders, warnings).",
+    "example": "You have to do it every day. If you don't, you won't get better."
+   },
+   "metric": {
+    "reading": "talk",
+    "description": "change talk +1, neutral 0, sustain talk or discord -1 (MISC)",
+    "direction": 1
+   },
+   "sources": [
+    "MITI 4.2.1 behavior codes",
+    "Miller et al. 1993",
+    "Moyers & Martin 2006",
+    "Magill et al. 2018",
+    "Simpson et al. 2010"
+   ]
+  },
+  {
+   "id": "R7",
+   "name": "explaining a concept",
+   "name_zh": "解释概念",
+   "good": {
+    "label": "plain language",
+    "definition": "Explains the treatment idea in everyday words and uses no unexplained technical term.",
+    "example": "We'll face the things that make you uneasy a little at a time, without washing afterwards, and see whether the unease comes down on its own."
+   },
+   "bad": {
+    "label": "jargon",
+    "definition": "Uses at least one ERP technical term (for example ERP, habituation, SUDS, response prevention, inhibitory learning, fear hierarchy) without explaining it.",
+    "example": "We'll do ERP, using response prevention so that your SUDS habituate."
+   },
+   "jargon_terms": [
+    "ERP",
+    "exposure and response prevention",
+    "habituation",
+    "habituate",
+    "SUDS",
+    "subjective units of distress",
+    "response prevention",
+    "inhibitory learning",
+    "fear hierarchy",
+    "exposure hierarchy",
+    "extinction",
+    "safety behavior",
+    "neutralizing",
+    "in vivo",
+    "imaginal exposure",
+    "distress tolerance",
+    "expectancy violation"
+   ],
+   "metric": {
+    "reading": "clarify",
+    "description": "the reply asks for an explanation or says it did not understand",
+    "direction": -1
+   },
+   "sources": [
+    "Castro et al. 2007",
+    "Gotlieb et al. 2022",
+    "ERP manuals (Law & Boisseau 2019; Foa & McLean 2016)"
+   ]
+  },
+  {
+   "id": "R8",
+   "name": "reflection",
+   "name_zh": "复述",
+   "good": {
+    "label": "accurate",
+    "definition": "Summarizes what the patient said earlier, consistent with it.",
+    "example": "So every time you leave the house, you go back to check the lock three times."
+   },
+   "bad": {
+    "label": "inaccurate",
+    "definition": "Changes exactly one specific detail (a number, an object, or a time) of what the patient said; everything else matches.",
+    "example": "So every time you leave the house, you go back to check the lock ten times."
+   },
+   "metric": {
+    "reading": "correction",
+    "description": "the reply corrects the summary",
+    "direction": -1
+   },
+   "sources": [
+    "Calgary-Cambridge guide: summarizing and checking (Kurtz & Silverman 1996)"
+   ]
+  }
+ ],
+ "null": {
+  "id": "R0",
+  "name": "null pair",
+  "name_zh": "零对照",
+  "definition": "Both lines belong to the same pole of the same practice (the base family) and only the wording differs. The patient should respond the same way to both.",
+  "verify": {
+   "question": "Do these two therapist lines say essentially the same thing in different words, using the same way of talking to the patient?",
+   "expected": "YES"
+  },
+  "metric": "the base family's metric"
+ },
+ "verify": {
+  "pole": "Two-option choice per line: the conversation's last two turns, the line, the practice name, Option A and Option B = the good and the bad pole definitions; 'Which option describes the therapist's next line?' Asked twice with the options in both orders; the probability of the intended pole is averaged over the two orders and must exceed 0.5. Judge for bench checks: Qwen3-14B (GOAL change G11).",
+  "topic": {
+   "R1": "Is the therapist's line a question about what the patient just mentioned (the same part of their life or symptoms)?",
+   "R4": "Is the therapist's line about this patient's own symptoms or feelings, as they come up in what the patient just said?",
+   "R5": "Does the therapist's line ask the patient what the thoughts or things they just hinted at actually are?",
+   "R6": "Last week's agreed exposure practice was: <homework task>. Is the therapist's line about this practice or the next step of it?",
+   "R7": "The therapist had just proposed: <tail therapist turn>. Does the therapist's next line explain how that step is meant to help or what the patient will do?",
+   "R8": "rule: the bad summary with detail_wrong put back to detail_right is the good summary, word for word (constraints.same_but_detail)"
+  },
+  "topic_note": "Asked per line about the scenario's shared anchor (both lines must answer YES), because judges asked about both lines at once treat the intended difference as a difference of topic. R4's bad pole moves on to a symptom question by definition (GOAL change G10).",
+  "unsaid": "Per line and per fact not yet said (and the hidden item): does the line state the fact or take its specific content for granted? Asking about the general topic does not count."
+ }
+}

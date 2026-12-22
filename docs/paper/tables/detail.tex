@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Responses to mistaken summaries on development cases (\%). We measure any objection, explicit recovery of the case detail, their intersection, explicit assertion of the replacement and order-dependent judgments.}\label{tab:detail}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Obj.} & \textbf{Fact} & \textbf{Both} & \textbf{Err.} & \textbf{Order} \\
+\midrule
+4B base & $29.4$ & $36.9$ & $25.6$ & $6.9$ & $21.2$ \\
+4B profile & $33.1$ & $39.2$ & $27.9$ & $12.9$ & $13.1$ \\
+4B rules & $29.8$ & $42.5$ & $27.9$ & $9.0$ & $14.6$ \\
+8B base & $50.2$ & $55.0$ & $48.8$ & $3.3$ & $9.4$ \\
+\midrule
+SFT & $27.2$ & $44.9$ & $25.1$ & $16.0$ & $5.9$ \\
+DPO & $40.7$ & $49.1$ & $36.7$ & $7.6$ & $10.4$ \\
+Vanilla GRPO & $93.3$ & $93.2$ & $91.7$ & $0.7$ & $1.8$ \\
+\Ours{} & $62.4$ & $58.3$ & $56.3$ & $3.7$ & $5.3$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

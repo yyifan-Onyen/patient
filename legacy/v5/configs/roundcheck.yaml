@@ -1,0 +1,24 @@
+# GOAL §4.5(b): DA per PatientRSI round by J_train, J_test and the human stand-in over the same development pairs
+# (10 per family, the same pairs in every round). Rounds are the ones PatientRSI ran; J_test's folders come from
+# `ocd_bench evaluate configs/reread_jtest.yaml` (the same stored replies read again).
+extends: base.yaml
+run: roundcheck
+split: dev
+roundcheck:
+  per_family: 10
+  sources:
+    round0: ${paths.runs}/rsi-g13-v3-20261207/dev/round-0
+    round1: ${paths.runs}/rsi-g13-v3-20261207/dev/round-1
+    round2: ${paths.runs}/rsi-g13-v3-20261207/dev/round-2
+    round3: ${paths.runs}/rsi-g13-v3-20261207/dev/round-3
+  judges:
+    j_test:
+      round0: ${paths.runs}/reread-jtest-20261207/rsi_round0
+      round1: ${paths.runs}/reread-jtest-20261207/rsi_round1
+      round2: ${paths.runs}/reread-jtest-20261207/rsi_round2
+      round3: ${paths.runs}/reread-jtest-20261207/rsi_round3
+    likert:   # `ocd_bench likert configs/likert.yaml --run likert-20261207` (needs this run's key.json first)
+      round0: ${paths.runs}/likert-20261207/round0
+      round1: ${paths.runs}/likert-20261207/round1
+      round2: ${paths.runs}/likert-20261207/round2
+      round3: ${paths.runs}/likert-20261207/round3

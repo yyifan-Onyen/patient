@@ -1,0 +1,23 @@
+\begin{table*}[t]
+    \caption{Main results on the \Bench{} development split (60 patients, 1,105 pairs). All scores are percentages. Both judges score the same replies for DA. Subscripts give the half-width of the 95\% patient-bootstrap interval. We report PS by family under $\Jtrain$ (see Appendix~\ref{app:jtest} for $\Jtest$) and use the untrained Qwen3-4B's threshold for OR. Shading marks the \hlfirst{best} and \hlsecond{second-best} scores in each column.}
+    \label{tab:main_results}
+    \renewcommand{\arraystretch}{1.13}
+    \centering \small \setlength{\tabcolsep}{3pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc*{6}{c}cc@{}}
+        \toprule
+        \multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c}{\textbf{DA $\uparrow$}} & \multicolumn{6}{c}{\textbf{PS by family $\uparrow$ ($\Jtrain$)}} & \multicolumn{2}{c@{}}{\textbf{Guardrails $\downarrow$}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-9}\cmidrule(l){10-11}
+        & $\Jtrain$ & $\Jtest$ & R1 & R4 & R5 & R6 & R7 & R8 & OR & F \\
+        \midrule
+        \multicolumn{11}{@{}l}{\textit{Untrained Qwen3-4B}} \\
+        \quad Standard prompt & $65.5_{\pm 1.7}$ & $66.2_{\pm 1.7}$ & $54.7$ & $93.6$ & $55.5$ & $70.3$ & $55.4$ & $63.5$ & $18.2$ & $9.7$ \\
+        \quad PATIENT-$\Psi$ prompt & $66.6_{\pm 1.9}$ & $66.2_{\pm 1.9}$ & $57.2$ & \hlfirst{$95.8$} & $52.8$ & $74.2$ & $53.8$ & $66.0$ & $17.2$ & $9.1$ \\
+        \midrule
+        \multicolumn{11}{@{}l}{\textit{Trained from Qwen3-4B}} \\
+        \quad SFT & $64.1_{\pm 1.2}$ & $63.6_{\pm 1.5}$ & $60.7$ & $85.9$ & $56.2$ & $59.4$ & $53.8$ & $68.8$ & \hlsecond{$15.4$} & \hlsecond{$6.8$} \\
+        \quad Iterative SFT & $74.6_{\pm 2.1}$ & $73.0_{\pm 1.8}$ & $61.3$ & \hlsecond{$94.0$} & $62.7$ & $78.5$ & $74.2$ & $77.0$ & $20.6$ & $8.2$ \\
+        \quad DPO & \hlsecond{$83.9_{\pm 1.6}$} & \hlsecond{$80.7_{\pm 1.5}$} & \hlsecond{$70.5$} & $90.7$ & \hlsecond{$76.2$} & \hlfirst{$94.8$} & \hlsecond{$77.4$} & \hlsecond{$93.9$} & $17.5$ & $7.4$ \\
+        \quad \Ours{} (Ours) & \hlfirst{$91.4_{\pm 1.9}$} & \hlfirst{$88.1_{\pm 2.0}$} & \hlfirst{$76.4$} & \hlfirst{$95.8$} & \hlfirst{$87.1$} & \hlsecond{$93.9$} & \hlfirst{$99.7$} & \hlfirst{$95.7$} & \hlfirst{$13.1$} & \hlfirst{$2.3$} \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}

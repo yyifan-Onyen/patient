@@ -1,0 +1,44 @@
+\begin{table}[ht]
+    \caption{Training and evaluation parameters. All trained methods start from Qwen3-4B with LoRA on all linear layers (rank 16, $\alpha=32$, dropout 0) and use the first 200 training patients of \Bench{}.}
+    \label{tab:training_parameters}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lc}
+        \toprule
+            \textbf{Parameter} & \textbf{Setting} \\
+        \midrule
+            \multicolumn{2}{l}{\textit{Shared}} \\
+            Replies per side $K$ & 8 \\
+            Family floor $\epsilon$ / null share $p_0$ & 0.05 / 0.2 \\
+            Train.\ temperature / top-p / top-k & 1.0 / 1.0 / $-1$ \\
+            Eval.\ temperature / top-p / top-k & 0.7 / 0.8 / 20 \\
+            Maximum reply length & 256 tokens \\
+            Judge temperature & 0 \\
+        \midrule
+            \multicolumn{2}{l}{\textit{\Ours{} (GRPO, TRL 1.17.1)}} \\
+            Pairs / replies & 2,000 / 32,000 \\
+            Pairs per generation step & 40 \\
+            Replies per update / updates & 128 / 250 \\
+            Learning rate (constant) & $10^{-4}$ \\
+            Loss / clipping $\epsilon_{\mathrm{c}}$ / KL & DAPO / 0.2 / none \\
+            Advantage normalization & per group of $2K$ \\
+        \midrule
+            \multicolumn{2}{l}{\textit{Iterative SFT (LlamaFactory)}} \\
+            Rounds $R$ / pairs per round & at most 3 / 2,000 \\
+            Kept replies per side $\KEEP$ & 2 \\
+            Threshold (fixed / rising) & 0.5 / 0.75, 0.875, 1.0 \\
+            Draws per side (rising) & at most 32 \\
+            Learning rate / schedule & $3\times10^{-4}$ / cosine \\
+            Epochs per round / batch & 1 / 64 \\
+            Stopping tolerance on OR and F & 3 points \\
+        \midrule
+            \multicolumn{2}{l}{\textit{DPO (LlamaFactory)}} \\
+            Preference pairs & 2,441 \\
+            $\beta$ / loss & 0.1 / sigmoid \\
+            Learning rate / batch / epochs & $2\times10^{-4}$ / 32 / 1 \\
+        \midrule
+            \multicolumn{2}{l}{\textit{SFT (LlamaFactory)}} \\
+            Learning rate / epochs / batch & $10^{-4}$ / 1 / 64 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

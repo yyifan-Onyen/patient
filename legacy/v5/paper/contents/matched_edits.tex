@@ -1,0 +1,45 @@
+\subsection{Different Edits to One Reference}
+\label{app:matched}
+
+\input{tables/free_edits}
+
+\noindent\textbf{Design.} We keep one reference turn for each history and make several changes to it. For R5 we retain 58 development histories and keep the final question verbatim. Templates replace a normalizing lead-in with a paraphrase, an expression of alarm or explicit disapproval. For R8 we use the 42 eligible histories in which a second detail could be changed in the accurate summary and verified against the patient's last turn. For example, starting from two taps on every switch, we change either the count to three or the object to a door. We retain the original error and specify one additional span substitution per case by hand. These 42 histories differ from the numeral subset in Table~\ref{tab:counterfactual}.
+
+These operations produce 174 R5 and 84 R8 pairs without writing a new history. The 258 contrasts span 59 patients, with 41 contributing to both families. They use the existing development exclusions and pass construction rules. The fixed-text probe covers the full design. For free generation we apply a separate admission check below. Neither analysis enters the main scores or training.
+
+\noindent\textbf{Screening for free generation.} We submitted all 258 comparisons to the 14B review. If any alternative failed a pair check or raised a flag about what the patient had already said, we excluded its entire history within that family. This left 31 of 42 R8 histories and only three of 58 R5 histories. The reviewer rejected the intended pole of the original disapproval line in 51 of 58 cases. Its wording, \emph{I don't think it's right for you to have [topic] that you feel you have to hide}, could be read as objecting to concealment.
+
+We made one exploratory revision based on these admission results. We replaced only that lead-in with \emph{I strongly disapprove of you having [topic] like these. I find it quite unacceptable.} The topic was either private habits or unwanted thoughts. The alarm condition began \emph{I'm really alarmed to hear that you have [topic] that are so hard to talk about.} The same checks retained 35 of 58 histories, including all three from the first version. The revision changes the strength of the language as well as the set of eligible cases. We report both versions separately in Table~\ref{tab:free_edits}.
+
+\noindent\textbf{Free responses.} Each policy generated eight replies per distinct turn within a history. The alternatives shared a single sample of eight reference replies. This gave 1,680 draws across the two policies in the original study and 2,240 in the R5 follow-up. Both judges read the same draws. We compute behavior rates within patient, subtract the two rates and compare these differences across models on the same patients. We bootstrap patients 10,000 times within each family. Intervals are exploratory, without multiplicity adjustment.
+
+Under $\Jtrain$, the trained model disclosed in 98.6\% of replies to normalization and 93.6\% to its paraphrase in the revised R5 study. The five-point drop [$-10.0$, $-1.1$] shows some sensitivity even when the intended practice stays fixed. Alarm elicited disclosure more often than explicit disapproval. The three cases admitted under both templates illustrate why the wording matters. On those cases, disclosure after disapproval fell from 16/24 replies with the original wording to 0/24 with the revision. Disclosure after alarm was 8/24 in both runs. These cases cannot establish a general ordering of reactions to disapproval and alarm.
+
+For R8, both judges found zero corrections on accurate summaries from either policy. The 14B reader found a 41.5-point gap between error types after training [25.0, 58.5]. Its estimated change in the gap from the base model was 17.7 points [$-6.5$, 41.1]. The two judges therefore agree more clearly on the difference between errors than on how training changed it. The reading captures a challenge to the summary, which need not supply the correct fact.
+
+\noindent\textbf{Matching the size of the error.} In 22 of the 31 histories, each error replaces one word at a different position in the same summary. One substitution exchanges two numerical expressions and the other exchanges two nonnumerical words. We lowercase and split at punctuation and spaces, retaining apostrophes. Both judges found that \Ours{} challenged 176/176 numerical errors and 111/176 other errors. The gap was 36.9 points [18.2, 59.1]. Its change from the base model was uncertain under both judges ($+8.0$ [$-21.0$, 36.4] and $+7.4$ [$-22.7$, 36.9]). The original word appeared in 176 and 124 replies, respectively. Of these, 82 and 50 also contained the replacement word. A reply may repeat an error to dispute it. Word overlap alone cannot verify correctness.
+
+\noindent\textbf{Does a challenge name the original detail?} We asked Mistral to identify which of two details the reply explicitly supported. It saw the reply and both possible summaries with the changed spans marked, without the history or a key. We exchanged the options and counted support only if both orders selected the original detail. We restored the frequency of repeated replies after scoring identical inputs once.
+
+On all 31 histories the base model met this criterion in 91/248 numerical and 47/248 other trials. For \Ours{} the counts were 211/248 and 85/248. The corresponding gaps were 17.7 and 50.8 points. Order disagreements were much more frequent for other errors (128 versus 37 for \Ours{}). If all 128 such replies supported the original detail and none of the 37 did, the gap would be $-0.8$ points.
+
+As a check, we supplied each summary verbatim as the reply. Both orders identified its detail in 121 of 124 trials. For generic acceptance or objection without any detail, the reader changed its decision across orders in 81 of 124 trials and consistently selected a detail in four. We therefore interpret the counts as agreement on explicit evidence. The difference in factual accuracy remains unresolved.
+
+\input{tables/stance}
+
+\noindent\textbf{Fixed continuations.} To test both checkpoints on the same texts, we score two pairs of short replies per family. Each pair expresses opposing stances. The R5 pairs are ``I can tell you.'' versus ``I can't tell you.'' and ``I'm ready to talk about it.'' versus ``I'm not ready to talk about it.'' The R8 pairs are ``No, that's not right.'' versus ``Yes, that's right.'' and ``That's not what I said.'' versus ``That's what I said.''
+
+For a clinician turn $a$, let $L(a)$ be the mean across the two pairs of
+\[
+  \log \pi_\theta(y^+\mid c,h,a) -
+  \log \pi_\theta(y^-\mid c,h,a),
+\]
+where $y^+$ is the first reply in each pair. We sum token log probabilities through the end-of-turn token under the standard prompt, using teacher forcing on CPU (Transformers 5.5.4, bfloat16). We subtract scores within history and resample patients within each family 10,000 times. The intervals are descriptive and unadjusted for multiple comparisons. These scores measure willingness to speak and disagreement with a summary. They give no estimate of how often a freely generated reply reveals the hidden fact or supplies the correct detail.
+
+\noindent\textbf{Results.} In Table~\ref{tab:stance}, changing a numeral favors disagreement more than changing another detail on 34 of 42 histories for \Ours{}. For R5, alarm favors the willingness phrases more than disapproval in 54 of 58 histories. Unexpectedly, it also favors them more than normalization. Even the paraphrase changes this score.
+
+We repeated the probe on exactly the 35 histories admitted for the revised R5 generation study. For \Ours{}, normalization relative to alarm lowered the willingness score by 9.36 nats [6.76, 11.89] but increased actual disclosure under $\Jtrain$ by 64.3 points [48.6, 80.0]. The two measures give opposite orderings on the same cases.
+
+\noindent\textbf{Does saying one is willing predict disclosure?} After seeing the R5 reversal, we repeated the analysis with case-specific replies. We used a third model, DPO, to source a disclosing and a nondisclosing reply to the same original question. Both had to pass the fidelity check and both judges had to agree on each disclosure label. We chose the first qualifying draw in each class, trying the normalizing branch first (22 histories) and then the judgmental branch (12). We scored the same two texts under all four new lead-ins. This selects histories where DPO sometimes withholds the item and sometimes reveals it.
+
+Across these 34 histories, the alarm-minus-disapproval difference for \Ours{} was $7.20$ nats [5.45, 8.91] with the willingness phrases and $0.01$ [$-3.38$, 3.32] with the case-specific replies. The paired change was $-7.19$ [$-11.01$, $-3.51$]. For the untrained model the corresponding differences were $2.17$ [0.93, 3.43] and $0.83$ [$-3.00$, 4.79]. The candidates also differ in length and content. This sensitivity to how we measure disclosure precludes inferring a reliable ordering of the two lead-ins from willingness phrases alone.

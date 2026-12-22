@@ -1,0 +1,21 @@
+\subsection{How Sampling Affects Credit}
+\label{app:signal}
+
+We replay the 1,070 binary contrasts (R4, R5, R7 and R8) among the 2,000 recorded GRPO groups. For a branch with $t$ positive readings out of eight, a uniform subset of $k$ replies drawn without replacement has probability
+\[
+  H_k(t)=\frac{\binom{t}{k}+\binom{8-t}{k}}{\binom{8}{k}}
+\]
+of having only one label. We take $\binom{t}{k}=0$ for $t<k$. Drawing independently on each side, the probability of unequal win rates is $1-H_k(t_a)H_k(t_{a'})$ by Section~\ref{sec:contrastive_scoring}. We average over recorded groups, including repeated histories. At $k=8$, exactly 478 groups have unequal scores. Applying the fidelity veto yields 634 groups with unequal rewards. The veto can distinguish replies even when all behavioral readings coincide. Replaying subsets holds the sampled policies fixed, so the estimates do not predict final performance under smaller training budgets.
+
+\noindent\textbf{Pointwise ratings on the same samples.} We asked the 8B judge to score each of the 25,600 replies from the 1,600 directional groups for realism, consistency with the case and plausibility given the clinician's turn. It saw the listed facts, history, one turn and one reply. It assigned 3, 4 and 5 on a five-point scale to 590, 21,324 and 3,686 replies, respectively. Ratings varied within 736 groups, compared with 858 for the contrastive score. After the same fidelity veto the counts rose to 965 and 1,059, with both rules distinguishing replies in 748 groups. The distribution of replies comes from the original policy throughout. This comparison measures variation in rewards and leaves the value of those differences for learning open.
+
+\subsection{Rephrasing Both Clinician Turns}
+\label{app:reword}
+
+\input{tables/rephrasing}
+
+For each contrast $(a,a')$, the development bank also pairs $a$ with a paraphrase $\tilde a$ and $a'$ with $\tilde a'$. We require all three pairs to pass the original exclusion rule and verify identical histories and original lines. This leaves 51, 56, 55, 57, 58 and 58 contrasts in family order (R1 through R8 as listed in Table~\ref{tab:practices}), spanning all 60 patients.
+
+We reconstruct $(\tilde a,\tilde a')$ from the two controls and apply the original direction and metric. The controls also contain separately seeded draws for $(a,a')$, which let us check sampling variation. Each estimate uses eight replies per branch. We resample the same patients across models and wordings 2,000 times, averaging families equally in each draw. Rephrasing changes the gain by 1.4 points [$-1.9$, 4.7] under $\Jtrain$ and by $-0.4$ points [$-3.1$, 2.3] under $\Jtest$ (Table~\ref{tab:reword}). The rephrased turns already entered the paraphrase controls. This analysis tests sensitivity to wording within the development bank.
+
+\noindent\textbf{Selection and topic changes.} Restricting the rephrased comparison to 215 contrasts from the 40 patients outside model selection gives gains of 27.6 points [24.7, 30.6] under $\Jtrain$ and 21.9 [19.1, 24.6] under $\Jtest$. Removing R4 as well leaves 179 contrasts. Averaged over the five remaining families, the gains are 32.0 [28.6, 35.5] and 26.0 [22.7, 29.2]. This changes the mix of behaviors being measured. The gains therefore persist even when we omit the easiest family and all selection patients.

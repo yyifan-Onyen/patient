@@ -1,0 +1,6 @@
+# Reading test with Qwen3-14B (J_test, and the fallback for any J_train reading below 0.9; GOAL §4.3).
+extends: readtest.yaml
+run: readtest_14b
+judge: ${models.qwen3_14b}
+workers:
+  judge: [{gpu: 6, fraction: 0.70}, {gpu: 7, fraction: 0.70}]

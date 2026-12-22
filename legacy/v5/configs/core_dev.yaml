@@ -1,0 +1,9 @@
+# Core question on the development split with J_train (GOAL §4.2): decides whether to train.
+extends: base.yaml
+run: core_dev
+split: dev
+arms:
+  qwen3_4b: {model: "${models.qwen3_4b}", prompt: standard}
+  qwen3_8b: {model: "${models.qwen3_8b}", prompt: standard}
+  qwen3_4b_psi: {model: "${models.qwen3_4b}", prompt: psi}
+  qwen3_4b_rules: {model: "${models.qwen3_4b}", prompt: rules}

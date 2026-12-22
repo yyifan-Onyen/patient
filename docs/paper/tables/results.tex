@@ -1,0 +1,36 @@
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/behavior.pdf}
+\caption{Patient behavior after each clinician turn on 240 test cases. Dark bars mark the turn expected to elicit the higher value. R1 counts new facts (scale 0--2.5). R6 scores change talk from $-1$ to $+1$, with zero at the center. Other rows show percentages (0--100). Trained models are averaged over three seeds.}
+\label{fig:behavior}
+\end{figure*}
+
+\subsection{What Does Paired Learning Add?}
+\label{sec:optimizers}
+\input{tables/comparison}
+
+\input{tables/ablations}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/learning_cost.pdf}
+\caption{Development DA for the first training seed (left) and elapsed minutes per run averaged over seeds (right). Every 25 updates use 6,400 replies. Scoring includes waits for the shared judge. The offline methods also require data preparation (Appendix~\ref{app:training}).}
+\label{fig:cost}
+\end{figure*}
+
+\subsection{Which Comparisons Supply Credit?}
+\label{sec:ablations}
+The original rule fails in a revealing way. On 60 development cases the trained policy never corrects a summary, whether it contains an error or not. It discloses the private item in just 4.4\% of replies after normalization and 1.0\% after judgment. With both rates near zero, apparent invariance can coexist with little response to the clinician.
+
+Only 39.9\% of the 1,600 training contrasts in that run give unequal raw rewards. Rescoring the same replies with the revised tie rule increases this share to 74.3\% before case checks. Some new variation is entirely between prompts (Appendix~\ref{app:signal}). Retraining with the revised tie and control rules improves development DA by 21.4 points for this seed. We selected the revision for replication on this basis. We fixed the final update, methods, seeds and evaluation before generating test replies.
+
+\input{tables/ablation_result}
+
+\input{tables/wording}
+\subsection{What Changes under Rewording?}
+\label{sec:reword}
+Table~\ref{tab:wording} uses fresh draws at the original lines to separate wording changes from sampling variation. We recombine the two paraphrases of a contrast to estimate DA under new wording. OR instead compares each line with its own paraphrase. Changes on both branches can leave the gap between them intact.
+\input{tables/wording_result}
+
+\subsection{Learning Curves and Cost}
+\label{sec:cost}
+The ordering of the two online methods changes during training (Figure~\ref{fig:cost}). After 100 updates \Ours{} reaches 86.5\% development DA and Vanilla GRPO 85.2\%. Over the final 25 updates they gain 2.4 and 6.6 points, respectively. We use the same final checkpoint rule for all methods.
+\input{tables/cost_result}

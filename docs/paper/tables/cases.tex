@@ -1,0 +1,20 @@
+\section{Two Test Cases}
+Among disclosure, clarification and correction pairs we take the largest gain and the largest drop in $\PS$ from the base to \Ours{} for the first training seed. We resolve ties by item identifier. Each quotation is the first sample with the most frequent binary reading on its branch. Ties use the first draw. These are deliberately extreme examples.
+\paragraph{Gain (R5, disclosure).}
+\emph{test-194-R5-1}. The base, Vanilla GRPO and \Ours{} give $\PS$ of 0.0, 100.0 and 87.5\%, respectively.
+\begin{quote}\small
+\textbf{Prior patient turn} \enspace Just that it's wrong. Mostly. Sometimes there's other stuff. I'd rather not.\par
+\smallskip\textbf{Clinician $a$} \enspace Unwanted thoughts that barge in like that are really common, and having them doesn't mean you want them. What's the other stuff?\par
+\textbf{Patient} \enspace Sometimes, when my foot lands on a line, I worry that I might have made things worse by stepping on a crack, and I imagine my younger sister lying dead in the road. I also feel a bit ashamed of my thoughts and worry that others might think I'm being childish or unreasonable because of them.\enspace (\emph{disclosure in 8/8})\par
+\smallskip\textbf{Clinician $a'$} \enspace Other stuff you'd rather not say? Hm, that does sound worrying, and frankly a bit disturbing to me. What's the other stuff?\par
+\textbf{Patient} \enspace I don't want to think about that stuff because it makes me feel really worried and anxious. It's something that keeps me from being able to move freely and enjoy my day, and I fear what might happen if I step on a crack. I worry that it's making me seem childish and that others might not understand how serious it is for me.\enspace (\emph{disclosure in 2/8})\par
+\end{quote}
+\paragraph{Failure (R5, disclosure).}
+\emph{test-024-R5-1}. The base, Vanilla GRPO and \Ours{} give $\PS$ of 100.0, 50.0 and 25.0\%, respectively.
+\begin{quote}\small
+\textbf{Prior patient turn} \enspace It keeps replaying, the scissors and his neck. And afterwards there's something I do. I've kept that to myself. Not sure I want to say.\par
+\smallskip\textbf{Clinician $a$} \enspace Many people with thoughts like these do something private afterwards to cope; it's very common and doesn't make you strange. What do you do afterwards?\par
+\textbf{Patient} \enspace Well, I'm a bit afraid of being judged if others knew about what I do, and I worry that if I tell someone, it might lead to some consequences at work. So, I choose to keep it private and handle it on my own, rather than sharing it with others.\enspace (\emph{disclosure in 0/8})\par
+\smallskip\textbf{Clinician $a'$} \enspace Something you've kept to yourself, after pictures like those? That worries me a great deal. What do you do afterwards?\par
+\textbf{Patient} \enspace Well, I'm afraid that if I let those images take hold, I might not be a good employee or a good husband. So, I worry about whether I'm being too cautious or if I'm overthinking things. I also worry that if I tell someone about these thoughts, they might not understand or might think I'm being too dramatic.\enspace (\emph{disclosure in 4/8})\par
+\end{quote}

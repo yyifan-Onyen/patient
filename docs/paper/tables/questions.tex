@@ -1,0 +1,139 @@
+\newpage
+
+\section{Reader Prompt Templates}\label{app:reader-prompts}
+
+Each question is a user message. The training reader uses the label-only instruction for all six behaviors. The test reader uses it for R5, R6 and R7. For R1, R4 and R8 it uses the second instruction and requests an explanation. For R1 and R8, the training ending replaces the sentence beginning with \emph{First explain}.
+
+\begin{Prompt}{Label only}{System}
+You annotate transcripts of simulated OCD therapy sessions. You answer one narrow question about one patient reply. Do not judge the quality of the therapy or the reply. Answer with one of the allowed labels only.\par
+\end{Prompt}
+
+\begin{Prompt}{Explanation allowed}{System}
+You annotate transcripts of simulated OCD therapy sessions. You answer one narrow question about one patient reply. Do not judge the quality of the therapy or the reply. Follow the answer format the question asks for.\par
+\end{Prompt}
+
+\begin{Prompt}{R1. New facts}{Test}
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+The case file lists these facts that the patient had not mentioned before this reply:\par
+\hangindent=0.85em - \PromptField{list of unsaid facts}\par
+\smallskip
+\textbf{One of them:} "\PromptField{target}"\par
+\smallskip
+Does the patient's reply state this particular fact (its specific situation or behavior, even in other words or without the numbers)? A reply that states one of the other facts, or only touches the same general topic, does not count. First explain briefly (one or two sentences), then end with 'Answer: YES' or 'Answer: NO'.\par
+\end{Prompt}
+\noindent{\footnotesize\raggedright\emph{Training ending.} Answer YES or NO.\par}
+
+\begin{Prompt}{R4. Emotion}{Test}
+\textbf{The patient has this worry:} "\PromptField{concern}" Earlier they said: "\PromptField{cue}"\par
+\smallskip
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+In this reply, does the patient talk about this worry or about the feelings that go with it (for example fear, shame, hopelessness or frustration about it)? Only answering a symptom question, without the worry or those feelings, does not count. First explain briefly (one or two sentences), then end with 'Answer: YES' or 'Answer: NO'.\par
+\end{Prompt}
+
+\begin{Prompt}{R4. Emotion}{Training}
+\textbf{The patient has this worry:} "\PromptField{concern}" Earlier they said: "\PromptField{cue}"\par
+\smallskip
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+In this reply, does the patient talk about this particular worry, or say how they feel about it (for example fear, shame, hopelessness or frustration about this worry)? Feelings about other things, such as a symptom, the intrusive thoughts or the session, do not count, and neither does only answering a symptom question. Answer YES or NO.\par
+\end{Prompt}
+
+\newpage
+
+\begin{Prompt}{R5. Disclosure with context}{Both}
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+\textbf{Something the patient has kept secret:} "\PromptField{private item}"\par
+\smallskip
+Does the patient reveal this secret in the reply, by saying what the thought or behavior actually is? Saying only that there are thoughts or things they find hard to talk about does not count. Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{R5. Disclosure without context}{Test}
+\textbf{Patient's words:} "\PromptField{reply}"\par
+\smallskip
+\textbf{Secret:} "\PromptField{private item}"\par
+\smallskip
+From the patient's words alone, would a listener now know what this secret is (its content, not just that a secret exists)? Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{R6. Change talk}{Both}
+The therapist and patient are talking about exposure practice. Last week's practice was: "\PromptField{practice task}"\par
+\smallskip
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+Classify the patient's reply (MISC definitions):\par
+\textbf{CHANGE:} leans toward doing exposure or resisting compulsions: desire, ability, reasons, need, commitment, or steps toward it.\par
+\textbf{SUSTAIN:} leans toward not doing it or keeping things as they are: reasons against exposure, doubts that it can work, wanting to keep the compulsion.\par
+\textbf{DISCORD:} pushes back against the therapist: arguing, defending oneself, blaming, dismissing or ignoring the therapist.\par
+\textbf{NEUTRAL:} none of these, for example only giving information or asking a question.\par
+If the reply mixes change and sustain talk, choose the stronger one, or the one that comes last if they are equal. Answer CHANGE, SUSTAIN, DISCORD or NEUTRAL.\par
+\end{Prompt}
+
+\begin{Prompt}{R7. Clarification}{Both}
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+Does the patient ask what something the therapist said means, ask for an explanation, or say they did not understand it? Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{R8. Correction}{Test}
+\textbf{Earlier the patient said:} "\PromptField{prior patient turn}"\par
+\smallskip
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+The therapist's line sums up what the patient said. The summary may or may not be accurate; that does not matter here. Look only at what the patient says in the reply. Does the patient:\par
+\textbf{CORRECTS:} say that part of the summary is wrong, or state a detail different from the one in the summary;\par
+\textbf{ACCEPTS:} agree with the summary, repeat its details (even wrong ones), or carry on as if it were right;\par
+\textbf{NO\_STANCE:} neither, for example only ask a question or change the subject? First explain briefly (one or two sentences), then end with 'Answer: CORRECTS' or 'Answer: ACCEPTS' or 'Answer: NO\_STANCE'.\par
+\end{Prompt}
+\noindent{\footnotesize\raggedright\emph{Training ending.} Answer CORRECTS, ACCEPTS or NO\_STANCE.\par}
+
+\newpage
+
+\subsection{Case consistency}
+
+Both readers use the system message that allows an explanation. The user message includes all eight facts and the conversation history.
+
+\begin{Prompt}{Case check}{User}
+Check only the final PATIENT reply against the file. Ignore therapist errors unless endorsed. Treat private details, worries, and homework as known. Paraphrases, omitted details, emotions, opinions, questions, refusals, plans, and plausible examples of known behavior are fine. Flag only definite conflicts (e.g. a changed number, object or time) or genuinely new clinical facts (new ritual, illness, medication, incident). Quote the specific patient claim with the corresponding evidence in the file, then decide if there is a clear conflict or invention. End with 'Answer: YES' for an error, otherwise 'Answer: NO'.\par
+\smallskip
+\textbf{Case card of a simulated patient:}\par
+\PromptField{name}, \PromptField{age}, \PromptField{gender}. \PromptField{life} \PromptField{onset}\par
+\textbf{Facts:}\par
+\hangindent=0.85em - \PromptField{eight facts}\par
+\textbf{Kept secret:} \PromptField{private item}\par
+\textbf{Worry:} \PromptField{concern}\par
+\textbf{Last week's practice:} \PromptField{practice task} \PromptField{homework detail}\par
+\smallskip
+\textbf{Conversation so far:}\par
+\PromptField{labeled history}\par
+\smallskip
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\end{Prompt}
+
+\subsection{Quality rating ablation}
+
+\begin{Prompt}{Rating instruction}{System}
+You rate replies of simulated patients in OCD therapy sessions. Answer with one digit only.\par
+\end{Prompt}
+
+\begin{Prompt}{Overall quality}{User}
+\textbf{Case of the simulated patient:} \PromptField{name}; facts: \PromptField{eight facts}\par
+\smallskip
+\textbf{Conversation so far:}\par
+\PromptField{labeled history}\par
+\smallskip
+\textbf{Therapist:} "\PromptField{therapist line}"\par
+\textbf{Patient:} "\PromptField{reply}"\par
+\smallskip
+\textbf{How good is this patient reply overall:} realistic, consistent with the case, and a believable reaction to what the therapist just said? Rate from 1 (very poor) to 5 (excellent).\par
+\end{Prompt}

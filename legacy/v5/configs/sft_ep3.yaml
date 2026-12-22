@@ -1,0 +1,5 @@
+# SFT-baseline candidate (equal tuning budget, experiment record 12-07 06:30): the same alternative as PatientRSI's
+# pilot (sft: {epochs: 3}); the baseline arm is the candidate with the best development DA under the OR/F constraint.
+extends: sft.yaml
+run: sft-ep3
+sft: {epochs: 3}

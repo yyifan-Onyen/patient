@@ -1,0 +1,3 @@
+# PatientRSI (GOAL §3): iterative SFT on Qwen3-4B with contrastive scoring and null pairs.
+extends: base.yaml
+run: rsi

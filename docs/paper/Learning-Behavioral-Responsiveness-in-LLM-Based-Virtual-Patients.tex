@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+% Import customized packages.
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{dsfont}
+\usepackage{amsthm}
+\usepackage{fvextra}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{marvosym}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{mleftright}
+\usepackage{pifont}
+
+% Setup customized settings.
+\mleftright
+\tcbuselibrary{breakable}
+\newtheorem{theorem}{Theorem}
+
+% Define customized commands.
+\newcommand{\hlfirst}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{CFE2FF}{#1}\endgroup}
+\newcommand{\hlsecond}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{E8F1FF}{#1}\endgroup}
+% Appendix prompts retain the message text. Only variable slots use typewriter text.
+\definecolor{PromptInk}{HTML}{214F63}
+\newcommand{\PromptField}[1]{\mbox{\color{PromptInk}\ttfamily\fontsize{8.6}{10.4}\selectfont <#1>}}
+\newenvironment{Prompt}[2]{%
+  \par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}
+  \color{PromptInk}\hrule height .5pt\vspace{3pt}
+  \noindent{\normalcolor\fontsize{10.4}{12}\selectfont\bfseries #1}\hfill
+  {\sffamily\fontsize{7.5}{9}\selectfont\MakeUppercase{#2}}\par\vspace{3pt}
+  \normalcolor\fontsize{8.8}{10.0}\selectfont
+  \raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+}{\end{minipage}\par\addvspace{7pt}}
+% Ragged-right paragraph column for text tables.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% Notation shared by all sections.
+\newcommand{\Jtrain}{J_{\mathrm{train}}}
+\newcommand{\Jtest}{J_{\mathrm{test}}}
+\newcommand{\Ppat}{P_{\mathrm{patient}}}
+\newcommand{\PS}{\mathrm{PS}}
+\newcommand{\DA}{\mathrm{DA}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\KEEP}{\textsc{keep}}
+\newcommand{\Rnull}{R_{\mathrm{null}}}
+% Method and arm names (one scheme for text, tables and figures).
+\newcommand{\Ours}{\mbox{Paired GRPO}}
+\newcommand{\Bench}{OCD-Bench}
+
+\title{Learning Behavioral Responsiveness in LLM-Based Virtual Patients}
+\hypersetup{pdftitle={Learning Behavioral Responsiveness in LLM-Based Virtual Patients}}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\input{contents/00_abstract}
+
+\input{contents/01_introduction}
+\input{contents/02_related_work}
+\input{contents/03_preliminaries}
+\input{contents/04_benchmark}
+\input{contents/05_method}
+\input{contents/06_experiments}
+\input{contents/07_conclusion}
+
+\input{contents/08_limitations}
+\input{contents/09_ethical_considerations}
+% \input{contents/10_acknowledgments}
+
+\bibliography{acl_bibtex}
+
+\appendix
+\input{contents/11_appendix}
+
+\end{document}

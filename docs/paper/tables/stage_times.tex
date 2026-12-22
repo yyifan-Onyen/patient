@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\caption{Per-run elapsed minutes. Scoring includes time queued at the shared judge. Training includes the optimizer, policy synchronization, logging and checkpoints. Tokens are TRL's logged counts in millions, including prompts. Peak is the maximum PyTorch allocation on the policy GPU in GiB.}\label{tab:stage_times}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{Seed}} & \multicolumn{4}{c}{\textbf{Elapsed time (min)}} & \multicolumn{2}{c}{\textbf{Resources}} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}
+ &  & Setup & Generate & Score & Train & Tokens & Peak \\
+\midrule
+\multirow{3}{*}{SFT} & 20261207 & $0.4$ & $0.0$ & $0.0$ & $46.2$ & $25.91$ & $59.0$ \\
+ & 20261208 & $0.4$ & $0.0$ & $0.0$ & $46.2$ & $25.91$ & $59.0$ \\
+ & 20261209 & $0.4$ & $0.0$ & $0.0$ & $45.9$ & $25.91$ & $59.0$ \\
+\cmidrule(l){2-8}
+\multirow{3}{*}{DPO} & 20261207 & $1.2$ & $0.0$ & $0.0$ & $66.4$ & $29.44$ & $63.7$ \\
+ & 20261208 & $1.2$ & $0.0$ & $0.0$ & $66.4$ & $29.45$ & $63.7$ \\
+ & 20261209 & $1.2$ & $0.0$ & $0.0$ & $66.2$ & $29.45$ & $63.7$ \\
+\cmidrule(l){2-8}
+\multirow{3}{*}{Vanilla GRPO} & 20261207 & $0.4$ & $1.7$ & $12.0$ & $78.6$ & $29.09$ & $60.2$ \\
+ & 20261208 & $0.4$ & $1.8$ & $13.8$ & $79.1$ & $29.02$ & $60.6$ \\
+ & 20261209 & $0.4$ & $1.6$ & $14.7$ & $78.1$ & $28.92$ & $60.1$ \\
+\cmidrule(l){2-8}
+\multirow{3}{*}{\Ours{}} & 20261207 & $0.4$ & $1.9$ & $12.7$ & $78.9$ & $29.40$ & $59.7$ \\
+ & 20261208 & $0.4$ & $1.4$ & $14.2$ & $75.8$ & $28.87$ & $60.0$ \\
+ & 20261209 & $0.4$ & $2.4$ & $14.8$ & $80.1$ & $29.88$ & $60.1$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

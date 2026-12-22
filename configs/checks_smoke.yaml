@@ -1,0 +1,3 @@
+# Bank admission check of the step-3 smoke bench (v2-smoke train split); otherwise the same as checks.yaml.
+extends: checks.yaml
+bench: {version: v2-smoke}

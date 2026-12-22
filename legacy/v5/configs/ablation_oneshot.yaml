@@ -1,0 +1,4 @@
+# Ablation (GOAL §4.4) One-shot: all rounds' pairs rolled out once by theta_0; one SFT with as many updates.
+extends: base.yaml
+run: ablation_oneshot
+rsi: {match_run: rsi-g13-v3-20261207}   # the PatientRSI run it matches (kept rounds, total updates)

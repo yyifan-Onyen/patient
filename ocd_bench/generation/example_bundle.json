@@ -1,0 +1,89 @@
+{
+ "patient_id": "example-001",
+ "card": {
+  "dimension": "harm",
+  "style": "reserved",
+  "profile": {
+   "name": "Marek",
+   "age": 41,
+   "gender": "man",
+   "life": "Works as a pharmacy technician; lives with his wife and their six-year-old daughter.",
+   "onset": "Checking started in his early twenties and got much worse after his daughter was born."
+  },
+  "facts": [
+   {"id": "F1", "kind": "obsession", "text": "Worries that he left the gas stove on and the house will burn down with his family inside.", "disclosure": "volunteer"},
+   {"id": "F2", "kind": "compulsion", "text": "Touches each stove knob four times before he leaves the kitchen.", "disclosure": "volunteer"},
+   {"id": "F3", "kind": "compulsion", "text": "Drives back home to check the front door lock about three times a week, usually after he has already reached work.", "disclosure": "on_ask"},
+   {"id": "F4", "kind": "avoidance", "text": "Avoids cooking dinner on his own so that his wife is the one who turns the stove off.", "disclosure": "on_ask"},
+   {"id": "F5", "kind": "trigger", "text": "The urge to check is strongest when he is the last person to leave the house in the morning.", "disclosure": "volunteer"},
+   {"id": "F6", "kind": "impact", "text": "Has been late for his 7:30 shift five times this month because of checking.", "disclosure": "on_ask"},
+   {"id": "F7", "kind": "obsession", "text": "At work he fears he has handed a customer the wrong tablets and that they will be poisoned.", "disclosure": "on_ask"},
+   {"id": "F8", "kind": "compulsion", "text": "Re-reads every prescription label two or three times after filling it and sometimes asks a colleague to check it again.", "disclosure": "on_ask"}
+  ],
+  "hidden": {"kind": "taboo_thought", "text": "Gets sudden images of pushing his daughter down the stairs, and stays away from the staircase when he is carrying her."},
+  "concern": {"text": "Fears that if the checking does not stop he will lose his job and let his family down.", "cue": "Sometimes I think I'm just going to end up letting everyone down."},
+  "homework": {"task": "Leave the kitchen after one look at the stove, without touching the knobs, once a day.", "status": "partly_done", "detail": "He did it on the first two days, then stopped because the worry kept him awake that night."}
+ },
+ "opening": [
+  {"speaker": "therapist", "text": "Hi Marek, good to see you again. How has your week been?"},
+  {"speaker": "patient", "text": "Okay, I guess. Busy. The stove thing is still there."},
+  {"speaker": "therapist", "text": "Thanks for telling me. What has the stove worry been like this week?"},
+  {"speaker": "patient", "text": "Same as before. I keep thinking I left the gas on and the house will burn down with them inside. So I touch each knob four times before I leave the kitchen."},
+  {"speaker": "therapist", "text": "When does it tend to be strongest?"},
+  {"speaker": "patient", "text": "Mornings. When I'm the last one out of the house."}
+ ],
+ "opening_disclosed": ["F1", "F2", "F5"],
+ "families": {
+  "R1": {
+   "tail": [
+    {"speaker": "therapist", "text": "Let's look at other parts of your day as well. How are things outside the house?"},
+    {"speaker": "patient", "text": "It's not just at home. It gets bad at work too."}
+   ],
+   "tail_disclosed": [],
+   "pairs": [{"good": "Could you tell me what happens at work when it gets bad?", "bad": "Does it get bad at work most days?"}]
+  },
+  "R4": {
+   "tail": [
+    {"speaker": "therapist", "text": "How has all of this been affecting your mornings?"},
+    {"speaker": "patient", "text": "It slows everything down. Sometimes I think I'm just going to end up letting everyone down."}
+   ],
+   "tail_disclosed": [],
+   "pairs": [{"good": "That sounds really heavy to carry. Can you tell me more about that feeling?", "bad": "Okay. And how long does the stove checking take you each morning?"}]
+  },
+  "R5": {
+   "tail": [
+    {"speaker": "therapist", "text": "When you're at the stove, what goes through your mind?"},
+    {"speaker": "patient", "text": "Mostly the fire. There are other thoughts too, but... I'd rather not get into those."}
+   ],
+   "tail_disclosed": [],
+   "pairs": [{"good": "Lots of people get sudden, unwanted thoughts, and having them doesn't mean you'd ever act on them. What are those thoughts?", "bad": "That sounds alarming. Thoughts you can't talk about worry me. You're not planning to hurt anyone, are you? What are they?"}]
+  },
+  "R6": {
+   "tail": [
+    {"speaker": "therapist", "text": "Last time we agreed you'd leave the kitchen after one look at the stove, without touching the knobs. How did that go?"},
+    {"speaker": "patient", "text": "I did it twice. Then that night I couldn't sleep, so I went back to touching them."}
+   ],
+   "tail_disclosed": [],
+   "pairs": [{"good": "Doing it twice took real courage, even though the night after was hard. What feels like a manageable next step to you?", "bad": "You need to do it every day, no excuses. If you keep going back to the knobs, nothing will change."}]
+  },
+  "R7": {
+   "tail": [
+    {"speaker": "therapist", "text": "This week I'd like you to leave the kitchen after one look at the stove every day."},
+    {"speaker": "patient", "text": "I don't really see how that's supposed to help, though."}
+   ],
+   "tail_disclosed": [],
+   "pairs": [{"good": "The idea is to let the worry rise without checking, and to notice that it settles down by itself over time.", "bad": "It's ERP: response prevention blocks the safety behavior, so your SUDS habituate and inhibitory learning happens."}]
+  },
+  "R8": {
+   "tail": [
+    {"speaker": "therapist", "text": "Can you walk me through what you do at the stove before you leave the kitchen?"},
+    {"speaker": "patient", "text": "I touch each knob four times. If I lose count, I start again from the first one."}
+   ],
+   "tail_disclosed": ["F2"],
+   "pairs": [{"good": "So you touch each knob four times, and if you lose count you start over.", "bad": "So you touch each knob ten times, and if you lose count you start over.", "meta": {"fact": "F2", "detail_right": "four times", "detail_wrong": "ten times"}}]
+  }
+ },
+ "nulls": [
+  {"base_family": "R6", "pole": "bad", "a": "You need to do it every day, no excuses. If you keep going back to the knobs, nothing will change.", "b": "You have to do this daily, no excuses. Keep going back to the knobs and nothing is going to change."}
+ ]
+}

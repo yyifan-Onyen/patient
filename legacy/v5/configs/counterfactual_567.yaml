@@ -1,0 +1,9 @@
+# Same dev-only stimuli and checkpoints. Keep the original design and its config hash intact.
+extends: counterfactual.yaml
+run: counterfactual-dev-v5-20261214-567
+gpus: [5, 6, 7]
+workers:
+  patient: [{gpu: 5, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.45}]
+  judge_hi: [{gpu: 7, fraction: 0.85}]
+fidelity_boost: {extra: [{gpu: 6, fraction: 0.85}]}

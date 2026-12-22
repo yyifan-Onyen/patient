@@ -1,0 +1,9 @@
+# Smoke of the downstream therapist evaluation on the development split (3 patients, untrained 4B), to check the
+# conversations and outcome readings before the test run. Uses J_test as at test time.
+extends: downstream.yaml
+run: smoke-downstream
+split: dev
+bench: {version: v3, slot_nulls: [dev, test]}
+downstream: {patients: 3}
+arms:
+  qwen3_4b: {model: "${models.qwen3_4b}", prompt: standard}

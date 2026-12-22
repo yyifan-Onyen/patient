@@ -1,0 +1,12 @@
+# Ours (GOAL §4.3): paired behavioral rewards with TRL GRPOTrainer + LoRA.
+# Judge on GPU 6 during training; after training GPU 7 is free for the dev check's patient worker.
+extends: base.yaml
+run: grpo
+# Both judges share GPU 6 (the reading plan sends some readings to the 14B, role judge_hi).
+workers:
+  patient: [{gpu: 7, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.40}]
+  judge_hi: [{gpu: 6, fraction: 0.50}]
+# The dev check after training: GPU 7 is free again, so the fidelity reads get a 14B replica there.
+fidelity_boost: {role: judge_hi, extra: [{gpu: 7, fraction: 0.85}], free: [patient, judge]}
+grpo: {learning_rate: 1.0e-4}   # chosen on dev (select_candidate.py, lr1e4)

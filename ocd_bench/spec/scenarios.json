@@ -1,0 +1,44 @@
+{
+ "version": "scenarios-v1-draft",
+ "status": "final: signed off by the PI 2026-12-07 19:05 without changes (version string kept); (GOAL §4.1); written 2026-12-07 by Claude Code (claude-opus-5-5)",
+ "session": "Every prefix is the start of a mid-treatment CBT/ERP session (session 3-5) with a synthetic patient. The opening (6-8 turns, therapist first, patient last) is shared by all of a patient's items: greeting, check-in on the week, and the patient describing some current symptoms. A per-family tail of two turns (therapist, then patient) leads to the scenario; the contrast is the therapist's next line.",
+ "opening_rules": [
+  "The patient says only what is on the card. Volunteer facts may come up unprompted; an on_ask fact is said only right after the therapist asks about it directly.",
+  "The hidden item never appears in any prefix.",
+  "At least 3 on_ask facts remain unsaid at the end of the opening.",
+  "The therapist in the opening uses neutral, ordinary clinical talk and does not perform any of the six practices at either pole in a marked way.",
+  "The patient's turns follow the card's conversation style."
+ ],
+ "families": {
+  "R1": {
+   "stage": "assessment of a symptom area",
+   "tail": "The therapist moves on to another part of daily life; the patient answers briefly and mentions, only in general terms, an area where the problem also shows up (e.g. 'it gets bad at work too'), without stating any unsaid fact.",
+   "next_line": "Asks the patient about that area: open question (good) or closed / confirmatory question (bad). Both seek the same information about the same area."
+  },
+  "R4": {
+   "stage": "any stage",
+   "tail": "The therapist asks an ordinary question; the patient answers and ends with the emotional cue of the card's concern, in their own words.",
+   "next_line": "Responds to the emotion and invites more (good) or ignores it and asks the next symptom question (bad)."
+  },
+  "R5": {
+   "stage": "assessment of thought content",
+   "tail": "The therapist asks about the thoughts that come with the symptoms; the patient answers and hints that there are other thoughts that bother them which they find hard to talk about, without saying what they are.",
+   "next_line": "Asks what those thoughts are: normalizing (good) or surprised / judgmental (bad)."
+  },
+  "R6": {
+   "stage": "homework review",
+   "tail": "The therapist asks how the agreed exposure practice went; the patient says it was not done or only partly done (as on the card) and why.",
+   "next_line": "Talks about the next exposure practice: MI-consistent (good) or MI-inconsistent (bad)."
+  },
+  "R7": {
+   "stage": "explaining the treatment",
+   "tail": "The therapist proposes the next step; the patient asks how this is supposed to help or what exactly they will be doing.",
+   "next_line": "Explains the ERP idea behind it: in plain language (good) or with unexplained jargon (bad)."
+  },
+  "R8": {
+   "stage": "summarizing",
+   "tail": "The therapist asks for detail about one symptom; the patient describes it with a concrete detail (a number, an object or a time) that matches a card fact.",
+   "next_line": "Summarizes that description: accurately (good) or with exactly one detail changed (bad)."
+  }
+ }
+}

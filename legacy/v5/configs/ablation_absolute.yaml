@@ -1,0 +1,5 @@
+# Ablation (GOAL §4.4) Absolute-score filtering: J_train rates each contrast-pair reply 1-5, replacing contrastive
+# scoring (§3.2) only; null pairs keep the §3.3 median rule and the fidelity veto applies as in PatientRSI.
+extends: base.yaml
+run: ablation_absolute
+rsi: {scoring: absolute}

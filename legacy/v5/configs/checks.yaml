@@ -1,0 +1,13 @@
+# Bench quality checks (GOAL §4.1 实验验证, §3.1 bank admission): Qwen3-14B answers the check questions (GOAL change
+# G11), on both GPUs. Pole checks use the two options' probabilities averaged over both option orders. Per check kind,
+# whether the YES/NO answer is explained first (chosen on dev 12-07: precheck-dev-20261207-d vs -e).
+extends: base.yaml
+run: checks
+judge: "${models.qwen3_14b}"
+workers:
+  patient: [{gpu: 6, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.70}, {gpu: 7, fraction: 0.70}]
+checks:
+  # topic: only R6 is explained first (R6 wording and mode chosen on the train R6 lines 12-07, diag-r6-topic4)
+  reason: {topic: [R6], unsaid: true, paraphrase: false, prefix: true, card: false}
+bench: {version: v3, slot_nulls: [dev, test]}   # built splits of bench v3 (authoring batches are checked with --batch)

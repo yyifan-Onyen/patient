@@ -1,0 +1,15 @@
+\begin{table}[t]
+\caption{Hours on one H100 per training run. Columns 1--3 index seeds in order. Online runs also use a shared reader. Data preparation and evaluation are excluded.}\label{tab:hours}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{Mean} & \textbf{SD} \\
+\midrule
+SFT & $0.78$ & $0.78$ & $0.77$ & $0.78$ & $0.003$ \\
+DPO & $1.13$ & $1.13$ & $1.12$ & $1.13$ & $0.002$ \\
+Vanilla GRPO & $1.55$ & $1.59$ & $1.58$ & $1.57$ & $0.022$ \\
+\Ours{} & $1.57$ & $1.53$ & $1.63$ & $1.57$ & $0.049$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

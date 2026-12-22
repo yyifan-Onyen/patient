@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\caption{Test results under $\Jtest$ on 240 patients. All values are percentages except Distinct/8. For trained models we report three-seed means with the sample SD in subscript for DA. Shading marks the \hlfirst{best} and \hlsecond{second-best} values in each column.}\label{tab:main_results}
+\centering\renewcommand{\arraystretch}{1.12}
+\small\setlength{\tabcolsep}{2.1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{DA$\uparrow$}} & \multicolumn{6}{c}{\textbf{Behavior by family (PS $\uparrow$)}} & \multicolumn{2}{c}{\textbf{Errors $\downarrow$}} & \multicolumn{2}{c}{\textbf{Diversity}} \\
+\cmidrule(lr){3-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+ &  & Facts & Emotion & Discl. & Change & Clarif. & Corr. & OR & F & Distinct/8$\uparrow$ & Copy$\downarrow$ \\
+\midrule
+\multicolumn{12}{@{}l}{\textit{Prompting}} \\
+\quad 4B base & $67.2$ & $59.7$ & $87.2$ & $57.5$ & $70.9$ & $67.2$ & $60.8$ & $22.5$ & $8.9$ & $6.18$ & \hlfirst{$0.0$} \\
+\quad 4B profile & $67.1$ & $61.8$ & $86.9$ & $55.4$ & $70.3$ & $65.7$ & $62.8$ & $25.8$ & $8.8$ & $6.15$ & \hlfirst{$0.0$} \\
+\quad 4B rules & $68.1$ & $58.4$ & \hlsecond{$87.7$} & $55.6$ & $72.6$ & \hlsecond{$73.0$} & $61.5$ & $24.2$ & $10.0$ & \hlsecond{$6.31$} & \hlsecond{$0.1$} \\
+\quad 8B base & $65.5$ & $63.8$ & $85.7$ & $54.1$ & $56.5$ & $60.3$ & $72.6$ & $22.1$ & \hlsecond{$6.6$} & $5.94$ & $0.5$ \\
+\midrule
+\multicolumn{12}{@{}l}{\textit{Trained from Qwen3-4B}} \\
+\quad SFT & $60.1_{\pm 0.7}$ & $56.3$ & $74.3$ & $51.2$ & $60.9$ & $52.0$ & $66.0$ & $19.7$ & $8.5$ & \hlfirst{$7.23$} & $2.9$ \\
+\quad DPO & $71.4_{\pm 0.1}$ & $63.1$ & \hlfirst{$88.6$} & $58.8$ & $82.2$ & $68.3$ & $67.4$ & $25.8$ & $6.9$ & $3.50$ & $0.2$ \\
+\quad Vanilla GRPO & \hlfirst{$91.5_{\pm 2.3}$} & \hlfirst{$95.4$} & $85.3$ & \hlfirst{$86.6$} & \hlfirst{$97.9$} & \hlfirst{$87.8$} & \hlfirst{$96.1$} & \hlfirst{$13.1$} & \hlfirst{$4.8$} & $2.91$ & $28.7$ \\
+\quad \Ours{} (Ours) & \hlsecond{$79.4_{\pm 9.3}$} & \hlsecond{$79.8$} & $85.3$ & \hlsecond{$67.5$} & \hlsecond{$91.9$} & $71.2$ & \hlsecond{$80.5$} & \hlsecond{$15.7$} & $8.8$ & $5.92$ & $6.7$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

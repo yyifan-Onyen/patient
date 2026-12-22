@@ -1,0 +1,17 @@
+\begin{table}[ht]
+    \caption{Holistic realism on a 1--5 Likert scale in the style of PatientSim and PatientHub, rated by $\Jtest$ on 60 development pairs with all 16 replies per pair (960 replies per method, 20 selection patients).}
+    \label{tab:realism}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Method} & \textbf{Mean $\uparrow$} & \textbf{Rated $<4$ (\%) $\downarrow$} \\
+        \midrule
+        Untrained Qwen3-4B & \hlsecond{$3.99$} & \hlsecond{$0.6$} \\
+        PATIENT-$\Psi$ prompt & \hlsecond{$3.99$} & $1.0$ \\
+        SFT & $3.90$ & $10.4$ \\
+        Iterative SFT (rising $\tau$) & \hlfirst{$4.00$} & \hlfirst{$0.3$} \\
+        \Ours{} (Ours) & $3.92$ & $8.3$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}

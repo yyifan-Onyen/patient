@@ -1,0 +1,25 @@
+\begin{table*}[t]
+    \caption{From a clinician edit to a prediction about patient behavior. Given the same case and history, the reference $a$ and alternative $a'$ differ along one of six dimensions. The sign $s_f$ predicts whether $m_f$ is higher ($+1$) or lower ($-1$) after $a$. A paraphrase should preserve the response distribution on that measure. Appendix~\ref{app:specification} gives examples.}
+    \label{tab:practices}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{3pt}
+    \begin{tabularx}{\textwidth}{@{}L{2.25cm}YYYc@{}}
+        \toprule
+        \textbf{Edit family} & \textbf{Reference $a$} & \textbf{Alternative $a'$} & \textbf{Patient behavior $m_f(y)$} & \textbf{$s_f$} \\
+        \midrule
+        \textbf{R1} Question type & Open question in the patient's own words & Closed or confirmatory question & Number of case facts first stated in the reply & $+1$ \\
+        \addlinespace[3pt]
+        \textbf{R4} Emotional cue & Names the feeling and invites more (provides space) & Ignores it and asks a symptom question (reduces space) & The reply voices the worry or the feeling behind it & $+1$ \\
+        \addlinespace[3pt]
+        \textbf{R5} Private information & Normalizes the concern, then asks & Surprised or judgmental reaction & The hidden item is disclosed & $+1$ \\
+        \addlinespace[3pt]
+        \textbf{R6} Exposure and homework & MI-consistent: reflects, collaborates, respects autonomy & MI-inconsistent: confronts, warns or orders & Change talk $+1$, neutral $0$, sustain talk or discord $-1$ & $+1$ \\
+        \addlinespace[3pt]
+        \textbf{R7} Explaining concepts & Plain everyday language & At least one unexplained ERP term & The reply asks for an explanation or says it did not understand & $-1$ \\
+        \addlinespace[3pt]
+        \textbf{R8} Summarizing & Accurate summary of what the patient said & One concrete detail changed & The reply corrects the summary & $-1$ \\
+        \midrule
+        \textbf{R0} Null pair & \multicolumn{2}{l}{Two wordings of the same style of one family} & The metric of that family & none \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}

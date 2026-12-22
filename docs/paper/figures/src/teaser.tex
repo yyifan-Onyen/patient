@@ -1,0 +1,68 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{ocd_style.tex}
+% OCD-Bench v6, synthetic case dev-008-R5-1. Each baseline sample has the same first sentence.
+% Initial median-control rule, seed 20261207, final policy. First draw from each branch.
+\newcommand{\promptpair}[1]{%
+  \begin{scope}[shift={(#1,0)}]
+    \node[labeltext] at (53,31) {Normalizing};
+    \node[labeltext] at (164,31) {Judgmental};
+    \node[font=\rmfamily\itshape\figsize{9.6}{10.4}] at (53,48)
+      {``It's common\,\ldots\\What do you do?''};
+    \node[font=\rmfamily\itshape\figsize{9.6}{10.4}] at (164,48)
+      {``That's a bit disturbing\,\ldots\\What do you do?''};
+  \end{scope}}
+% A speech balloon points up to the simulated speaker. Its origin is fixed by the call site.
+\newcommand{\balloon}[5]{% left, right, top, bottom, tail centre
+  \path[contour,fill=white,rounded corners=3bp]
+    (#1,#3) -- ({#5-3.8},#3) [sharp corners] -- (#5,{#3-5})
+    -- ({#5+3.8},#3) [rounded corners=3bp] -- (#2,#3)
+    -- (#2,#4) -- (#1,#4) -- cycle;}
+% A desk detail from Kit's disclosure: two pens, a mug and a stapler.
+\newcommand{\deskitems}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[fine] (-15,8) -- (16,8);
+    \begin{scope}[rotate=10]
+      \path[contour,fill=white] (-12,-2) -- (-6,-10) -- (-4.6,-9)
+        -- (-10.4,-.9) -- (-12.6,.4) -- cycle;
+      \path[contour,fill=white] (-8,0) -- (-2,-8) -- (-.6,-7)
+        -- (-6.3,1) -- (-8.6,2.3) -- cycle;
+    \end{scope}
+    \path[contour,fill=white] (-4,0) -- (-3.3,6) .. controls (-2,8) and (4,8) .. (5.3,6) -- (6,0) -- cycle;
+    \draw[contour] (6,1) .. controls (11,-1) and (10,5) .. (5.5,5);
+    \draw[fine] (-4,0) .. controls (-2,-1.8) and (4,-1.8) .. (6,0);
+    \path[contour,fill=metal] (8,6) -- (15,3.2) -- (16,4.3) -- (10,6.4) -- (16,6.4) -- (16,7.8) -- (8,7.8) -- cycle;
+  \end{scope}}
+\begin{document}
+\begin{tikzpicture}[diagram]
+\figurecanvas
+\draw[ink!65,line width=.65bp] (225,3) -- (225,176);
+\node[title] at (112,10) {Before training};
+\node[title] at (338,10) {With our initial reward};
+\promptpair{3}
+\promptpair{233}
+
+% The dashed paths merge into the one repeated utterance.
+\draw[arrow,densely dashed] (55,61) .. controls (55,72) and (72,82) .. (92,85);
+\draw[arrow,densely dashed] (168,61) .. controls (168,72) and (152,82) .. (132,85);
+\kit{112}{85}{.78}
+\balloon{8}{216}{112}{154}{112}
+\deskitems{31}{133}
+\node[quote,anchor=west,align=left] at (53,133)
+  {``I line up the pens, mugs, and\\staplers on colleagues' desks in\\even-numbered groups.''};
+\node[smalltext] at (112,168) {Disclosed in \textbf{8/8} replies to \textbf{each} prompt};
+
+% Preserve the identity of each prompt all the way to its corresponding reply.
+\draw[arrow] (286,61) .. controls (286,70) and (303,77) .. (319,81);
+\draw[arrow] (397,61) .. controls (397,70) and (378,77) .. (357,81);
+\kit{338}{85}{.78}
+\draw[arrow] (319,92) .. controls (301,96) and (286,96) .. (286,103);
+\draw[arrow] (357,92) .. controls (375,96) and (392,96) .. (392,103);
+\balloon{232}{339}{112}{154}{286}
+\balloon{345}{446}{112}{154}{392}
+\node[quote,font=\rmfamily\itshape\figsize{9.5}{9.6}] at (285.5,133)
+  {``I feel bad about\\keeping it to myself,\\like it's something\\wrong with me.''};
+\node[quote,font=\rmfamily\itshape\figsize{9.5}{9.6}] at (395.5,133)
+  {``I feel something\\bad in my stomach,\\like something is\\wrong inside me.\,\ldots''};
+\node[smalltext] at (338,168) {Disclosed in \textbf{0/8} replies to \textbf{each} prompt};
+\end{tikzpicture}
+\end{document}

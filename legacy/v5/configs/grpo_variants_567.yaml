@@ -1,0 +1,11 @@
+# Fixed schedule and dev v3 comparison against grpo-g13-v3-20261207.
+# Evaluation always uses seed 20261207 and exactly the original checks.
+extends: grpo.yaml
+run: grpo-full-20261214-567
+gpus: [5, 6, 7]
+workers:
+  patient: [{gpu: 5, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.40}]
+  judge_hi: [{gpu: 7, fraction: 0.85}, {gpu: 6, fraction: 0.50}]
+fidelity_boost: {extra: [{gpu: 5, fraction: 0.85}]}
+grpo: {gpu: 5, variant: full}

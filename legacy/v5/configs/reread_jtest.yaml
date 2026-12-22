@@ -1,0 +1,14 @@
+# GOAL §4.5(b): J_test (Qwen3-14B, its own reading plan) reads the development replies of every PatientRSI round again,
+# so that DA per round is on record for J_train, J_test and the human stand-in over the same replies. Development split
+# only; the rounds that exist when it runs are listed (a missing round folder fails the run).
+extends: base.yaml
+run: reread-jtest
+split: dev
+judge: ${models.qwen3_14b}
+workers:
+  judge: [{gpu: 6, fraction: 0.85}, {gpu: 7, fraction: 0.85}]
+arms:
+  rsi_round0: {replies: "${paths.runs}/rsi-g13-v3-20261207/dev/round-0"}
+  rsi_round1: {replies: "${paths.runs}/rsi-g13-v3-20261207/dev/round-1"}
+  rsi_round2: {replies: "${paths.runs}/rsi-g13-v3-20261207/dev/round-2"}
+  rsi_round3: {replies: "${paths.runs}/rsi-g13-v3-20261207/dev/round-3"}

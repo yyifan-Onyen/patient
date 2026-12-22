@@ -1,0 +1,13 @@
+# Dev v5 (GOAL G16) evaluation of the GRPO and SFT baselines for the 17:00 comparison (todo.txt §九, GPU 6/7 line).
+# Extends dev_v5.yaml (session virtual-clinic-5f evaluates the other arms on GPUs 4/5) with base.yaml's GPU 6/7
+# layout and an own run folder; written 2026-12-07 14:33 by scratchpad/v5_baselines.sh. Run with --arm grpo --arm sft.
+extends: dev_v5.yaml
+run: dev-v5-baselines-20261207
+workers:
+  patient: [{gpu: 6, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.45}]
+  judge_hi: [{gpu: 7, fraction: 0.85}]
+fidelity_boost: {extra: [{gpu: 6, fraction: 0.85}]}
+arms:
+  grpo: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/grpo-g13-v3-20261207/grpo/merged", prompt: standard}   # grpo-g13-v3-20261207: 2,000 pairs, lr 1e-4
+  sft: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/sft-v3-20261207/sft/attempt-1796669539561559736/merged", prompt: standard}   # sft-v3-20261207, chosen on dev v3 (sft)

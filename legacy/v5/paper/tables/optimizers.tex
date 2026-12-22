@@ -1,0 +1,16 @@
+\begin{table}[t]
+    \caption{Optimizers of the same \Ours{} signal: training cost and development DA ($\Jtrain$, 60 patients). Replies are patient samples generated during training; GPU-hours exclude development checks, and every job holds two H100 GPUs. DPO reuses the 55,120 round-1 rollouts of Iterative SFT, so its cost excludes sampling.}
+    \label{tab:optimizers}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Method} & \textbf{\#Replies} & \textbf{\#Updates} & \textbf{GPU-h} & \textbf{DA} \\
+        \midrule
+        SFT & 0 & 30 & 0.07 & $64.1$ \\
+        Iterative SFT (rising $\tau$) & 152,368 & 269 & 2.44 & $74.6$ \\
+        DPO (1 round) & (55,120) & 77 & 0.24 & \hlsecond{$83.9$} \\
+        \Ours{} (Ours) & 32,000 & 250 & 5.39 & \hlfirst{$91.4$} \\
+        \bottomrule
+    \end{tabular}
+\end{table}

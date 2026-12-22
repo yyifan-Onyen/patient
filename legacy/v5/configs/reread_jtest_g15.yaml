@@ -1,0 +1,23 @@
+# 17:00 report (todo 九): J_test (Qwen3-14B, its own reading plan) reads again the dev v3 replies of the arms that
+# J_train (Qwen3-8B) scored, because GRPO optimizes J_train's readings directly (GOAL §4.5(b) J_test column).
+# Fidelity is not read here (DA, OR and PS do not use it; F stays the J_train value). GPUs 4, 5 (gpu45.lock).
+extends: base.yaml
+run: reread-jtest-g15-20261207
+split: dev
+judge: ${models.qwen3_14b}
+workers:   # only `judge` is used (no generation; the 14B plan has no `judge: hi` reading); none placed on GPUs 6, 7
+  judge: [{gpu: 4, fraction: 0.85}, {gpu: 5, fraction: 0.85}]
+  patient: [{gpu: 4, fraction: 0.05}]
+  judge_hi: [{gpu: 5, fraction: 0.05}]
+fidelity_boost: null
+arms:
+  g15_theta3: {replies: "${paths.runs}/rsi-g15-v3-20261207/dev/round-3", fidelity: false}
+  grpo: {replies: "${paths.runs}/grpo-g13-v3-20261207/dev/grpo", fidelity: false}
+  theta0: {replies: "${paths.runs}/rsi-g13-v3-20261207/dev/round-0", fidelity: false}
+  sft: {replies: "${paths.runs}/sft-v3-20261207/dev/sft", fidelity: false}   # SFT pick (bf, 14:33)
+  g13_theta1: {replies: "${paths.runs}/rsi-g13-v3-20261207/dev/round-1", fidelity: false}
+  g15_theta1: {replies: "${paths.runs}/rsi-g15-v3-20261207/dev/round-1", fidelity: false}
+  g15_theta2: {replies: "${paths.runs}/rsi-g15-v3-20261207/dev/round-2", fidelity: false}
+  psi: {replies: "${paths.runs}/core-dev-v3-20261207/qwen3_4b_psi", fidelity: false}   # PATIENT-Ψ prompt (added 14:45)
+  dpo_r1: {replies: "${paths.runs}/explore-dpo-g15r1-20261207/dpo_r1", fidelity: false}   # exploratory DPO pilot lr 5e-5 (added 16:08)
+  dpo_r1_lr2e4: {replies: "${paths.runs}/explore-dpo-g15r1-20261207/dpo_r1_lr2e4", fidelity: false}   # DPO lr 2e-4 (added 16:08)

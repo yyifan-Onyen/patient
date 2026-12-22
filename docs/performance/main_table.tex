@@ -1,0 +1,25 @@
+\begin{table*}[t]
+    \caption{Main results on the development set (60 patients; the test set has not been run). DA and PS are percentages; the subscript is the half-width of the 95\% patient-bootstrap interval. OR and F are guardrails (lower is better); Distinct/8 and Copy measure reply diversity. The \hlfirst{best} and \hlsecond{second-best} results in each column are highlighted.}
+    \label{tab:main_results}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{lcc|cccccc|cc|cc}
+        \toprule
+        \multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c|}{\textbf{DA $\uparrow$}} & \multicolumn{6}{c|}{\textbf{PS by family $\uparrow$ (J\_train)}} & \multicolumn{2}{c|}{\textbf{Guardrails $\downarrow$}} & \multicolumn{2}{c}{\textbf{Diversity}} \\
+         & J\_train & J\_test & R1 & R4 & R5 & R6 & R7 & R8 & OR & F & Distinct/8 $\uparrow$ & Copy $\downarrow$ \\
+        \midrule
+        \multicolumn{13}{l}{\textit{Untrained}} \\
+        \quad Qwen3-8B, standard prompt & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+        \quad Qwen3-4B, standard prompt ($\theta_0$) & $65.5_{\pm 1.7}$ & $66.2_{\pm 1.7}$ & $54.7$ & $93.6$ & $55.5$ & $70.3$ & $55.4$ & $63.5$ & $18.2$ & $9.7$ & $6.16$ & \hlfirst{$0.0$} \\
+        \quad Qwen3-4B, rules prompt & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+        \quad Qwen3-4B, PATIENT-$\Psi$ prompt & $66.6_{\pm 1.9}$ & $66.2_{\pm 1.9}$ & $57.2$ & \hlfirst{$95.8$} & $52.8$ & $74.2$ & $53.8$ & $66.0$ & $17.2$ & $9.1$ & $6.19$ & \hlfirst{$0.0$} \\
+        \midrule
+        \multicolumn{13}{l}{\textit{Trained from Qwen3-4B (training bank v3)}} \\
+        \quad SFT & $64.1_{\pm 1.2}$ & $63.6_{\pm 1.5}$ & $60.7$ & $85.9$ & $56.2$ & $59.4$ & $53.8$ & $68.8$ & \hlsecond{$15.4$} & \hlsecond{$6.8$} & \hlfirst{$7.65$} & $2.5$ \\
+        \quad Iterative SFT (fixed threshold, 1 round) & $67.7_{\pm 1.8}$ & $67.7_{\pm 1.8}$ & $56.7$ & \hlsecond{$94.2$} & $57.9$ & $74.4$ & $56.5$ & $66.8$ & $17.4$ & $9.3$ & $6.43$ & \hlfirst{$0.0$} \\
+        \quad Iterative SFT (rising threshold, 3 rounds) & $74.6_{\pm 2.1}$ & $73.0_{\pm 1.8}$ & $61.3$ & $94.0$ & $62.7$ & $78.5$ & $74.2$ & $77.0$ & $20.6$ & $8.2$ & $6.72$ & \hlfirst{$0.0$} \\
+        \quad DPO (1 round) & \hlsecond{$83.9_{\pm 1.6}$} & \hlsecond{$80.7_{\pm 1.5}$} & \hlsecond{$70.5$} & $90.7$ & \hlsecond{$76.2$} & \hlfirst{$94.8$} & \hlsecond{$77.4$} & \hlsecond{$93.9$} & $17.5$ & $7.4$ & \hlsecond{$7.61$} & \hlsecond{$1.4$} \\
+        \quad \textbf{Ours} & \hlfirst{$91.4_{\pm 1.9}$} & \hlfirst{$88.1_{\pm 2.0}$} & \hlfirst{$76.4$} & \hlfirst{$95.8$} & \hlfirst{$87.1$} & \hlsecond{$93.9$} & \hlfirst{$99.7$} & \hlfirst{$95.7$} & \hlfirst{$13.1$} & \hlfirst{$2.3$} & $3.75$ & $8.7$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

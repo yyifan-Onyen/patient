@@ -1,0 +1,64 @@
+\section{Learning Behavioral Responsiveness}
+\label{sec:method}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/method.pdf}
+    \caption{One \Ours{} update. The patient samples $K$ replies to each therapist line. In the R5 example, a disclosing reply to the normalizing line wins against three replies that withhold and ties with one that discloses. Each reply is scored against the entire opposite set ($K=4$ illustrated, $K=8$ in training). GRPO normalizes the rewards across both sets before the next rollout.}
+    \label{fig:method}
+\end{figure*}
+
+Each seed draws 2,000 distinct training pairs in random order. We balance 1,600 contrasts across families and add 400 wording controls. We sample $K$ replies to each line from the current policy (Figure~\ref{fig:method}). The judge sees one reply at a time, with the context needed to identify the behavior. Only the scoring function sees the edit label.
+
+\subsection{Contrastive Scoring}
+\label{sec:contrastive_scoring}
+
+For a contrast in family $f$, the judge reads $m_f$ for every reply. Its win rate against replies to the other line supplies the reward
+\begin{equation}
+    \begin{aligned}
+        &u_i=\frac{1}{K}\sum_{j=1}^{K}w\big(m_f(y_i),m_f(y'_j)\big),\\
+        &u'_j=\frac{1}{K}\sum_{i=1}^{K}w\big(m_f(y_i),m_f(y'_j)\big),
+    \end{aligned}
+    \label{eq:win_rate}
+\end{equation}
+where $w(m,m')=\mathds{1}(s_f(m-m')>0)+\frac12\mathds{1}(m=m')$. The \emph{same} comparison credits both replies. A disclosure after normalization paired with nondisclosure after judgment earns a win for each reply. If both disclose, both receive half credit. For a correction, the favorable comparison runs in the opposite direction. Averaging either set of win rates recovers $\PS$.
+
+\paragraph{When do comparisons distinguish replies?} The $K^2$ comparisons reuse the same $2K$ readings. For binary readings, subtracting the group mean $\PS$ before the fidelity veto gives
+\[
+  u_i-\PS=\tfrac{s_f}{2}\big(m_f(y_i)-\bar m_a\big).
+\]
+For $u'_j$ the sign reverses and the mean is $\bar m_{a'}$. Thus the opposite branch sets a baseline that cancels upon centering. Variation within at least one branch is necessary and sufficient for unequal raw scores. With one draw per branch, both replies always earn the same score. For independent draws with event probabilities $p$ and $q$, the probability of a nonconstant binary group is
+\[
+    1 - [p^K+(1-p)^K][q^K+(1-q)^K].
+\]
+A perfectly responsive group and an invariably disclosing group both give zero centered credit. A single-prompt learner rewarding the target event on each branch recovers the same centered values up to a factor of two. Pooling the samples changes the standard deviation used to scale them.
+
+\subsection{Ties and Wording Controls}
+\label{sec:constraints}
+
+\paragraph{Initial rule.}
+We use $u$ on contrasts. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both branches let it pass.
+
+\paragraph{Revision from development errors.}
+We found two sources of credit for inaction. The median can reward the wrong behavior on a control. A patient who never corrects an error also receives half credit for every reply in a contrast. We therefore test an alternative that uses the same single-reply target $t(y)\in[0,1]$ as Vanilla GRPO (Appendix~\ref{app:training}). Let $T(y)$ be the fraction of comparisons that tie. We assign
+\begin{equation}
+ r(y)=\begin{cases}
+ u(y)-\frac12 T(y)(1-t(y)) & \text{contrast},\\
+ t(y) & \text{control}.
+ \end{cases}
+ \label{eq:reward}
+\end{equation}
+A strict win still earns one. A tie earns $t(y)/2$ for that reply. For a binary reading this simplifies to $t(y)(1+\bar t_{\mathrm{opp}})/2$, where $\bar t_{\mathrm{opp}}$ is the fraction of replies on the other branch exhibiting its target. If no reply corrects either summary, each reply to the accurate summary earns half credit and each reply to the erroneous one earns zero. Even a noncommittal reply can earn credit here. Both paraphrases inherit the same target.
+
+\paragraph{Case check.}
+Under either rule, a reply that contradicts the card, invents a clinical fact, is empty or hits the length limit receives zero. Otherwise its reward $R(y)$ is the assigned score. This check can break the equality of branch means. We keep the original tie rule in the evaluation metric throughout.
+
+\subsection{Policy Optimization}
+\label{sec:policy_optimization}
+
+We use GRPO~\citep{shao2024deepseekmath} with a group $G_p$ containing all $2K$ replies to the same pair. We normalize the rewards together to obtain the advantage
+\begin{equation}
+    A(y)=\frac{R(y)-\operatorname{mean}(\{R(z)\}_{z\in G_p})}{\operatorname{std}(\{R(z)\}_{z\in G_p})}.
+    \label{eq:advantage}
+\end{equation}
+We use the clipped surrogate objective of GRPO with token-level importance ratios and the DAPO token average~\citep{yu2025dapo}, without a KL penalty. Equation~\ref{eq:advantage} omits the numerical stabilizer. A group with constant rewards contributes zero advantage. We draw fresh replies from the updated policy at each generation step.

@@ -1,0 +1,13 @@
+# patient-rsi-sft: LlamaFactory LoRA SFT environment (the vendored checkout patient_sft/LlamaFactory is put on PYTHONPATH by
+# the training scripts). Separate from environment.yml because LlamaFactory imports trl<=0.24 APIs
+# (AutoModelForCausalLMWithValueHead) that TRL 1.x, used for GRPO, removed.
+#   conda env create -p <prefix> -f environment-sft.yml      # or: -n patient-rsi-sft
+name: patient-rsi-sft
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements-sft.lock.txt

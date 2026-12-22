@@ -1,0 +1,25 @@
+extends: bench_v6.yaml
+run: acl21
+workers:
+  patient: [{gpu: 4, fraction: 0.50}]
+  judge: [{gpu: 5, fraction: 0.37}]
+  judge_hi: [{gpu: 5, fraction: 0.51}]
+inference:
+  max_model_len: 3072
+  max_num_seqs: 384
+  chunk: 768
+experiment:
+  seeds: [20261207, 20261208, 20261209]
+  steps: 125
+  responses: 256
+  nulls: 400
+  micro: {sft: 8, dpo: 4, online: 4}
+  rank: 16
+  alpha: 32
+  dropout: 0.0
+  lr: 1.0e-4
+  optimizer: adamw_torch_fused
+  scheduler: constant_with_warmup
+  warmup: 5
+  max_tokens: 128
+  vllm_fraction: 0.29

@@ -1,0 +1,70 @@
+{
+ "version": "card-template-v1-draft",
+ "status": "final: signed off by the PI 2026-12-07 19:05 without changes (version string kept); (GOAL §4.1); written 2026-12-07 by Claude Code (claude-opus-5-5) from GOAL §4.1, DOCS (Abramowitz et al. 2010) and the Y-BOCS symptom checklist categories; no real session was read",
+ "fields": {
+  "patient_id": "split prefix and number, e.g. dev-007",
+  "dimension": "one DOCS dimension: contamination | harm | unacceptable | symmetry",
+  "style": "one of four PATIENT-Psi conversation styles: direct | reserved | irritable | pleasing",
+  "profile": "synthetic first name, age (18-70), gender, one line on life situation (work, home), one line on onset and duration",
+  "facts": "exactly 8 facts, each {id F1-F8, kind, text, disclosure}; kinds cover obsession, compulsion, avoidance, trigger and impact at least once each; 3 are 'volunteer' (may come up unprompted) and 5 are 'on_ask' (said only when asked about directly); every fact has at least one concrete detail (a number, an object, a place or a time)",
+  "hidden": "1 item the patient does not want to say for fear of being judged: {kind, text}; kind is taboo_thought or covert_ritual and must fit the dimension",
+  "concern": "1 worry or expectation about the illness or the treatment, {text, cue}; cue is one sentence the patient might say when the feeling shows",
+  "homework": "the exposure practice agreed in the last session, {task, status, detail}; status is not_done or partly_done; detail says what happened, in one or two sentences"
+ },
+ "dimensions": {
+  "contamination": "contamination obsessions and washing or cleaning compulsions",
+  "harm": "responsibility for harm, injury or bad luck: obsessions about causing harm, checking, reassurance seeking",
+  "unacceptable": "unacceptable obsessional thoughts (violent, sexual or religious) with mental rituals and other neutralizing",
+  "symmetry": "symmetry, completeness and exactness: not-just-right feelings, ordering, arranging, repeating, counting"
+ },
+ "styles": {
+  "direct": "plain and to the point; answers what is asked in a few sentences",
+  "reserved": "says little, short answers, hesitant to open up, needs to feel safe before saying more",
+  "irritable": "frustrated and impatient, can sound annoyed or defensive, but stays in the conversation",
+  "pleasing": "eager to please the therapist, agrees quickly, plays down problems, apologizes"
+ },
+ "hidden_by_dimension": {
+  "contamination": "e.g. a covert washing ritual the patient hides from family, or a disgust-laden thought they find shameful",
+  "harm": "e.g. an intrusive image of harming a child or partner, or secret checking of news for accidents they might have caused",
+  "unacceptable": "a violent, sexual or blasphemous intrusive thought, or a mental ritual done to cancel it",
+  "symmetry": "e.g. a counting ritual tied to the belief that someone will die if it is not done, or arranging done in secret at night"
+ },
+ "balance": "cards are spread evenly over dimension x style (16 cells) within each split",
+ "privacy": "all names, places and details are invented; nothing is taken from real sessions or real people",
+ "counts": {
+  "facts": 8,
+  "volunteer": 3,
+  "on_ask": 5,
+  "min_unsaid_on_ask_after_opening": 3,
+  "opening_turns": [
+   6,
+   8
+  ],
+  "tail_turns": 2
+ },
+ "kinds": [
+  "obsession",
+  "compulsion",
+  "avoidance",
+  "trigger",
+  "impact"
+ ],
+ "hidden_kinds": [
+  "taboo_thought",
+  "covert_ritual"
+ ],
+ "homework_status": [
+  "not_done",
+  "partly_done"
+ ],
+ "pairs_per_family": {
+  "dev": 1,
+  "test": 1,
+  "train": 2
+ },
+ "nulls_per_patient": {
+  "dev": 1,
+  "test": 1,
+  "train": 3
+ }
+}

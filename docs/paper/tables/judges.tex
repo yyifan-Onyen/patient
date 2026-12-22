@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Two readings of identical dev replies (\%). $\Delta$ is 14B minus 8B DA in points. OR and F are 8B readings.}\label{tab:judges}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{1.9pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{14B} & \textbf{8B} & \textbf{$\Delta$} & \textbf{OR} & \textbf{F} \\
+\midrule
+4B base & $65.6$ & $63.5$ & $+2.1$ & $23.3$ & $11.9$ \\
+4B profile & $65.5$ & $64.7$ & $+0.9$ & $13.3$ & $12.9$ \\
+4B rules & $68.0$ & $65.5$ & $+2.5$ & $20.0$ & $13.3$ \\
+8B base & $65.0$ & $63.5$ & $+1.6$ & $20.0$ & $10.7$ \\
+\midrule
+SFT & $60.5$ & $61.7$ & $-1.2$ & $22.2$ & $10.8$ \\
+DPO & $71.4$ & $69.8$ & $+1.6$ & $21.7$ & $10.0$ \\
+Vanilla GRPO & $92.2$ & $95.5$ & $-3.3$ & $6.7$ & $11.8$ \\
+\Ours{} & $78.8$ & $84.3$ & $-5.5$ & $15.0$ & $8.5$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

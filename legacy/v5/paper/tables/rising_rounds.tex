@@ -1,0 +1,16 @@
+\begin{table*}[ht]
+    \caption{Iterative SFT with the rising threshold, per round (training bank of 200 patients, 2,000 pairs per round). The threshold of a family is the floor or the current PS of the family, whichever is higher (the family above the floor is listed). Unreachable sides are sides whose best possible win rate does not exceed 0.5, from which no reply is taken. Rows kept are SFT examples per family; R0 denotes null pairs. Development DA is on the 20 selection patients.}
+    \label{tab:rising_rounds}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lcccccc|ccccccc|ccc}
+        \toprule
+        \multirow{2}{*}{\textbf{Round}} & \multicolumn{2}{c}{\textbf{Threshold $\tau$}} & \multicolumn{2}{c}{\textbf{Replies}} & \multirow{2}{*}{\textbf{Unreach.}} & \multirow{2}{*}{\textbf{Upd.}} & \multicolumn{7}{c|}{\textbf{Rows kept}} & \multicolumn{2}{c}{\textbf{Minutes}} & \multirow{2}{*}{\textbf{Dev DA}} \\
+        & floor & above & sampled & resamp. & & & R0 & R1 & R4 & R5 & R6 & R7 & R8 & rollout & SFT & \\
+        \midrule
+        1 & 0.750 & R4 0.924 & 55,120 & 23,120 & 742 & 78 & 1,562 & 842 & 94 & 809 & 846 & 435 & 355 & 12.7 & 7.1 & $68.3$ \\
+        2 & 0.875 & R4 0.951 & 50,640 & 18,640 & 534 & 91 & 1,560 & 962 & 160 & 1,102 & 777 & 810 & 414 & 18.4 & 8.3 & $72.4$ \\
+        3 & 1.000 & -- & 46,608 & 14,608 & 358 & 100 & 1,557 & 690 & 178 & 1,881 & 282 & 1,193 & 558 & 17.9 & 8.9 & $74.2$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

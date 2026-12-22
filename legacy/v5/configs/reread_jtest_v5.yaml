@@ -1,0 +1,24 @@
+# Judge-transfer check on the development split of bench v5 (GOAL G16; §4.5(b) J_test column): J_test (Qwen3-14B, its
+# frozen reading plan) reads again the dev v5 replies (1,140 pairs, 60 patients) of the six arms of the 17:00 table,
+# which J_train (Qwen3-8B) scored in dev-v5-20261207 (session virtual-clinic-5f) and dev-v5-baselines-20261207 (session
+# virtual-clinic-bf). Same design as the dev v3 re-read reread_jtest_g15.yaml: no generation, fidelity not read (F stays
+# the J_train value). GPU 7 only: GPU 6 holds another user's job since 2026-12-07 15:40 (gpu67.lock). Development split
+# only. Run with the arms in priority order: --arm grpo --arm g15_theta3 --arm theta0 --arm psi --arm g13_theta1 --arm sft.
+extends: base.yaml
+run: reread-jtest-v5-20261207
+split: dev
+bench: {version: v5, slot_nulls: [dev, test]}
+judge: ${models.qwen3_14b}
+workers:   # only `judge` is used (no generation; the 14B plan has no `judge: hi` reading); placeholders never start
+  judge: [{gpu: 7, fraction: 0.85}]
+  patient: [{gpu: 7, fraction: 0.05}]
+  judge_hi: [{gpu: 7, fraction: 0.05}]
+fidelity_boost: null
+arms:
+  grpo: {replies: "${paths.runs}/dev-v5-baselines-20261207/grpo", fidelity: false}
+  g15_theta3: {replies: "${paths.runs}/dev-v5-20261207/rsi_g15", fidelity: false}
+  theta0: {replies: "${paths.runs}/dev-v5-20261207/qwen3_4b", fidelity: false}
+  psi: {replies: "${paths.runs}/dev-v5-baselines-20261207/qwen3_4b_psi", fidelity: false}
+  g13_theta1: {replies: "${paths.runs}/dev-v5-20261207/rsi_g13_theta1", fidelity: false}
+  sft: {replies: "${paths.runs}/dev-v5-baselines-20261207/sft", fidelity: false}
+  dpo_lr2e4: {replies: "${paths.runs}/dev-v5-20261207/explore_dpo_lr2e4", fidelity: false}   # exploratory DPO lr 2e-4 (virtual-clinic-5f), added 16:34

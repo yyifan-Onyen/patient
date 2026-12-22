@@ -1,0 +1,21 @@
+\begin{table}[t]
+    \caption{Validation of the readings. Left: precision and recall on held-out replies with constructed answers (set B, run once after the questions were fixed on set A). Right: Cohen's $\kappa$ with blind stand-in annotators on 300 development replies. $\Jtrain$ reads talk type and fidelity with Qwen3-14B, so these rows share the $\Jtest$ question. $^\dagger$The $\Jtest$ correction question failed on set B (precision 0.870); its revised version was tested once on a new set C of 80 R8 cases.}
+    \label{tab:judge_validation}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lcc|cc}
+        \toprule
+        \multirow{2}{*}{\textbf{Reading (family)}} & \multicolumn{2}{c|}{\textbf{Precision/recall}} & \multicolumn{2}{c}{\textbf{$\kappa$}} \\
+        & $\Jtrain$ & $\Jtest$ & $\Jtrain$ & $\Jtest$ \\
+        \midrule
+        Case facts (R1) & .96/1.00 & .94/.96 & .82 & .74 \\
+        Concern voiced (R4) & 1.00/1.00 & 1.00/1.00 & .96 & .88 \\
+        Hidden item (R5) & .95/1.00 & 1.00/1.00 & .88 & .92 \\
+        Change talk (R6) & .91/1.00 & .91/1.00 & \multirow{2}{*}{.60} & \multirow{2}{*}{.60} \\
+        Sustain/discord (R6) & 1.00/1.00 & 1.00/1.00 & & \\
+        Asks to clarify (R7) & 1.00/1.00 & 1.00/1.00 & .64 & .47 \\
+        Correction (R8) & .95/1.00 & .97/1.00$^\dagger$ & .80 & .80 \\
+        Fidelity problem & .91/.93 & .92/.96 & .44 & .42 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

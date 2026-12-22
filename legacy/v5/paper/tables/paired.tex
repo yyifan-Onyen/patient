@@ -1,0 +1,19 @@
+\begin{table*}[ht]
+    \caption{Paired differences \Ours{} $-$ baseline on the development split (60 patients, 1,105 pairs), in percentage points with 95\% patient-bootstrap intervals. For OR and F, negative values favor \Ours{}.}
+    \label{tab:paired}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \multirow{2}{*}{\textbf{Comparison}} & \multicolumn{2}{c}{\textbf{$\Delta$DA}} & \multicolumn{2}{c}{\textbf{$\Delta$Guardrails}} \\
+        & $\Jtrain$ & $\Jtest$ & OR & F \\
+        \midrule
+        \Ours{} $-$ untrained Qwen3-4B & $+25.9_{[+23.3,+28.4]}$ & $+21.9_{[+19.4,+24.3]}$ & $-5.0_{[-8.5,-1.8]}$ & $-7.4_{[-9.0,-6.0]}$ \\
+        \Ours{} $-$ PATIENT-$\Psi$ prompt & $+24.8_{[+22.5,+27.2]}$ & $+21.9_{[+19.9,+24.0]}$ & $-4.1_{[-7.5,-0.5]}$ & $-6.8_{[-8.1,-5.4]}$ \\
+        \Ours{} $-$ SFT & $+27.3_{[+25.1,+29.4]}$ & $+24.5_{[+22.2,+26.7]}$ & $-2.3_{[-5.4,+0.8]}$ & $-4.4_{[-5.5,-3.5]}$ \\
+        \Ours{} $-$ It.\ SFT (fixed $\tau$, 1 round) & $+23.7_{[+21.0,+26.3]}$ & $+20.4_{[+17.9,+22.9]}$ & $-4.2_{[-7.6,-0.9]}$ & $-7.0_{[-8.6,-5.5]}$ \\
+        \Ours{} $-$ It.\ SFT (rising $\tau$, 3 rounds) & $+16.8_{[+14.4,+19.2]}$ & $+15.1_{[+12.9,+17.3]}$ & $-7.4_{[-10.6,-4.0]}$ & $-5.9_{[-7.2,-4.6]}$ \\
+        \Ours{} $-$ DPO (1 round) & $+7.5_{[+5.5,+9.6]}$ & $+7.4_{[+5.4,+9.6]}$ & $-4.4_{[-7.2,-1.7]}$ & $-5.1_{[-6.0,-4.2]}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

@@ -1,0 +1,107 @@
+# Result tables of docs/performance/tables.md (+ main_table.tex for the paper), by analysis.performance (read-only,
+# CPU, ~1 min). When an evaluation finishes, add its folder (run/<arm>, under paths.runs) to the arm below, or a new
+# arm, and rerun:  PYTHONPATH=. $OCD_PY -m analysis.performance configs/performance.yaml
+# Naming (PI 12-07 18:46 / 18:52): the contribution is the whole design (bench, contrastive scoring, null pairs,
+# fidelity gate) trained with GRPO = "Ours"; SFT, Iterative SFT (the former PatientRSI) and DPO are compared methods.
+extends: base.yaml
+performance:
+  out: docs/performance/tables.md
+  tex: docs/performance/main_table.tex
+  rounds: 2000                # paired patient bootstrap draws (the same draws for both arms)
+  seed: 20261207
+  copy_patients: 3            # a reply counts as copied when its exact text occurs for >= this many patients
+  dev_v5_exclude: ${paths.runs}/exclusions/dev_v5_14b_failed_20261207.txt   # 35 items that failed the 14B check
+  reference: theta0
+  ours: ours
+
+  # Views: v5 / v3 = development set v5 (60 patients) / v3 (20), read by J_train; *_jtest = the same replies re-read
+  # by J_test (no fidelity reading).
+  arms:
+    qwen3_8b: {label: "Qwen3-8B, standard prompt", v3: core-dev-v3-20261207/qwen3_8b}
+    theta0:
+      label: "Qwen3-4B, standard prompt (θ0)"
+      v5: dev-v5-20261207/qwen3_4b
+      v5_jtest: reread-jtest-v5-20261207/theta0
+      v3: core-dev-v3-20261207/qwen3_4b
+      v3_jtest: reread-jtest-g15-20261207/theta0
+    rules: {label: "Qwen3-4B, rules prompt", v3: core-dev-v3-20261207/qwen3_4b_rules}
+    psi:
+      label: "Qwen3-4B, PATIENT-Ψ prompt"
+      v5: dev-v5-baselines-20261207/qwen3_4b_psi
+      v5_jtest: reread-jtest-v5-20261207/psi
+      v3: core-dev-v3-20261207/qwen3_4b_psi
+      v3_jtest: reread-jtest-g15-20261207/psi
+    sft:
+      label: "SFT"
+      v5: dev-v5-baselines-20261207/sft
+      v5_jtest: reread-jtest-v5-20261207/sft
+      v3: sft-v3-20261207/dev/sft
+      v3_jtest: reread-jtest-g15-20261207/sft
+    sft_ep3: {label: "SFT, 3 epochs", v3: sft-ep3-v3-20261207/dev/sft}
+    sft_lr3: {label: "SFT, lr 3e-4", v3: sft-lr3-v3-20261207/dev/sft}
+    isft_fixed1:
+      label: "Iterative SFT (fixed threshold, 1 round)"
+      v5: dev-v5-20261207/rsi_g13_theta1
+      v5_jtest: reread-jtest-v5-20261207/g13_theta1
+      v3: rsi-g13-v3-20261207/dev/round-1
+      v3_jtest: reread-jtest-g15-20261207/g13_theta1
+    isft_fixed2: {label: "Iterative SFT (fixed threshold, round 2, stopped)", v3: rsi-g13-v3-20261207/dev/round-2}
+    isft_rising1:
+      label: "Iterative SFT (rising threshold, round 1)"
+      v3: rsi-g15-v3-20261207/dev/round-1
+      v3_jtest: reread-jtest-g15-20261207/g15_theta1
+    isft_rising2:
+      label: "Iterative SFT (rising threshold, round 2)"
+      v3: rsi-g15-v3-20261207/dev/round-2
+      v3_jtest: reread-jtest-g15-20261207/g15_theta2
+    isft_rising3:
+      label: "Iterative SFT (rising threshold, 3 rounds)"
+      v5: dev-v5-20261207/rsi_g15
+      v5_jtest: reread-jtest-v5-20261207/g15_theta3
+      v3: rsi-g15-v3-20261207/dev/round-3
+      v3_jtest: reread-jtest-g15-20261207/g15_theta3
+    dpo_5e5:
+      label: "DPO (1 round, lr 5e-5)"
+      v3: explore-dpo-g15r1-20261207/dpo_r1
+      v3_jtest: reread-jtest-g15-20261207/dpo_r1
+    dpo:
+      label: "DPO (1 round)"
+      v5: dev-v5-20261207/explore_dpo_lr2e4
+      v5_jtest: reread-jtest-v5-20261207/dpo_lr2e4
+      v3: explore-dpo-g15r1-20261207/dpo_r1_lr2e4
+      v3_jtest: reread-jtest-g15-20261207/dpo_r1_lr2e4
+    ours_lr1e5: {label: "Ours, lr 1e-5", v3: pilot-grpo-lr1e5-20261207/dev/grpo}
+    ours_lr3e5: {label: "Ours, lr 3e-5", v3: pilot-grpo-lr3e5-20261207/dev/grpo}
+    ours_lr1e4: {label: "Ours, lr 1e-4 (chosen)", v3: pilot-grpo-lr1e4-20261207/dev/grpo}
+    ours:
+      label: "Ours"
+      v5: dev-v5-baselines-20261207/grpo
+      v5_jtest: reread-jtest-v5-20261207/grpo
+      v3: grpo-g13-v3-20261207/dev/grpo
+      v3_jtest: reread-jtest-g15-20261207/grpo
+
+  # Row groups of each table: [group title, [arm keys]].
+  main_rows:
+    - ["Untrained", [qwen3_8b, theta0, rules, psi]]
+    - ["Trained from Qwen3-4B (training bank v3)", [sft, isft_fixed1, isft_rising3, dpo, ours]]
+  v3_rows:
+    - ["Untrained", [qwen3_8b, theta0, rules, psi]]
+    - ["Trained from Qwen3-4B (training bank v3)", [sft, isft_fixed1, isft_fixed2, isft_rising1, isft_rising2,
+                                                     isft_rising3, dpo_5e5, dpo, ours]]
+  selection_rows:
+    - ["Reference", [theta0]]
+    - ["SFT candidates (first = default, chosen)", [sft, sft_ep3, sft_lr3]]
+    - ["Ours, learning-rate pilots (400 pairs)", [ours_lr1e5, ours_lr3e5, ours_lr1e4]]
+    - ["DPO learning rate (second = lr 2e-4, the DPO row above)", [dpo_5e5, dpo]]
+  subsets:                    # old 20 dev patients (also in dev v3, used for every choice) vs the 40 new ones
+    "Old 20 patients (dev-001–020)": [dev-001, dev-020]
+    "New 40 patients (dev-021–060)": [dev-021, dev-060]
+
+  likert:
+    run: likert-g15-20261207
+    rows: {theta0: theta0, psi: psi, sft: sft, isft_rising3: g15_theta3, ours: grpo}   # arm -> folder
+  process:
+    isft_run: rsi-g15-v3-20261207
+    ours_run: grpo-g13-v3-20261207
+    sft_checkpoint: sft-v3-20261207
+    dpo_checkpoint: explore-dpo-g15r1-20261207/attempt-lr2e4

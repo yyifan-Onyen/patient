@@ -1,0 +1,4 @@
+# Baseline (GOAL §4.3) SFT: one LoRA SFT on the patient turns of the synthetic training sessions.
+extends: base.yaml
+run: sft
+sft: {epochs: 1, learning_rate: 1.0e-4}   # GOAL G8 defaults, pinned: the candidates below change one each

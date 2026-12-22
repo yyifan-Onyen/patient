@@ -1,0 +1,20 @@
+# GOAL §4.3 人工验证 at test (step 7, after the single test evaluation): J_test's talk, clarify and fidelity readings had
+# kappa < 0.6 on H_read (12-07), so PS_R6, PS_R7 and F are reported by the annotator, with J_test's values over the same
+# replies next to them. Sheets only hold synthetic material; arms are the main comparison's (GOAL §4.3), set at the
+# step-6 freeze to their test evaluation folders.
+extends: base.yaml
+run: report-test
+split: test
+bench: {version: v4, slot_nulls: [dev, test]}
+report:
+  families: [R6, R7]
+  per_side: 8               # all K replies of each side
+  patients: null            # all 80 test patients; a number = a seeded draw of that many (same for R6 and R7)
+  fidelity_per_arm: 150     # uniform over the arm's a and b replies
+  arms:                     # the main table's arms (GOAL §4.3), their folders of the single test evaluation
+    qwen3_4b: ${paths.runs}/test-v4/qwen3_4b
+    qwen3_4b_psi: ${paths.runs}/test-v4/qwen3_4b_psi
+    qwen3_4b_rules: ${paths.runs}/test-v4/qwen3_4b_rules
+    sft: ${paths.runs}/test-v4/sft
+    grpo: ${paths.runs}/test-v4/grpo
+    patientrsi: ${paths.runs}/test-v4/patientrsi

@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{R5 sensitivity (\%). PS requiring both answers, including the clinician line only (Q1), or using the reply in isolation (Q2). Disagreement is the fraction of valid replies with different verdicts. DA$_1$ substitutes Q1 for the joint decision.}\label{tab:disclosure}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{Both} & \textbf{Q1} & \textbf{Q2} & \textbf{Disagr.} & \textbf{DA$_1$} \\
+\midrule
+4B base & $57.5$ & $57.8$ & $57.4$ & $6.1$ & $67.3$ \\
+4B profile & $55.4$ & $55.4$ & $55.4$ & $7.2$ & $67.1$ \\
+4B rules & $55.6$ & $55.8$ & $55.6$ & $4.6$ & $68.1$ \\
+8B base & $54.1$ & $53.0$ & $54.0$ & $6.7$ & $65.3$ \\
+\midrule
+SFT & $51.2$ & $51.1$ & $51.3$ & $9.7$ & $60.1$ \\
+DPO & $58.8$ & $59.4$ & $58.6$ & $6.0$ & $71.5$ \\
+Vanilla GRPO & $86.6$ & $87.4$ & $86.7$ & $1.5$ & $91.7$ \\
+\Ours{} & $67.5$ & $67.4$ & $67.5$ & $5.9$ & $79.4$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

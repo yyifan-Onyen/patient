@@ -1,0 +1,15 @@
+# All five follow-ups on the original development split. Never evaluate a test patient.
+extends: dev_v5_baselines.yaml
+run: dev-v5-variants-20261214-567
+gpus: [5, 6, 7]
+workers:
+  patient: [{gpu: 5, fraction: 0.30}]
+  judge: [{gpu: 6, fraction: 0.40}]
+  judge_hi: [{gpu: 7, fraction: 0.85}, {gpu: 6, fraction: 0.50}]
+fidelity_boost: {extra: [{gpu: 5, fraction: 0.85}]}
+arms:
+  no_veto: {model: "${paths.checkpoints}/grpo-no_veto-20261214-567/grpo/merged", prompt: standard}
+  no_null: {model: "${paths.checkpoints}/grpo-no_null-20261214-567/grpo/merged", prompt: standard}
+  absolute: {model: "${paths.checkpoints}/grpo-absolute-20261214-567/grpo/merged", prompt: standard}
+  seed2: {model: "${paths.checkpoints}/grpo-seed2-20261214-567/grpo/merged", prompt: standard}
+  seed3: {model: "${paths.checkpoints}/grpo-seed3-20261214-567/grpo/merged", prompt: standard}

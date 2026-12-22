@@ -1,0 +1,14 @@
+.env
+.env.*
+.DS_Store
+__pycache__/
+*.py[cod]
+
+# Private source data and generated artifacts.
+origin/
+output/
+doc_demo/
+*_deid.json
+validation_generations*.jsonl
+real_vs_model*.csv
+real_vs_model*.html

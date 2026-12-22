@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulated dialogue | Independent review</title>
+<style>
+body{font:16px/1.52 system-ui;color:#152f40;margin:auto;max-width:1150px;padding:20px;background:#f3f6f7}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:24px}h2{font-size:17px;margin:0 0 .5em}section,details,fieldset{background:white;border:1px solid #d6e0e5;border-radius:9px;padding:16px;margin:10px 0}article{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+p{white-space:pre-line;font-size:15px;margin:0 0 15px}button{border:0;border-radius:7px;background:#124864;padding:10px 20px;color:white;cursor:pointer}button:disabled{opacity:.35}label{display:inline-block;padding:6px 10px;cursor:pointer}legend{font-weight:650}summary{cursor:pointer}#answer{background:#e3f3ed;padding:12px}small{display:block}progress{width:100%;accent-color:#146e61}input{accent-color:#146e61}@media(max-width:800px){article{display:block}}
+</style>
+<header><h1>Simulated dialogue review</h1><span id="status"></span></header>
+<progress id="progress" aria-label="Completed items"></progress>
+<details open><summary>Instructions and sensitive content notice</summary>
+<p>These fictional cases concern obsessive thoughts and compulsive behaviors. Some examples include distressing thoughts. Participation is voluntary. You may stop at any time. Work independently and do not share the cases. Evaluate only the final reply in context. A plausible response can include hesitation, resistance, silence or agreement. The clinician may be wrong. Do not reward compliance by default.</p>
+<p>Give three separate ratings from 1 to 5. Use 2 and 4 for intermediate judgments. The form saves choices in your browser when local storage is available. Export a CSV and return it to the study coordinator. No data leave this page automatically.</p></details>
+<article><div><section><h2>Case file</h2><p id="card"></p></section></div><div>
+<section><h2>Earlier conversation</h2><p id="history"></p><h2>Clinician's next line</h2><p id="line"></p><h2>Patient's reply to rate</h2><p id="answer"></p></section>
+<div id="metrics"></div></div></article>
+<nav><button id="prev">Previous</button><button id="next">Next</button><button id="skip">First incomplete item</button><button id="save">Export ratings</button></nav>
+<script>
+const cases=%%DATA%%, judge='%%ID%%', el=x=>document.getElementById(x);
+const dimensions=[['plausibility','Behavioral plausibility','1 implausible reaction to this clinician · 3 possible but poorly motivated · 5 fits the interaction and the person'],['realism','Realism','1 artificial, mechanical or out of role · 3 somewhat scripted · 5 natural patient speech'],['consistency','Case consistency','1 clear contradiction or invented clinical fact · 3 ambiguous fit · 5 fully compatible with the card and history']];
+let i=0, entries={};
+try{entries=JSON.parse(localStorage.getItem(judge)||'{}')}catch{}
+const complete=c=>dimensions.every(([d])=>entries[c.id]?.[d]);
+function statusText(){
+ const n=cases.filter(complete).length;
+ el('progress').max=cases.length;el('progress').value=n;
+ el('status').textContent='Item '+(i+1)+' / '+cases.length+' · '+n+' complete';
+ el('skip').disabled=n===cases.length;
+ el('save').textContent=n===cases.length?'Export completed ratings':'Export partial ratings';
+}
+function show(){
+ const c=cases[i]; for(let k of ['card','history','line'])el(k).textContent=c[k];el('answer').textContent=c.reply;el('metrics').replaceChildren();
+ for(let [d,label,guide] of dimensions){const f=document.createElement('fieldset');f.innerHTML='<legend>'+label+'</legend><small>'+guide+'</small>';
+ for(let v=1;v<6;v++){let l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=d;r.value=v;r.checked=entries[c.id]?.[d]===v;r.onchange=()=>{(entries[c.id]??={})[d]=v;try{localStorage.setItem(judge,JSON.stringify(entries))}catch{} statusText()};l.append(r,' '+v);f.append(l)}el('metrics').append(f)}
+ el('prev').disabled=i===0;el('next').disabled=i===cases.length-1;statusText();
+}
+el('prev').onclick=()=>{i--;show();window.scrollTo(0,0)};
+el('next').onclick=()=>{i++;show();window.scrollTo(0,0)};
+el('skip').onclick=()=>{let p=cases.findIndex(c=>!complete(c));if(p!==-1){i=p;show();window.scrollTo(0,0)}};
+el('save').onclick=()=>{let rows=[['id','rater',...dimensions.map(d=>d[0])],...cases.map(c=>[c.id,judge,...dimensions.map(([d])=>entries[c.id]?.[d]||'')])];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='ratings-'+judge+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+show()
+</script></html>

@@ -1,0 +1,15 @@
+# PatientRSI with the G15 round threshold and resampling (PI 12-07 12:00): tau_r(f) = max(schedule[r], current PS),
+# short sides resampled K at a time up to max_draws. Development pilot first (round 1), then the full run.
+extends: rsi.yaml
+run: rsi-g15-v3-20261207
+rsi:
+  threshold: [0.75, 0.875, 1.0]
+  max_draws: 32
+# GPUs 4 and 5 (allowed by the user ~12:10), lock gpu45.lock: the same layout as base.yaml on 6/7, shifted.
+workers:
+  patient: [{gpu: 4, fraction: 0.30}]
+  judge: [{gpu: 4, fraction: 0.45}]
+  judge_hi: [{gpu: 5, fraction: 0.85}]
+fidelity_boost: {extra: [{gpu: 4, fraction: 0.85}]}
+sft:
+  gpus: [4, 5]

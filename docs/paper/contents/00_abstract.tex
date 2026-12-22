@@ -1,0 +1,3 @@
+\begin{abstract}
+A simulated patient may reveal a secret just as readily after disapproval as after reassurance. How can we teach a language model when to change its behavior? We design pairs of clinician turns at fixed points in synthetic dialogues and predict which turn should elicit more of a given behavior. We adapt group relative policy optimization (GRPO) to these pairs. \Ours{} scores each reply against samples from the opposite branch. We show that for binary behaviors, giving both replies half credit for ties makes the opposite branch cancel from centered rewards before case checks. We revise how ties and paraphrases earn credit and compare against single-prompt GRPO on identical training inputs. \input{tables/abstract_result}
+\end{abstract}

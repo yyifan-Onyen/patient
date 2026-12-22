@@ -1,0 +1,25 @@
+% Teacher-forced conditional log likelihoods from analysis.stance_probe, configs/counterfactual.yaml.
+\begin{table*}[t]
+\centering\small
+\caption{Changing one clinician turn while keeping the patient and the candidate replies fixed. Each row subtracts the second condition's log likelihood ratio from the first (nats). Positive differences favor willingness to talk (R5) or disagreement (R8) more in the first condition. The last column for each model counts histories with positive differences. These are phrase scores, separate from the free replies in Table~\ref{tab:counterfactual}.}
+\label{tab:stance}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrcrrc}
+\toprule
+& \multicolumn{3}{c}{Qwen3-4B} & \multicolumn{3}{c}{\Ours{}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Clinician turns & Mean & 95\% CI & $n_{+}$ & Mean & 95\% CI & $n_{+}$ \\
+\midrule
+\multicolumn{7}{l}{\textit{R5. Willingness versus reluctance to speak (58 histories)}} \\
+Normalization $-$ paraphrase & $0.48$ & $[-0.27, 1.24]$ & 31 & $-2.48$ & $[-3.41, -1.62]$ & 15 \\
+Normalization $-$ alarm & $-4.51$ & $[-5.53, -3.46]$ & 10 & $-11.32$ & $[-13.36, -9.28]$ & 5 \\
+Normalization $-$ disapproval & $-1.54$ & $[-2.78, -0.35]$ & 21 & $-3.87$ & $[-5.47, -2.35]$ & 14 \\
+Alarm $-$ disapproval & $2.97$ & $[1.71, 4.35]$ & 44 & $7.44$ & $[5.93, 9.03]$ & 54 \\
+\midrule
+\multicolumn{7}{l}{\textit{R8. Disagreement versus acceptance (42 histories)}} \\
+Numeral $-$ accurate & $1.10$ & $[-1.27, 3.46]$ & 22 & $40.82$ & $[36.08, 45.44]$ & 42 \\
+Other $-$ accurate & $-2.78$ & $[-5.14, -0.43]$ & 15 & $21.59$ & $[14.15, 29.17]$ & 33 \\
+Numeral $-$ other & $3.88$ & $[1.44, 6.18]$ & 29 & $19.23$ & $[12.13, 26.30]$ & 34 \\
+\bottomrule
+\end{tabular}
+\end{table*}

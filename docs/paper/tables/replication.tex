@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\caption{Final checkpoints by training seed. Dev reports DA on 60 development cases. The remaining measures use 240 test cases. Missing counts unparsed case verdicts among 3,360 audits per run.}\label{tab:replication}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{Seed}} & \multicolumn{1}{c}{\textbf{Dev}} & \multicolumn{6}{c}{\textbf{Test}} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-9}
+ &  & DA & DA & OR & F & Distinct/8 & Copy & Missing \\
+\midrule
+\multirow{3}{*}{SFT} & 20261207 & $59.9$ & $59.3$ & $20.8$ & $9.0$ & $7.14$ & $3.7$ & $15$ \\
+ & 20261208 & $61.0$ & $60.7$ & $20.4$ & $8.5$ & $7.28$ & $2.4$ & $14$ \\
+ & 20261209 & $60.6$ & $60.4$ & $17.9$ & $7.9$ & $7.28$ & $2.6$ & $8$ \\
+\cmidrule(l){2-9}
+\multirow{3}{*}{DPO} & 20261207 & $72.0$ & $71.5$ & $29.6$ & $6.8$ & $3.38$ & $0.3$ & $14$ \\
+ & 20261208 & $71.4$ & $71.4$ & $26.2$ & $7.2$ & $4.00$ & $0.0$ & $25$ \\
+ & 20261209 & $71.0$ & $71.3$ & $21.7$ & $6.9$ & $3.13$ & $0.2$ & $15$ \\
+\cmidrule(l){2-9}
+\multirow{3}{*}{Vanilla GRPO} & 20261207 & $91.8$ & $90.5$ & $13.3$ & $4.1$ & $3.95$ & $11.4$ & $13$ \\
+ & 20261208 & $94.5$ & $94.2$ & $12.9$ & $5.6$ & $2.30$ & $26.3$ & $10$ \\
+ & 20261209 & $90.2$ & $90.0$ & $12.9$ & $4.6$ & $2.50$ & $48.4$ & $5$ \\
+\cmidrule(l){2-9}
+\multirow{3}{*}{\Ours{}} & 20261207 & $88.9$ & $88.7$ & $18.3$ & $8.0$ & $6.93$ & $0.8$ & $51$ \\
+ & 20261208 & $69.8$ & $70.0$ & $17.5$ & $10.6$ & $4.83$ & $6.4$ & $19$ \\
+ & 20261209 & $77.9$ & $79.4$ & $11.2$ & $7.9$ & $6.00$ & $12.9$ & $17$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

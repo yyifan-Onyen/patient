@@ -1,0 +1,5 @@
+# Bench v4 = bench v3 + five rewritten test slot-null paraphrases (review of checks-v3-test-20261207). Only the test
+# split exists in v4; dev and train stay v3. Builds and checks v4 test; the step-7 test configuration uses v4 too.
+extends: checks.yaml
+run: checks-test
+bench: {version: v4, slot_nulls: [dev, test]}

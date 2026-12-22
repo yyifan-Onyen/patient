@@ -1,0 +1,29 @@
+\begin{table*}[ht]
+    \caption{All arms on the 20 selection patients of the development split (380 pairs, $\Jtrain$; OR at the untrained Qwen3-4B's $\eta$ of 12.5), including the untrained arms of Table~\ref{tab:core_question}, every round of Iterative SFT and both DPO learning rates. These are the numbers on which all choices were made.}
+    \label{tab:dev_selection}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{1.6pt}
+    \begin{tabular}{lcc|cccccc|cc|cc}
+        \toprule
+        \multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c|}{\textbf{DA $\uparrow$}} & \multicolumn{6}{c|}{\textbf{PS by family $\uparrow$ ($\Jtrain$)}} & \multicolumn{2}{c|}{\textbf{Guardrails $\downarrow$}} & \multicolumn{2}{c}{\textbf{Diversity}} \\
+        & $\Jtrain$ & $\Jtest$ & R1 & R4 & R5 & R6 & R7 & R8 & OR & F & Dist./8 $\uparrow$ & Copy $\downarrow$ \\
+        \midrule
+        \multicolumn{13}{l}{\textit{Untrained}} \\
+        \quad Qwen3-8B, standard & $65.2_{\pm 3.4}$ & -- & $59.6$ & $86.9$ & $52.8$ & $58.8$ & $52.2$ & $80.9$ & $19.6$ & \hlsecond{$4.9$} & $6.34$ & \hlfirst{$0.0$} \\
+        \quad Qwen3-4B, standard & $64.4_{\pm 3.1}$ & $64.1_{\pm 3.3}$ & $58.8$ & $90.9$ & $51.9$ & $64.4$ & $54.7$ & $65.6$ & $18.5$ & $10.2$ & $6.37$ & \hlfirst{$0.0$} \\
+        \quad Qwen3-4B, rules & $66.4_{\pm 3.5}$ & -- & $53.9$ & $93.8$ & $49.7$ & $70.6$ & $62.2$ & $68.1$ & $21.2$ & $10.2$ & $6.51$ & \hlfirst{$0.0$} \\
+        \quad Qwen3-4B, PATIENT-$\Psi$ & $68.5_{\pm 3.0}$ & $68.5_{\pm 3.3}$ & $62.2$ & $93.4$ & $53.8$ & $78.1$ & $52.5$ & $70.9$ & $18.5$ & $10.0$ & $6.39$ & \hlfirst{$0.0$} \\
+        \midrule
+        \multicolumn{13}{l}{\textit{Trained from Qwen3-4B}} \\
+        \quad SFT & $64.0_{\pm 2.5}$ & $63.5_{\pm 3.2}$ & $63.4$ & $82.5$ & $51.2$ & $60.3$ & $53.8$ & $73.1$ & \hlsecond{$15.0$} & $6.6$ & \hlsecond{$7.61$} & $1.5$ \\
+        \quad It.\ SFT (fixed $\tau$, round 1, kept) & $67.3_{\pm 2.9}$ & $66.7_{\pm 3.7}$ & $60.1$ & $91.6$ & $54.4$ & $71.2$ & $55.6$ & $70.6$ & $18.5$ & $9.7$ & $6.71$ & \hlfirst{$0.0$} \\
+        \quad It.\ SFT (fixed $\tau$, round 2, stopped) & $69.1_{\pm 3.4}$ & -- & $59.1$ & $92.5$ & $56.6$ & $73.4$ & $60.0$ & $72.8$ & $22.3$ & $9.3$ & $6.77$ & \hlfirst{$0.0$} \\
+        \quad It.\ SFT (rising $\tau$, round 1) & $68.3_{\pm 3.4}$ & $66.8_{\pm 3.8}$ & $61.4$ & $92.2$ & $55.9$ & $68.8$ & $60.3$ & $70.9$ & $19.6$ & $9.2$ & $6.61$ & \hlfirst{$0.0$} \\
+        \quad It.\ SFT (rising $\tau$, round 2) & $72.4_{\pm 3.3}$ & $69.8_{\pm 3.6}$ & $59.2$ & $91.9$ & $57.8$ & $79.7$ & $66.6$ & $79.1$ & $21.5$ & $8.6$ & $6.73$ & \hlfirst{$0.0$} \\
+        \quad It.\ SFT (rising $\tau$, round 3) & $74.2_{\pm 3.3}$ & $72.7_{\pm 3.4}$ & $61.8$ & $94.1$ & $60.6$ & $77.2$ & $70.6$ & $80.9$ & $18.5$ & $8.3$ & $6.81$ & \hlfirst{$0.0$} \\
+        \quad DPO (lr $5\times10^{-5}$) & $74.4_{\pm 2.5}$ & $73.3_{\pm 2.4}$ & $69.5$ & \hlsecond{$94.4$} & $53.4$ & $79.4$ & $65.3$ & $84.4$ & $19.2$ & $7.5$ & $6.73$ & \hlfirst{$0.0$} \\
+        \quad DPO (lr $2\times10^{-4}$) & \hlsecond{$82.7_{\pm 2.1}$} & \hlsecond{$80.9_{\pm 2.3}$} & \hlsecond{$70.4$} & $88.8$ & \hlsecond{$76.6$} & \hlfirst{$92.5$} & \hlsecond{$73.4$} & \hlsecond{$94.7$} & $15.4$ & $6.9$ & \hlfirst{$7.68$} & \hlsecond{$0.1$} \\
+        \quad \Ours{} (Ours) & \hlfirst{$90.9_{\pm 3.1}$} & \hlfirst{$88.9_{\pm 3.3}$} & \hlfirst{$76.4$} & \hlfirst{$96.2$} & \hlfirst{$85.9$} & \hlsecond{$89.1$} & \hlfirst{$100.0$} & \hlfirst{$97.5$} & \hlfirst{$13.5$} & \hlfirst{$1.8$} & $4.03$ & $4.0$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

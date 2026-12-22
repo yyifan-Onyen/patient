@@ -1,0 +1,13 @@
+\section{OCD-Bench}
+\label{sec:benchmark}
+
+\Bench{} instantiates this design in cognitive behavioral therapy for OCD. The case schema draws on the Dimensional Obsessive-Compulsive Scale (DOCS)~\citep{abramowitz2010assessment} and exposure and response prevention (ERP) materials. Every case, history and clinician turn is synthetic.
+
+\paragraph{Cases.}
+A card specifies one of four symptom dimensions, eight facts marked for voluntary or prompted disclosure, a private item, a concern with an emotional cue, an account of the previous week's practice, and one of four speaking styles. A common opening of six to eight turns places the patient in the middle of therapy. It leaves the private item and at least three facts unsaid. Each family adds a short exchange to set up its own decision, such as a hint of embarrassment before a disclosure question.
+
+\paragraph{Branches.}
+The authors of each case supply both clinician turns and leave the patient continuations unwritten. The 400 training cases each have twelve directional contrasts and three wording controls. Each of the 60 development and 240 test patients has six contrasts and thirteen controls. Twelve controls pair each original clinician line with a paraphrase at the same pole of the same practice. They provide fresh draws at each original line and both halves of a reworded contrast. The remaining control supplies a separate wording check.
+
+\paragraph{Quality control.}
+The bank was authored in batches using Claude Code (\texttt{claude-opus-5-5}). Rules check lengths, jargon and single-detail substitutions. Qwen3-14B checks practice labels, topic and disclosure of facts absent from the history. Version 6 revises selected items after screening. Of 6,000 training pairs, 5,315 passed and were eligible for online learning. To avoid selecting evaluation inputs on the test judge's preferences, we retain the full directional set and also report a sensitivity analysis restricted to screened items (Appendix~\ref{app:specification}). An input can pass these checks even when the predicted patient reaction is debatable.

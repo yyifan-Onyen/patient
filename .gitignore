@@ -1,0 +1,38 @@
+# Local scratch/development files.
+/dev/
+
+# OS and Python artifacts.
+**/.DS_Store
+**/__pycache__/
+*.py[cod]
+
+# Secrets.
+**/.env
+**/.env.*
+
+# Private interviews and derivatives.
+/interview_annotation/origin/
+/interview_annotation/output/
+/interview_annotation/quarantine/
+/interview_annotation/doc_demo/
+/interview_annotation/*_deid.json
+/interview_annotation/validation_generations*.jsonl
+/interview_annotation/real_vs_model*.csv
+/interview_annotation/real_vs_model*.html
+
+# Private historical training data and local reference materials.
+/patient_sft/
+/knowledge_sources/
+
+# Tool caches.
+.ruff_cache/
+.pytest_cache/
+
+# Local TeX intermediate files. Keep the current PDF and its source bundle.
+/docs/paper/**/*.aux
+/docs/paper/**/*.bbl
+/docs/paper/**/*.blg
+/docs/paper/**/*.log
+/docs/paper/**/*.out
+/docs/paper/**/*.synctex.gz
+/docs/paper/**/*.toc

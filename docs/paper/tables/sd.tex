@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\caption{Sample standard deviations across three training runs. Units follow Table~\ref{tab:main_results}.}\label{tab:sd}
+\centering\renewcommand{\arraystretch}{1.0}
+\small\setlength{\tabcolsep}{2.1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{DA}} & \multicolumn{6}{c}{\textbf{Behavior by family (PS)}} & \multicolumn{2}{c}{\textbf{Errors}} & \multicolumn{2}{c}{\textbf{Diversity}} \\
+\cmidrule(lr){3-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+ &  & Facts & Emotion & Discl. & Change & Clarif. & Corr. & OR & F & Distinct/8 & Copy \\
+\midrule
+SFT & $0.7$ & $1.1$ & $1.0$ & $1.8$ & $2.3$ & $0.6$ & $2.6$ & $1.6$ & $0.6$ & $0.08$ & $0.7$ \\
+DPO & $0.1$ & $1.6$ & $0.6$ & $0.5$ & $0.5$ & $2.6$ & $5.7$ & $4.0$ & $0.2$ & $0.44$ & $0.2$ \\
+Vanilla GRPO & $2.3$ & $3.0$ & $6.5$ & $6.4$ & $0.7$ & $7.1$ & $1.9$ & $0.2$ & $0.8$ & $0.90$ & $18.6$ \\
+\Ours{} & $9.3$ & $6.4$ & $3.1$ & $7.1$ & $7.6$ & $22.7$ & $24.5$ & $3.9$ & $1.5$ & $1.05$ & $6.0$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,0 +1,8 @@
+# Exploratory third reader. Only synthetic development replies, both display orders.
+extends: performance.yaml
+run: blind-groups-v5-20261214-5
+gpus: [5]
+blind:
+  model: ${raid}/models/Mistral-Small-3.2-24B-95a6d26c
+  arms: [theta0, ours]
+  batch: 12

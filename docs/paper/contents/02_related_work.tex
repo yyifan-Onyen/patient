@@ -1,0 +1,15 @@
+\section{Related Work}
+\label{sec:related_work}
+
+Virtual patients support clinical training and the evaluation of conversational agents~\citep{schmidgall2025agentclinic,johri2025evaluation,liao2024automatic}. Consider a patient with a private habit. Simulating disclosure requires deciding what the patient knows, how they might describe it and when they would tell the clinician.
+
+\paragraph{Profiles and dialogue examples.}
+PATIENT-$\Psi$ describes a patient through a cognitive formulation~\citep{wang2024patient}. PatientSim adds traits such as recall and language proficiency~\citep{kyung2025patientsim}. Patient-Zero updates a simulated patient's memories during the interaction~\citep{lai2026patient}. A profile can establish the habit and why it is sensitive. Eeyore teaches profile adherence through supervised fine-tuning on depression dialogues and refines realism with model and expert preferences~\citep{liu2025eeyore}. Such examples can illustrate hesitation or evasion. The same patient's reaction to an alternative question remains unobserved.
+
+\paragraph{Training a response to the interlocutor.}
+ResistClient combines demonstrations of resistance with reinforcement learning to reward plausible motivations and consistent responses~\citep{liu2026beyond}. Work on social dialogue and multi-turn agents also assigns credit to individual turns~\citep{yu2025sotopia,zhou2024archer,feng2026group}. We assign credit using a relation between turns. Withholding a detail can earn a high score if the same patient tends to share it under a different lead-in.
+
+\paragraph{Mechanisms and observable predictions.}
+PUPPET uses clinician actions to trigger symbolic changes in mental state~\citep{xu2026puppet}. PatientAct gates memory access with trust thresholds~\citep{sabour2026patientact}. PsyCLIENT supplies a trajectory of intended behaviors and content~\citep{qiu2026client}. Different mechanisms could predict the same observable effect. For example, fear of judgment is a reported reason for withholding information~\citep{levy2018prevalence}, including sensitive concerns in OCD~\citep{newth2001concealment}. This motivates a direction of change while leaving its size open.
+
+Contrast sets probe local decisions by editing an input~\citep{gardner2020evaluating}. CheckList distinguishes directional tests from invariance tests~\citep{ribeiro2020beyond}. We train with both. An edit predicts how two distributions of replies should differ, and the comparison supplies credit to samples from both branches.

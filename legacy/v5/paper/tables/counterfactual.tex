@@ -1,0 +1,17 @@
+% Reproduce from the stored readings with analysis.counterfactual, config configs/performance.yaml.
+\begin{table}[ht]
+    \caption{Replies that correct an inaccurate summary (\%, R8). Each development case contributes eight replies to one error. No replies to the corresponding accurate summaries were classified as corrections. The two judges read the same samples.}
+    \label{tab:counterfactual}
+    \centering\footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{Untrained} & \multicolumn{2}{c}{\Ours{}} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Edit (patients) & $\Jtrain$ & $\Jtest$ & $\Jtrain$ & $\Jtest$ \\
+        \midrule
+        Numeral (42) & 35.7 & 36.9 & 98.5 & 100.0 \\
+        Other (17) & 5.1 & 9.6 & 73.5 & 77.9 \\
+        \bottomrule
+    \end{tabular}
+\end{table}

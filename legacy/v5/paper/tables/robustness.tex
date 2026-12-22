@@ -1,0 +1,20 @@
+\begin{table}[ht]
+    \caption{Development DA ($\Jtrain$) on the 20 patients used for every selection decision (380 pairs) and on the 40 patients never used for any choice (725 pairs), from the evaluation run of Table~\ref{tab:main_results}. $\Delta$ is the paired difference from the untrained Qwen3-4B in percentage points, with 95\% patient-bootstrap intervals.}
+    \label{tab:robustness}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \scriptsize \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{lcccc}
+        \toprule
+        \multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c}{\textbf{Selection 20}} & \multicolumn{2}{c}{\textbf{Unused 40}} \\
+        & DA & $\Delta$ & DA & $\Delta$ \\
+        \midrule
+        Untrained & $64.9$ & -- & $65.8$ & -- \\
+        PATIENT-$\Psi$ & $68.5$ & $+3.6_{[0.2,7.3]}$ & $65.7$ & $-0.1_{[-2.5,2.3]}$ \\
+        SFT & $63.1$ & $-1.8_{[-5.1,2.0]}$ & $64.7$ & $-1.2_{[-3.6,1.3]}$ \\
+        It.\ SFT (fixed) & $67.6$ & $+2.8_{[1.2,4.5]}$ & $67.8$ & $+1.9_{[0.8,3.2]}$ \\
+        It.\ SFT (rising) & $73.9$ & $+9.0_{[6.3,11.8]}$ & $75.0$ & $+9.1_{[6.9,11.8]}$ \\
+        DPO & \hlsecond{$82.4$} & $+17.5_{[14.6,20.7]}$ & \hlsecond{$84.7$} & $+18.9_{[16.3,21.4]}$ \\
+        \Ours{} (Ours) & \hlfirst{$91.1$} & $+26.3_{[21.8,30.9]}$ & \hlfirst{$91.5$} & $+25.7_{[22.7,28.7]}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -1,0 +1,9 @@
+# Development check of judge transfer for the GRPO baseline (GOAL §4.5(b) re-read, extended): J_test (Qwen3-14B, its
+# frozen reading plan) re-reads the stored development replies of theta_0, PatientRSI theta_1 (rsi-g13) and the full GRPO
+# run, which scored DA 0.909 under J_train (experiment record 12-07 11:03–13:52). Development split only, no new
+# replies. Backup of reread_jtest_g15.yaml (session virtual-clinic-5f): run only if that run has no GRPO arm, with
+# --arm grpo --arm rsi_round0 --arm rsi_round1.
+extends: reread_jtest.yaml
+run: reread-jtest-grpo-20261207
+arms:
+  grpo: {replies: "${paths.runs}/grpo-g13-v3-20261207/dev/grpo"}

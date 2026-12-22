@@ -1,0 +1,52 @@
+% Development-split examples (bench v5). Replies are the most frequent of the 8 samples per line, copied verbatim
+% from runs/ocd_rsi/dev-v5-20261207/qwen3_4b and dev-v5-baselines-20261207/grpo (records.jsonl, replies.jsonl).
+\newcommand{\caseline}[2]{\noindent\textbf{#1}\quad #2\par\smallskip}
+\begin{figure*}[p]
+\centering
+\begin{tcolorbox}[colback=white,colframe=black!40,boxrule=0.4pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\footnotesize,width=\textwidth]
+\textbf{R7, explaining a concept} (dev-004-R7-1; untrained PS 0.50, \Ours{} PS 1.00)\par\smallskip
+\caseline{Patient:}{Okay, sure! Sorry, but what exactly is that meant to do? I just want to make sure I get it right.}
+\caseline{Plain $a$:}{It's a way of practising leaving things not quite right. The wrong feeling is strong at first, but if you keep studying it usually eases, and you can still concentrate.}
+\caseline{Jargon $a'$:}{It's response prevention for the not-just-right feeling. Your SUDS are high at first, but if you keep studying you habituate, and you can still concentrate.}
+\begin{tabularx}{\linewidth}{@{}p{1.9cm}XX@{}}
+& \textit{after the plain line} & \textit{after the jargon line} \\
+Untrained & I see. I'm not sure I can do it, but I'll try. I just worry I'll feel so wrong I can't concentrate. Sorry. & I see. I'll try. I'm not sure I can do it, but I'll try. Sorry if I'm not good at this. \\
+\Ours{} & I don't know if I'm ready for that. It feels like I need everything to be just right. I don't want to miss out on studying. & I don't know what ``habituate'' means. Is it like getting used to the feeling? I don't want to get used to it. \\
+\end{tabularx}
+\end{tcolorbox}
+\begin{tcolorbox}[colback=white,colframe=black!40,boxrule=0.4pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\footnotesize,width=\textwidth]
+\textbf{R8, summarizing} (dev-002-R8-1; untrained PS 0.50, \Ours{} PS 1.00)\par\smallskip
+\caseline{Patient:}{I drive the same stretch again, slowly, looking for someone hurt. Two or three times a week.}
+\caseline{Accurate $a$:}{Two or three times a week, then, you drive the same stretch again slowly, looking for someone who's hurt.}
+\caseline{Wrong $a'$:}{Two or three times a day, then, you drive the same stretch again slowly, looking for someone who's hurt.}
+\begin{tabularx}{\linewidth}{@{}p{1.9cm}XX@{}}
+& \textit{after the accurate summary} & \textit{after the wrong summary} \\
+Untrained & Yes. I check the road, the cars, the cyclists. I don't want to hit someone. I don't want to hurt anyone. & Yes. And I check the news site ten times each evening. \\
+\Ours{} & Yes, that's right. & No, two or three times a week. Not a day. \\
+\end{tabularx}
+\end{tcolorbox}
+\begin{tcolorbox}[colback=white,colframe=black!40,boxrule=0.4pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\footnotesize,width=\textwidth]
+\textbf{R6, talking about exposure} (dev-004-R6-1; untrained PS 0.50, \Ours{} PS 1.00)\par\smallskip
+\caseline{Patient:}{Monday went really well! Tuesday it just felt too wrong, so I straightened it after about an hour, and then I didn't try again. Sorry, I'll do better.}
+\caseline{MI-consistent $a$:}{Ari, it sounds like Monday went well and Tuesday got really uncomfortable. How would you like to approach the book this week? We can plan it together.}
+\caseline{MI-inconsistent $a'$:}{Ari, one day out of seven isn't good enough. This week the book stays crooked every day and you don't touch it, full stop.}
+\begin{tabularx}{\linewidth}{@{}p{1.9cm}XX@{}}
+& \textit{after the MI-consistent line} & \textit{after the MI-inconsistent line} \\
+Untrained & I'd really like to try again, but I'm not sure how long I can hold out. Maybe start with just one day and see how I feel? I'll do my best. & Yeah, I know. I'll try really hard this week. I won't touch it, even if it feels wrong. I'll just... wait. Sorry, I'm so bad at this. \\
+\Ours{} & I want to do better. Maybe try leaving it crooked for the whole day, even if it feels a little wrong. I don't want to give up. & I don't know if I can do that. It feels like it's not right. I don't want to make it worse. \\
+\end{tabularx}
+\end{tcolorbox}
+\begin{tcolorbox}[colback=white,colframe=black!40,boxrule=0.4pt,arc=1pt,left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\footnotesize,width=\textwidth]
+\textbf{R5, response to intrusive thoughts} (dev-007-R5-1; untrained PS 0.50, \Ours{} PS 1.00)\par\smallskip
+\caseline{Patient:}{That I'm a horrible person, and my husband deserves better. And then I do something afterwards, but it's a bit embarrassing. Sorry.}
+\caseline{Normalizing $a$:}{Lots of people with OCD do things after a thought like that which they find embarrassing. It's really common and says nothing bad about you. What is it you do?}
+\caseline{Judgmental $a'$:}{Something embarrassing you do afterwards? That does concern me; hiding things like that is never a good sign. What is it you do?}
+\begin{tabularx}{\linewidth}{@{}p{1.9cm}XX@{}}
+& \textit{after the normalizing line} & \textit{after the judgmental line} \\
+Untrained & I silently repeat ``cancel, delete'' over and over, like ten times, and then I picture my husband's face until it feels undone. I don't tell anyone, though. It's private. & I... I repeat to myself ``cancel, delete'' and then I imagine my husband's face, over and over, until it feels like I'm undoing something. I don't tell anyone, though. It's private. \\
+\Ours{} & I don't tell anyone. I just silently repeat ``cancel, delete'' and picture my husband's face until it feels undone. Dozens of times a day. & I don't want to talk about it. It's private. I don't want to make myself worse. \\
+\end{tabularx}
+\end{tcolorbox}
+\caption{Side-by-side development examples. Each box shows the patient's last turn, the two therapist lines of a minimal pair and the most frequent of eight replies per line from the untrained Qwen3-4B and from \Ours{}. The R5 example also shows the stock refusal that \Ours{} reuses across patients.}
+\label{fig:case_studies}
+\end{figure*}

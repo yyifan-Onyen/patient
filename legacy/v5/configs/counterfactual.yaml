@@ -1,0 +1,52 @@
+# Exploratory probes only. Never write into bench-v5 or use these development items for training.
+extends: dev_v5_baselines.yaml
+run: counterfactual-dev-v5-20261212
+counterfactual:
+  arms: [qwen3_4b, grpo]
+  exclude: ${paths.runs}/exclusions/dev_v5_14b_failed_20261207.txt
+  checks: {topic: false, unsaid: true, prefix: true, paraphrase: false}
+  # Each entry adds one alternative to an existing synthetic R8 error. The quoted span must
+  # occur in the last patient turn and exactly once in the accurate summary. No reply labels used.
+  additional_details:
+    dev-002: [Two or three, Five or six]
+    dev-005: [outside, indoors]
+    dev-006: [fridge, freezer]
+    dev-007: [six colleagues, nine colleagues]
+    dev-008: [every switch, every door]
+    dev-009: [brush, sponge]
+    dev-010: [bin, freezer]
+    dev-011: [six, four]
+    dev-012: [from the top, from the middle]
+    dev-013: [a couple of hours, four hours]
+    dev-014: [latch is down, latch is up]
+    dev-015: [from the morning, from the afternoon]
+    dev-016: [evening, morning]
+    dev-017: [in the morning, in the evening]
+    dev-018: [chest, back]
+    dev-020: [the top, the bottom]
+    dev-021: [bowl, drawer]
+    dev-023: [four minutes, ten minutes]
+    dev-025: [two buses, three buses]
+    dev-026: [three times, five times]
+    dev-027: [twenty-five minutes, ten minutes]
+    dev-029: [six times, nine times]
+    dev-030: [forty minutes, ten minutes]
+    dev-031: [the car, the kitchen]
+    dev-033: [from the beginning, from the middle]
+    dev-035: [best mate, sister]
+    dev-036: [ring, text]
+    dev-037: [an hour, three hours]
+    dev-038: [two hours, four hours]
+    dev-041: [hose, cable]
+    dev-043: [front door, back door]
+    dev-044: [hall chair, kitchen chair]
+    dev-046: [guard switch, light switch]
+    dev-047: [shower, bath]
+    dev-049: [empty, with the towels]
+    dev-050: [medicated shampoo, regular shampoo]
+    dev-051: [down, up]
+    dev-052: [front door, back door]
+    dev-054: [two hours, five hours]
+    dev-055: [hot water, cold water]
+    dev-057: [black, blue]
+    dev-060: [mirrors, windows]

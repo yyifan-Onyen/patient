@@ -1,0 +1,5 @@
+# GRPO smoke (GOAL execution order: small before full): the first 80 pairs of PatientRSI's kept rounds = 2 generations,
+# to check the chain and measure the time per generation before the full, matched run.
+extends: grpo.yaml
+run: smoke-grpo
+grpo: {limit: 80}

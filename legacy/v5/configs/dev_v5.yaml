@@ -1,0 +1,18 @@
+# Development split of bench v5 (GOAL G16) read by J_train: the 17:00 comparison of todo §九. This file runs on GPUs 4
+# and 5 (lock gpu45.lock); session virtual-clinic-bf runs its GRPO and SFT arms with a file that extends this one and
+# moves the workers to GPUs 6 and 7, in its own run folder. rsi_g15 is added when rsi-g15-v3-20261207 has stopped.
+extends: base.yaml
+run: dev-v5-20261207
+split: dev
+bench: {version: v5, slot_nulls: [dev, test]}
+workers:
+  patient: [{gpu: 4, fraction: 0.30}]
+  judge: [{gpu: 4, fraction: 0.45}]
+  judge_hi: [{gpu: 5, fraction: 0.85}]
+fidelity_boost: {extra: [{gpu: 4, fraction: 0.85}]}
+arms:
+  qwen3_4b: {model: "${models.qwen3_4b}", prompt: standard}
+  qwen3_4b_psi: {model: "${models.qwen3_4b}", prompt: psi}
+  rsi_g13_theta1: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/rsi-g13-v3-20261207/round-1/attempt-1796650855990316701/merged", prompt: standard}
+  rsi_g15: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/rsi-g15-v3-20261207/round-3/attempt-1796668543462253286/merged", prompt: standard}   # rsi-g15-v3-20261207 kept round 3
+  explore_dpo_lr2e4: {model: "/raid/home/CAMCA/yz646/virtual_clinic/virtual_patient/checkpoints/ocd_rsi/explore-dpo-g15r1-20261207/attempt-lr2e4/merged", prompt: standard}   # exploratory DPO pilot lr 2e-4 (added 16:08; dev only, not GOAL)

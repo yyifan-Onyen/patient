@@ -1,0 +1,13 @@
+# Shared environment for TRL SFT, DPO and GRPO, vLLM inference, analysis and tests.
+# Run bash scripts/setup_envs.sh from the repository root.
+name: patient-rsi
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - cuda-nvcc=13.0      # FlashInfer JIT kernels for vLLM
+  - ninja
+  - pip
+  - pip:
+      - -r requirements-runtime.lock.txt

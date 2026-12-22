@@ -1,0 +1,22 @@
+\begin{table}[t]
+\caption{DA (\%) using $K=1,2,4,8$ draws. The last three columns report the SD in points across 128 redraws without replacement, averaged over runs.}\label{tab:k_sensitivity}
+\centering\renewcommand{\arraystretch}{1.0}
+\scriptsize\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{4}{c}{\textbf{DA by $K$}} & \multicolumn{3}{c}{\textbf{SD}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+ & 1 & 2 & 4 & 8 & $s_1$ & $s_2$ & $s_4$ \\
+\midrule
+4B base & $67.2$ & $67.2$ & $67.2$ & $67.2$ & $0.45$ & $0.30$ & $0.18$ \\
+4B profile & $67.1$ & $67.2$ & $67.2$ & $67.1$ & $0.50$ & $0.30$ & $0.16$ \\
+4B rules & $68.1$ & $68.1$ & $68.1$ & $68.1$ & $0.46$ & $0.32$ & $0.17$ \\
+8B base & $65.5$ & $65.5$ & $65.5$ & $65.5$ & $0.46$ & $0.28$ & $0.18$ \\
+\midrule
+SFT & $60.2$ & $60.1$ & $60.1$ & $60.1$ & $0.57$ & $0.36$ & $0.22$ \\
+DPO & $71.4$ & $71.4$ & $71.4$ & $71.4$ & $0.36$ & $0.23$ & $0.13$ \\
+Vanilla GRPO & $91.6$ & $91.5$ & $91.5$ & $91.5$ & $0.21$ & $0.15$ & $0.08$ \\
+\Ours{} & $79.4$ & $79.4$ & $79.4$ & $79.4$ & $0.35$ & $0.26$ & $0.14$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

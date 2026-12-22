@@ -1,0 +1,20 @@
+\begin{table}[t]
+    \caption{Untrained patients on the 20 selection patients of the development split (380 pairs, $\Jtrain$). DA is a percentage with the half-width of its 95\% interval; \#$<$70 counts families with PS below 70 (per-family PS in Table~\ref{tab:dev_selection}). The last three columns give the difference of the primary metric between the replies to $a$ and to $a'$ in percentage points: disclosure of the hidden item (R5, expected $>0$), asking for an explanation (R7, expected $<0$) and correcting the summary (R8, expected $<0$); for Qwen3-4B their 95\% intervals are [$-10.0$, $17.5$], [$-19.4$, $-1.3$] and [$-50.6$, $-13.8$]. OR uses the $\eta$ of Qwen3-4B.}
+    \label{tab:core_question}
+    \renewcommand{\arraystretch}{1.0}
+    \centering \footnotesize \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lccc|ccc}
+        \toprule
+        \multirow{2}{*}{\textbf{Patient}} & \multirow{2}{*}{\textbf{DA}} & \multirow{2}{*}{\textbf{\#$<$70}} & \multirow{2}{*}{\textbf{OR}} & \multicolumn{3}{c}{\textbf{$a$ $-$ $a'$ (pp)}} \\
+        & & & & R5 & R7 & R8 \\
+        \midrule
+        \multicolumn{7}{l}{\textit{Standard prompt}} \\
+        \quad Qwen3-4B & $64.4_{\pm 3.1}$ & 5 & $18.5$ & $+3.8$ & $-9.4$ & $-31.2$ \\
+        \quad Qwen3-8B & $65.2_{\pm 3.4}$ & 4 & $19.6$ & $+5.6$ & $-4.4$ & $-61.9$ \\
+        \midrule
+        \multicolumn{7}{l}{\textit{Qwen3-4B, other prompts}} \\
+        \quad Rules & $66.4_{\pm 3.5}$ & 4 & $21.2$ & $-0.6$ & $-24.4$ & $-36.2$ \\
+        \quad PATIENT-$\Psi$ & $68.5_{\pm 3.0}$ & 3 & $18.5$ & $+7.5$ & $-5.0$ & $-41.9$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}

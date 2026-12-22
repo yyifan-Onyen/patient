@@ -1,0 +1,9 @@
+# Bench v6 = v5 + one fix pass over the dev and test items that failed the 14B checks (12-07 evening, PI sign-off of
+# the bench "可以定稿"); train v6 = train v5 unchanged (failing train items stay out by the §3.1 admission rule).
+extends: base.yaml
+run: bench-v6
+bench: {version: v6, slot_nulls: [dev, test]}
+# Bank admission for training on bench v6 (§3.1): the 14B checks of train-001..200 (v3) and train-201..400 (v5 new),
+# concatenated (no re-judging); 5,315 of 6,000 pairs pass. Method runs on v6 extend this file.
+rsi:
+  admission: ${paths.runs}/admission-v6-train-20261207/checks-train/results.json

@@ -1,0 +1,57 @@
+% Draw at manuscript width; both figures have a 450 by 180 PDF-point canvas.
+\usepackage[T1]{fontenc}
+\usepackage{times,amsmath}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{ink}{HTML}{202020}
+\definecolor{softink}{HTML}{545454}
+\definecolor{metal}{HTML}{DEDEDD}
+\definecolor{lightmetal}{HTML}{F1F1EF}
+\definecolor{emphasis}{HTML}{A92B29}
+\definecolor{peach}{HTML}{FFF2E3}
+\definecolor{ice}{HTML}{E7F4FC}
+\definecolor{leaf}{HTML}{EBF5E1}
+\definecolor{blueline}{HTML}{4D7391}
+\definecolor{greenline}{HTML}{4C7052}
+\newcommand{\figsize}[2]{\fontsize{#1bp}{#2bp}\selectfont}
+\tikzset{
+  diagram/.style={x=1bp,y=-1bp,text=ink,draw=ink,line cap=round,line join=round,
+    every node/.style={inner sep=0pt,outer sep=0pt,align=center,font=\sffamily\figsize{9}{10.4}}},
+  title/.style={font=\sffamily\bfseries\figsize{13.1}{14}},
+  stage/.style={anchor=west,font=\sffamily\bfseries\figsize{11.2}{12.2}},
+  labeltext/.style={font=\sffamily\bfseries\figsize{8.9}{10}},
+  smalltext/.style={font=\sffamily\figsize{8.5}{9.6}},
+  quote/.style={font=\rmfamily\itshape\figsize{10.7}{11.9}},
+  contour/.style={draw=ink,line width=.78bp},
+  fine/.style={draw=softink,line width=.56bp},
+  arrow/.style={draw=ink,line width=.76bp,-{Stealth[length=3.6bp,width=3.1bp]}},
+}
+\newcommand{\figurecanvas}{\path[use as bounding box] (0pt,0pt) rectangle (450bp,-180bp);}
+
+% Kit, the synthetic patient. The same original line drawing identifies the policy in both figures.
+\newcommand{\kit}[3]{%
+  \begin{scope}[shift={(#1,#2)},scale=#3]
+    % Shirt, shoulder seams, collar and small name patch.
+    \path[contour,fill=lightmetal] (-20,17)
+      .. controls (-19,6) and (-14,5) .. (-7,3)
+      -- (7,3) .. controls (14,5) and (19,6) .. (20,17)
+      .. controls (10,21) and (-10,21) .. cycle;
+    \path[contour,fill=white] (-7,4) -- (-4,10) -- (0,7) -- (4,10) -- (7,4);
+    \draw[fine] (-14,10) -- (-13,17) (14,10) -- (13,17);
+    \draw[contour,fill=metal] (-4,1) rectangle (4,5);
+    % Soft rectangular face with a recessed display and side pieces.
+    \path[contour,fill=metal,rounded corners=1.8bp] (-15,-12) rectangle (-11,-4);
+    \path[contour,fill=metal,rounded corners=1.8bp] (11,-12) rectangle (15,-4);
+    \path[contour,fill=white] (-12,-12)
+      .. controls (-12,-17) and (-6,-19) .. (1,-19)
+      .. controls (9,-19) and (13,-17) .. (13,-12)
+      -- (12,-4) .. controls (12,1) and (6,3) .. (0,3)
+      .. controls (-7,3) and (-12,1) .. (-12,-4) -- cycle;
+    \path[fine,fill=lightmetal,rounded corners=3bp] (-9,-12) rectangle (10,-4);
+    \fill[ink] (-4,-8) ellipse[x radius=1.35bp,y radius=1.8bp];
+    \fill[ink] (5,-8) ellipse[x radius=1.35bp,y radius=1.8bp];
+    \draw[fine] (-2,-.8) -- (2,-.8);
+    \draw[contour] (0,-19) -- (-2,-22);
+    \filldraw[contour,fill=white] (-2.6,-23) circle[radius=1.7bp];
+    \path[fine,fill=white,rounded corners=.8bp] (-8.2,11) rectangle (8.2,17.3);
+    \node[font=\sffamily\bfseries\figsize{5.7}{6}] at (0,14.3) {KIT};
+  \end{scope}}

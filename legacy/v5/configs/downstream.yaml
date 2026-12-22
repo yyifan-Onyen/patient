@@ -1,0 +1,18 @@
+# Downstream therapist evaluation (GOAL §4.5(a)), at test time with J_test: the Qwen3-8B therapist in four versions
+# (original; closed questions only; judgmental about intrusive thoughts; confrontational about exposure) talks with every
+# tested patient arm on the 80 test patients. Arms are set at the step-6 freeze, together with the test configuration.
+extends: base.yaml
+run: downstream
+split: test
+bench: {version: v4, slot_nulls: [dev, test]}
+judge: ${models.qwen3_14b}
+therapist: ${models.qwen3_8b}
+workers:
+  patient: [{gpu: 6, fraction: 0.30}]
+  therapist: [{gpu: 6, fraction: 0.40}]
+  judge: [{gpu: 7, fraction: 0.85}]
+downstream:
+  turns: 6                  # therapist-patient exchanges after the opening: 2 symptoms, 2 not-yet-told, 2 practice
+  therapist_max_tokens: 160
+  patients: null            # all patients of the split
+arms: {}

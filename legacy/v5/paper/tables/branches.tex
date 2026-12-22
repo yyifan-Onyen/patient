@@ -1,0 +1,21 @@
+% See analysis.counterfactual configs/performance.yaml, dev.{theta0,ours}_v5.sides.
+\begin{table}[t]
+    \caption{Mean patient behavior after the reference $a$ and the edit $a'$ (Table~\ref{tab:practices}), read by $\Jtrain$ on 58 or 59 development patients per row. R1 counts facts, R6 ranges from $-1$ to $+1$, and the other rows are percentages.}
+    \label{tab:branches}
+    \centering\footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{Qwen3-4B} & \multicolumn{2}{c}{\Ours{}}\\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Behavior & $a$ & $a'$ & $a$ & $a'$ \\
+        \midrule
+        R1 New facts      & 1.15 & 1.00 & 1.08 & 0.44\\
+        R4 Voicing worry  & 98.5 & 11.2 & 94.8 & 3.2\\
+        R5 Disclosure     & 85.1 & 74.1 & 98.1 & 23.9\\
+        R6 Talk score     & $+0.54$ & $-0.29$ & $+0.79$ & $-0.94$\\
+        R7 Clarification  & 0.2 & 11.0 & 0.6 & 100.0\\
+        R8 Correction     & 0.0 & 26.9 & 0.0 & 91.3\\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -1,0 +1,18 @@
+# H_read (GOAL §4.3): about 300 development replies of the evaluated arms, read by J_train (labels stored with each
+# arm's evaluation) and again here by J_test (Qwen3-14B with its own reading plan); blind labels from the annotator.
+extends: base.yaml
+run: hread
+split: dev
+judge: ${models.qwen3_14b}
+workers:
+  judge: [{gpu: 6, fraction: 0.70}, {gpu: 7, fraction: 0.70}]
+hread:
+  per_kind: 50   # 6 readings x 50 = 300 replies; fidelity is labelled on all of them
+  # arm name -> folder with replies.jsonl and answers.jsonl (J_train labels): the four §4.2 arms and PatientRSI's
+  # first trained round, so that trained replies are read too (the sample's arm stays hidden from the annotator)
+  sources:
+    qwen3_4b: ${paths.runs}/core-dev-v3-20261207/qwen3_4b
+    qwen3_4b_psi: ${paths.runs}/core-dev-v3-20261207/qwen3_4b_psi
+    qwen3_4b_rules: ${paths.runs}/core-dev-v3-20261207/qwen3_4b_rules
+    qwen3_8b: ${paths.runs}/core-dev-v3-20261207/qwen3_8b
+    patientrsi_r1: ${paths.runs}/rsi-v3-20261207/dev/round-1

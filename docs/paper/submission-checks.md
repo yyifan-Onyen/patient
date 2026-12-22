@@ -1,0 +1,26 @@
+# 论文投稿前核查
+
+本文档给作者使用，不放入匿名论文源码包。对照 [ARR 征稿说明](https://aclrollingreview.org/cfp)、[投稿清单](https://aclrollingreview.org/authorchecklist)、[Responsible NLP Research Checklist](https://aclrollingreview.org/responsibleNLPresearch/) 和 [ACL 出版伦理政策](https://www.aclweb.org/adminwiki/index.php/ACL_Policy_on_Publication_Ethics)。以下是填表依据，未代表作者提交或签署。
+
+## 稿件及证据
+
+| 核查内容 | 稿件内依据 | 仍需注意 |
+|---|---|---|
+| 贡献和适用范围 | 摘要、引言、结论、Limitations | 单轮、英语、合成病例。DA 衡量假设方向与模型反应的一致程度，不能推导真实患者的行为概率或治疗效果。 |
+| 伦理和可能风险 | Ethical Considerations | 有些医生话轮刻意表达评判或复述错误。不得将其当作推荐沟通方式。 |
+| 既有模型和工具 | Experiments、Optimization and Accounting | 4B、8B、14B 的本地模型卡均标为 Apache-2.0。代码环境版本和权重修订号已记录。发布前由作者复核派生资产和再分发范围。 |
+| 数据来源及筛选 | OCD-Bench、Practice Specification and Screening | 记录合成工具、病例数量、划分、审核失败率、敏感性分析。开发集承担方法迭代和额外诊断，独立测试只检验冻结后的主方法。 |
+| 计算、随机性和统计 | Experiments、Optimization and Accounting、Behavior by Branch and Sensitivity | 训练总量、硬件、微批量、种子、更新、各阶段耗时、评委、抽样和统计单位。患者配对区间以已训练的策略为条件。 |
+| 评测质量 | Reader Validation、Speaking Style and Human Evaluation | 读取测试 B 为人工构造标签的样例集。8B 和 14B 的一致性、同一评委的多问题复核、人设分类准确率都不能充当人类评委的一致性。 |
+| AI 辅助 | Ethical Considerations 和本轮实验记录 | 在清单 E 项如实披露生成数据、评测、代码、方法修订、分析、制图和撰稿。作者需核查所有新想法及其文献归属、文本、代码和署名，定稿时按要求补致谢。 |
+
+## 需要作者确认的事项
+
+1. 历史实验记录提及使用受限会谈做本地八词重叠筛查。核实当时的机构授权、审批或豁免记录及后续发表范围。当前训练、评估和例子为合成内容。本轮未读取受限会谈。文稿未声称已有伦理批准。
+2. 只有在落实适用的研究程序、知情同意和独立评分后，才可填报评委人数、资质、招募与补偿、实际评分和一致性。问卷文件本身不能证明已完成评审。若无真人评审，不得填入推测数据。
+3. 作者核查相关工作、独立贡献、既往或并行投稿的重叠、匿名附件、作者列表及审稿服务信息。附录和表格不应包含可识别作者的路径、账户名或仓库链接。勿上传本地实验记录或包含盲评方法映射的私有目录。
+4. 使用最终版本核对 OpenReview 表单问题、对应章节、页数及附件。自动化验证不能保证论文被接收。
+
+## 机器可复核的检查
+
+在 virtual_patient 下加载项目环境，运行 bash scripts/check.sh、bash scripts/acl_report.sh 和 bash scripts/package_paper.sh。报告脚本从分片中的原始回复、判读和训练记录重算图表。打包脚本从源码包独立复编，校验标题、引文与引用、排版溢出、正文及七个主图表所在页。审稿稿件仅使用匿名标题页，附录为双栏。

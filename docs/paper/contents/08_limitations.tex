@@ -1,0 +1,11 @@
+\section*{Limitations}
+\label{sec:limitations}
+
+\paragraph{What the intervention identifies.}
+Changing the last clinician turn isolates the effect of that string on the simulator under a fixed history. We cannot observe both continuations for a real patient. Some alternatives are intentionally stark. The benchmark specifies an ordering but gives no estimate of an appropriate response magnitude. A model that always withholds after disapproval can score perfectly on disclosure despite behaving implausibly for some patients. In R4, the edit changes the topic as well as attention to emotion.
+
+\paragraph{Coverage.}
+All examples are English, concern OCD, and ask for a single continuation. The splits contain different case cards but share a writing process, practice definitions and prompt conventions. A bag-of-words classifier identifies the clinician's branch on 84.3\% of paraphrased development lines (Appendix~\ref{app:specification}). The design does not establish transfer to subtle clinician feedback, long interactions or other disorders. Swapping a style instruction while retaining the original history can leave competing cues about how to speak.
+
+\paragraph{Judges and proxies.}
+The policies, task readers and bank screener belong to the same model family. Agreement between readers can reflect shared errors. A judge may miss an invented detail or penalize a reasonable elaboration. Exact-match measures miss semantically similar refusals and count small spelling changes as distinct. Constructed examples probe label interpretation. They cannot establish that the edited turns are clinically realistic or that actual patients follow the proposed directions. \input{tables/study_limits}

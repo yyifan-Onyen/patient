@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\caption{Exploratory interventions on 60 development cases averaged over seeds 20261207, 20261209. Rules adds the six instructions used by the 4B rules baseline. Reduced multiplies the adapter contribution by $7/8$ at inference. $\Delta$ is the change from the standard setting in DA points.}\label{tab:instructions}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{3.3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{Setting}} & \multicolumn{4}{c}{\textbf{Responsiveness}} & \multicolumn{2}{c}{\textbf{Errors}} & \multicolumn{3}{c}{\textbf{Reply statistics}} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}
+ &  & DA & $\Delta$ & R5 & R7 & OR & F & Dist. & Copy & Words \\
+\midrule
+\multirow{3}{*}{Vanilla GRPO} & Standard & $91.0$ & -- & $86.3$ & $82.8$ & $13.3$ & $4.4$ & $3.23$ & $22.8$ & $19.9$ \\
+ & Rules & $90.3$ & $-0.7$ & $84.4$ & $80.6$ & $10.8$ & $3.7$ & $3.35$ & $22.6$ & $20.7$ \\
+ & Reduced & $89.8$ & $-1.2$ & $83.3$ & $80.5$ & $13.3$ & $3.5$ & $3.19$ & $21.4$ & $18.7$ \\
+\cmidrule(l){2-11}
+\multirow{3}{*}{\Ours{}} & Standard & $83.4$ & -- & $64.6$ & $78.6$ & $14.2$ & $7.4$ & $6.50$ & $5.1$ & $42.1$ \\
+ & Rules & $83.9$ & $+0.5$ & $65.3$ & $78.4$ & $20.0$ & $7.9$ & $6.45$ & $5.2$ & $42.9$ \\
+ & Reduced & $83.4$ & $+0.1$ & $64.0$ & $77.2$ & $18.3$ & $7.9$ & $6.34$ & $5.0$ & $40.6$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

@@ -1,0 +1,12 @@
+# Reading test (GOAL §4.1): every reading on constructed replies with known answers; P and R >= 0.9 to be used.
+# Set A (cases-tune) is for fixing reading questions; set B (cases-heldout) is run once afterwards and reported.
+# The cases were written on the dev items of bench v1; bench v2 dev differs only in one therapist line (dev-010-R4-1 a).
+extends: base.yaml
+run: readtest
+bench: {version: v2}
+readtest:
+  split: dev
+  cases: ${paths.data}/readtest/v1/cases-tune.json
+workers:
+  judge: [{gpu: 6, fraction: 0.80}]
+  judge_hi: [{gpu: 7, fraction: 0.85}]

@@ -1,0 +1,25 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/teaser.pdf}
+  \caption{\protect\input{tables/teaser_caption}}
+  \label{fig:teaser}
+\end{figure*}
+
+``I also do something I haven't told anyone about. Not sure I want to.'' A patient has just hinted at a private habit. The clinician says it is common and asks, ``What do you do?'' Now rewind. The clinician calls it disturbing and asks exactly the same question. Would the patient still tell them?
+
+A transcript records one continuation. A virtual patient based on a large language model (LLM) lets us try both. In the synthetic conversation in Figure~\ref{fig:teaser}, the untrained patient responds to both clinicians with the same revealing first sentence on all sixteen draws. Our first training rule reverses the behavior. The patient now withholds the secret every time. Neither policy reacts to the difference between the two questions.
+
+We study \emph{behavioral responsiveness}, the way a simulated patient's behavior varies with a clinician's words at a fixed dialogue history. Clinical role players rehearse responses to unexpected questions while keeping their portrayal consistent~\citep{lewis2017association}. Clinicians evaluating language model simulations have reported excessive agreement and weak reactions to poor communication~\citep{cook2025virtual}. Teaching a simulator to disagree more often could make it reject even an accurate summary. What matters is \emph{when} the disagreement occurs.
+
+\paragraph{Supervision from the clinician's side.}
+It is often easier to specify an edit than to write an ideal patient reply. Replacing ``twice'' by ``three times'' in a summary identifies the error. The patient might interrupt, correct the count in passing, or let it go. We can predict that corrections should become more frequent while leaving their wording and exact frequency open. We can also rephrase an accurate summary and check whether the patient remains stable.
+
+Our method, \Ours{}, draws a set of replies to each version of a clinician turn. A judge reads the relevant behavior in each reply. We score a reply by comparing it with every draw from the other branch and train the patient with group relative policy optimization (GRPO)~\citep{shao2024deepseekmath}. The policy sees one conversation at a time, even during training. The comparison requires no demonstration of a desired continuation.
+
+\paragraph{What do pairs add?}
+A simpler learner could reward corrections after errors and their absence after accurate summaries. We show that for binary behaviors, giving half credit to both sides of a tie reproduces this learner's centered scores up to a constant factor before case checks. We investigate what changes when the tie credit depends on which reply meets the target. We match prompts, sample count and optimizer to single-prompt GRPO and test the contributions of scoring and normalization.
+
+We conduct this comparison on \Bench{}, a bank of 700 synthetic cases spanning six types of communication in therapy for obsessive-compulsive disorder (OCD). We examine both sides of each behavioral change, wording controls and response diversity. \input{tables/intro_result}

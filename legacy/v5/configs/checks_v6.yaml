@@ -1,0 +1,9 @@
+# 14B re-check of the bench v6 fix pass (12-07 evening): the dev and test bundles changed from v5, checked with --batch
+# (same check settings as checks.yaml). Judge GPUs are filled in at start by the job script from the GPUs 4-7 that
+# have room then (other users' jobs held all of 0-7 at 19:00).
+extends: checks.yaml
+run: checks-v6
+workers:
+  patient: [{gpu: 4, fraction: 0.30}]
+  judge: [{gpu: 4, fraction: 0.70}]
+bench: {version: v6, slot_nulls: [dev, test]}

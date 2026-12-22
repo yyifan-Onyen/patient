@@ -1,0 +1,5 @@
+# GRPO learning-rate candidate (equal tuning budget, experiment record 12-07 06:30): the first 400 pairs (10
+# generations, 6,400 replies) of PatientRSI's round-1 draw, then the development check. Dev only.
+extends: grpo.yaml
+run: pilot-grpo-lr1e4
+grpo: {match_run: rsi-v3-20261207, limit: 400, learning_rate: 1.0e-4}

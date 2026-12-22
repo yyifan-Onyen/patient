@@ -1,0 +1,5 @@
+# Bench v5 (GOAL G16, PI 12-07): v3 dev + 40 new dev patients (dev-021..060), v4 test + 160 (test-081..240), v3 train
+# + 200 (train-201..400). Builds and checks v5 splits; runs keep base.yaml's bench version until v5 is frozen.
+extends: base.yaml
+run: bench-v5
+bench: {version: v5, slot_nulls: [dev, test]}

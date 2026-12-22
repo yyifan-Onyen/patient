@@ -1,0 +1,45 @@
+\section{Preliminaries}
+\label{sec:preliminaries}
+
+\subsection{Patient Policy}
+\label{sec:patient_policy}
+
+Let $c$ be a synthetic case card and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy $\pi_\theta$ samples a reply
+\begin{equation}
+    y\sim\pi_\theta(\cdot\mid x),\quad x=[\Ppat,c,h,a],
+    \label{eq:patient_policy}
+\end{equation}
+where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}) and $[\cdot]$ denotes ordered concatenation. The policy sees neither the alternative turn nor the edit label.
+
+\subsection{Counterfactual Clinician Turns}
+\label{sec:practices}
+
+Both branches are synthetic. We use \emph{counterfactual} to mean replacing the next clinician turn while holding $(c,h)$ fixed. We construct a \emph{minimal pair} of clinician turns $(a,a')$. The edit label $f$ identifies a change in communication practice. We associate it with an observable property $m_f(y)$ of the next patient reply and a direction $s_f\in\{+1,-1\}$ (Table~\ref{tab:practices}). Positive means that larger readings favor $a$, negative that they favor $a'$. The author knows which detail was replaced or which kind of question was asked. The mapping from that label to $(m_f,s_f)$ is a hypothesis. For example, a closed question may elicit fewer new facts even when it is the right question to ask.
+
+We draw on communication coding schemes and interviewing guides~\citep{moyers2016motivational,zimmermann2011coding,delpiccolo2011development,kurtz1996calgary}. We expect more new facts after an open question (R1)~\citep{heritage2006structure,roter1987physicians}, more emotional expression after acknowledging a feeling (R4)~\citep{zimmermann2007cues}, more disclosure after normalization (R5)~\citep{levy2018prevalence,newth2001concealment}, and stronger change talk when the clinician supports autonomy (R6)~\citep{miller1993enhancing,moyers2006therapist,magill2018meta}. We expect fewer clarification requests after plain language (R7)~\citep{gotlieb2022accuracy} and fewer corrections after accurate summaries (R8)~\citep{silverman2016skills}.
+
+Both lines use the same history, avoid revealing unspoken facts and have a word-count ratio of 0.67--1.5. Writers match the topic and wording where possible. In R4 the second line deliberately turns from a feeling to a symptom question. A \emph{null pair} $\Rnull$ (R0) keeps the practice fixed and varies only the wording. It inherits $m_f$ from its underlying practice.
+
+\subsection{Measuring Behavioral Responsiveness}
+\label{sec:metrics}
+
+At fixed $(c,h)$, we compare the distributions of $m_f$ under $a$ and $a'$. We draw $K$ replies per side, $\{y_i\}_{i=1}^{K}\sim\pi_\theta(\cdot\mid c,h,a)$ and $\{y'_j\}_{j=1}^{K}\sim\pi_\theta(\cdot\mid c,h,a')$, and estimate the probability of superiority over all $K^2$ comparisons
+\begin{equation}
+    \begin{aligned}
+        &\PS=\frac{1}{K^2}\sum_{i,j=1}^{K}\Big[\mathds{1}\big(s_f(m_f(y_i)-m_f(y'_j))>0\big)\\
+        &\quad+\tfrac12\,\mathds{1}\big(m_f(y_i)=m_f(y'_j)\big)\Big].
+    \end{aligned}
+    \label{eq:ps}
+\end{equation}
+A score of 0.5 indicates no net directional advantage. This can arise from ties or from offsetting wins and losses. A score of 1 means every comparison follows the specified direction. For binary readings the tie rule simplifies this expression to
+\[
+  \PS=\tfrac12+\tfrac12 s_f(\bar m_a-\bar m_{a'}),
+\]
+where $\bar m$ is the fraction of replies exhibiting the behavior on each branch. Thus the same score can arise from more disclosure on one branch, less on the other, or both. We report three measures.
+\begin{itemize}
+    \setlength{\itemsep}{0pt}
+    \item \textbf{Directional agreement (DA)} is our primary endpoint. We average $\PS$ within each family over patients and then equally over the six families.
+    \item \textbf{Over-reaction rate (OR)} measures the share of null pairs with $|\PS-0.5|>\eta$. We calibrate $\eta$ once per judge using the untrained Qwen3-4B. It is the 95th percentile of $|\PS-0.5|$ between independent draws at each of 720 identical development inputs. All policies use the same threshold.
+    \item \textbf{Unfaithfulness (F)} estimates the fraction of replies that contradict the card or invent clinical facts. We audit one draw per branch, indexed by a fixed hash of the item and side shared across policies. We count empty and truncated draws as failures.
+\end{itemize}
+Language models classify individual replies at temperature zero. We use those readings to compute the comparisons.
