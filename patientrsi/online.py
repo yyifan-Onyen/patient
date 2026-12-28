@@ -19,6 +19,7 @@ PRIORITY = 1 / (2 * K - 1)
 SPEAKER = {
     "ranked": ("both", PRIORITY, EVIDENCE),
     "balanced": ("both", PRIORITY, EVIDENCE),
+    "matched": ("both", PRIORITY, EVIDENCE),
     "ranked_style": ("style", PRIORITY, EVIDENCE),
     "ranked_case": ("case", PRIORITY, EVIDENCE),
     "ranked_raw": ("both", PRIORITY, None),
@@ -27,9 +28,13 @@ SPEAKER = {
     "added": ("both", 1.0, EVIDENCE),
 }
 # Group normalization gives a group that only the speaker score separates the same strength as a group that behavior
-# separates. "balanced" passes finished advantages to the trainer and halves the former. Fixed beforehand, not tuned.
-OWN_ADVANTAGE = ("balanced",)
+# separates. These methods pass finished advantages to the trainer and weaken the former. "balanced" halves it.
+# "matched" leaves the speaker score in its own units and divides by SPREAD, the usual standard deviation of f * t in
+# groups that behavior separates (0.40 over 5,536 groups of stored Vanilla GRPO samples), so a small difference in who
+# is recognized makes a small update. Both constants were fixed before any development result.
+OWN_ADVANTAGE = ("balanced", "matched")
 TIED = 0.5
+SPREAD = 0.4
 SINGLE = ("vanilla", "vanilla_kl", *SPEAKER)
 
 
@@ -74,13 +79,16 @@ def speaker_scores(trainer, tok, items, cards, method, seed, completion):
     return out
 
 
-def advantages(rewards, behavior):
-    """The trainer's group-normalized advantages, with TIED strength where all replies behave equally well."""
+def advantages(method, rewards, behavior, speaker):
+    """Group-normalized advantages as in the trainer, but weaker where all replies behave equally well."""
     out = []
     for i in range(0, len(rewards), K):
-        r, b = rewards[i : i + K], behavior[i : i + K]
-        center, scale = mean(r), TIED if len(set(b)) == 1 else 1.0
-        out += [scale * (x - center) / (stdev(r) + 1e-4) for x in r]
+        r, b, s = rewards[i : i + K], behavior[i : i + K], speaker[i : i + K]
+        tied = len(set(b)) == 1
+        if tied and method == "matched":
+            out += [b[0] * (x - mean(s)) / SPREAD for x in s]
+        else:
+            out += [(TIED if tied else 1.0) * (x - mean(r)) / (stdev(r) + 1e-4) for x in r]
     return out
 
 
@@ -110,7 +118,8 @@ def credit(method, it, r, replies, quality=None, speaker=None):
     valid = [readings.valid(replies[j]) for j in idx] if method == "no_veto" else r["faithful"]
     out = [s if ok else 0.0 for s, ok in zip(scores, valid, strict=True)]
     if method in OWN_ADVANTAGE:
-        return advantages(out, [s if ok else 0.0 for s, ok in zip(behavior, valid, strict=True)])
+        behavior = [s if ok else 0.0 for s, ok in zip(behavior, valid, strict=True)]
+        return advantages(method, out, behavior, [speaker[j] for j in idx])
     return out
 
 

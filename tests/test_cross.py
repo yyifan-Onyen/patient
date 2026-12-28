@@ -192,7 +192,7 @@ def test_recipes_of_runs_that_have_not_started(tmp_path, monkeypatch):
 def test_balanced_halves_only_groups_that_behavior_does_not_separate():
     from trl.trainer.utils import nanstd
 
-    from patientrsi.online import TIED
+    from patientrsi.online import SPREAD, TIED
 
     item = dict(family="R5", base_family="R5", pole=None)
     s = [0.1 + 0.05 * i for i in range(2 * K)]
@@ -206,5 +206,31 @@ def test_balanced_halves_only_groups_that_behavior_does_not_separate():
         assert torch.allclose(got[0], trl[0], atol=1e-5)
         assert torch.allclose(got[1], TIED * trl[1], atol=1e-5)
         assert got.mean(1).abs().max() < 1e-6  # the trainer subtracts the group mean again without effect
-    nothing = reward("balanced", item, [1 - full] * K + [full] * K, [True] * 2 * K, s)
-    assert nothing == [0.0] * 2 * K
+        own = torch.tensor(reward("matched", item, m_a + m_b, faithful, s)).view(2, K)
+        assert torch.allclose(own[0], trl[0], atol=1e-5)
+        assert torch.allclose(own[1], (torch.tensor(s[K:]) - sum(s[K:]) / K) / SPREAD, atol=1e-5)
+    for method in ("balanced", "matched"):
+        assert reward(method, item, [1 - full] * K + [full] * K, [True] * 2 * K, s) == [0.0] * 2 * K
+
+
+def test_selection_takes_the_better_candidate_that_meets_the_rule(monkeypatch):
+    from analysis import cross
+
+    def policy(da, joint, f=0.05):
+        by = {f"p{i}": 0.01 * (i % 3) for i in range(12)}
+        shift = {k: {p: v + x for p, x in by.items()} for k, v in dict(per_patient=da, joint_by=joint).items()}
+        recognized = {k: {p: joint + x for p, x in by.items()} for k in ("manner_by", "case_by")}
+        return shift | recognized | dict(F=f, copy=0.3 - joint)
+
+    monkeypatch.setattr(cross, "aggregate", lambda rows: {k: dict(mean=rows[0][k]) for k in ("F", "copy")})
+    seed = cross.SEEDS[0]
+
+    def choose(**policies):
+        return cross.select({("4B", m): {f"{m}-{seed}": x} for m, x in policies.items()})
+
+    base = policy(0.90, 0.10)
+    out = choose(vanilla=base, balanced=policy(0.90, 0.25), matched=policy(0.91, 0.20))
+    assert out["selected"] == "balanced"
+    out = choose(vanilla=base, balanced=policy(0.85, 0.25), matched=policy(0.91, 0.20))
+    assert out["selected"] == "matched" and not out["results"]["balanced"]["checks"]["DA"]
+    assert choose(vanilla=base, balanced=policy(0.85, 0.25))["selected"] is None

@@ -21,6 +21,7 @@ from .acl_stats import aggregate, paired
 RUNS = Path(CONFIG["paths"]["runs"])
 OLD, FOUR, EIGHT = "acl21", "cross-4b", "cross-8b"
 OURS = "ranked"
+CANDIDATES = ("balanced", "matched")  # written down before either had a development result
 # Compared on the test set next to our method. Runs that have not started are sealed by recipe.
 PLANNED = {FOUR: ("vanilla_kl", "added"), EIGHT: ("sft", "dpo", "vanilla")}
 READER = "J14-standard-sample"
@@ -31,10 +32,10 @@ GROUPS = {
         *((OLD, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "anchor")),
         *(
             (FOUR, m)
-            for m in ("vanilla_kl", "added", "ranked_style", "ranked_case", "ranked_raw", "scaled", "balanced", OURS)
+            for m in ("vanilla_kl", "added", "ranked_style", "ranked_case", "ranked_raw", "scaled", *CANDIDATES, OURS)
         ),
     ],
-    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "balanced", OURS)],
+    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", *CANDIDATES, OURS)],
 }
 SINGLE = ("base", "psi", "rules")
 
@@ -108,15 +109,14 @@ def lock(method, reason):
     """Record the development evidence and seal recipes, code and weights before any test generation."""
     if not reason.strip():
         raise ValueError("Give the reason for the choice")
-    table = collect("dev")
-    size = {FOUR: "4B", EIGHT: "8B"}[CONFIG["run"]]
+    # One method is chosen for both sizes, so evidence from either size counts and is stored under its size.
     evidence = {
-        n: {k: x[k] for k in KEYS if k in x}
-        for (s, m), runs in table.items()
-        if s == size and (m in SINGLE or m in (method, "vanilla"))
+        f"{size}/{n}": {k: x[k] for k in KEYS if k in x}
+        for (size, m), runs in collect("dev").items()
+        if m in SINGLE or m in (method, "vanilla")
         for n, x in runs.items()
     }
-    if not any(n.startswith(method + "-") for n in evidence):
+    if not any(f"/{method}-" in n for n in evidence):
         raise ValueError("The method has no development result")
     file = ROOT / "selection.json"
     if not file.exists():
@@ -139,6 +139,19 @@ def gate(report, size, margin=0.02, method=OURS):
     return dict(checks=checks, proceed=all(checks.values()), significant=pair["joint"]["ci"][0] > 0, pair=pair)
 
 
+def select(table, size="4B"):
+    """Among the candidates that meet the rule on the development split, the one with the higher joint measure."""
+    results = {}
+    for m in CANDIDATES:
+        pair = contrast(table, size, m)
+        if len(pair) == 5:
+            stats = {f"{size}/{n}": dict(stats=aggregate(list(table[size, n].values()))) for n in (m, "vanilla")}
+            results[m] = gate(stats | {f"{size}/ours-vanilla": pair}, size, method=m)
+    passed = [m for m, r in results.items() if r["proceed"]]
+    best = max(passed, key=lambda m: results[m]["pair"]["joint"]["delta"]) if passed else None
+    return dict(selected=best, results=results)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -146,7 +159,13 @@ def main():
     p.add_argument("--lock", nargs=2, metavar=("METHOD", "REASON"), help="seal PATIENT_CONFIG's run for the test set")
     p.add_argument("--gate", choices=list(GROUPS), help="exit with 3 unless this size meets the rule on the split")
     p.add_argument("--ours", default=OURS, help="the method that the contrasts and the rule look at")
+    p.add_argument("--select", action="store_true", help="choose between the two 4B candidates on dev; exit 3 if none")
     args = p.parse_args()
+    if args.select:
+        result = select(collect("dev"))
+        write_json(RUNS / FOUR / "selected.json", result)
+        print(json.dumps(result, default=lambda x: round(x, 4)))
+        raise SystemExit(0 if result["selected"] else 3)
     if args.lock:
         print("Sealed", list(lock(*args.lock)["models"]))
         return
