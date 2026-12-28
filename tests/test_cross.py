@@ -1,11 +1,12 @@
 import math
+import random
 
 import pytest
 import torch
 
 from ocd_bench import bench
 from patientrsi import speaker, traits
-from patientrsi.online import SPEAKER, credit, prompt_order, target
+from patientrsi.online import PRIORITY, SPEAKER, credit, prompt_order, target
 from patientrsi.protocol import CONFIG, K
 
 
@@ -49,7 +50,27 @@ def test_speaker_only_orders_replies_that_react():
     assert min(o for o, h, f in zip(out, hit, ok, strict=True) if h and f) >= 0.5
     assert max(o for o, h in zip(out, hit, strict=True) if not h) == 0.0
     assert reward("vanilla", item, m, ok, None) == [h * f for h, f in zip(hit, ok, strict=True)]
-    assert reward("cross_add", item, m, ok, s)[1] == pytest.approx((hit[1] + s[1]) / 2)
+    assert reward("added", item, m, ok, s)[1] == pytest.approx((hit[1] + s[1]) / 2)
+
+
+def test_reacting_always_comes_first():
+    """No faithful reply at the full target is pushed down while another reply in its group falls short."""
+    rng = random.Random(0)
+    for _ in range(4000):
+        levels = [rng.choice([0, 0.5, 1]) for _ in range(K)]
+        levels[0], levels[1] = 1, rng.choice([0, 0.5])
+        s = [rng.random() ** rng.choice([0.05, 1, 20]) for _ in range(K)]
+        r = [t * (1 + PRIORITY * x) / (1 + PRIORITY) for t, x in zip(levels, s, strict=True)]
+        assert min(x for x, t in zip(r, levels, strict=True) if t == 1) >= sum(r) / K - 1e-12
+    worst = [1 + PRIORITY] * (K - 1) + [(1 + PRIORITY) / 2]
+    assert sum(worst) / K == pytest.approx(1)  # the bound is tight, a larger weight would break it
+
+
+def test_weights():
+    item = dict(family="R5", base_family="R5", pole=None)
+    s = [i / (2 * K) for i in range(2 * K)]
+    out = reward("ranked", item, [1] * K + [0] * K, [True] * 2 * K, s)
+    assert out == pytest.approx([(1 + PRIORITY * x) / (1 + PRIORITY) for x in s])
 
 
 def test_same_prompts_as_vanilla():
@@ -57,29 +78,17 @@ def test_same_prompts_as_vanilla():
     assert all(prompt_order(items, m) == prompt_order(items, "vanilla") for m in (*SPEAKER, "vanilla_kl"))
 
 
-class Toy(torch.nn.Module):
-    """Next-token logits depend on the running sum of all visible tokens, so the cache must carry the prompt."""
+def tiny():
+    """A small random Qwen3, so padding, positions and the cache behave as in the real scorer."""
+    from transformers import Qwen3Config, Qwen3ForCausalLM
 
-    def __init__(self):
-        super().__init__()
-        self.w = torch.nn.Parameter(torch.randn(50, 11, generator=torch.Generator().manual_seed(0)))
-
-    def forward(self, input_ids, past_key_values=None, attention_mask=None, use_cache=True, logits_to_keep=0):
-        class Cache:
-            def __init__(self, x):
-                self.x = x
-
-            def batch_repeat_interleave(self, n):
-                self.x = self.x.repeat_interleave(n, 0)
-
-        start = past_key_values.x if past_key_values else torch.zeros(len(input_ids), 1, dtype=torch.long)
-        total = start + input_ids.cumsum(1)
-        logits = self.w[total % 50][:, -logits_to_keep:]
-        return type("Out", (), dict(logits=logits, past_key_values=Cache(total[:, -1:])))()
+    torch.manual_seed(0)
+    size = dict(hidden_size=32, intermediate_size=64, num_hidden_layers=2, num_attention_heads=4, head_dim=8)
+    return Qwen3ForCausalLM(Qwen3Config(vocab_size=50, num_key_value_heads=2, **size)).eval()
 
 
 def test_loglik_matches_direct_scoring():
-    model, prompts, replies = Toy(), [[1, 2, 3], [4, 5]], [[6, 7, 8], [9], [2, 2]]
+    model, prompts, replies = tiny(), [[1, 2, 3, 9, 4], [4, 5]], [[6, 7, 8], [9], [2, 2]]
     table = speaker.loglik(model, prompts, replies, 0)
     for i, p in enumerate(prompts):
         for j, r in enumerate(replies):
@@ -87,6 +96,9 @@ def test_loglik_matches_direct_scoring():
             lp = model(x).logits[0].log_softmax(-1)
             direct = sum(lp[len(p) - 1 + k, t] for k, t in enumerate(r))
             assert table[i, j].item() == pytest.approx(direct.item(), abs=1e-4)
+    even = speaker.posterior(model, prompts, replies, 0, evidence=5.0)
+    for j, r in enumerate(replies):
+        assert even[j] == pytest.approx((5 * table[:, j] / len(r)).softmax(0)[0].item(), abs=1e-5)
     post = speaker.posterior(model, prompts, [[6], []], 0)
     assert post[1] == 0.5 and 0 < post[0] < 1 and not math.isnan(post[0])
 

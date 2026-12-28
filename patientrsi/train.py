@@ -8,11 +8,12 @@ from ocd_bench import bench
 from ocd_bench.inference.worker import render
 from ocd_bench.store import cached, read_json, read_jsonl, write_json
 
+from .online import SPEAKER
 from .protocol import BASE, BATCH, CKPT, CONFIG, EXP, PAIRS, ROOT, STEPS, TRAIN, K, schedule
 
 OFFLINE = ("sft", "dpo")
 ONLINE = ("vanilla", "paired", "anchor", "direct", "separate", "absolute", "no_veto", "silent", "replace")
-CROSS = ("cross", "cross_style", "cross_case", "cross_add", "vanilla_kl")
+CROSS = (*SPEAKER, "vanilla_kl")
 METHODS = OFFLINE + ONLINE + CROSS
 
 

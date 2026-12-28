@@ -12,6 +12,7 @@ from ocd_bench.spec import template
 
 STYLES = tuple(template()["styles"])
 CONTRASTS = ("style", "case", "both")
+EVIDENCE = 5.0  # tokens; fixed on training replies against an independent reader (experiment record 2026-12-28)
 
 
 def lineup(card, cards, contrast, seed):
@@ -48,37 +49,58 @@ def contexts(tok, item, side, line):
 
 
 def loglik(model, prompts, replies, pad):
-    """Matrix [prompt, reply] of summed reply log probabilities. Each prompt is encoded once."""
+    """Matrix [prompt, reply] of summed reply log probabilities. Prompts are encoded once, as one left-padded batch."""
     import torch
 
     device = next(model.parameters()).device
-    n, width = len(replies), max(map(len, replies))
+    m, n = len(prompts), len(replies)
+    left, width = max(map(len, prompts)), max(map(len, replies))
+    head = torch.full((m, left), pad, device=device)
+    seen = torch.zeros((m, left), dtype=torch.long, device=device)
+    for i, p in enumerate(prompts):
+        head[i, left - len(p) :] = torch.tensor(p, device=device)
+        seen[i, left - len(p) :] = 1
     ids = torch.full((n, width), pad, device=device)
     mask = torch.zeros((n, width), dtype=torch.long, device=device)
     for i, r in enumerate(replies):
         ids[i, : len(r)] = torch.tensor(r, device=device)
         mask[i, : len(r)] = 1
-    rows = []
     with torch.no_grad():
-        for prompt in prompts:
-            x = torch.tensor([prompt], device=device)
-            head = model(input_ids=x, use_cache=True, logits_to_keep=1)
-            cache = head.past_key_values
-            cache.batch_repeat_interleave(n)
-            full = torch.cat([torch.ones((n, len(prompt)), dtype=torch.long, device=device), mask], dim=1)
-            tail = model(input_ids=ids, attention_mask=full, past_key_values=cache, use_cache=True)
-            logits = torch.cat([head.logits.expand(n, -1, -1), tail.logits[:, :-1]], dim=1).float()
-            token = logits.log_softmax(-1).gather(-1, ids.unsqueeze(-1)).squeeze(-1)
-            rows.append((token * mask).sum(-1))
-    return torch.stack(rows)
+        first = model(
+            input_ids=head,
+            attention_mask=seen,
+            position_ids=(seen.cumsum(1) - 1).clamp(min=0),
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        cache = first.past_key_values
+        cache.batch_repeat_interleave(n)
+        ids, mask = ids.repeat(m, 1), mask.repeat(m, 1)
+        start = seen.sum(1).repeat_interleave(n).unsqueeze(1)
+        tail = model(
+            input_ids=ids,
+            attention_mask=torch.cat([seen.repeat_interleave(n, 0), mask], dim=1),
+            position_ids=start + torch.arange(width, device=device),
+            past_key_values=cache,
+            use_cache=True,
+        )
+        logits = torch.cat([first.logits.repeat_interleave(n, 0), tail.logits[:, :-1]], dim=1).float()
+        token = logits.log_softmax(-1).gather(-1, ids.unsqueeze(-1)).squeeze(-1)
+        return (token * mask).sum(-1).view(m, n)
 
 
-def posterior(model, prompts, replies, pad):
-    """Probability of the first prompt's patient for each tokenized reply. An empty reply is uninformative."""
+def posterior(model, prompts, replies, pad, evidence=EVIDENCE):
+    """Probability of the first prompt's patient for each tokenized reply. An empty reply is uninformative.
+
+    ``evidence`` counts every reply as that many tokens, so a longer reply is not surer of its speaker merely by being
+    longer. None keeps the summed log-likelihood.
+    """
     keep = [i for i, r in enumerate(replies) if r]
     out = [1.0 / len(prompts)] * len(replies)
     if keep:
-        scores = loglik(model, prompts, [replies[i] for i in keep], pad).softmax(0)[0].tolist()
-        for i, s in zip(keep, scores, strict=True):
+        scores = loglik(model, prompts, [replies[i] for i in keep], pad)
+        if evidence is not None:
+            scores = scores * evidence / scores.new_tensor([len(replies[i]) for i in keep])
+        for i, s in zip(keep, scores.softmax(0)[0].tolist(), strict=True):
             out[i] = s
     return out

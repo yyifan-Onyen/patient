@@ -9,26 +9,51 @@ import json
 from pathlib import Path
 from statistics import mean
 
+from ocd_bench.spec import FAMILIES, NULL
 from ocd_bench.store import read_json, write_json
 from patientrsi.evaluate import freeze
-from patientrsi.protocol import CONFIG, ROOT, SEEDS
+from patientrsi.online import target
+from patientrsi.protocol import CONFIG, ROOT, SEEDS, K
 
 from .acl_review import review
 from .acl_stats import aggregate, paired
 
 RUNS = Path(CONFIG["paths"]["runs"])
 OLD, FOUR, EIGHT = "acl21", "cross-4b", "cross-8b"
+OURS = "ranked"
 READER = "J14-standard-sample"
 TRAITS = ("manner", "case", "leak")
-KEYS = ("DA", "manner", "case", "copy", "F", "OR", "leak", "distinct", "words")
+KEYS = ("DA", "joint", "manner", "case", "copy", "F", "OR", "leak", "distinct", "words")
 GROUPS = {
     "4B": [
         *((OLD, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "anchor")),
-        *((FOUR, m) for m in ("vanilla_kl", "cross_style", "cross_case", "cross_add", "cross")),
+        *((FOUR, m) for m in ("vanilla_kl", "added", "ranked_style", "ranked_case", "ranked_raw", "scaled", OURS)),
     ],
-    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "cross")],
+    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", OURS)],
 }
 SINGLE = ("base", "psi", "rules")
+
+
+def joint(run, name, split, rows):
+    """Share of audited replies that react as intended, fit the case and are recognized in both manner and case.
+
+    Averages over patients, then the six families and both clinician lines equally. Chance recognition gives 1/16.
+    """
+    seen = {(r["item"], r["side"]): r["manner"] and r["case"] for r in rows}
+    folder = RUNS / run / "evaluation" / split / name / "core" / READER
+    cells, by = {}, {}
+    for r in (r for f in sorted(folder.glob("record-*.json")) for r in read_json(f)["result"]["records"]):
+        if r["family"] == NULL:
+            continue
+        item = dict(family=r["family"], base_family=r["base_family"], pole=None)
+        for i, ok in zip(r["audited"], r["faithful"], strict=True):
+            side = "a" if i < K else "b"
+            value = target(item, side, (r["m_a"] + r["m_b"])[i]) * ok * seen[r["item_id"], side]
+            cells.setdefault((r["family"], side), []).append(value)
+            by.setdefault(r["patient_id"], []).append(value)
+    if len(cells) != 2 * len(FAMILIES):
+        raise ValueError(f"Incomplete families: {run}/{name}")
+    return mean(map(mean, cells.values())), {p: mean(v) for p, v in by.items()}
 
 
 def load(run, name, split):
@@ -47,6 +72,7 @@ def load(run, name, split):
             for r in part:
                 by.setdefault(r["patient"], []).append(r[key])
             out[key + "_by"] = {p: mean(v) for p, v in by.items()}
+        out["joint"], out["joint_by"] = joint(run, name, split, rows)
     return out
 
 
@@ -61,12 +87,12 @@ def collect(split):
     return table
 
 
-def contrast(table, size, ours="cross", other="vanilla"):
+def contrast(table, size, ours=OURS, other="vanilla"):
     """Patient-paired differences over the training seeds both methods have."""
     a, b = table.get((size, ours), {}), table.get((size, other), {})
     seeds = [s for s in SEEDS if f"{ours}-{s}" in a and f"{other}-{s}" in b]
     out = {}
-    for key in ("per_patient", "manner_by", "case_by"):
+    for key in ("per_patient", "joint_by", "manner_by", "case_by"):
         pairs = [(a[f"{ours}-{s}"].get(key), b[f"{other}-{s}"].get(key)) for s in seeds]
         if pairs and all(x and y for x, y in pairs):
             out[key.split("_")[0].replace("per", "DA")] = paired(*map(list, zip(*pairs, strict=True)))
@@ -119,11 +145,11 @@ def main():
         ]
         print(size, method, len(runs), *cells)
     for size in GROUPS:
-        for other in ("vanilla", "dpo", "anchor"):
+        for other in ("vanilla", "dpo", "anchor", "vanilla_kl", "added"):
             c = contrast(table, size, other=other)
             if len(c) > 1:
-                report[f"{size}/cross-{other}"] = c
-                print(size, "cross -", other, json.dumps(c, default=lambda x: round(x, 4)))
+                report[f"{size}/ours-{other}"] = c
+                print(size, "ours -", other, json.dumps(c, default=lambda x: round(x, 4)))
     write_json(RUNS / FOUR / f"table-{args.split}.json", report)
 
 

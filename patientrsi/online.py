@@ -10,10 +10,21 @@ from ocd_bench.store import write_json
 
 from .judge import annotate
 from .protocol import CONFIG, PAIRS, TRAIN, K, pool
-from .speaker import contexts, lineup, posterior
+from .speaker import EVIDENCE, contexts, lineup, posterior
 
-# Methods that also ask who would have said the reply: name -> which part of the case card the alternatives change.
-SPEAKER = {"cross": "both", "cross_style": "style", "cross_case": "case", "cross_add": "both"}
+# The smallest gap between two target levels is one half. With this weight a faithful reply at the full target never
+# falls below the mean of a group in which some reply misses it, whatever the speaker scores are.
+PRIORITY = 1 / (2 * K - 1)
+# Methods that also ask who would have said the reply: name -> (what the alternatives change, weight, evidence).
+SPEAKER = {
+    "ranked": ("both", PRIORITY, EVIDENCE),
+    "ranked_style": ("style", PRIORITY, EVIDENCE),
+    "ranked_case": ("case", PRIORITY, EVIDENCE),
+    "ranked_raw": ("both", PRIORITY, None),
+    "cross": ("both", 1.0, None),  # first version, stopped at step 19
+    "scaled": ("both", 1.0, EVIDENCE),
+    "added": ("both", 1.0, EVIDENCE),
+}
 SINGLE = ("vanilla", "vanilla_kl", *SPEAKER)
 
 
@@ -47,12 +58,13 @@ def speaker_scores(trainer, tok, items, cards, method, seed, completion):
     model = trainer.accelerator.unwrap_model(trainer.model)
     training = model.training
     model.eval()
+    contrast, _, evidence = SPEAKER[method]
     out = []
     with model.disable_adapter():
         for j, (it, side) in enumerate((it, s) for it in items for s in ("a", "b")):
-            line = lineup(cards[it["patient_id"]], cards, SPEAKER[method], seed)
+            line = lineup(cards[it["patient_id"]], cards, contrast, seed)
             prompts = contexts(tok, it, side, line)
-            out += posterior(model, prompts, completion[j * K : (j + 1) * K], tok.pad_token_id)
+            out += posterior(model, prompts, completion[j * K : (j + 1) * K], tok.pad_token_id, evidence)
     model.train(training)
     return out
 
@@ -74,11 +86,11 @@ def credit(method, it, r, replies, quality=None, speaker=None):
         scores = anchored_scores(it, r)
     else:
         scores = r["u_a"] + r["u_b"]
-    # Any reply that shows the target behavior outranks any that does not. The speaker only orders the former.
-    if method == "cross_add":
+    if method == "added":
         scores = [(s + speaker[j]) / 2 for j, s in zip(idx, scores, strict=True)]
     elif method in SPEAKER:
-        scores = [s * (1 + speaker[j]) / 2 for j, s in zip(idx, scores, strict=True)]
+        weight = SPEAKER[method][1]
+        scores = [s * (1 + weight * speaker[j]) / (1 + weight) for j, s in zip(idx, scores, strict=True)]
     valid = [readings.valid(replies[j]) for j in idx] if method == "no_veto" else r["faithful"]
     return [s if ok else 0.0 for s, ok in zip(scores, valid, strict=True)]
 
