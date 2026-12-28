@@ -1,6 +1,8 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{ocd_style.tex}
-% Cross-Patient GRPO. Posterior bars and the four scored replies are illustrative values, not measurements.
+% Cross-Patient GRPO. Posterior bars and speaker scores are illustrative values, not measurements. The advantages in
+% panel 3 follow from the reward with epsilon = 1/15 and K = 8 for the scores s = .75 .35 .50 .60 .20 .70 .85 .40.
+% In the mixed group, replies 3 and 6 miss the target. The same scores are used in both groups.
 \definecolor{mA}{HTML}{4D7391} \definecolor{mB}{HTML}{C98A2B} \definecolor{mC}{HTML}{4C7052} \definecolor{mD}{HTML}{8A6FA8}
 % A case card: the letter is the case, the stripe is the manner of speaking.
 \newcommand{\card}[5][ink]{% frame, x, y, case, manner colour
@@ -17,16 +19,17 @@
 \begin{document}
 \begin{tikzpicture}[diagram]
 \figurecanvas[190]
-\fill[peach,rounded corners=3bp] (2,2) rectangle (108,188);
-\fill[ice,rounded corners=3bp] (114,2) rectangle (314,188);
-\fill[leaf,rounded corners=3bp] (320,2) rectangle (448,188);
-\node[stage] at (9,14) {1\enspace Sample};
-\node[stage] at (121,14) {2\enspace Read each reply};
-\node[stage] at (327,14) {3\enspace Reward};
+\fill[peach,rounded corners=3bp] (2,2) rectangle (102,188);
+\fill[ice,rounded corners=3bp] (107,2) rectangle (302,188);
+\fill[leaf,rounded corners=3bp] (307,2) rectangle (448,188);
+\node[stage] at (8,14) {1\enspace Sample};
+\node[stage] at (114,14) {2\enspace Read each reply};
+\node[stage] at (314,14) {3\enspace Reward the group};
 
+\begin{scope}[xshift=-3bp]
 % 1. One patient, one conversation, K replies.
-\card{24}{41}{A}{mA}
-\node[smalltext,anchor=west,align=left] at (38,41) {Case A with an\\assigned manner};
+\card{21}{41}{A}{mA}
+\node[smalltext,anchor=west,align=left] at (34,41) {Case A with an\\assigned manner};
 \path[fine,fill=white,rounded corners=1.8bp] (9,60) rectangle (101,86);
 \node[font=\rmfamily\itshape\figsize{8.8}{9.6}] at (55,73) {``\ldots What happens when\\it gets bad?''};
 \draw[arrow] (55,88) -- (55,97);
@@ -34,14 +37,16 @@
 \draw[arrow] (55,139) -- (55,149);
 \foreach \d in {3,1.5,0} {\draw[contour,fill=white,rounded corners=1bp] (20+\d,155-\d) rectangle (88+\d,170-\d);}
 \node[smalltext] at (54,162.5) {$K$ replies $y$};
+\end{scope}
 
+\begin{scope}[xshift=-8bp]
 % 2a. The reader gives the behavior target and the case check.
-\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (120,24) rectangle (308,52);
+\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (120,24) rectangle (305,52);
 \node[labeltext,anchor=west] at (126,33) {Right reaction to the clinician?};
 \node[smalltext,anchor=west] at (126,44.5) {Reader: target $t$, consistent with the case $f$};
 
 % 2b. The frozen base compares seven patients in the same conversation.
-\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (120,57) rectangle (308,175);
+\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (120,57) rectangle (305,175);
 \node[labeltext,anchor=west] at (126,66.5) {Who would have said this?};
 \card[emphasis]{136}{86}{A}{mA}
 \node[smalltext,anchor=west] at (184,86) {Assigned patient};
@@ -49,30 +54,32 @@
 \node[smalltext,anchor=west,align=left] at (184,111) {Same case,\\other manner};
 \card{136}{136}{B}{mA} \card{153}{136}{C}{mA} \card{170}{136}{D}{mA}
 \node[smalltext,anchor=west,align=left] at (184,136) {Same manner,\\other case};
-\draw[arrow] (244,111) -- (252,111);
-\begin{scope}[shift={(256,131)}]
+\draw[arrow] (242,111) -- (250,111);
+\begin{scope}[shift={(254,131)}]
   \draw[fine] (-1,0) -- (47,0);
   \bars{0}{0}{42}{emphasis} \bars{8}{0}{9}{metal!70!ink} \bars{14}{0}{5}{metal!70!ink} \bars{20}{0}{12}{metal!70!ink}
   \bars{28}{0}{4}{metal!70!ink} \bars{34}{0}{7}{metal!70!ink} \bars{40}{0}{3}{metal!70!ink}
   \node[labeltext,text=emphasis] at (2.3,-48) {$s$};
   \node[smalltext] at (23,8) {posterior};
 \end{scope}
-\draw[fine,draw=blueline!35] (126,151) -- (302,151);
-\node[smalltext,align=center] at (214,163) {Frozen base model, same conversation,\\only the case card changes};
+\draw[fine,draw=blueline!35] (126,151) -- (299,151);
+\node[smalltext,align=center] at (212,163) {Frozen base model, same conversation,\\only the case card changes};
+\end{scope}
 
-% 3. Behavior decides the band and the posterior orders replies within it.
-\node[font=\figsize{10.4}{11}] at (384,33) {$r=f\,t\,(1+s)/2$};
-\path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (326,43) rectangle (442,124);
-\foreach \x/\h in {366/$f$,382/$t$,401/$s$,425/$r$} {\node[labeltext] at (\x,52) {\h};}
-\draw[fine,draw=greenline!45] (330,58.5) -- (438,58.5);
-\foreach \y/\n/\f/\t/\s/\r in {68/1/1/1/.90/.95,82/2/1/1/.20/.60,96/3/1/0/.90/0,110/4/0/1/.90/0}{
-  \node[smalltext,anchor=west] at (331,\y) {$y_{\n}$};
-  \node[smalltext] at (366,\y) {\f}; \node[smalltext] at (382,\y) {\t}; \node[smalltext] at (401,\y) {\s};
-  \node[labeltext] at (425,\y) {\r};}
-\draw[arrow,draw=greenline] (384,126) -- (384,136);
-\draw[contour,fill=white,rounded corners=2bp] (334,138) rectangle (434,159);
-\node[smalltext] at (384,148.5) {Normalize over the\\$K$ replies to one prompt};
-\draw[arrow,draw=greenline,rounded corners=2bp] (384,161) -- (384,181.5) -- (111,181.5) -- (111,122) -- (72,122);
-\node[smalltext,anchor=west] at (388,172) {GRPO update};
+% 3. The same speaker scores in two groups of replies to one prompt.
+\node[font=\figsize{10.4}{11}] at (377,32) {$r=f\,t\,(1+\varepsilon s)/(1+\varepsilon)$};
+\newcommand{\group}[4]{% y of the mean, title, caption, list of reply/advantage/colour
+  \path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (313,#1-33) rectangle (442,#1+29);
+  \node[labeltext,anchor=west] at (318,#1-24) {#2};
+  \foreach \x/\a/\c in {#4} {\path[draw=none,fill=\c] (318+10.2*\x,#1) rectangle +(7,-9.2*\a);}
+  \draw[fine] (324,#1) -- (411,#1);
+  \node[smalltext,anchor=west] at (411.5,#1) {mean};
+  \node[smalltext] at (377,#1+22.5) {#3};}
+\group{77}{Some replies miss}{Every reply on target gains}
+  {1/.57/greenline,2/.52/greenline,3/-1.62/metal!70!ink,4/.55/greenline,5/.49/greenline,6/-1.62/metal!70!ink,7/.59/greenline,8/.52/greenline}
+\group{143}{All on target}{$s$ decides who gains}
+  {1/.93/emphasis,2/-.88/emphasis!45,3/-.20/emphasis!45,4/.25/emphasis,5/-1.55/emphasis!45,6/.71/emphasis,7/1.39/emphasis,8/-.65/emphasis!45}
+\draw[arrow,draw=greenline,rounded corners=2bp] (377,173.5) -- (377,181.5) -- (104.5,181.5) -- (104.5,122) -- (69,122);
+\node[smalltext,anchor=west] at (383,180) {GRPO update};
 \end{tikzpicture}
 \end{document}

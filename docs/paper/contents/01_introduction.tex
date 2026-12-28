@@ -15,11 +15,14 @@ The training did what it was asked to do. Clinicians who tested LLM patients rep
 \paragraph{Responsive but interchangeable.}
 \input{tables/intro_result}
 
-\paragraph{Which comparison survives?}
-Group relative policy optimization (GRPO) learns from differences among replies to one prompt~\citep{shao2024deepseekmath}. A term that is equal for all of them has no effect. This rules out a tempting remedy. We could compare each reply with replies to a different clinician turn, so that a patient earns credit only for changing. For binary behaviors the other turn affects every reply in the group alike, and normalization removes it. A reward that protects identity must depend on more than whether the reply reacts as intended.
+\paragraph{What a behavior reward leaves open.}
+If only the reaction is rewarded, a reply that any patient could give is already optimal, as long as it contradicts no case. Group relative policy optimization (GRPO) learns from differences among replies to one prompt~\citep{shao2024deepseekmath}. Once all of them react as intended, no difference is left. In our 4B runs, 64\% of the groups give the policy nothing to learn from.
 
-\paragraph{Who else would have said this?}
-We hold the conversation fixed and change the patient. In \Ours{}, a frozen copy of the base model scores the reply under the assigned case card and under six others. Three share the case and differ in manner. Three share the manner and differ in case. A reply earns more credit if the assigned patient is a likelier speaker than the alternatives. The behavior still comes first. Among replies that agree with the case, one that shows the target behavior in full always earns more than one that shows it in part or not at all.
+\paragraph{Two counterfactuals.}
+A good reply passes two tests. Change the clinician, and it should change. Change the patient, and it should change too. A behavior target covers only the first. Comparing replies across clinician turns adds nothing to it. For binary behaviors we show that the other turn affects every reply in a group alike, and normalization removes it.
+
+\paragraph{Behavior first, then identity.}
+The second test asks who else would have said the reply. In \Ours{}, a frozen copy of the base model compares the assigned patient with three who share the case and differ in manner, and three who share the manner and differ in case. The answer only orders replies that already behave. While some reply in a group misses the target, every reply that meets it in full is reinforced. Once all replies meet it, identity alone decides.
 
 \paragraph{Contributions.}
-(1) We show that GRPO on a behavior target improves a simulated patient's reactions while eroding its identity. (2) We show which comparisons can inform a reward normalized within a prompt. (3) We propose a cross-patient reward that needs neither another judge nor another training stage, and test it at two model sizes under one sampling budget. \pendingnote{one-sentence outcome}
+(1) We show that GRPO on a behavior target improves a simulated patient's reactions while eroding its identity. (2) We propose a cross-patient reward with a guarantee that behavior comes first. It needs neither another judge nor another training stage. (3) We introduce a joint measure of reaction and identity and test the method at two model sizes under one sampling budget. \pendingnote{one-sentence outcome}

@@ -15,10 +15,9 @@
 \input{tables/comparison}
 
 \input{tables/cross_ablations}
-\subsection{Which Alternatives Matter?}
+\subsection{Which Parts Matter?}
 \label{sec:ablations}
-Table~\ref{tab:cross_ablations} removes one half of the lineup at a time. It also replaces the product by the average $f(t+s)/2$, which lets a characteristic reply earn credit without the target behavior. Finally it adds a KL penalty to Vanilla GRPO, since staying close to the base model might preserve differences without any new reward. \pendingnote{all rows below Vanilla GRPO}
-
+Table~\ref{tab:cross_ablations} removes one half of the lineup at a time, replaces the length-free score by the raw posterior, and raises the weight to $\varepsilon=1$, where Proposition~\ref{prop:priority} no longer holds. \pendingnote{all rows below Vanilla GRPO}
 
 \subsection{Learning Curves and Cost}
 \label{sec:cost}

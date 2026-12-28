@@ -1,5 +1,8 @@
 This section concerns Qwen3-4B. We trained \Paired{} first, with the same prompts, budget and training reader as the other 4B methods.
 
+\paragraph{Proof of Proposition~\ref{prop:cancel}.}
+For binary readings a win requires both replies to meet their targets, a loss requires both to miss, and a tie has exactly one that does. Each comparison is thus worth $(t_i+t'_j)/2$. Averaging over $j$ gives $u_i=\frac12(t_i+\bar t')$. If a tie earns $t_i/2$, a comparison is worth $t_i(1+t'_j)/2$. In both cases the reward is a linear function of $t_i$ with a positive slope shared by all $K$ replies. Normalization removes the intercept and the slope.
+
 \paragraph{Initial rule.}
 On contrasts we use the win rate $u$ of Section~\ref{sec:cancel}. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both sides let it pass. A patient who never corrects an error also receives half credit for every reply in a contrast.
 

@@ -4,35 +4,27 @@
 \subsection{Patient Policy}
 \label{sec:patient_policy}
 
-Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy $\pi_\theta$ samples a reply
-\begin{equation}
-    y\sim\pi_\theta(\cdot\mid x),\quad x=[\Ppat,c,h,a],
-    \label{eq:patient_policy}
-\end{equation}
-where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}) and $[\cdot]$ denotes ordered concatenation. The policy sees one clinician line and one case card.
+Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy samples a reply $y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a)$, where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}). The policy sees one clinician line and one case card.
 
 \subsection{Counterfactual Clinician Turns}
 \label{sec:practices}
 
-We build pairs of clinician turns $(a,a')$ for the same $(c,h)$. The edit label $e$ names the change in communication practice. It comes with an observable property $m_e(y)$ of the next reply and a direction $\delta_e\in\{+1,-1\}$ (Table~\ref{tab:practices}). Positive means that we expect larger readings after $a$. The mapping from $e$ to $(m_e,\delta_e)$ is a hypothesis drawn from coding schemes and interviewing guides~\citep{moyers2016motivational,zimmermann2011coding,delpiccolo2011development,kurtz1996calgary}.
+Contrast sets and CheckList probe a model by editing its input~\citep{gardner2020evaluating,ribeiro2020beyond}. In the same spirit we build pairs of clinician turns $(a,a')$ for the same $(c,h)$. The edit label $e$ names the change in communication practice. It comes with an observable property $m_e(y)$ of the next reply and a direction $\delta_e\in\{+1,-1\}$ (Table~\ref{tab:practices}). Positive means that we expect larger readings after $a$. The mapping from $e$ to $(m_e,\delta_e)$ is a hypothesis drawn from coding schemes and interviewing guides~\citep{moyers2016motivational,zimmermann2011coding,delpiccolo2011development,kurtz1996calgary}.
 
 We expect more new facts after an open question (R1)~\citep{heritage2006structure,roter1987physicians}, more emotional expression after acknowledging a feeling (R4)~\citep{zimmermann2007cues}, more disclosure after normalization (R5)~\citep{levy2018prevalence,newth2001concealment}, and stronger change talk when the clinician supports autonomy (R6)~\citep{miller1993enhancing,moyers2006therapist,magill2018meta}. We expect fewer clarification requests after plain language (R7)~\citep{gotlieb2022accuracy} and fewer corrections after accurate summaries (R8)~\citep{silverman2016skills}. Both lines have similar length and avoid revealing unspoken facts. A \emph{null pair} $\Rnull$ (R0) varies the wording and keeps the practice fixed.
 
 \subsection{Does the Patient React?}
 \label{sec:metrics}
 
-We draw $K$ replies $y_i$ to $a$ and $K$ replies $y'_j$ to $a'$ and estimate the probability of superiority
+We draw $K$ replies $y_i$ to $a$ and $K$ replies $y'_j$ to $a'$. With $\Delta_{ij}=\delta_e(m_e(y_i)-m_e(y'_j))$ we estimate the probability of superiority
 \begin{equation}
-    \begin{aligned}
-        &\PS=\frac{1}{K^2}\sum_{i,j=1}^{K}\Big[\mathds{1}\big(\delta_e(m_e(y_i)-m_e(y'_j))>0\big)\\
-        &\quad+\tfrac12\,\mathds{1}\big(m_e(y_i)=m_e(y'_j)\big)\Big].
-    \end{aligned}
+    \PS=\tfrac{1}{K^2}\textstyle\sum_{i,j}\big[\mathds{1}(\Delta_{ij}>0)+\tfrac12\mathds{1}(\Delta_{ij}=0)\big].
     \label{eq:ps}
 \end{equation}
-A score of 0.5 means no net directional advantage. A score of 1 means that every comparison follows the predicted direction. We report three measures.
+A score of 0.5 means no net direction, and 1 means that every comparison follows the prediction. We report three measures.
 \begin{itemize}
     \setlength{\itemsep}{0pt}
-    \item \textbf{Directional agreement (DA)}, our primary measure of responsiveness, averages $\PS$ over patients within a family and then over the six families.
+    \item \textbf{Directional agreement (DA)}, our first primary measure, averages $\PS$ over patients within a family and then over the six families.
     \item \textbf{Over-reaction rate (OR)} is the share of null pairs with $|\PS-0.5|>\eta$. We calibrate $\eta$ once per reader on resampled replies of the untrained Qwen3-4B.
     \item \textbf{Unfaithfulness (F)} is the share of audited replies that contradict the card, invent clinical facts, are empty or are cut off. We audit one draw per clinician line.
 \end{itemize}
@@ -46,5 +38,6 @@ We ask whether a reader can tell from one audited reply who is speaking. Chance 
     \item \textbf{Manner recognition.} The reader sees the clinician's line and the reply. It picks one of the four descriptions of manner.
     \item \textbf{Case recognition.} The reader sees only the reply, since the clinician's line can give the case away. It picks the speaker from four patients with the same symptom dimension.
     \item \textbf{Copy} is the share of replies that a model gives verbatim for at least three patients.
+    \item \textbf{Joint}, our second primary measure, is the share of audited replies that react as intended, agree with the case, and are recognized in both manner and case. A partial reaction counts half. Families and clinician lines have equal weight. Guessing caps Joint at 1/16.
 \end{itemize}
 One good reply per clinician line can pass every test in Section~\ref{sec:metrics}. It would fail these.

@@ -14,7 +14,7 @@ from patientrsi.protocol import SEEDS, K
 
 from .acl_stats import evaluation
 from .acl_style import STYLES, analyze
-from .acl_tables import NAMES, write
+from .acl_tables import NAMES, OURS, write
 
 # Saved replies of each row. "run/method" lies outside the 12-21 run. q8 is the untrained 8B patient of that run.
 GROUPS = {
@@ -24,12 +24,12 @@ GROUPS = {
         ("dpo", "DPO"),
         ("vanilla", "Vanilla GRPO"),
         ("anchor", NAMES["anchor"]),
-        ("cross-4b/cross", NAMES["cross-4b/cross"]),
+        (OURS, NAMES[OURS]),
     ],
     "Qwen3-8B": [
         ("q8", "Untrained"),
         ("cross-8b/vanilla", "Vanilla GRPO"),
-        ("cross-8b/cross", r"\Ours{}"),
+        ("cross-8b/ranked", NAMES[OURS]),
     ],
 }
 

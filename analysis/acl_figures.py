@@ -17,7 +17,7 @@ from patientrsi.protocol import ROOT, SEEDS, STEPS
 from .acl_diagnostics import compare_inputs, policy_times
 from .acl_latex import method_name
 from .acl_stats import locate, read_part
-from .acl_tables import PAPER, PRIMARY, load_runs
+from .acl_tables import OURS, PAPER, PRIMARY, load_runs
 
 INK = "#253246"
 GRID = "#DFE6EE"
@@ -35,7 +35,6 @@ BEHAVIORS = {
     "R7": ("Clarification", "Plain language", "Jargon"),
     "R8": ("Correction", "Accurate summary", "Faulty summary"),
 }
-OURS = "cross-4b/cross"
 PAIRED_LABEL = method_name(PAPER, "Paired")
 LABELS = {
     "base": "4B base",

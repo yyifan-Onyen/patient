@@ -1,8 +1,24 @@
 \paragraph{Implementation of the lineup.}
-For each card in the lineup we render the same history and clinician line with the standard patient prompt and that card. We sum the log-probabilities of the reply tokens, including the end-of-turn token, and take a softmax over the seven sums. The adapter is disabled for these passes. The sums are not divided by length, so $s$ tends toward zero or one for long replies. The three other patients are sampled without replacement from the training cards with the same manner and symptom dimension, using the patient identifier and the training seed.
+For each card in the lineup we render the same history and clinician line with the standard patient prompt and that card. We average the log-probabilities of the reply tokens, including the end-of-turn token, multiply by $\beta=5$ and take a softmax over the seven cards. The adapter is disabled for these passes. The three other patients are sampled without replacement from the training cards with the same manner and symptom dimension, using the patient identifier and the training seed.
 
-\paragraph{Check before training.}
-Before training with $s$ we computed it on saved development replies of 12 patients (1,344 replies per policy) using a lineup of the four manners only, where chance is 0.25. The mean is 0.770 for the 4B base patient, 0.565 for DPO, 0.343 for SFT, 0.162 and 0.235 for the first two seeds of Vanilla GRPO, and 0.167 for the first seed of \Paired{}. The score therefore registers the loss of manner that we observe elsewhere. It ranks SFT low although SFT has the highest manner recall in Table~\ref{tab:style}. The base model's idea of a manner differs from that of the author of the histories. This is why $s$ is no evaluation measure.
+\subsection{Choosing the Score and Its Weight}
+\label{app:score}
+\input{tables/validity}
+\paragraph{Agreement with a reader.}
+We compared variants of the score on training replies only. They come from the first 19 updates of the 8B run described below. We took half of the prompt groups (304 groups, 2,432 replies) and kept the replies that meet the target and pass the case check. For pairs of replies to the same prompt we ask whether the score orders them as $\Jtest$ (Qwen3-14B) does, by its probability of recognizing the assigned manner or case. Table~\ref{tab:validity} shows moderate agreement. The seven-way variants do not differ reliably. We chose $\beta=5$ because this score is uncorrelated with length and does not saturate. Under the raw posterior, 43\% of the scores exceed 0.95. Each half of the lineup on its own is no better than chance at the other kind of recognition, which supports using both.
+
+\paragraph{The exact limit on the weight.}
+The proof of Proposition~\ref{prop:priority} bounds the mean as if every reply at the top had $s=1$, so it gives a sufficient weight. The exact limit follows from the hardest case. The reply in question has $s=0$, $K-2$ others reach the full target with $s=1$, and one reaches half of it with $s=1$. In the units of the proof the reply earns 1 and the others sum to $(1+\varepsilon)(K-\frac32)$. It stays at or above the mean if and only if $(K-\frac32)(1+\varepsilon)\le K-1$, that is $\varepsilon\le 1/(2K-3)$. We confirmed this by exact enumeration for $K=3,\dots,32$. For $K=8$ the limit is $1/13$. At our weight of $1/15$ the reply still exceeds the mean, by at least $1/128$ in units of $r$.
+
+\paragraph{The version we stopped.}
+The first version used $\varepsilon=1$ and the raw posterior. We stopped its only run, with Qwen3-8B, at update 19 of 125, before any checkpoint or evaluation. In groups with both correct and incorrect replies, 135 of 1,356 fully correct replies (10.0\%) had received a negative advantage, and the mean reply length had grown from 32 to 45 tokens. This led to the weight in Proposition~\ref{prop:priority} and to the length-free score. Two ablations in Table~\ref{tab:cross_ablations} restore one of these choices each.
+
+\paragraph{Check on earlier policies.}
+We also computed the raw posterior on saved development replies of 12 patients (1,344 replies per policy) with a lineup of the four manners only, where chance is 0.25. The mean is 0.770 for the 4B base patient, 0.565 for DPO, 0.343 for SFT, 0.162 and 0.235 for the first two seeds of Vanilla GRPO, and 0.167 for the first seed of \Paired{}. The score registers the loss of manner that we observe elsewhere. It ranks SFT low although SFT has the highest manner recall in Table~\ref{tab:style}. The base model's idea of a manner differs from that of the author of the histories, another reason not to evaluate with $s$.
 
 \paragraph{Recognition by the reader.}
 The recognition questions use the audited draw of each clinician line, one reply at a time. For manner, the reader sees the four descriptions in random order, the clinician's line and the reply. For case, it sees four summaries with everyday life, facts, private item and concern, in random order, and the reply alone. The three other patients share the symptom dimension. The random choices depend only on the item, so every policy answers the same questions. We also ask whether a reply outside R5 gives away the private item. \pendingnote{recognition by family and private item leakage}
+
+\paragraph{A second recognition reader.}
+Qwen3-14B helped us choose the score and shares a model family with the scorer. As a robustness check we ask gpt-oss-20b the same manner and case questions about the same stored replies (Table~\ref{tab:recheck}).
+\input{tables/recheck}
