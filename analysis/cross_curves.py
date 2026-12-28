@@ -10,12 +10,13 @@ from itertools import pairwise
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
+from matplotlib.ticker import MaxNLocator
 
 from patientrsi.protocol import SEEDS
 
 from .acl_figures import BLUE, GOLD, GREEN, INK, OUTPUT, PAIRED_LABEL, RED, VIOLET, WIDTH, save
 from .acl_tables import write
-from .cross import FOUR, OLD, load
+from .cross import FOUR, OLD, against_all, contrast, load
 
 UPDATES = (50, 75, 100, 125)
 PANELS = (("joint", "Joint (%)", 6.25), ("manner", "Manner (%)", 25), ("case", "Case (%)", 25))
@@ -125,6 +126,8 @@ def draw(data, target):
                 if n in point:
                     labels.append((n, number))
         ax.set_xlabel("Development DA (%)", labelpad=2)
+        for axis in (ax.xaxis, ax.yaxis):
+            axis.set_major_locator(MaxNLocator(5, steps=[1, 2, 5, 10], integer=True))
         ax.set_title(label, fontsize=9.5, weight="normal", loc="left", pad=4)
         ax.grid()
         if point:
@@ -152,7 +155,7 @@ def draw(data, target):
     save(fig, target)
 
 
-COLUMNS = ("DA", "joint", "manner", "case", "F")
+COLUMNS = ("DA", "joint", "manner", "case", "F", "OR")
 
 
 def cells(entry):
@@ -163,9 +166,11 @@ def table(data):
     def row(label, seed, update, entry):
         return " & ".join([label, str(SEEDS.index(seed) + 1), str(update), *cells(entry)]) + r" \\"
 
-    out = [row("Vanilla GRPO", s, u, data[VANILLA[s][u]]) for s in SEEDS[:2] for u in (50, 75, 125)]
+    # The rule averages all three Vanilla seeds, so the third one is shown at its end.
+    shown = [(SEEDS[0], 50), (SEEDS[0], 75), (SEEDS[0], 125), (SEEDS[1], 75), (SEEDS[1], 125), (SEEDS[2], 125)]
+    out = [row("Vanilla", s, u, data[VANILLA[s][u]]) for s, u in shown]
     out.append(r"\midrule")
-    stopped = r" & 1 & {} & \multicolumn{{5}}{{c}}{{stopped on training samples}} \\"
+    stopped = r" & 1 & {} & \multicolumn{{6}}{{c}}{{stopped on training samples}} \\"
     out += ["1 (8B)" + stopped.format(19), "2 (8B)" + stopped.format(60)]
     for number, seed, by in IDENTITY:
         if number == "5":
@@ -174,16 +179,60 @@ def table(data):
     pending = r" \pending{} marks results that do not exist yet." if any(r"\pending" in s for s in out) else ""
     return [
         r"\begin{table}[t]",
-        r"\caption{Every \version{} with an identity reward next to Vanilla GRPO of the same seed, on 60 development "
-        r"cases (\%). Qwen3-4B unless marked. Upd.\ is the number of updates. Man.\ and Case denote recognition "
-        r"(chance 25\%)." + pending + r"}\label{tab:interventions}",
+        r"\caption{Every \version{} with an identity reward, on 60 development cases (\%). Qwen3-4B unless marked. "
+        r"Upd.\ counts updates. Man.\ and Case are recognition (chance 25\%)."
+        + pending
+        + r"}\label{tab:interventions}",
         r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
-        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}",
         r"\toprule",
-        r"\Version{} & Seed & Upd. & DA$\uparrow$ & Joint$\uparrow$ & Man.$\uparrow$ & Case$\uparrow$ "
-        r"& F$\downarrow$ \\",
+        r"\textbf{Run} & Seed & Upd. & DA$\uparrow$ & Joint$\uparrow$ & Man.$\uparrow$ & Case$\uparrow$ "
+        r"& F$\downarrow$ & OR$\downarrow$ \\",
         r"\midrule",
         *out,
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table}",
+    ]
+
+
+MEASURES = (("DA", "DA"), ("joint", "Joint"), ("manner", "Manner"), ("case", "Case"))
+
+
+def differences(data, method="staged"):
+    """The last version minus Vanilla GRPO: against every seed, the shared seeds, and one seed at a time."""
+    ours = {s: data[f"{method}-{s}"] for s in SEEDS[:2]}
+    base = {s: data[VANILLA[s][UPDATES[-1]]] for s in SEEDS}
+    if not all(x and "joint" in x for x in (*ours.values(), *base.values())):
+        return None
+
+    def pick(seeds, others):
+        return {
+            ("4B", method): {f"{method}-{s}": ours[s] for s in seeds},
+            ("4B", "vanilla"): {f"vanilla-{s}": base[s] for s in others},
+        }
+
+    out = [against_all(pick(SEEDS[:2], SEEDS), "4B", method), contrast(pick(SEEDS[:2], SEEDS[:2]), "4B", method)]
+    return out + [contrast(pick([s], [s]), "4B", method) for s in SEEDS[:2]]
+
+
+def difference_table(found):
+    rows = []
+    for key, label in MEASURES:
+        rows.append(" & ".join([label, *(f"${100 * x[key]['delta']:+.1f}$" for x in found)]) + r" \\")
+        spans = ("[{:+.1f},{:+.1f}]".format(*(100 * v for v in x[key]["ci"])) for x in found)
+        rows.append(" & ".join(["", *(rf"\scriptsize$ {s}$" for s in spans)]) + r" \\")
+    return [
+        r"\begin{table}[t]",
+        r"\caption{\Version{} 7 minus Vanilla GRPO on 60 development cases, in percentage points. Brackets hold 95\% "
+        r"intervals over patients. They leave out variation between training seeds. The rule used the first two "
+        r"columns.}\label{tab:difference}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1.4pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
+        r"\toprule",
+        r" & Three seeds & Same seeds & Seed 1 & Seed 2 \\",
+        r"\midrule",
+        *rows,
         r"\bottomrule",
         r"\end{tabular*}",
         r"\end{table}",
@@ -198,6 +247,10 @@ def main():
         print(f"{name:22}", " ".join(f"{k} {100 * x[k]:.1f}" for k in keys) or "pending")
     draw(data, OUTPUT / "early_stopping.pdf")
     write("interventions", table(data))
+    if found := differences(data):
+        write("difference", difference_table(found))
+        for x in found:
+            print({k: (round(100 * x[k]["delta"], 1), [round(100 * v, 1) for v in x[k]["ci"]]) for k, _ in MEASURES})
 
 
 if __name__ == "__main__":

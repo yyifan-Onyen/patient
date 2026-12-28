@@ -85,11 +85,11 @@
 \newcommand{\OR}{\mathrm{OR}}
 \newcommand{\KEEP}{\textsc{keep}}
 \newcommand{\Rnull}{R_{\mathrm{null}}}
-% The one switch between the two versions of the paper.
-% \negativefalse: the last version is our method and its results are pending.
-% \negativetrue: seven interventions, none of which met the development rule.
+% The one switch between the two versions of the paper. The development rule failed on 2026-12-28, so the paper is
+% \negativetrue: seven interventions, none of which met the rule.
+% \negativefalse is the superseded draft that presents the last one as our method. It is no longer maintained.
 \newif\ifnegative
-\negativefalse
+\negativetrue
 \newcommand{\framed}[2]{\ifnegative#2\else#1\fi}
 % Method and arm names (one scheme for text, tables and figures).
 \newcommand{\Ours}{\mbox{Cross-Patient GRPO}}

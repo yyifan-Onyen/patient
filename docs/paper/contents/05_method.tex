@@ -20,13 +20,13 @@ GRPO~\citep{shao2024deepseekmath} samples $K$ replies to one prompt and normaliz
 \end{equation}
 up to a numerical stabilizer. We use the clipped GRPO objective with the DAPO token average~\citep{yu2025dapo} and no KL penalty. Only differences within the group matter. If all $K$ replies earn the same reward, the group is \emph{silent}. It has no gradient, even if every reply is correct and would fit any patient.
 
-Comparing a reply with replies to the other clinician line does not help. \emph{\Paired{}}, an earlier method of ours, does this. For binary behaviors, normalization removes the comparison (Proposition~\ref{prop:cancel}, Appendix~\ref{app:paired}). To separate replies in a silent group, a reward needs information beyond $t$ and $f$.
+\emph{\Paired{}}, an earlier method of ours, compares each reply with replies to the other clinician line. For binary behaviors, normalization removes this comparison (Proposition~\ref{prop:cancel}). To separate replies in a silent group, a reward needs information beyond $t$ and $f$.
 
 \subsection{Who Else Would Have Said This?}
 \label{sec:speaker}
 
 We keep the conversation and change the patient. For a patient with card $c_0$ we build a lineup of seven cards (Figure~\ref{fig:method}). It holds the assigned card, three cards $c_1,c_2,c_3$ with the same case and the other three manners, and three cards $c_4,c_5,c_6$ of other training patients with the same manner and symptom dimension.
-Each half closes a shortcut. If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would suffice.
+If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would.
 
 Let $\pi_0$ be the base model before training and $\ell_j(y)$ the mean log-likelihood per token of the reply, including its end-of-turn token, under card $c_j$ with the same history and clinician line. The score is a tempered posterior of the assigned patient under a uniform prior,
 \begin{equation}
@@ -41,11 +41,11 @@ Every reply counts as five tokens of evidence, so length alone gives no advantag
 \label{sec:reward}
 
 \ifnegative
-All interventions combine $f$, $t$ and $s$ within 125 updates (Table~\ref{tab:history}). Interventions 1 to 4 multiply the behavior reward by a factor that grows with $s$, so $s$ orders every fully correct group. Interventions 5 to 7 use $s$ only behind a gate. The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $f\,t=1$. Interventions 5 and 6 apply it from the first update. We describe the last one in full.
+All interventions combine $f$, $t$ and $s$ within 125 updates (Table~\ref{tab:history}). Interventions 1 to 4 multiply the behavior reward by a factor that grows with $s$, so $s$ orders every fully correct group. Interventions 5 to 7 use $s$ only behind a gate. The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $f\,t=1$. Interventions 5 and 6 apply it from the first update. The last one works as follows.
 \fi
 
 \paragraph{Part one: behavior.}
-Updates 1 to 75 are Vanilla GRPO. By then its 4B runs have learned most reactions. We set this length from their training curves and tried no other value.
+Updates 1 to 75 are Vanilla GRPO. By then its 4B runs have learned most reactions. We tried no other length.
 
 \paragraph{Part two: behavior and identity.}
 Updates 76 to 125 continue from the same checkpoint, optimizer state and prompt order, within the same total budget. Let $b_i=f(y_i)\,t(y_i)$ and let $z(\cdot)$ denote the normalization in Equation~\ref{eq:advantage}. Reply $i$ in a group of $K$ gets
@@ -69,9 +69,14 @@ Fix a contrast item. If some value of the reading occurs on both lines, the item
 The proof is in Appendix~\ref{app:training}. The result covers one item and takes the readings as given. It does not stop wording learned on one item from spreading to others.
 
 \paragraph{A bounded weight.}
+\ifnegative
+In each update one factor $\lambda$ scales down all identity groups, so that they never hold more than 15\% of the squared advantages (Appendix~\ref{app:history}). This value is a judgment. We tested no other.
+\else
+\paragraph{A bounded weight.}
 Normalization gives identity groups as much weight as the others. On the replies Vanilla GRPO drew in updates 76 to 125, they would hold 33\% to 55\% of the squared advantages. In each update we scale all identity groups by one factor
 \begin{equation}
     \lambda=\min\left\{1,\sqrt{\frac{\rho M}{(1-\rho)S}}\right\},\quad\rho=0.15,
     \label{eq:cap}
 \end{equation}
 where $M$ and $S$ sum the squared advantages of the behavior groups and of the unscaled identity groups. Identity never holds more than 15\%. This value is a judgment from an earlier version (Appendix~\ref{app:history}). We did not test others.
+\fi

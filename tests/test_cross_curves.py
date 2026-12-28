@@ -10,7 +10,9 @@ def invented(missing=()):
     names += [n for *_, by in cross_curves.IDENTITY for n in by.values()]
     out = {}
     for i, n in enumerate(names):
-        out[n] = None if n in missing else dict(DA=0.6 + i / 100, joint=0.1, manner=0.3 + i / 200, case=0.5, F=0.04)
+        out[n] = (
+            None if n in missing else dict(DA=0.6 + i / 100, joint=0.1, manner=0.3 + i / 200, case=0.5, F=0.04, OR=0.2)
+        )
     return out
 
 
@@ -29,11 +31,26 @@ def test_table_lists_all_seven_and_marks_what_is_missing():
     assert not any(r"\pending" in s for s in lines)
     lines = cross_curves.table(invented(["gated-20261207@75"]))
     row = next(s for s in lines if s.startswith("5 & 1 & 75"))
-    assert row.count(r"\pending") == 5 and "do not exist yet" in lines[1]
+    assert row.count(r"\pending") == 6 and "do not exist yet" in lines[1]
+
+
+def test_differences_use_both_baselines_and_each_seed():
+    data = invented()
+    assert cross_curves.differences(data | {"staged-20261208": None}) is None
+    level = {"staged-20261207": 0.8, "staged-20261208": 0.6}
+    level |= {"vanilla-20261207": 0.9, "vanilla-20261208": 0.9, "vanilla-20261209": 0.3}
+    keys = ("per_patient", "joint_by", "manner_by", "case_by")
+    for n, v in level.items():
+        data[n] = data[n] | {k: {"a": v, "b": v} for k in keys}
+    found = cross_curves.differences(data)
+    assert [round(x["DA"]["delta"], 6) for x in found] == [0.0, -0.2, -0.1, -0.3]
+    lines = cross_curves.difference_table(found)
+    assert r"DA & $+0.0$ & $-20.0$ & $-10.0$ & $-30.0$ \\" in lines
 
 
 def test_negative_framing_drops_untested_rows():
     report = {"4B/vanilla": dict(seeds=["a"], stats={"DA": dict(mean=0.9)})}
+    assert "not finished" in main_table(report, tested_only=True)[1] and "not finished" not in main_table(report)[1]
     default, negative = main_table(report), main_table(report, tested_only=True)
     assert any(r"\Ours" in s for s in default) and not any(r"\Ours" in s for s in negative)
     assert any("Vanilla GRPO &" in s for s in negative)

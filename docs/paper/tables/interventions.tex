@@ -1,26 +1,26 @@
 \begin{table}[t]
-\caption{Every \version{} with an identity reward next to Vanilla GRPO of the same seed, on 60 development cases (\%). Qwen3-4B unless marked. Upd.\ is the number of updates. Man.\ and Case denote recognition (chance 25\%). \pending{} marks results that do not exist yet.}\label{tab:interventions}
+\caption{Every \version{} with an identity reward, on 60 development cases (\%). Qwen3-4B unless marked. Upd.\ counts updates. Man.\ and Case are recognition (chance 25\%). \pending{} marks results that do not exist yet.}\label{tab:interventions}
 \centering\footnotesize\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
-\Version{} & Seed & Upd. & DA$\uparrow$ & Joint$\uparrow$ & Man.$\uparrow$ & Case$\uparrow$ & F$\downarrow$ \\
+\textbf{Run} & Seed & Upd. & DA$\uparrow$ & Joint$\uparrow$ & Man.$\uparrow$ & Case$\uparrow$ & F$\downarrow$ & OR$\downarrow$ \\
 \midrule
-Vanilla GRPO & 1 & 50 & \pending & \pending & \pending & \pending & \pending \\
-Vanilla GRPO & 1 & 75 & \pending & \pending & \pending & \pending & \pending \\
-Vanilla GRPO & 1 & 125 & $91.8$ & \pending & \pending & \pending & $4.5$ \\
-Vanilla GRPO & 2 & 50 & \pending & \pending & \pending & \pending & \pending \\
-Vanilla GRPO & 2 & 75 & \pending & \pending & \pending & \pending & \pending \\
-Vanilla GRPO & 2 & 125 & $94.5$ & \pending & \pending & \pending & $4.2$ \\
+Vanilla & 1 & 50 & \pending & \pending & \pending & \pending & \pending & \pending \\
+Vanilla & 1 & 75 & \pending & \pending & \pending & \pending & \pending & \pending \\
+Vanilla & 1 & 125 & $91.8$ & $16.0$ & $29.9$ & $67.5$ & $4.5$ & $13.3$ \\
+Vanilla & 2 & 75 & \pending & \pending & \pending & \pending & \pending & \pending \\
+Vanilla & 2 & 125 & $94.5$ & $14.8$ & $26.5$ & $63.8$ & $4.2$ & $13.3$ \\
+Vanilla & 3 & 125 & $90.2$ & $11.5$ & $26.8$ & $51.0$ & $4.3$ & $13.3$ \\
 \midrule
-1 (8B) & 1 & 19 & \multicolumn{5}{c}{stopped on training samples} \\
-2 (8B) & 1 & 60 & \multicolumn{5}{c}{stopped on training samples} \\
-3 & 1 & 50 & \pending & \pending & \pending & \pending & \pending \\
-4 & 1 & 25 & \multicolumn{5}{c}{stopped on training samples} \\
-5 & 1 & 50 & \pending & \pending & \pending & \pending & \pending \\
-5 & 1 & 75 & \pending & \pending & \pending & \pending & \pending \\
-6 & 1 & 50 & \pending & \pending & \pending & \pending & \pending \\
-7 & 1 & 125 & \pending & \pending & \pending & \pending & \pending \\
-7 & 2 & 125 & \pending & \pending & \pending & \pending & \pending \\
+1 (8B) & 1 & 19 & \multicolumn{6}{c}{stopped on training samples} \\
+2 (8B) & 1 & 60 & \multicolumn{6}{c}{stopped on training samples} \\
+3 & 1 & 50 & \pending & \pending & \pending & \pending & \pending & \pending \\
+4 & 1 & 25 & \multicolumn{6}{c}{stopped on training samples} \\
+5 & 1 & 50 & \pending & \pending & \pending & \pending & \pending & \pending \\
+5 & 1 & 75 & \pending & \pending & \pending & \pending & \pending & \pending \\
+6 & 1 & 50 & \pending & \pending & \pending & \pending & \pending & \pending \\
+7 & 1 & 125 & $86.2$ & $21.5$ & $40.7$ & $63.7$ & $4.3$ & $20.0$ \\
+7 & 2 & 125 & $87.6$ & $15.4$ & $29.4$ & $66.4$ & $4.6$ & $20.0$ \\
 \bottomrule
 \end{tabular*}
 \end{table}

@@ -1,10 +1,12 @@
 \ifnegative
 \input{tables/interventions}
-Table~\ref{tab:interventions} lists every intervention with its development results. Interventions 1, 2 and 4 were stopped on training samples and have none. \pendingnote{each condition of Section~\ref{sec:setup} for interventions 5 and 7 against both baselines}
+Table~\ref{tab:interventions} lists every intervention. Three of them never reached a development result.
 
-Table~\ref{tab:main} holds the policies we tested. \pendingnote{Joint, manner and case recognition of the baselines, and the 8B results}
+\paragraph{The last intervention missed the rule.}
+Against the mean of the three Vanilla seeds, intervention 7 raises Joint by 4.3 points (95\% interval 1.9 to 6.7), manner recognition by 7.3 and case recognition by 4.3. It lowers DA by 5.3 points (3.9 to 6.7), where we had allowed two. Against Vanilla GRPO of the same two seeds, Joint rises by 3.0 (0.4 to 5.7), DA falls by 6.3 and case recognition does not improve ($-0.6$). OR rises from 13.3\% to 20.0\% with both seeds. We did not run it on the test set, since it missed the rule.
 
-We tried these rewards at one training budget. Other schedules, weights or scores may do better.
+\paragraph{The gain comes mainly from one seed.}
+Joint rises by 5.4 points (1.0 to 9.6) with the first seed and by 0.6 ($-1.9$ to 3.2) with the second. The second may have started too late. In its first ten updates after leaving Vanilla GRPO, its replies fitted the assigned patient no better than the six alternatives on average (mean $s$ of 0.14, where 1/7 means no difference). The first run started from 0.23.
 \else
 Table~\ref{tab:main} compares all methods within each model size. \pendingnote{outcome of the development rule, then test results of \Ours{} and the trained 8B baselines, and Joint, manner and case recognition for every row}
 

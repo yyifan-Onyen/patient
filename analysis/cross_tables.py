@@ -47,6 +47,7 @@ ABLATIONS = [
     ("vanilla_kl", "Vanilla + KL"),
     ("added", r"Sum, $f(t+s)/2$"),
 ]
+UNFINISHED = " SFT and DPO were not finished for Qwen3-8B."
 ONE = r"1\rlap{$^\dagger$}"
 
 
@@ -131,6 +132,7 @@ def main_table(report, tested_only=False):
         r"Guessing earns 25\% on Manner and Case and at most 6.25\% on Joint. Trained rows average over the seeds in "
         r"the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group "
         r"and gpt-oss-20b for the 8B group, so rows are comparable only within a group."
+        + (UNFINISHED if tested_only and not {"8B/sft", "8B/dpo"} & report.keys() else "")
         + notes([*body["4B"], *body["8B"]])
         + r"}\label{tab:main}",
         r"\centering\renewcommand{\arraystretch}{1.08}",
