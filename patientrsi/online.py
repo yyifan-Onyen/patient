@@ -20,6 +20,7 @@ SPEAKER = {
     "ranked": ("both", PRIORITY, EVIDENCE),
     "gated": ("both", 0.0, EVIDENCE),
     "gated_own": ("both", 0.0, EVIDENCE),
+    "soft": ("both", 0.0, EVIDENCE),
     "balanced": ("both", PRIORITY, EVIDENCE),
     "matched": ("both", PRIORITY, EVIDENCE),
     "ranked_style": ("style", PRIORITY, EVIDENCE),
@@ -36,7 +37,10 @@ SPEAKER = {
 # "gated" normalizes the score within its group. "gated_own" keeps its units and divides by SPREAD, the usual standard
 # deviation of f * t in groups that behavior separates (0.40 over 5,536 groups of stored Vanilla GRPO samples).
 # "balanced" (half strength) and "matched" (own units) are the ungated versions, stopped at steps 61 and 25.
-GATED = ("gated", "gated_own")
+# "soft" is a fallback that has not been run: where one line is fully on target, the normalized score is weighted by
+# how much the two lines are told apart, max(0, q_a + q_b - 1) with q the mean f * t of a line. A policy that reacts
+# alike to both lines has q_a + q_b = 1 on average.
+GATED = ("gated", "gated_own", "soft")
 OWN_ADVANTAGE = (*GATED, "balanced", "matched")
 TIED = 0.5
 SPREAD = 0.4
@@ -88,10 +92,13 @@ def advantages(method, rewards, behavior, speaker, contrast=True):
     """Advantages of both lines of one item, normalized per line as in the trainer. Groups whose replies tie differ."""
     out = []
     learned = contrast and min(behavior) == 1
+    apart = max(0.0, mean(behavior[:K]) + mean(behavior[K:]) - 1) if contrast else 0.0
     for i in range(0, len(rewards), K):
         r, b, s = rewards[i : i + K], behavior[i : i + K], speaker[i : i + K]
         tied = len(set(b)) == 1
-        if tied and method in GATED and not learned:
+        if tied and method == "soft" and b[0] == 1:
+            out += [apart * (x - mean(s)) / (stdev(s) + 1e-4) for x in s]
+        elif tied and method in GATED and not learned:
             out += [0.0] * K
         elif tied and method == "gated":
             out += [(x - mean(s)) / (stdev(s) + 1e-4) for x in s]

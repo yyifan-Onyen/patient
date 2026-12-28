@@ -153,11 +153,12 @@ def test_joint_needs_reaction_case_and_both_recognitions(tmp_path, monkeypatch):
         return cross.joint("run", "x", "dev", rows)
 
     cells = 2 * len(FAMILIES)
-    assert value() == (1, {"p1": 1, "p2": 1})
+    assert value()[:2] == (1, {"p1": 1, "p2": 1})
     rows[0]["manner"] = False  # p1, first family, line a
     rows[-1]["case"] = False  # p2, last family, line b
     records[1]["faithful"] = [False, True]
-    score, by = value()
+    score, by, lines = value()
+    assert lines[f"{FAMILIES[0]}a"] == 0.5 and len(lines) == cells
     assert score == pytest.approx(1 - 3 / (2 * cells))
     assert by == pytest.approx({"p1": 1 - 2 / cells, "p2": 1 - 1 / cells})
 
@@ -238,7 +239,7 @@ def test_selection_takes_the_better_candidate_that_meets_the_rule(monkeypatch):
 
 def test_identity_counts_only_when_both_lines_are_learned():
     from ocd_bench.spec import FAMILIES
-    from patientrsi.online import GATED, SPREAD
+    from patientrsi.online import SPREAD
 
     rng = random.Random(1)
     s = [rng.random() for _ in range(2 * K)]
@@ -247,7 +248,7 @@ def test_identity_counts_only_when_both_lines_are_learned():
         best = {side: next(m for m in range(-1, 3) if target(item, side, m) == 1) for side in "ab"}
         ok = [True] * 2 * K
         learned = [best["a"]] * K + [best["b"]] * K
-        for method in GATED:
+        for method in ("gated", "gated_own"):
             # No single way of behaving is right for both lines, so it never earns an identity advantage.
             for m in range(-1, 3):
                 if 0 <= target(item, "a", m) <= 1:
@@ -278,8 +279,22 @@ def test_gated_is_vanilla_wherever_behavior_differs():
         s = [rng.random() for _ in range(2 * K)]
         plain = torch.tensor(reward("vanilla", item, m, ok, s)).view(2, K)
         trl = (plain - plain.mean(1, keepdim=True)) / (nanstd(plain, dim=1).unsqueeze(1) + 1e-4)
-        for method in ("gated", "gated_own"):
+        for method in ("gated", "gated_own", "soft"):
             got = torch.tensor(reward(method, item, m, ok, s)).view(2, K)
             for i in range(2):
                 if plain[i].min() != plain[i].max():
                     assert torch.allclose(got[i], trl[i], atol=1e-5)
+
+
+def test_soft_gate_follows_how_far_the_lines_are_told_apart():
+    item = dict(family="R5", base_family="R5", pole=None)
+    on = {side: next(m for m in (0, 1) if target(item, side, m) == 1) for side in "ab"}
+    ok, s = [True] * 2 * K, [i / (2 * K) for i in range(2 * K)]
+    full = torch.tensor(reward("gated", item, [on["a"]] * K + [on["b"]] * K, ok, s))
+    assert torch.allclose(torch.tensor(reward("soft", item, [on["a"]] * K + [on["b"]] * K, ok, s)), full)
+    for hits in range(K):
+        m = [on["a"]] * K + [on["b"]] * hits + [on["a"]] * (K - hits)
+        got = torch.tensor(reward("soft", item, m, ok, s))
+        assert torch.allclose(got[:K], hits / K * full[:K], atol=1e-6)  # nothing for a policy that never adapts
+    null = dict(family="R0", base_family="R5", pole="good")
+    assert reward("soft", null, [on["a"]] * 2 * K, ok, s) == [0.0] * 2 * K

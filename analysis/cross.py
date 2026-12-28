@@ -59,7 +59,8 @@ def joint(run, name, split, rows):
             by.setdefault(r["patient_id"], []).append(value)
     if len(cells) != 2 * len(FAMILIES):
         raise ValueError(f"Incomplete families: {run}/{name}")
-    return mean(map(mean, cells.values())), {p: mean(v) for p, v in by.items()}
+    lines = {f"{f}{side}": mean(v) for (f, side), v in sorted(cells.items())}
+    return mean(lines.values()), {p: mean(v) for p, v in by.items()}, lines
 
 
 def load(run, name, split):
@@ -78,7 +79,9 @@ def load(run, name, split):
             for r in part:
                 by.setdefault(r["patient"], []).append(r[key])
             out[key + "_by"] = {p: mean(v) for p, v in by.items()}
-        out["joint"], out["joint_by"] = joint(run, name, split, rows)
+        out["joint"], out["joint_by"], out["joint_lines"] = joint(run, name, split, rows)
+        for key in ("manner", "case"):
+            out[key + "_family"] = {f: mean(r[key] for r in rows if r["family"] == f) for f in FAMILIES}
     return out
 
 
@@ -179,6 +182,11 @@ def main():
     for (size, method), runs in table.items():
         stats = aggregate(list(runs.values()))
         report[f"{size}/{method}"] = dict(seeds=list(runs), stats=stats)
+        for key in ("joint_lines", "manner_family", "case_family"):
+            if all(key in x for x in runs.values()):
+                report[f"{size}/{method}"][key] = {
+                    f: mean(x[key][f] for x in runs.values()) for f in next(iter(runs.values()))[key]
+                }
         cells = [
             "--" if k not in stats else f"{stats[k]['mean'] * (1 if k in ('distinct', 'words') else 100):.1f}"
             for k in KEYS
