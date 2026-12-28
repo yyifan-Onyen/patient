@@ -21,6 +21,8 @@ from .acl_stats import aggregate, paired
 RUNS = Path(CONFIG["paths"]["runs"])
 OLD, FOUR, EIGHT = "acl21", "cross-4b", "cross-8b"
 OURS = "ranked"
+# Compared on the test set next to our method. Runs that have not started are sealed by recipe.
+PLANNED = {FOUR: ("vanilla_kl", "added"), EIGHT: ("sft", "dpo", "vanilla")}
 READER = "J14-standard-sample"
 TRAITS = ("manner", "case", "leak")
 KEYS = ("DA", "joint", "manner", "case", "copy", "F", "OR", "leak", "distinct", "words")
@@ -116,8 +118,22 @@ def lock(method, reason):
     file = ROOT / "selection.json"
     if not file.exists():
         write_json(file, dict(method=method, dev_evidence=evidence, reason=reason))
-    trained = [m for m in ("sft", "dpo", "vanilla") if any((ROOT / f"{m}-{s}" / "spec.json").exists() for s in SEEDS)]
-    return freeze(method, tuple(trained))
+    return freeze(method, PLANNED[CONFIG["run"]])
+
+
+def gate(report, size, margin=0.02):
+    """The rule fixed in GOAL.md. ``proceed`` needs a higher joint measure, ``significant`` also its interval."""
+    ours, other = (report[f"{size}/{m}"]["stats"] for m in (OURS, "vanilla"))
+    pair = report[f"{size}/ours-vanilla"]
+    checks = dict(
+        joint=pair["joint"]["delta"] > 0,
+        DA=pair["DA"]["delta"] >= -margin,
+        F=ours["F"]["mean"] - other["F"]["mean"] <= margin,
+        manner=pair["manner"]["delta"] > 0,
+        case=pair["case"]["delta"] > 0,
+        copy=ours["copy"]["mean"] < other["copy"]["mean"],
+    )
+    return dict(checks=checks, proceed=all(checks.values()), significant=pair["joint"]["ci"][0] > 0, pair=pair)
 
 
 def main():
@@ -125,6 +141,7 @@ def main():
     p.add_argument("--split", choices=["dev", "test"], default="dev")
     p.add_argument("--review", nargs="+", metavar="NAME", help="first summarize these policies of PATIENT_CONFIG's run")
     p.add_argument("--lock", nargs=2, metavar=("METHOD", "REASON"), help="seal PATIENT_CONFIG's run for the test set")
+    p.add_argument("--gate", choices=list(GROUPS), help="exit with 3 unless this size meets the rule on the split")
     args = p.parse_args()
     if args.lock:
         print("Sealed", list(lock(*args.lock)["models"]))
@@ -151,6 +168,11 @@ def main():
                 report[f"{size}/ours-{other}"] = c
                 print(size, "ours -", other, json.dumps(c, default=lambda x: round(x, 4)))
     write_json(RUNS / FOUR / f"table-{args.split}.json", report)
+    if args.gate:
+        result = gate(report, args.gate)
+        write_json(RUNS / FOUR / f"gate-{args.gate}-{args.split}.json", result)
+        print(json.dumps(result, default=lambda x: round(x, 4)))
+        raise SystemExit(0 if result["proceed"] else 3)
 
 
 if __name__ == "__main__":

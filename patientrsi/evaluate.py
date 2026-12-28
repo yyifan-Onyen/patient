@@ -11,6 +11,7 @@ from ocd_bench.inference.worker import THINK_MARKERS, render
 from ocd_bench.spec import NULL, template
 from ocd_bench.store import cached, digest, file_digest, read_json, write_json
 
+from .online import SPEAKER
 from .protocol import BASE, CKPT, CONFIG, EVAL, EXP, JUDGES, ROOT, SEEDS, STEPS, K
 
 REFERENCES = ("base", "psi", "rules", *(("q8",) if CONFIG["run"] == "acl21" else ()))
@@ -82,12 +83,15 @@ def training_spec(name):
 
 
 def planned_spec(name):
-    """The recorded recipe, or for a seed that has not started the recipe of the seed that has."""
+    """The recorded recipe, or the one the configuration implies for a run that has not started."""
     if (ROOT / name / "spec.json").exists() or CONFIG["run"] == "acl21":
         return training_spec(name)
     method, seed = name.rsplit("-", 1)
-    first = next(s for s in SEEDS if (ROOT / f"{method}-{s}" / "spec.json").exists())
-    return training_spec(f"{method}-{first}") | dict(seed=int(seed))
+    for s in SEEDS:
+        if (ROOT / f"{method}-{s}" / "spec.json").exists():
+            return training_spec(f"{method}-{s}") | dict(seed=int(seed))
+    micro = 2 if method in SPEAKER else EXP["micro"].get(method, EXP["micro"]["online"])
+    return dict(method=method, seed=int(seed), steps=STEPS, config=CONFIG["_hash"], micro=micro, checkpointing=False)
 
 
 def implementation():

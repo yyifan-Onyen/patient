@@ -1,3 +1,4 @@
+import json
 import math
 import random
 from fractions import Fraction
@@ -122,3 +123,67 @@ def test_trait_questions_hide_the_answer(cards):
     assert q.count("Patient ") == 4 and traits.summary(me) in q
     assert q.split(f"Patient {gold}: ")[1].startswith(traits.summary(me))
     assert me["profile"]["name"] not in q
+
+
+def test_joint_needs_reaction_case_and_both_recognitions(tmp_path, monkeypatch):
+    from analysis import cross
+    from ocd_bench.spec import FAMILIES, NULL
+
+    full = {}
+    for f in FAMILIES:
+        item = dict(family=f, base_family=f, pole=None)
+        for side in "ab":
+            full[f, side] = next(m for m in range(-1, 3) if target(item, side, m) == 1)
+    records, rows = [], []
+    for p in ("p1", "p2"):
+        for f in FAMILIES:
+            i = f"{p}-{f}"
+            m = dict(m_a=[full[f, "a"]] * K, m_b=[full[f, "b"]] * K)
+            records.append(
+                dict(item_id=i, patient_id=p, family=f, base_family=f, audited=[2, K + 1], faithful=[True, True], **m)
+            )
+            rows += [dict(item=i, side=s, patient=p, family=f, manner=True, case=True) for s in "ab"]
+    records.append(records[0] | dict(item_id="null", family=NULL))
+    folder = tmp_path / "run/evaluation/dev/x/core" / cross.READER
+    folder.mkdir(parents=True)
+    monkeypatch.setattr(cross, "RUNS", tmp_path)
+
+    def value():
+        (folder / "record-0000.json").write_text(json.dumps(dict(result=dict(records=records))))
+        return cross.joint("run", "x", "dev", rows)
+
+    cells = 2 * len(FAMILIES)
+    assert value() == (1, {"p1": 1, "p2": 1})
+    rows[0]["manner"] = False  # p1, first family, line a
+    rows[-1]["case"] = False  # p2, last family, line b
+    records[1]["faithful"] = [False, True]
+    score, by = value()
+    assert score == pytest.approx(1 - 3 / (2 * cells))
+    assert by == pytest.approx({"p1": 1 - 2 / cells, "p2": 1 - 1 / cells})
+
+
+def test_gate_follows_the_goal():
+    from analysis.cross import gate
+
+    def report(da=0.0, joint=0.1, low=0.02, f=0.01, copy=0.1):
+        pair = {k: dict(delta=v, ci=[v - 0.08, v + 0.08]) for k, v in dict(DA=da, manner=0.1, case=0.1).items()}
+        pair["joint"] = dict(delta=joint, ci=[low, 0.2])
+        stats = [{k: dict(mean=v) for k, v in dict(F=0.05 + x, copy=y).items()} for x, y in ((f, copy), (0, 0.3))]
+        return {"4B/ranked": dict(stats=stats[0]), "4B/vanilla": dict(stats=stats[1]), "4B/ours-vanilla": pair}
+
+    assert gate(report(), "4B")["proceed"] and gate(report(), "4B")["significant"]
+    assert gate(report(low=-0.01), "4B")["proceed"] and not gate(report(low=-0.01), "4B")["significant"]
+    assert gate(report(da=-0.019), "4B")["proceed"]
+    for bad in (dict(da=-0.021), dict(joint=-0.01), dict(f=0.03), dict(copy=0.3)):
+        assert not gate(report(**bad), "4B")["proceed"]
+
+
+def test_recipes_of_runs_that_have_not_started(tmp_path, monkeypatch):
+    from patientrsi import evaluate
+
+    monkeypatch.setattr(evaluate, "ROOT", tmp_path)
+    monkeypatch.setitem(evaluate.CONFIG, "run", "cross-4b")
+    assert evaluate.planned_spec("dpo-20261207")["micro"] == evaluate.EXP["micro"]["dpo"]
+    assert evaluate.planned_spec("added-20261208") == dict(
+        method="added", seed=20261208, steps=evaluate.STEPS, config=CONFIG["_hash"], micro=2, checkpointing=False
+    )
