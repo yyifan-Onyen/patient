@@ -1,5 +1,6 @@
 import math
 import random
+from fractions import Fraction
 
 import pytest
 import torch
@@ -62,8 +63,18 @@ def test_reacting_always_comes_first():
         s = [rng.random() ** rng.choice([0.05, 1, 20]) for _ in range(K)]
         r = [t * (1 + PRIORITY * x) / (1 + PRIORITY) for t, x in zip(levels, s, strict=True)]
         assert min(x for x, t in zip(r, levels, strict=True) if t == 1) >= sum(r) / K - 1e-12
-    worst = [1 + PRIORITY] * (K - 1) + [(1 + PRIORITY) / 2]
-    assert sum(worst) / K == pytest.approx(1)  # the bound is tight, a larger weight would break it
+
+
+def test_largest_weight_that_keeps_the_order():
+    """The worst case is a full-target reply with s = 0 beside K - 2 full and one half-target reply, all with s = 1."""
+
+    def advantage(weight):
+        return 1 - (1 + (K - 2) * (1 + weight) + (1 + weight) / 2) / K
+
+    assert advantage(Fraction(1, 2 * K - 3)) == 0
+    assert advantage(Fraction(1, 2 * K - 4)) < 0
+    assert advantage(Fraction(1, 2 * K - 1)) > 0
+    assert PRIORITY == 1 / (2 * K - 1)  # inside the bound, with a small margin
 
 
 def test_weights():
