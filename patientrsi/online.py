@@ -46,6 +46,10 @@ GATED = ("gated", "gated_own", "staged", "soft")
 # "staged" is Vanilla GRPO for the first FIRST updates and "gated" afterwards: behavior is learned before identity
 # counts. It continues Vanilla's own checkpoint of that update, so both share their first part and their total budget.
 FIRST = 75
+# Late in training up to half of all groups are fully on target, so identity could outweigh behavior. "staged" scales
+# the identity advantages of a batch so that they hold at most SHARE of its squared advantages, about the most that
+# "gated" reached in its first 80 updates (4-16%).
+SHARE = 0.15
 OWN_ADVANTAGE = (*GATED, "balanced", "matched")
 TIED = 0.5
 SPREAD = 0.4
@@ -91,6 +95,18 @@ def speaker_scores(trainer, tok, items, cards, method, seed, completion):
             out += posterior(model, prompts, completion[j * K : (j + 1) * K], tok.pad_token_id, evidence)
     model.train(training)
     return out
+
+
+def capped(advantage, behavior):
+    """One factor for all identity groups of a batch: those where behavior ties yet the advantages differ."""
+    tied = [len(set(behavior[i : i + K])) == 1 for i in range(0, len(behavior), K)]
+    mass = [sum(x * x for x in advantage[i : i + K]) for i in range(0, len(advantage), K)]
+    identity = sum(m for m, t in zip(mass, tied, strict=True) if t)
+    rest = sum(mass) - identity
+    if not identity:
+        return advantage
+    factor = min(1.0, (SHARE * rest / ((1 - SHARE) * identity)) ** 0.5)
+    return [x * (factor if tied[i // K] else 1.0) for i, x in enumerate(advantage)]
 
 
 def origin(method, seed):
@@ -213,6 +229,9 @@ def rollout(cards, items, method, seed, run):
         scores = [
             s for it, r in zip(batch, records, strict=True) for s in credit(method, it, r, replies, quality, speaker)
         ]
+        if method == "staged":
+            plain = [s for it, r in zip(batch, records, strict=True) for s in credit("vanilla", it, r, replies)]
+            scores = capped(scores, plain)
         assert len(scores) == len(prompts)
         write_json(
             run / "draws" / f"{step:03}.json",

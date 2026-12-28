@@ -347,3 +347,23 @@ def test_probe_is_vanilla():
         s = [rng.random() for _ in range(2 * K)]
         assert reward("probe", item, m, ok, s) == reward("vanilla", item, m, ok, s)
     assert "probe" not in OWN_ADVANTAGE
+
+
+def test_identity_never_outweighs_behavior_in_a_batch():
+    from patientrsi.online import SHARE, capped
+
+    rng = random.Random(4)
+    unit = lambda: [rng.gauss(0, 1) for _ in range(K)]  # noqa: E731
+    mixed, tied = [0.0, 1.0] * (K // 2), [1.0] * K
+    mass = lambda x: sum(v * v for v in x)  # noqa: E731
+    for n, m in ((3, 5), (10, 2), (1, 12), (5, 0)):
+        advantage = [v for _ in range(m + n) for v in unit()]
+        out = capped(advantage, mixed * m + tied * n)
+        assert out[: m * K] == advantage[: m * K]  # behavior groups are untouched
+        identity, total = mass(out[m * K :]), mass(out)
+        assert identity <= SHARE * total + 1e-9
+        before = mass(advantage[m * K :]) / mass(advantage)
+        assert identity == pytest.approx(SHARE * total if before > SHARE else mass(advantage[m * K :]))
+        ratio = {round(a / b, 9) for a, b in zip(out[m * K :], advantage[m * K :], strict=True)}
+        assert len(ratio) == 1 and 0 <= ratio.pop() <= 1  # one common factor keeps the order of the replies
+    assert capped([0.0] * 2 * K, tied * 2) == [0.0] * 2 * K
