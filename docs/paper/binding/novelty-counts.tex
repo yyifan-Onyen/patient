@@ -1,0 +1,17 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}\toprule
+& & \multicolumn{4}{c}{Qwen3-4B}&\multicolumn{4}{c}{Qwen3-8B}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Episodes & Count & Direct & Shuffle & Recall & Vanilla & Direct & Shuffle & Recall & Vanilla\\
+\midrule
+All & 240 & 0.00 & 0.00 & 66.36 & 74.63 & 18.65 & 0.00 & 73.92 & 50.60\\
+\addlinespace[2pt]
+Both seen & 31 & 0.00 & 0.00 & 62.37 & 70.97 & 12.90 & 0.00 & 72.04 & 46.10\\
+One new & 109 & 0.00 & 0.00 & 67.68 & 78.68 & 20.95 & 0.00 & 75.88 & 51.37\\
+Both new & 100 & 0.00 & 0.00 & 66.14 & 71.35 & 17.92 & 0.00 & 72.36 & 51.16\\
+\addlinespace[2pt]
+New pair & 213 & 0.00 & 0.00 & 66.79 & 74.86 & 19.44 & 0.00 & 73.90 & 51.24\\
+New after tuning & 212 & 0.00 & 0.00 & 66.94 & 74.74 & 19.54 & 0.00 & 73.78 & 51.17\\
+\bottomrule\end{tabular*}
+\caption{Joint success (\%) on the development notes by exposure. Direct and Shuffle use the original and shuffled priorities. Recall and Vanilla mask the query with paired and 128-step uniform practice. The three word-count groups partition all episodes. The final rows overlap with them and each other.}\label{tab:exposure}\end{table*}

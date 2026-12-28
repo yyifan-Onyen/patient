@@ -1,0 +1,35 @@
+\subsection{Holding the number of positions fixed}
+\label{sec:retention-net}
+
+\paragraph{List states.}
+A frozen Qwen3 model reads one history and the inventory. We retain the $K$ key and value states corresponding to the inventory and relocate the keys to follow the shared prefix, using the released implementation (List). We also try inserting the inferred table and a newline immediately before the list during encoding (Cue). Wrong cue rotates the entries. Cue changes what is available at encoding time. Only the original inventory positions are retained.
+
+\paragraph{History states.}
+Words keeps the $K$ history tokens with the largest overlap weights. After removing stop words from the inventory, each matching word of frequency $f$ in the history contributes $10^4/\sqrt{f}$ divided over its tokens. We ignore single letters and keep digits. Spans adds a bonus of the same weight for a complete mention. It also rewards keeping two distinct mention types together with all intervening tokens. Within a sentence and up to 13 intervening tokens, this bonus is $1.7\sqrt{w_iw_j}/(1+d/4)$ for mention weights $w_i,w_j$ and $d$ intervening tokens. We round to integers. Both methods keep the original contextual states at the selected positions and adjust their positions. Reread spans instead processes these same token IDs in order with no other history.
+
+To find an optimal set of tokens, let $G(t,j)$ be the total weight of intervals fully contained in the length-$j$ run ending at $t$. A selection either skips the final token or ends in such a run. In the second case, the next earlier position is absent. Thus the best value $D(t,k)$ for exactly $k$ of the first $t$ tokens is the maximum of $D(t-1,k)$ and
+\[
+ \max_{1\le j\le\min(t,k)}
+ \{D((t-j-1)_+,k-j)+G(t,j)\}.
+\]
+We initialize $D(0,0)=0$ and infeasible entries at $-\infty$. We accumulate $G$ by right endpoint. The maximization takes $O(TK^2)$ time for a history of $T$ tokens.
+
+\paragraph{Explicit mappings.}
+The neural readers in Table~\ref{tab:retention-net} also receive the table, nearest or rotated text described above as alternatives to the list. They greedily generate up to 16 tokens per question. A change in representation can affect both the information available and how easy it is for these models to use it.
+
+\input{memory-table}
+
+\paragraph{Paired uncertainty.}
+For a contrast, let $X$ be the difference in the mean of the two changed-question indicators on one pair. We draw 20,000 bootstrap samples of whole pairs separately on B and NatRel. We use the maximum absolute centered difference divided by its bootstrap standard deviation over contrasts with nonconstant $X$. If all $n$ observations equal $c$, a bootstrap interval collapses. Instead let $m=18$ and $e=1-(.025/(5m))^{1/n}$. Except on an event of probability at most $.025$ across $m$ contrasts and five possible constants, the probability of a departure from an observed constant is at most $e$. Indeed, a larger departure probability implies probability at most $(1-e)^n$ of observing $c$ every time. Since $-1\le X\le 1$, we report
+\[
+ [c-e(1+c),\ c+e(1-c)] .
+\]
+We use the .975 quantile for the bootstrap portion (Table~\ref{tab:retention-ci}). This combines a finite-sample bound for the constants with an approximate interval for the remaining contrasts. Both assume independent history pairs.
+
+\input{memory-diff}
+
+\paragraph{Does the writer or the reader fail?}
+With a visible table, the 4B model recovers both answers on 326 of 400 changed questions on B, compared with 217 for list states. At 8B these counts are 372 and 259. Gains also appear on NatRel, but the table still leaves two 4B errors and one 8B error among 240 questions that the exact reader answers correctly. A comparison that changes only the information supplied during writing gives a different conclusion. A correct cue beats a wrong cue by at least 35 points in all four settings, yet falls below the original list in all four. The damage from an incorrect cue can make a correct cue look useful.
+
+\paragraph{Which history positions help?}
+Keeping spans raises changed-question recovery over word overlap by 12.00 and 13.50 points on B. The effect reverses on NatRel at 4B ($-6.67$ points) and the interval includes zero at 8B. Re-encoding the selected tokens also loses 12.25 points at 8B on B. Even when the string is fixed, the information in the states can affect the outcome. These comparisons are conditional on the supplied inventory, which contains the set of possible answers.

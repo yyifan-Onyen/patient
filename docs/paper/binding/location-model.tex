@@ -1,0 +1,22 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}\toprule
+&&\multicolumn{3}{c}{Inline}&\multicolumn{3}{c}{List}&\multicolumn{2}{c}{All four}&Erased\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-10}
+Size & Input & Fwd & Rev & Both & Fwd & Rev & Both & Same & Joint & Joint\\\midrule
+4B & Notes & 23.33 & 27.60 & 29.69 & 33.75 & 21.46 & 30.94 & 82.60 & 37.40 & 12.29\\
+ & Reworded & 7.50 & 10.10 & 7.19 & 10.52 & 15.00 & 13.65 & 86.88 & 18.75 & 0.00\\
+ & Dialogue & 31.21 & 12.10 & 29.94 & 43.95 & 41.40 & 53.50 & 84.71 & 67.52 & 0.64\\
+ & Prose & 3.67 & 3.77 & 4.09 & 57.76 & 38.89 & 57.76 & 74.32 & 43.92 & 25.16\\
+\addlinespace[3pt]
+8B & Notes & 26.46 & 29.38 & 31.77 & 36.77 & 42.08 & 42.60 & 89.17 & 44.27 & 2.40\\
+ & Reworded & 13.65 & 10.21 & 13.12 & 22.50 & 34.90 & 36.77 & 83.65 & 33.23 & 3.44\\
+ & Dialogue & 59.24 & 52.87 & 58.60 & 66.24 & 87.90 & 86.62 & 95.54 & 94.90 & 33.12\\
+ & Prose & 40.25 & 40.46 & 46.65 & 76.52 & 50.00 & 71.07 & 89.83 & 82.91 & 9.96\\
+\bottomrule\end{tabular*}
+\caption{Held-out frozen position readers (\%). Each display uses forward and reversed code
+assignments. Both sums code logits after matching positions. All four combines the two displays.
+Same gives the fraction that point to the same position. All other entries give joint success. An
+additional reader sees the word list and positions without their correspondence. Its positions
+agree by construction.}
+\label{tab:location-model}\end{table*}

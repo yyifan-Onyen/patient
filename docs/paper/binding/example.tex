@@ -1,0 +1,26 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,
+  lbl/.style={align=center,inner sep=0pt,text=ink},
+  response/.style={lbl,rounded corners=2pt,minimum width=2.18cm,minimum height=.68cm}]
+\fill[ink] (0,0) rectangle (7.54,.026);
+\node[lbl,anchor=west,font=\sffamily\bfseries\footnotesize] at (.02,-.32){Patient history};
+\node[lbl,anchor=west,font=\sffamily\bfseries\footnotesize] at (3,-.32){Clinician's morning count};
+\node[lbl] at (4.09,-.78){``Three?''};
+\node[lbl] at (6.39,-.78){``Five?''};
+\draw[ink!40] (0,-1.02)--(7.54,-1.02);
+\foreach \y/\a/\b in {-1.52/three/five,-2.45/five/three}{
+ \node[lbl,anchor=west,align=left] at (.04,\y){Morning \textbf{\a}\\Evening \textbf{\b}};
+}
+\node[response,fill=teal!12,text=teal!78!black] at (4.09,-1.52){Yes.};
+\node[response,fill=ochre!14,text=ochre!72!black] at (6.39,-1.52){No, \textbf{three}.};
+\node[response,fill=ochre!14,text=ochre!72!black] at (4.09,-2.45){No, \textbf{five}.};
+\node[response,fill=teal!12,text=teal!78!black] at (6.39,-2.45){Yes.};
+\draw[ink!18] (0,-1.98)--(7.54,-1.98);
+\draw[ink] (0,-2.94)--(7.54,-2.94);
+\node[lbl,anchor=west,font=\sffamily\footnotesize] at (.04,-3.26){Always agree};
+\node[lbl,anchor=east,font=\sffamily\footnotesize] at (7.51,-3.26){2 of 4 correct $\quad$ Joint success $=0$};
+\end{tikzpicture}
+\caption{One episode, four independent conversations. Both counts occur in both histories. A simulator must recover which count belongs to the morning. A bare denial cannot identify the correct count.}
+\label{fig:cross}
+\end{figure}

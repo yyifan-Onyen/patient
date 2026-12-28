@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}\toprule
+ & & & & \multicolumn{3}{c}{Fixed comparison} && \multicolumn{3}{c}{Further controls}\\
+\cmidrule(lr){5-7}\cmidrule(l){9-11}
+Size & Account & Head & Single & Random & True & True $-$ random & & 32 draws & Self & True $-$ self\\
+\midrule
+4B & Original & 24.7 & 36.1 & 37.0 & 39.0 & $[0.32,\,3.50]$ &  & 36.8 & 38.3 & $[-1.02,\,2.27]$\\
+ & Reworded & 20.2 & 19.8 & 20.5 & 22.3 & $[0.64,\,3.05]$ &  & 20.8 & 23.3 & $[-2.32,\,0.23]$\\
+ & Dialogue & 66.7 & 65.6 & 67.5 & 69.9 & $[0.13,\,4.54]$ &  & 67.5 & 75.4 & $[-10.98,\,-0.06]$\\
+ & Prose & 43.9 & 48.9 & 49.5 & 52.2 & $[1.15,\,4.20]$ &  & 49.7 & 54.2 & $[-3.82,\,-0.26]$\\
+\addlinespace[4pt]
+8B & Original & 43.4 & 42.1 & 42.2 & 44.4 & $[0.94,\,3.51]$ &  & 42.4 & 43.3 & $[-0.52,\,2.74]$\\
+ & Reworded & 34.2 & 27.0 & 27.7 & 28.2 & $[-0.40,\,1.44]$ &  & 27.7 & 29.7 & $[-2.80,\,-0.11]$\\
+ & Dialogue & 93.6 & 72.6 & 77.1 & 78.3 & $[-1.93,\,4.48]$ &  & 77.7 & 78.6 & $[-4.56,\,4.13]$\\
+ & Prose & 84.4 & 61.9 & 64.8 & 65.3 & $[-0.71,\,1.80]$ &  & 64.8 & 70.0 & $[-7.14,\,-2.26]$\\
+\bottomrule\end{tabular*}
+\caption{Held-out joint success (\%) using unrotated attention scores. Head selects one coordinate. Single fits cross-entropy. Random and True group histories at fixed candidate count. The last three columns show the mean over 32 new shuffles, the reader that pairs every history with itself and the contrast with this reader. Brackets are simultaneous 95\% intervals in points, calculated separately for the fixed and subsequent families.}
+\label{tab:qk}\end{table*}

@@ -1,0 +1,21 @@
+\subsection{One check for a denial}
+\label{sec:deny}
+\input{claim-cost}
+
+Can the clinician's suggestion reduce the cost of Appendix~\ref{sec:check-details}? We let only the check see it. The suggestion remains hidden during retrieval and editing. Denying a suggestion is especially informative. If the model answers \emph{No, three} to a claim of five, the only pair in which this denial is correct must exchange three with five. None of the other words in the account can play that role.
+
+Formally, write $x=f(h)$ for the reader's first guess and $c$ for the proposed word. Let $B(h,x)$ denote the set of admissible partners in Eq.~\ref{eq:witness}. The set of partners that can matter is
+\[
+ B_c(h,x)=
+ \begin{cases}
+ B(h,x) & x=c,\\
+ B(h,x)\cap\{c\} & x\ne c.
+ \end{cases}
+\]
+Retain $x$ if there exists $b\in B_c(h,x)$ for which $f(T_{xb}h)=b$. Otherwise the proposed edit may proceed. In particular a denial needs at most one further check. Nothing requires consulting the actual second conversation.
+
+\textit{Why this is exact.}
+For a success of $f$, both answers about $h$ must give the correct fact $x$. A correct confirmation leaves its partner unspecified. A correct denial fixes that partner to $c$. In either case the other history must have the designated partner as its fact and $f$ must recover it. Conversely, every such witness supplies a possible successful episode including the current claim. This proves necessity and sufficiency under the same uncertainty about admissible histories as in Section~\ref{sec:certificate}. An algorithm with only query access to $f$ may need to try every partner in $B_c$ to certify a change. If it omits one, a reader agreeing on every query can still have a witness there. This lower bound assumes distinct, previously unseen partner histories. We verified the characterization on all $729\times 6\times 3=13{,}122$ combinations of reader, ordering and claim with three distinct words.
+
+\textit{Cost and regressions.}
+We also test keeping all confirmations. With this restriction the algorithm cannot create a new denial of a true claim. It can still spoil a specific correction or accept a false suggestion. For example, on the 4B development notes with frozen weights, restricting edits to denials raises the false agreement rate from 21.0\% to 25.0\%. Testing a smaller set of witnesses permits more edits. These can interfere with a repair to the other history, so even the exact rule need not beat the more conservative check. Table~\ref{tab:claim-certificate} replays both rules against the same stored model answers. Its counts are per conversation without sharing across the clinician's proposals. A single top-one request can require multiple model evaluations for words that span several tokens.

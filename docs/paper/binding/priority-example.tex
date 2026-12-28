@@ -1,0 +1,35 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ every node/.style={font=\sffamily\fontsize{8.1}{9.6}\selectfont,text=ink,inner sep=0pt}]
+\node[anchor=west,font=\sffamily\bfseries\footnotesize] at (.03,2.98){When does a repair matter?};
+\fill[teal] (4.65,2.98) circle (.057);
+\node[anchor=west] at (4.80,2.98){Correct};
+\draw[ink!65,line width=.55pt] (6.22,2.98) circle (.052);
+\node[anchor=west] at (6.38,2.98){Other};
+\draw[ink!55] (.01,2.72)--(7.53,2.72);
+\fill[ink!5] (.41,.48) rectangle (1.73,2.70);
+\node at (1.07,2.44){Focal};
+\node at (3.73,2.44){Three related cells};
+\node at (6.03,2.44){Weight};
+\node at (7.08,2.44){Mixed?};
+\foreach \y/\id/\a/\b/\w/\labelx in {1.91/A/0/8/.656/No,1.36/B/1/8/.583/Yes,.81/C/1/0/.065/Yes}{
+ \node at (.18,\y){\textbf{\id}};
+ \foreach \x/\filled in {1.07/\a,2.49/\b,3.73/8,4.97/8}{
+   \foreach \j in {0,1,...,7}{
+    \pgfmathsetmacro{\sx}{\x+.142*(\j-3.5)}
+    \ifnum\j<\filled
+      \fill[teal] (\sx,\y) circle (.055);
+    \else
+      \draw[ink!62,line width=.55pt] (\sx,\y) circle (.049);
+    \fi
+   }
+ }
+ \node at (6.03,\y){\w};
+ \node at (7.08,\y){\labelx};
+}
+\draw[ink!55] (.01,.47)--(7.53,.47);
+\end{tikzpicture}
+\caption{Three illustrative surveys of eight replies per cell. Equation~\ref{eq:priority} gives A the highest weight, yet its focal group has no reward variation. B and C have the same focal record. One failing partner cuts C's weight ninefold. Training draws fresh replies.}
+\label{fig:priority}
+\end{figure}

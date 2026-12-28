@@ -1,0 +1,25 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{12}{r}@{}}\toprule
+ & \multicolumn{3}{c}{4B, Controlled B} & \multicolumn{3}{c}{4B, NatRel} & \multicolumn{3}{c}{8B, Controlled B} & \multicolumn{3}{c}{8B, NatRel} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Read from & Change & Keep & Eight & Change & Keep & Eight & Change & Keep & Eight & Change & Keep & Eight \\
+\midrule
+List & 54.2 & 61.5 & 11.0 & 75.4 & 83.8 & 40.0 & 64.8 & 75.0 & 23.0 & 85.4 & 90.4 & 60.0 \\
+Words & 50.0 & 50.5 & 6.5 & 96.2 & 96.7 & 85.8 & 85.8 & 90.0 & 53.5 & 97.9 & 98.8 & 94.2 \\
+Spans & 62.0 & 60.8 & 14.0 & 89.6 & 93.3 & 73.3 & 99.2 & 99.0 & 96.5 & 96.7 & 97.5 & 88.3 \\
+Reread spans & 55.8 & 49.0 & 8.5 & 88.3 & 90.0 & 64.2 & 87.0 & 84.2 & 57.0 & 91.7 & 92.5 & 73.3 \\
+\addlinespace[3pt]
+Table & 81.5 & 82.0 & 43.5 & 99.2 & 99.6 & 97.5 & 93.0 & 92.8 & 78.5 & 99.6 & 100.0 & 99.2 \\
+Nearest & 81.5 & 82.0 & 43.5 & 99.2 & 99.6 & 97.5 & 93.0 & 92.8 & 78.5 & 99.6 & 100.0 & 99.2 \\
+Rotated & 0.8 & 2.8 & 0.0 & 0.0 & 0.0 & 0.0 & 0.5 & 0.5 & 0.0 & 0.0 & 0.0 & 0.0 \\
+\addlinespace[3pt]
+Cue & 46.0 & 56.5 & 6.0 & 54.2 & 71.2 & 15.0 & 46.8 & 64.0 & 9.0 & 55.0 & 72.5 & 15.0 \\
+Wrong cue & 6.2 & 23.5 & 0.0 & 16.7 & 28.7 & 0.0 & 6.8 & 21.2 & 0.0 & 19.2 & 29.6 & 0.8 \\
+\bottomrule\end{tabular*}
+\caption{Frozen Qwen3 readers on 200 B and 120 NatRel pairs. Change and Keep require answering
+the same question in both histories. Eight requires all answers on both histories to be correct.
+All scores are percentages. The first block uses list states, selected history states or a fresh encoding
+of selected words. The second shows the reader a mapping. The third modifies what the model sees
+while encoding the list. Results are from our runs.}
+\label{tab:retention-net}\end{table*}

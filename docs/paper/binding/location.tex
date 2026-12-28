@@ -1,0 +1,30 @@
+\section{A stable position can hide an irrelevant word}
+\label{sec:location}
+\input{location-controls}
+
+\paragraph{A second way to view a correction.}
+Consider ``I checked the bag three times after lunch and five times at night.'' Swap \emph{three} with \emph{five}. The word that answers a question about lunch changes, but its location stays the same. Conversely, a reader always pointing to \emph{night} is just as stable. Work on reading comprehension has examined what suffices for cloze tests \citep{chen2016thorough}, recovery of answer spans \citep{rajpurkar2016squad}, and the influence of position on answers \citep{ko2020look}. Here we can tell exactly which position should be stable.
+
+For this diagnostic the eligible words occur once in the account and are absent from the masked statement. We preserve mention order. Both targets meet this condition on the four evaluation sets, although some training cases violate it. Denote the two predicted indices by $i$ and $j$ and the correct index in both accounts by $t$. The relation between staying in place and getting the episode right is exact,
+\[
+ \Pr(i=j) = \Pr(i=j=t) + \Pr(i=j\ne t).
+\]
+The first term on the right is joint success. In the second term the reader can point to the other exchanged word or to an irrelevant location. Only in the first of these two errors does the predicted word change. We record the three outcomes separately.
+
+\paragraph{How restrictive is invariance?}
+Fix a statement and the surrounding text. At eligible positions keep only the indices of the slots and list their lowercased words separately in alphabetic order. Permuting the eligible words leaves this representation unchanged. Conversely, two accounts with this same representation differ only in the assignment of the listed types to the slots, after normalizing case there. Every permutation is a sequence of exchanges. Thus a locator invariant to \emph{every} exchange of eligible words on this domain must factor through this representation. An interviewer only needs the right position under the true exchange. Requiring invariance to all possible exchanges can hide parts of the account needed to answer the question.
+
+\paragraph{Simple fitted predictors.}
+We read the original 8,192 direct survey scores. Each distinct account and masked query with a positive reply gives the position of the affirmed or corrected word. We omit training targets outside the eligible set and collapse duplicate evidence, leaving 484--487 examples per 4B survey and 456--460 per 8B survey. Rank uses indicators of position from each end, fractional position and interactions with list length. Pattern adds local sequences of repeated tokens, punctuation, slots and question overlaps, covering six places to either side. It includes distances to overlapping words, allowing a jump between two uses of a repeated word. Surface adds the candidate word and neighboring words. We minimize the sum of conditional negative log likelihoods over positions plus half the squared norm of the weights. No evaluation answers enter the fit.
+
+Selecting the last eligible word solves 78 of 157 test dialogues but just seven of 954 free accounts. For the 4B surveys, Surface keeps the same position on 97.85\% of reworded test notes and solves only 0.52\%. Even keeping the position fixed on every dialogue, it solves only 13.80\% of them. Table~\ref{tab:location-controls} gives the comparisons.
+
+\paragraph{Reading locations with frozen weights.}
+Identify the 5--49 eligible words with single-token letter codes. Put each code after its word or provide a list after the untouched account. Repeat each display with the code assignment reversed, undo the assignment and sum logits over the four readings. The erased reader sees the indexed slots and sorted bag, in both code orders. Identical requests have identical cached readings. Each method receives the speaker's account and a statement with a blank. It sees neither the clinician's suggestion nor a candidate pair supplied by an evaluator. We use bfloat16 CPU inference, fixed batch shapes within length buckets and a 1,024-token limit.
+
+\input{location-model}
+
+\paragraph{Which stable positions are useful?}
+On reworded notes, the combined 8B reader chooses the same position in 803 of 960 pairs. Only 319 of the 803 choices are right. In 406 it returns the same unrelated word and in 78 it follows the other exchanged word. For the 157 dialogue pairs it stays in place 150 times and gets 149 of those right. These samples differ in selection and composition. The contrast describes the readers on each sample and cannot isolate an effect of style.
+
+On the 240 sources of the original notes, preserving the word at each position improves joint success over the erased display by 25.10 points at 4B and 41.88 at 8B (pointwise 95\% intervals $[22.19,28.02]$ and $[39.27,44.48]$ by source resampling). Adding a display can also hurt. At 4B on prose, combining all four readings repairs 17 cases solved incorrectly by the two lists but loses 149 of their successes.

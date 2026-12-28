@@ -1,0 +1,17 @@
+\paragraph{Which correct answers survive abstention?}
+For a release, let $c_j$ be coverage on question $j$, $p_j$ accuracy among its accepted answers and $f$ accuracy before abstention. Let $c$ and $p$ be their means. The released code omits unanswered questions from $p$. For an equivalent mean over all questions, fill missing $p_j$ with $p$ itself. The \href{https://github.com/TianchengY/multisource-membench/blob/7a44de847315c244d675646b6e92910474493526/src/survey2agent/selective/metrics.py}{benchmark formula} uses $pc/f$ for recall. The fraction of correct answers retained is
+\[
+ \frac{\overline{p_j c_j}}{f} = \frac{pc+\operatorname{Cov}_j(p_j,c_j)}{f}.
+\]
+These are equal at fixed coverage per question. With the original thresholds, substituting pooled counts in both precision and recall changes $F_{0.5}$ by $5\operatorname{Cov}_j(p_j,c_j)/(f+4c)$.
+
+For Same dates, the two recall values are 88.24 and 88.89\%. Its $F_{0.5}$ advantage over Totals is 3.93 points $[3.04,4.82]$ under the published convention and 3.48 $[2.69,4.27]$ by counting. On extracted votes, Grid minus DSNBF changes from $-0.38$ $[-2.63,1.87]$ to $+0.15$ $[-0.45,0.76]$. Neither resolves the ranking. We resample the 120 shared identifiers 20,000 times, with simultaneous intervals over 21 post hoc contrasts. These cover differences between definitions for six readers and three reader comparisons under three reductions, also retaining macro precision while counting recall.
+
+\paragraph{Range of the formula.}
+The published score $5pc/(f+4c)$ can exceed one. To bound it, keep the accepted answers fixed. Correct answers among refusals can only raise the denominator. Set their count to zero. For fixed numbers accepted per question, the ratio is then linear fractional in each $p_j$. Its maximum occurs with all $p_j$ equal to zero or one. Of $k$ questions with accepted answers let $m$ be entirely wrong. Giving each of those questions all 120 responses, and each correct question just one, minimizes the ratio $f/c$. The sharp upper bound is
+\[
+\max_{\substack{1\le k\le18\\0\le m<k}}
+ \frac{5(k-m)/k}{5-120m/(120m+k-m)}
+ = \frac{2329}{2034}.
+\]
+The official scorer attains this value for $k=18,m=1$. This is a constructed example. All 205 sets of predictions we checked score below one. We retain the published metric for reproduction.

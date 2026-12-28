@@ -1,0 +1,34 @@
+\section{Using a suggestion to find an alternative}
+\label{sec:propose}
+\input{context-plot}
+
+In the morning example, the suggestion of \emph{five} can be useful even if the speaker is wrong. It tells the reader where to start looking. A second quantity after the verb \emph{checked} may be a better candidate than the reader's own second guess. We test whether this helps by changing the candidate set, keeping the scorer fixed.
+
+\paragraph{Reciprocal matching.}
+We tokenize the account into alphanumeric strings and punctuation, ignoring case. Let $i$ and $j$ be the positions of the first mentions of two distinct candidate words. We require equal occurrence counts and a reversible exchange. Either both words consist entirely of digits or neither does. At offsets $d$ before and after these positions, we record whether the corresponding tokens agree. We assign zero for an out-of-bounds position, a mismatch or a reference to either candidate, three for a lexical match and two for a punctuation match. Our similarity is the sum of these values times $4^{-|d|}$ over $1\!\leq\!|d|\!\leq\!5$.
+
+Starting from one word, we take its nearest neighbor under this similarity only if each is the unique best match of the other. Otherwise we use the model's first two guesses. This procedure can return a bad pair. In particular, the highest score can be zero when only one other word is admissible.
+
+\paragraph{What can the reader see?}
+We either start at the reader's best guess or start at the word that the clinician asked the patient to check. Only the second procedure can use the proposal in selecting the pair. The language model always sees the same masked question. Neither procedure can access another account, the name of the relation or the reference values. The first two guesses serve as a control with the same exchange operator. We report results both with and without the exchange (Table~\ref{tab:context}).
+
+\paragraph{Identifying a pair and identifying its role.}
+Reciprocity makes the pair independent of which of its members was proposed. If the two proposals lead to the same correct unordered pair in both histories and the scores reproduce exactly, one successful comparison generalizes to the other three under exchange. The difference in scores still has to identify the right position. A model can extract both numbers and get all four answers wrong.
+
+On held-out notes, matching from the proposal recovers the two intended words for all 960 episodes. Relative to exchanging the reader's top two guesses, this raises joint success for the frozen 4B and 8B models by $16.4$ and $9.7$ points (Figure~\ref{fig:context}). On reworded notes the gains are $28.2$ and $26.1$. The 157 dialogues also have perfect pair recovery, in part because they retain a discarded draft with parallel wording.
+
+\paragraph{A reversal on model-written accounts.}
+The same procedure recovers the pair throughout only 738 of 954 episodes. The 4B reader gains 36 episodes among those 738 and loses none. On the rest it gains none and loses 56. The corresponding numbers for 8B are 23 gains and 58 losses. Averaging within each profile first, the overall changes are $-2.1$ points for 4B (pointwise 95\% interval $[-4.2,-0.1]$) and $-3.7$ for 8B ($[-5.7,-1.7]$). We identified this concentration of losses after evaluation. Complete recovery uses knowledge of the correct pair, so it cannot serve as an inference rule.
+
+\input{context-table}
+\input{proposal-gates}
+
+\paragraph{When is a correction impossible?}
+We followed up on this reversal by inspecting the admissible answers to each false claim. If a reader must choose between the suggestion and one other word, a wrong alternative makes a correct denial impossible. A single such error precludes joint success even for a perfect ranker. This happened in 64 of the 954 episodes. It accounts for 55 of the 56 regressions for 4B and all 58 for 8B. An incorrect nomination need not cause an observed regression because the original reader may already have failed.
+
+\paragraph{Declining a match.}
+After observing the reversal we fixed two rules for falling back to the reader's own guesses. Score requires similarity at least $3/4$, the weight of one immediately adjacent lexical match. Both requires a match on each side at distance one, allowing punctuation. Each decision uses only the current history and the proposed word. Table~\ref{tab:gates} compares these rules with unrestricted reciprocal matching (Mutual) and always using the two guesses (Guesses).
+
+Across all 4,783 structurally valid drafts, the number of impossible episodes falls from 373 to 285 with Score and to 82 with Both. Among 2,687 drafts that passed both screens but were not selected, the counts are 201, 147 and 42. These drafts reuse source profiles. We count infeasible choices here without assuming that the remaining drafts express their intended meaning.
+
+Both uses a match on just 37.2\% of selected prose turns. It removes most of the losses, but its gains over Guesses are small and it accepts wrong suggestions more often at both sizes. On the reworded notes, Both never uses a match. The loss of every gain on that set shows why a single prose score gives an incomplete picture of the tradeoff.

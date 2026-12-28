@@ -1,0 +1,37 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.98cm,y=0.94cm,text=ink,font=\sffamily\small,line cap=round]
+\draw[ink!32,line width=.45pt] (0,4.68)--(7.74,4.68);
+\node[anchor=west,font=\sffamily\small\bfseries] at(0,4.38) {Three entries, one proposed position};
+\node[anchor=west,font=\sffamily\footnotesize] at (0,3.93) {Breakfast};
+\node[text=white,fill=teal,rounded corners=1pt,font=\sffamily\footnotesize\bfseries] at (2.42,3.93) {Noon};
+\node[anchor=west,font=\sffamily\footnotesize] at (3.01,3.93) {Dinner};
+\node[anchor=east,font=\sffamily\footnotesize,text=teal!80!black] at (7.74,3.93) {Propose noon's value};
+\foreach \k/\x/\y in {0/2.18/3.16,1/5.56/3.16,2/6.89/1.67,3/5.56/.18,4/2.18/.18,5/.85/1.67}
+{\coordinate (a\k) at (\x,\y);}
+\foreach \s/\t in {0/1,2/3,4/5}{
+  \draw[ink,line width=1.2pt] (a\s)--(a\t);}
+\foreach \s/\t in {1/2,3/4,5/0}{
+  \draw[ink!72,line width=.9pt,dash pattern=on 2pt off 2pt] (a\s)--(a\t);}
+\foreach \i/\a/\b/\c in {0/3/5/7,1/5/3/7,2/5/7/3,3/7/5/3,4/7/3/5,5/3/7/5}{
+ \begin{scope}[shift={(a\i)}]
+  \filldraw[fill=white,draw=ink!55,rounded corners=1.3pt,line width=.5pt](-.75,-.285) rectangle (.75,.285);
+  \fill[teal](-.26,-.285) rectangle (.26,.285);
+  \node at (-.50,0){\a};
+  \node[font=\sffamily\small\bfseries,text=white] at (0,0){\b};
+  \node at (.50,0){\c};
+ \end{scope}
+}
+\node[font=\sffamily\small\bfseries] at (2.52,2.12) {``No, three.''};
+\node[font=\sffamily\small\bfseries] at (5.22,2.12) {``No, five.''};
+\draw[->,ink!80,line width=.55pt] (2.52,2.39)--(2.52,2.75);
+\draw[->,ink!80,line width=.55pt] (5.22,2.39)--(5.22,2.75);
+\draw[ink,line width=1.2pt] (2.10,1.49)--(2.72,1.49);
+\draw[ink!72,line width=.9pt,dash pattern=on 2pt off 2pt] (2.10,1.03)--(2.72,1.03);
+\node[anchor=west,font=\sffamily\footnotesize] at(2.78,1.49) {Swap with breakfast};
+\node[anchor=west,font=\sffamily\footnotesize] at(2.78,1.03) {Swap with dinner};
+\draw[ink!32,line width=.45pt] (0,-.40)--(7.74,-.40);
+\end{tikzpicture}
+\caption{Each vertex shows the three counts. The highlighted position determines the proposal. Each edge exchanges that count with one other entry. For a question about breakfast, each solid edge links the two incorrect proposals of an episode. The example denials correspond to the top two vertices.}
+\label{fig:denials}
+\end{figure}

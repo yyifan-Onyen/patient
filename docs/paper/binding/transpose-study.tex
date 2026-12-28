@@ -1,0 +1,25 @@
+\section{Interchanging two proposed answers}
+\label{sec:transpose}
+Is a gain in joint success necessarily a gain in factual recovery? We test this question at inference time, using a deterministic reader and one additional reading of the account. Prior work studies robustness to entity renaming \citep{yan2022on} and contrasts a generation with and without context \citep{shi2024trusting}. Here we keep the context but exchange two words that the reader itself proposes.
+
+\paragraph{Proposals.}
+Let $x$ consist of the background, speaking style, account and masked query. We collect the distinct alphanumeric words in the account that do not occur in the masked query. A word is scored by the sum of log probabilities of its subword sequence at the beginning of the response. We use the full vocabulary at each token and omit the likelihood of stopping. This is a prefix score, so a word that is a prefix of another can benefit. Since each additional term is nonpositive, we may prune a prefix whose score is already strictly below two completed scores. We rank ties by order of first mention. No candidate list or second version of the account is supplied.
+
+\paragraph{One intervention.}
+For the two highest scoring words $a,b$, let $s_x(w)$ denote the prefix score. Write $\tau x$ for interchanging those words at word boundaries in the account alone. We hold the pair fixed on the second reading and use
+\begin{align}
+ m(x) &= s_x(a)-s_x(b),\\
+ D(x) &= \tfrac{1}{2}\big[m(x)-m(\tau x)\big].
+\end{align}
+We choose $a$ if $D(x)>0$, $b$ if $D(x)<0$, and the earlier mention if tied. The comparator chooses by $m(x)$ alone. Both predictions go through the same comparison with the proposed word.
+
+If a fresh application to $\tau x$ selects the same unordered pair and the exchange is reversible, then $D(\tau x)=-D(x)$ in the same coordinates. The prediction flips even in a tie. In a model where an additive lexical preference contributes the same offset to the two margins, the difference removes that offset. A history-dependent preference can remain. Selection can also omit the correct word on one or both readings. We report the coverage of the proposed pair separately from the effect of interchanging it.
+
+\paragraph{Protocol.}
+We compared three response prefixes on 32 pilot episodes. At both sizes, starting directly at the response outperformed prefilling the clause before the blank or a fixed phrase introducing the missing word. We fixed the direct prefix for both scoring rules. We evaluate the frozen checkpoints and each of the three runs of linked, shuffled and vanilla training under recall. The two claims yield identical masked inputs given the same history. Reusing a deterministic prediction saves computation and cannot change the four binary scores. This diagnostic has its own inference cost and addresses only cases in which the patient is willing and able to answer.
+
+\paragraph{When the joint metric is one-sided.}
+Consider the subset on which the two independent readings retrieve both true values, and each constructed exchange recreates the other account exactly. Suppose the repeated calls give the same scores. If the two original predictions are both correct, the two terms of the signed contrast favor the same correct choice. If both predictions are wrong, both terms favor the wrong choice. Exact ties follow the first occurrence, which also exchanges. If one prediction is correct, the contrast produces either two correct predictions or two errors. The example could not have passed the joint test before the intervention. On this subset the joint score therefore cannot fall. Accuracy on the individual histories can fall. We verify the premises directly, including equality of the scores, and separate events outside this subset. This analysis conditions on the output of the method and is descriptive.
+
+\paragraph{Checking the proposed pair.}
+A trained policy can supply a good top answer and an implausible runner-up. Interchanging those words can destroy useful context. In a follow-up we require the frozen and adapted readers to nominate the same unordered pair before using the contrast. Otherwise we keep the adapted model's first answer. This costs another reading with the adapter disabled. We also compare adding the two readers' margins before and after the exchange. The check was motivated by a regression on development paraphrases. We fix it for evaluation on independent sources.

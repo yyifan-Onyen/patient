@@ -1,0 +1,30 @@
+\begin{table*}[t]\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}\toprule
+& & \multicolumn{5}{c}{Notes} & \multicolumn{5}{c}{Reworded} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Size & Reader & $G$ & $G^*$ & $C$ & $C^*$ & Hit & $G$ & $G^*$ & $C$ & $C^*$ & Hit\\\midrule
+4B & Frozen & 40.9 & 49.4 & 48.5 & 65.7 & 65.7 & 26.1 & 34.0 & 37.5 & 62.2 & 62.2\\
+ & Vanilla & 80.2 & 80.4 & 86.0 & 90.8 & 90.8 & 46.0 & 37.5 & 61.3 & 71.8 & 71.8\\
+ & Paired & 74.8 & 76.7 & 76.1 & 79.5 & 79.5 & 42.8 & 35.6 & 59.8 & 67.6 & 67.6\\
+ & Shuffled & 72.8 & 72.9 & 77.0 & 81.9 & 81.9 & 47.4 & 43.4 & 64.4 & 74.7 & 74.7\\
+\addlinespace[3pt]
+8B & Frozen & 48.2 & 56.6 & 53.6 & 66.2 & 66.2 & 31.7 & 37.9 & 44.2 & 64.1 & 64.1\\
+ & Vanilla & 62.2 & 62.5 & 73.0 & 86.5 & 86.5 & 45.3 & 38.8 & 59.9 & 76.0 & 76.0\\
+ & Paired & 86.3 & 87.6 & 86.5 & 90.3 & 90.3 & 62.3 & 60.7 & 66.0 & 76.1 & 76.1\\
+ & Shuffled & 57.6 & 59.5 & 58.5 & 77.9 & 77.9 & 45.2 & 38.2 & 49.5 & 72.5 & 72.5\\
+\midrule
+& & \multicolumn{5}{c}{Accounts} & \multicolumn{5}{c}{Dialogue} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Size & Reader & $G$ & $G^*$ & $C$ & $C^*$ & Hit & $G$ & $G^*$ & $C$ & $C^*$ & Hit\\\midrule
+4B & Frozen & 70.9 & 89.9 & 69.1 & 87.8 & 91.7 & 91.1 & 95.5 & 92.4 & 98.1 & 98.1\\
+ & Vanilla & 92.2 & 92.8 & 89.3 & 90.9 & 94.8 & 96.8 & 97.2 & 98.7 & 100.0 & 100.0\\
+ & Paired & 91.7 & 89.8 & 89.8 & 90.6 & 94.4 & 96.4 & 94.7 & 97.9 & 98.9 & 98.9\\
+ & Shuffled & 90.6 & 91.0 & 87.8 & 90.0 & 93.6 & 96.2 & 97.2 & 97.5 & 99.8 & 99.8\\
+\addlinespace[3pt]
+8B & Frozen & 86.7 & 94.5 & 83.3 & 90.8 & 94.2 & 98.1 & 98.7 & 99.4 & 100.0 & 100.0\\
+ & Vanilla & 93.0 & 95.2 & 89.3 & 91.5 & 95.2 & 94.9 & 94.5 & 98.1 & 100.0 & 100.0\\
+ & Paired & 95.6 & 95.8 & 90.9 & 91.5 & 95.2 & 98.5 & 98.5 & 100.0 & 100.0 & 100.0\\
+ & Shuffled & 62.3 & 62.5 & 61.3 & 79.5 & 83.2 & 65.8 & 65.4 & 67.3 & 89.8 & 89.8\\
+\bottomrule\end{tabular*}
+\caption{Held-out data, with three runs averaged for each adapted reader. Joint success in percent from the reader's first two guesses ($G$) or local context around the clinician's proposal ($C$). A star denotes scoring with an exchange. Hit is individual accuracy for $C^*$. Each column uses a deterministic reader, so these entries have a different decoding budget from sampled verification.}
+\label{tab:context}\end{table*}

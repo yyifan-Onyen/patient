@@ -1,0 +1,19 @@
+\input{day-facts}
+\subsection{Answering an equal share of each question}
+\label{sec:quota}
+
+\input{public-quota}
+A reader can appear more accurate by declining difficult questions. In a post hoc check we require each system to answer $k$ out of 120 cases \emph{for every question in every release}. The identities can differ. We sort cases by the gap between the two largest class probabilities. Cases tied at the cutoff contribute equally to the required count. This comparison uses the distribution of confidence on evaluation inputs. It does not implement an online refusal policy.
+
+For each of 10,000 resamples of person identifiers, we recompute the cutoff and mean accuracy in each ranked list. We average over the 72 lists and, for Random dates, over 32 assignments. We form simultaneous intervals as above across six contrasts and seven summaries, using $k\in\{30,60,90,96,108,120\}$ and the mean over \emph{all} $k=1,\ldots,120$.
+
+At $k=96$, Same dates reaches 92.30\% and exceeds Random dates by 3.99 points ($[3.26,4.71]$, Figure~\ref{fig:quota}). The difference averaged across all 120 cutoffs is 3.08 points ($[2.54,3.62]$). Sorting instead by the largest class probability changes the two means from 95.27 and 92.19\% to 95.30 and 92.23\%. Grid shows no clear advantage over DSNBF on the same votes. At $k=96$ their differences are 0.08 points on computed votes ($[-0.68,0.83]$) and 0.20 on extracted votes ($[-0.65,1.06]$).
+
+\input{count-abstentions}
+
+\input{day-votes}
+\input{row-limits}
+\input{new-month}
+\input{schedule}
+\input{hidden-names}
+\input{dated}

@@ -1,0 +1,16 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}\toprule
+Size & Input & Paired & Select & Diff. & 95\% interval & Frozen & Shuffled & Strict & Context\\\midrule
+4B & Notes & 74.8 & 100.0 & +25.21 & $[+23.88,+26.54]$ & 100.0 & 100.0 & 100.0 & 100.0\\
+ & Reworded & 41.0 & 100.0 & +59.00 & $[+57.55,+60.39]$ & 100.0 & 100.0 & 100.0 & 57.2\\
+ & Dialogue & 95.9 & 95.9 & +0.00 & $[+0.00,+0.00]$ & 87.2 & 95.8 & 95.9 & 95.9\\
+ & Prose & 89.8 & 89.8 & +0.00 & $[+0.00,+0.00]$ & 65.6 & 89.5 & 89.8 & 89.8\\
+\addlinespace[.35em]
+8B & Notes & 86.0 & 100.0 & +14.00 & $[+12.60,+15.43]$ & 100.0 & 100.0 & 100.0 & 100.0\\
+ & Reworded & 61.3 & 100.0 & +38.74 & $[+36.93,+40.57]$ & 100.0 & 100.0 & 100.0 & 57.2\\
+ & Dialogue & 98.4 & 98.4 & +0.00 & $[+0.00,+0.00]$ & 98.1 & 65.2 & 98.4 & 98.4\\
+ & Prose & 95.4 & 95.4 & +0.00 & $[+0.00,+0.00]$ & 81.5 & 62.6 & 95.4 & 95.4\\
+\bottomrule\end{tabular*}
+\caption{Test joint success (\%). Select adds a program trained on the same survey to paired recall. Differences are in percentage points relative to paired recall alone. Intervals resample profiles, holding three trials fixed. Frozen and Shuffled change the fallback. Strict and Context change the program while retaining the paired fallback.}
+\label{tab:selective-results}\end{table*}

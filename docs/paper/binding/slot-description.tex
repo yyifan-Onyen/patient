@@ -1,0 +1,25 @@
+\subsection{Can a list retain who has what?}
+\label{sec:slot-study}
+
+The preceding experiment changes either which positions the model keeps or what precedes the inventory. A more local intervention can change the representations of the same tokens. We designed the following study after inspecting the controlled results, including prediction errors. We fixed these interventions before running our neural comparisons on NatRel. Its inventories, coverage checks and published results were already known. We regard both tests as exploratory.
+
+\paragraph{A temporary order for writing.}
+Suppose the inventory reads \emph{Ana, Kim. Red, blue.} A writer infers that Kim has red. When contextualizing the list it can insert \emph{color of Kim =} just before \emph{red}. It can also insert \emph{red is the color of} just before \emph{Kim}. A causal transformer can then attend to both parts of the association at each position. Each hint uses a link inferred from the current history alone. Only the original inventory positions survive.
+
+Formally, let $s_i$ be inventory token $i$ and let $\pi(i)$ be its position in a temporary sequence. The writer constructs $u$ with $u_{\pi(i)}=s_i$ and processes $u$ after the same history. At each layer the retained value at $i$ is $v_{\pi(i)}$. Let $R_t$ denote the rotary transformation at position $t$, with $o$ positions before $u$ and $p$ in the retained prefix. The retained key is
+\[
+ R_{p+i}R_{o+\pi(i)}^{-1} k_{\pi(i)}.
+\]
+Positions start at zero. We use the original relocation procedure. We check the token IDs, restored order, prefix, unchanged values under relocation and equal stored bytes. This leaves the hidden states free to vary across methods. In particular, a state can carry information about a token to its right in the restored list.
+
+\paragraph{Cost controls.}
+Bulk pre-fills the unmodified list in one pass. This controls for numerical differences from the reference token-by-token writer. Move relocates each value immediately after its first associated entity for the forward pass, adding no tokens. Inline inserts the first hint. Front moves the same sequence of hints before the entire list. Two ways adds the reverse hint to Inline. Separate controls rotate the links, preserving the multiset of temporary token IDs. All positions are restored before reading any question.
+
+\paragraph{Repair when the response has the wrong type.}
+On B, a 4B reader of Spans frequently answers a question about an owner with a number. We therefore test an intervention with a larger memory budget. It stores the original list as $K$ additional 32-bit identifiers per history. It stores no assignments. Given a question, the reader forms two sets of strings, all possible values in the list or just those under the heading with greatest lexical overlap with the question stem. A tie or no overlap gives the full set. The smaller set contains the answer for all 2,560 held questions. This coverage is a property of these data.
+
+The reader keeps an initial answer if it mentions any allowed string, including a wrong one. Otherwise it reuses the original cache recipe and question. It greedily follows a trie of allowed strings, consulting the model only at branches and allowing a stop token where one value is a prefix of another. No response from the other history enters the decision. We rescore the original and final token sequences independently and check every changed string for eligibility. We count gains and losses separately. Lexical support alone provides no guarantee on other data.
+
+\paragraph{Inference.}
+We use the same history-pair resampling rule as above, with $m=36$ contrasts per dataset. This family is separate from the 18 original contrasts. The intervals assess variation across histories at fixed settings.
+

@@ -1,0 +1,24 @@
+\subsection{What can a collector learn from a zero?}
+\label{sec:feedback}
+Consider a record with exactly two possible morning counts, three and five. A simulator always answers \emph{Yes} when asked whether the count was five. All eight samples receive zero. The group has no reward contrast for the update in Section~\ref{sec:method}. Nevertheless, a collector who knows the alternatives learns that the count was three.
+
+\paragraph{A local identification test.}
+Retain the original public statements, including when the generator receives a masked question. With the four prompts linked as above, call the two possible bijections from histories to proposed words $f_0$ and $f_1$. Their enumeration is arbitrary. For output $x$ let $r_j(x)$ be its binary reward under $f_j$, using the actual format and termination rules. If $r_0(x)\ne r_1(x)$, the observed score identifies the bijection, even if the score is zero. Otherwise the sample eliminates neither possibility. Here the two accepted strings differ after normalization. An invalid or truncated response scores zero for both. Conditional on this local two-choice model, at least one distinguishing output in the episode is necessary and sufficient to identify the assignment from scores alone. A solver reading the semantics of the history may already know it.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\input{feedback-numbers}
+\caption{What online feedback reveals. Each row averages $n$ training seeds for direct verification (D) or recall (R). Of 256 training episodes, we count those identified by either score (Any), by a successful reply (Win), and those ever producing a group of eight with both scores (Mix). $Z$ is the percentage of all sampled groups with eight zeros and at least one identifying reply.}
+\label{tab:identify}
+\end{table}
+
+\paragraph{Logged evidence.}
+We reconstruct assignments separately for each run from online draws alone, excluding the survey. We verify the original schedule and every reward, check the fraction of constant groups against the trainer log at every step, and compare inferred assignments with the hidden key after reconstruction. No inferred assignment disagrees with the key. For paired 4B verification all 256 episodes can be identified in each run, yet only 11, 7 and 12 episodes ever supply a mixed group. On average 72.7\% of sampled groups identify a fact despite receiving eight zeros (Table~\ref{tab:identify}). The gap depends on the output interface. Masking the claim increases the mean number of episodes with a mixed group from 10.0 to 81.7 under this schedule. The logs describe realized trajectories. They cannot identify the causal effect of adding a particular example. Constant scores give zero centered reward for this prompt. They do not preclude changes to shared parameters or optimizer momentum.
+
+\paragraph{How many scores does the collector need?}
+Consider a verifier that must reproduce the entire binary reward sequence for arbitrary assignments. On a malformed response the collector can immediately write zero. On the first distinguishing response in an episode it requests the actual binary score. It stores the unique surviving bijection, then computes every subsequent score locally. Thus an episode costs one request if it ever contains a distinguishing response and zero otherwise. This is minimal under a local model in which the assignments can vary independently and only the verifier reveals their values. Before the first distinguishing reply, both assignments yield identical past scores but different next scores. No such collector can guarantee both scores without a query. The lower bound does not apply to a verifier that already understands the semantics of the account.
+
+We replay the survey and training draws in their original order. We give the collector the original strata and random streams and compare the complete training specification, including weights and selection order, with the logged one. We check every recomputed reward against its original value. As a control, we first isolate cells, then share answers within only one history. Even the isolated control knows the two possible words. These costs measure access to the scorer. They do not discount sampling or optimizer work.
+
+In the first 4B direct run, the three collectors need 968, 497 and 250 calls respectively to reproduce all 8,192 survey scores. Of the 250 first informative responses, 105 receive zero. Replaying the subsequent paired training draws requires six further calls when using both histories. The original run is still charged for all 32,768 scores. This calculation assumes exact judgments. A wrong informative score could reverse the inferred assignment for the entire episode.

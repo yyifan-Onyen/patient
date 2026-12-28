@@ -1,0 +1,48 @@
+\section{Which judgments need a daily decision?}
+\label{app:daily}
+A person reports seven nights of sleep. Four are clearly above six hours. For the other three, suppose a reader assigns independent probabilities of $0.4$ to sleeping less than six hours. A reader that commits to its best guess each night reports zero short nights. That outcome has probability $0.6^3=0.216$. The answer \emph{one or two} has probability $1-0.216-0.4^3=0.720$. Figure~\ref{fig:days}A illustrates the difference.
+
+We ask whether preserving uncertainty up to the final comparison helps in the setting of Appendix~\ref{sec:public-memory}. We developed this study after inspecting the released benchmark and the earlier follow-ups. The released numbers below are retrospective. We fixed the model, baselines and comparisons before a further simulation.
+
+\paragraph{What can be learned from a month?}
+We observe 18 categorical answers per training person. As in work on learning from aggregate observations \citep{zhang2020learning,chauhan2023learning}, the latent events are unavailable for fitting. The model uses a conditional probability $p_t$ for each day. An engineered initial logit $b_t$ and observed features $x_t$ give $p_t=\sigma(b_t+x_t^\top w)$. They can depend on the whole visible diary. For example, we look for exercise sessions on the same weekday in other weeks, and compare reported session lengths with device and calendar minutes. We chose the offsets using the public reporting code. Independent days given the record are a modeling assumption.
+
+If $D_t$ indicates an event with probability $p_t$, the coefficient of $z^c$ in
+\[
+  \prod_{t=1}^{30} (1-p_t+p_t z)
+\]
+is the probability of exactly $c$ occurrences. We sum over the counts assigned to an answer by the question. As in cardinality models \citep{tarlow2012fast}, this avoids enumerating all daily histories. We fit the correction $w$ to the negative log probabilities of the reported answer categories, with a quadratic penalty. The probability of a social event is shared between questions about fulfilled plans and unplanned events. Exercise frequency and missed detections share another fit. We fix these probabilities before fitting dependent questions.
+
+\input{dated-figure}
+
+\paragraph{Counts with denominators.}
+For a proportion, let $a_t$ be the chance of an applicable day and $u_t$ the conditional probability of a success. Instead of taking a ratio of expectations, we use the coefficients of
+\[
+  \prod_t \big(1-a_t+a_t u_t z + a_t(1-u_t)y\big).
+\]
+The coefficient of $z^iy^j$ has denominator $i+j$ and numerator $i$. We handle zero separately according to the question. For trends we convolve each period's law and compare the resulting totals. For meals, the daily distribution has support on pairs of total and home-cooked counts. We start from the reporting mechanism's noise support and estimates of individual frequencies, then learn a log-linear tilt. A two-dimensional polynomial product evaluated with fast Fourier transforms gives the law of the two monthly totals. Two monthly questions and one about the last week share this fit.
+
+\paragraph{Design choices.}
+We implement all 18 questions. The fixed terms, parser, noise supports, activity vocabulary and question boundaries reflect inspection of the published generator. For example, in the absence of the profile sentence about strict weekend boundaries we predict the training class frequencies for that subgroup, with add-one smoothing. The missing sentence cannot be recovered from the profile. We fit each release independently by L-BFGS-B from zero. With summed losses, the penalty is $\lambda\|w\|^2/2$. We chose $\lambda=1$ from $\{0.3,1,3,8,20\}$ by development Brier score for event corrections and used 3 for meals. We used development scores to add the meal model and refine the profile case. Local and Average tied on development (3,169 of 3,456). The study conditions on these decisions.
+
+\input{dated-table}
+
+\paragraph{Comparisons.}
+Offsets removes the learned corrections and fixes the missing-profile probabilities. Decide daily uses the \emph{same fit} as Local. It replaces each Bernoulli variable by its most likely value before subsequent computations and each daily meal pair by its joint mode. For prediction we maximize the probability of an answer category. For abstention we select a margin on calibration records as above.
+
+We fit random forests \citep{breiman2001random} and extremely randomized trees \citep{geurts2006extremely} with 160 trees on the monthly features of Same dates. Forest plus and Kernel plus also receive summaries of daily features and the fixed reader's answer probabilities. Recalibrate starts with the log of those probabilities, smoothed by $10^{-5}$, and fits a nonlinear additive correction at the answer level. These three controls use the same records and have access to the offsets through their predictions. They do not share every inductive bias or parameter count. Average mixes Local and Forest plus equally in probability space.
+
+Without names removes activity name features from the start. Unseen names uses the original fit and cutoff but makes all activity names novel to its training lexicon. Equality of titles within a diary survives this intervention. We checked the equivalence to explicit renaming on 16 development records. DSNBF and Grid use computed votes. All other methods read English diaries.
+
+\paragraph{Evaluation.}
+We froze the code before generating 128 batches of 120 new people, 32 batches per training release. Each person has two independent event months with two sets of reports each. Reporting seeds are shared across months. We recompute the answers for each version. Of 276,480 person--question sets, 57,809 have a constant answer across reports that changes across months. Another 172,716 have the same answer throughout. The remaining sets enter individual accuracy but neither conditional score. We fixed predictions on all 132 batches including the four releases before scoring this study.
+
+Within each training release, we resample batches 30,000 times. We recompute ratios, center differences and divide by their bootstrap standard deviations. The maximum absolute deviation gives simultaneous intervals for 14 comparisons on each of two outcomes, individual accuracy and four correct Changed answers. These compare Local with each alternative, and Without names with Unseen names. For the released data we resample 120 identifiers, retaining all versions, for a separate family of 39 contrasts of Local with alternatives on accuracy and two selective scores. The published $F_{0.5}$ averages selective precision across questions. By count replaces this precision with the pooled fraction correct among answers and uses the fraction retained among all originally correct decisions as recall. All intervals condition on the training samples, the known simulator and our design choices.
+
+\paragraph{Answers versus histories.}
+Local answers 8,022 of 8,640 released questions correctly, 1.23 points above Forest plus ($[0.58,1.87]$) and 0.05 above Average ($[-0.36,0.46]$). In the new batches, Local answers 1,022,769 of 1,105,920 correctly. It solves 33,332 Changed sets (Table~\ref{tab:daily}). Carrying uncertainty forward helps more on Changed than on single answers, with gains over Decide daily of 3.81 and 2.39 points, respectively. Under unfamiliar names, Local drops to 48.72\% on Changed. Omitting the feature even during fitting raises this to 51.85\%, a gain of 3.13 points ($[2.79,3.46]$).
+
+As a diagnostic we compare intermediate probabilities with generated event labels after scoring. In the 57,109 diaries where Local correctly classifies how often the person slept at least seven hours, it makes a daily error in 43,838 (76.76\%). Figure~\ref{fig:days}B uses questions F1, D1, G2, B2, G1, A1, Ctrl2, E1, F3, A2 and Ctrl1 for activity, a second activity, absence of a support role, exercise, intention, long and short sleep, late bedtime, work, overtime and meals with an item prepared elsewhere. Second activities and support roles are evaluated on active days, intention on exercise days and the two controls on the last seven days. An exact category can hide a mistaken date. Conversely a most likely daily history need not imply the most likely category.
+
+\paragraph{Dependence on particular questions.}
+Some comparisons are close to trivial. The reader classifies social activity perfectly over 1,843,200 days. In a post hoc analysis we remove the five questions affected by names (C2, D1, E1, F1, G2). The gain in Changed over Forest plus is 4.46 points ($[3.91,5.01]$). Removing E2 and G1 as well, the two largest gains in counts, leaves 2.51 points ($[1.97,3.06]$). These descriptive intervals cover 132 contrasts including single exclusions and equal question weights. The direction can reverse within a question. On deviation from stated diet (D2), Local solves 131 of 496 Changed sets against 149 for Forest plus. These results test a reader with considerable knowledge of one generator. They do not establish the fidelity of an inferred daily history, transfer to other recording conventions or an improvement in conversation.

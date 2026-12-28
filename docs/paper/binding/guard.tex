@@ -1,0 +1,39 @@
+\section{Preserving individual successes}
+\label{sec:guard}
+\input{guard-numbers}
+
+Even the more selective check of Appendix~\ref{sec:deny} can protect every joint success yet spoil an individual reply. Prior work tracks these regressions when upgrading a model \citep{xie2021regression}, including in spoken language understanding \citep{caciolai2023regression}. Here an inexpensive test can sometimes rule out a correct reply before making an edit. Like an input-dependent grammar \citep{geng2023grammar}, it restricts the output according to the input. Its guarantee depends on how the alternatives were constructed.
+
+\paragraph{A visible proposal.}
+Suppose the clinician proposes $x$. An initial reader returns $z$, yielding agreement if $z=x$ and otherwise a denial with correction $z$. Let $n(w)$ count occurrences of $w$ in the history alone. If exchanging \emph{all} mentions of two words preserves the bag of words, they have equal positive counts. If $n(z)\ne n(x)$, then $z$ lies outside the pair. We can replace it without losing a correct reply, introducing an out-of-set correction or newly denying a true statement. Each original draw can be edited separately. The product of cell means cannot decrease. We leave unfinished and malformed samples unchanged.
+
+Suppose any distinct word with the same positive count is a plausible partner. Then this test is maximal for preserving individual successes. When $z=x$, agreement could be correct. When $z\ne x$ has the same count, a possible episode has $z$ as the truth and $x$ as the false assertion. Replacing $z$ would lose a success there. The converse allows semantically implausible readings. We verified both directions by enumeration over 34,386 edit decisions on profiles with two to five words, one to three mentions each and one possible outside prediction.
+
+\paragraph{Where does an alternative come from?}
+We try the highest scoring other word or apply the exchange from Appendix~\ref{sec:propose} to a pair found starting at the clinician's proposal. If matching fails we exchange the original top two. The count test itself requires no model call. Computing an edit can require further readings. In all four development and evaluation conditions both values occur exactly once. Questioning only predictions whose count differs from one gives identical edits. Six training episodes and two tuning episodes violate the equal-count assumption. A sentence about exchanging \emph{two headings} can repeat a candidate count.
+
+\paragraph{An unavoidable tradeoff.}
+A denial that was already wrong can become a mistaken agreement. Requiring no new agreements on \emph{any} potentially false proposal forbids changing a denial into an agreement. Every proposal has a possible world in which it is false. Consider a deterministic reader that initially retrieves one word independently of the proposal. If the word is wrong it must deny the true proposal. Such a reader can never gain a joint success under this restriction. This argument does not extend to a stochastic reader that already agrees on some draws.
+
+\paragraph{Limiting the risk.}
+When an edit would turn a denial into an agreement, perform it with probability $u$ and otherwise retain the denial. Keep the other eligible edits. Draw the coins independently. This caps the increase in accepting any false claim at $u$. On a false proposal, both the original unsupported denial and a mistaken agreement fail. Specific correction rates thus remain fixed as $u$ varies. On a true proposal, confirmation in history $i$ has probability $a_i+u b_i$, with $b_i\geq 0$. For correction probabilities $c_1,c_2$, joint success is
+\[
+ (a_1+u b_1)(a_2+u b_2)c_1c_2 .
+\]
+Its linear and quadratic coefficients are nonnegative. If a deterministic reader rejects both true proposals, independent calls under this cap can solve the episode with probability at most $u^2$, even with perfect corrections.
+
+On held-out notes the deterministic frozen 4B reader solves 393 of 960 episodes before editing and 507 afterwards (Table~\ref{tab:cap}). Of the 114 recovered episodes, 71 require two new confirmations. The price is an 8.4 point increase in accepting false statements. On model-written accounts the same rule adds just one joint success out of 954. Protecting earlier successes gives no indication of the size of either effect.
+
+With eight samples per claim, the linked 4B readers gain 1.5 points on notes and the 8B readers gain 0.3. The cap at zero leaves a gain of less than a tenth of a point at each size. These averages hide a striking dependence on how predictions are extracted. With the shuffled 8B readers, the uncapped edit raises joint success by 17.9 points when acting on a ranked word, but only 0.2 when acting on the samples. We leave malformed samples untouched. A word ranker must always choose a candidate.
+
+\paragraph{What if a word occurs elsewhere?}
+\input{mic-numbers}
+We select one episode per source, balancing relation and realization. We add a report of reading two words aloud for a microphone check. Placement alternates within randomized pairs of sources. The rehearsal words come from the same vocabulary as the claim. They repeat neither, both or one of the values. When both are repeated, they also exchange places in the rehearsal. When only one is repeated, the rehearsal stays fixed across histories. All three conditions retain the matched bags of words. The last breaks the assumption of a global exchange.
+
+One conservative alternative allows each word an extra mention anywhere. The common count in the relevant passage must lie in
+\[
+ [\max(1,n(w)-1), n(w)]
+\]
+for both $w=x$ and $w=z$. We edit only when the intervals are disjoint. If the common count is known to be one we require both intervals to contain one. A stronger comparison recognizes the rehearsal by its exact form and excludes it only when counting. The model scores the complete input. With one extra mention on the test set, the frozen 8B reader solves 94 of 240 episodes. Testing equality across the entire history destroys 88 of those successes. Counting within the record retains all 94 and gains four (Table~\ref{tab:microphone}). Allowing a spare mention also retains all 94 but gains none. Knowing which part of a history can change is more informative here than knowing how often each word can occur.
+
+One adapted reader fails even when neither value recurs. On inspection, the first 8B vanilla adapter selects \emph{to} in 385 of 480 histories. This word occurs in the added sentence. The result concerns a ranking over words in the account, which need not coincide with a complete response.

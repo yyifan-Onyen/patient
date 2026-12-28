@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Price compared with the marginal mode}\\
+\cmidrule(lr){3-5}
+Exchange & Input & Changed & Unchanged & All\\
+\midrule
+All neighbors & Reports & $ +4.16\ [ +3.82,\,+4.49]$ & $ -1.07\ [ -1.20,\,-0.95]$ & $ -0.31\ [ -0.45,\,-0.18]$ \\
+ & With calendar & $ +3.73\ [ +3.43,\,+4.03]$ & $ -1.22\ [ -1.34,\,-1.10]$ & $ -0.50\ [ -0.63,\,-0.38]$ \\
+One neighbor & Reports & $ +4.59\ [ +3.57,\,+5.62]$ & $ -1.12\ [ -1.45,\,-0.79]$ & $ -0.30\ [ -0.61,\,+0.02]$ \\
+ & With calendar & $ +4.14\ [ +3.21,\,+5.07]$ & $ -1.12\ [ -1.35,\,-0.89]$ & $ -0.36\ [ -0.59,\,-0.12]$ \\
+\midrule
+ & & \multicolumn{3}{c}{Sixfold weighted score}\\
+\cmidrule(lr){3-5}
+Exchange & Input & Price vs.\ Mode & Price vs.\ cap & Price score (\%)\\
+\midrule
+All neighbors & Reports & $ +1.56\ [ +1.36,\,+1.76]$ & $ +1.43\ [ +1.24,\,+1.62]$ & 50.28 \\
+ & With calendar & $ +1.27\ [ +1.09,\,+1.46]$ & $ +1.17\ [ +0.99,\,+1.34]$ & 80.77 \\
+One neighbor & Reports & $ +1.76\ [ +1.22,\,+2.30]$ & $ +1.77\ [ +1.25,\,+2.30]$ & 50.30 \\
+ & With calendar & $ +1.53\ [ +1.06,\,+2.01]$ & $ +1.34\ [ +0.88,\,+1.79]$ & 81.30 \\
+\bottomrule
+\end{tabular*}
+\caption{A fresh simulation with 23,040 people. Each of the 23,009 eligible people contributes
+equally to the pair analysis. All neighbors averages over every admissible exchange on the graph.
+One neighbor pairs the original schedule with one randomly selected neighbor.
+The cap limits the predicted cost of an edit separately for each person and question.
+Differences in percentage points with simultaneous 95\% intervals across the 20 comparisons.
+All gives each pair equal weight within a person, irrespective of the answer.}
+\label{tab:price}
+\end{table*}

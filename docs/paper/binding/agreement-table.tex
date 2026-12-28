@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llrrrr}\toprule
+Size & Steps & $N$ & $\Delta d$ & $|\Delta d|$ & $p_Y$ \\
+\midrule
+4B & 1--32 & 9 & +30.119 & 30.119 & 99.982 \\
+4B & Zero & 21 & +0.132 & 0.288 & 99.973 \\
+\midrule
+8B & 1--32 & 9 & +36.213 & 46.185 & 81.270 \\
+8B & Zero & 15 & +0.395 & 0.595 & 100.000 \\
+8B & Mixed & 6 & +1.334 & 9.546 & 46.464 \\
+\bottomrule\end{tabular}
+\caption{Initial token on identical development prompts.
+The first row for each size compares the frozen model with step 32.
+Later intervals have no new gradients (Zero) or some new gradients (Mixed).
+We report the mean signed and mean absolute change in the logit difference
+$d$ between \texttt{Yes} and \texttt{No}, and the final probability of
+\texttt{Yes} in percent. Each of $N$ intervals contributes equally.}
+\label{tab:first-token}\end{table}

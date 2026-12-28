@@ -1,0 +1,30 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrrrr@{}}\toprule
+&&& \multicolumn{5}{c}{Base and protected edit} & \multicolumn{2}{c}{Cap 8} & \multicolumn{3}{c}{Priority at cap 64}\\
+\cmidrule(lr){4-8}\cmidrule(lr){9-10}\cmidrule(l){11-13}
+Size & Reader & Input & Raw & Gain & Profile gain (95\%) & Word & Extra & Wait & Local & One & Two & Edit\\\midrule
+4B & Base & Notes & 393 & 43 & $4.48\;[3.23,5.73]$ & $+0.73$ & 2.93 & 0 & 0 & 35 & 41 & 43\\
+ &  & Reworded & 251 & 84 & $8.75\;[7.08,10.52]$ & $+0.36$ & 3.43 & 0 & 0 & 76 & 85 & 84\\
+ &  & Dialogue & 143 & 6 & $3.82\;[1.27,7.01]$ & $+1.91$ & 1.82 & 0 & 0 & 6 & 6 & 6\\
+ &  & Prose & 677 & 102 & $10.76\;[8.78,12.74]$ & $+4.98$ & 3.12 & 5 & 6 & 102 & 102 & 102\\
+\addlinespace[3pt]
+4B & Fit & Notes & 850 & 1 & $0.10\;[0.00,0.31]$ & $+0.00$ & 0.55 & 0 & 0 & 1 & 1 & 1\\
+ &  & Reworded & 485 & 9 & $0.94\;[0.42,1.56]$ & $-1.72$ & 4.61 & 0 & 1 & 5 & 9 & 9\\
+ &  & Dialogue & 155 & 2 & $1.27\;[0.00,3.18]$ & $+0.64$ & 0.77 & 0 & 0 & 2 & 2 & 2\\
+ &  & Prose & 895 & 20 & $2.08\;[1.25,3.02]$ & $+1.10$ & 1.53 & 0 & 2 & 20 & 20 & 20\\
+\addlinespace[3pt]
+8B & Base & Notes & 463 & 57 & $5.94\;[4.48,7.50]$ & $+1.30$ & 2.85 & 0 & 4 & 50 & 54 & 57\\
+ &  & Reworded & 304 & 72 & $7.50\;[5.83,9.27]$ & $-0.83$ & 3.85 & 0 & 0 & 58 & 73 & 72\\
+ &  & Dialogue & 154 & 2 & $1.27\;[0.00,3.18]$ & $+0.64$ & 0.47 & 0 & 0 & 2 & 2 & 2\\
+ &  & Prose & 827 & 63 & $6.63\;[5.14,8.13]$ & $+3.09$ & 1.68 & 1 & 2 & 63 & 63 & 63\\
+\addlinespace[3pt]
+8B & Fit & Notes & 113 & 58 & $6.04\;[4.48,7.60]$ & $+7.81$ & 6.92 & 0 & 8 & 57 & 58 & 58\\
+ &  & Reworded & 134 & 50 & $5.21\;[3.85,6.67]$ & $+4.22$ & 6.53 & 0 & 32 & 47 & 50 & 51\\
+ &  & Dialogue & 138 & 7 & $4.46\;[1.27,8.28]$ & $+3.50$ & 2.90 & 0 & 1 & 7 & 7 & 7\\
+ &  & Prose & 859 & 44 & $4.58\;[3.23,5.94]$ & $+2.25$ & 1.17 & 0 & 4 & 44 & 44 & 44\\
+\bottomrule\end{tabular*}
+\caption{Verification on 960 notes, 960 rewordings, 157 dialogues and 954 prose accounts per reader and size. We developed the priority rules after inspecting a test regression. Raw counts episodes solved by the frozen reader (Base) or its first vanilla recall run (Fit). Gain counts additional successes after the full preservation check. Profile gain averages changes first within profile, with pointwise 95\% bootstrap intervals in points. Word is the change in single-history accuracy in points. Extra counts witness inputs per history. All five rightmost columns report additional episodes over Raw. Wait uses a common threshold. Local uses the actual witness count. One, Two and Edit protect earlier changes. They use the top word, both leading words or the proposed edit at the exchanged input, respectively.}
+\label{tab:nested}\end{table*}
+\paragraph{What early acceptance costs.}
+Across 12,124 episode--reader observations we found one reversal between successive integer caps under the original rule. No reversal occurred under the synchronized or priority rules. At the highest cap, relative to the original check, One gains two episodes and loses 47. Two gains three and loses six. Edit gains one and loses none. The same sources recur across comparisons.
+To measure Two and Edit we replayed 3,445 histories. The first readings used 685,010 prompt tokens counting subword prefixes. A second exchange used 640,342 more. Two can reuse the witness prompts if they retain two candidate scores. Edit needs another reading of the modified history. These costs are separate from the cap on counterpart histories.

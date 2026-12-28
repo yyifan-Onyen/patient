@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}\toprule
+&\multicolumn{2}{c}{Fixed}&\multicolumn{4}{c}{4B survey}&\multicolumn{4}{c}{8B survey}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Input & First & Last & Rank & Pattern & Same & Surface & Rank & Pattern & Same & Surface\\\midrule
+Notes & 0.00 & 29.38 & 20.00 & 39.93 & 97.43 & 40.38 & 20.00 & 37.81 & 92.29 & 36.35\\
+Reworded & 0.00 & 28.33 & 22.29 & 1.77 & 97.85 & 0.52 & 22.29 & 1.25 & 96.39 & 2.78\\
+Dialogue & 0.00 & 49.68 & 48.41 & 10.83 & 100.00 & 13.80 & 48.41 & 12.53 & 97.03 & 12.74\\
+Prose & 25.89 & 0.73 & 0.52 & 7.30 & 98.78 & 6.36 & 0.52 & 6.60 & 97.87 & 5.07\\
+\bottomrule\end{tabular*}
+\caption{Held-out position controls. First and Last always select one end of the eligible list.
+Rank, Pattern and Surface use progressively more information. Entries give joint success (\%),
+except Same, the percent of episodes where Surface selects the same position in both histories.
+The other four predictors always do. Each fitted model uses rewards from the indicated survey and
+no model call at evaluation. We average three trials.}
+\label{tab:location-controls}\end{table*}

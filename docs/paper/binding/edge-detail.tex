@@ -1,0 +1,34 @@
+\input{cycle-counts}
+\paragraph{Joint improvements can be small.}
+Across both sizes and both readers, Project preserves or increases the expected score of each of 5,760 pairs, yet its mean gains range from just 0.002 to 0.016 points (Table~\ref{tab:edges}). The mean $\rho$ is close to one, at 0.9976 and 0.9978 for the frozen 4B and 8B readers, and 0.9995 and 0.9987 after adaptation. Even a tiny joint gain can conceal large individual losses. For frozen 4B the probability of a specific correction decreases in 5,196 of 11,520 cases.
+
+\subsection{How large a change can the joint score hide?}
+\label{sec:edge-max}
+\input{edge-example}
+\input{edge-bounds}
+We investigated this question after examining the original 4B results. In Figure~\ref{fig:edge-example}, the probability of one correct denial falls from 99.11\% to 9.52\%. The probability of its partner increases enough to compensate. The evaluator actually prefers the edited policy on this pair. Would any policy that protected the other pairs have to make such a trade?
+
+\paragraph{A bound for one pair.}
+Keep every agreement probability fixed and require every pair to do at least as well as before. Suppose $\rho<1$. Define $B=(I-C)^{-1}$. For edge $uv$ the largest possible value of $\sqrt{Q_{uv}Q_{vu}}$ is
+\begin{equation}
+ C_{uv} + \frac{1}{B_{uv}+\sqrt{B_{uu}B_{vv}}}.
+ \label{eq:edge-limit}
+\end{equation}
+For $\rho=1$ no edge can improve. Multiplying the increase in the \emph{square} of this quantity by $h_u h_v(1-a_u)(1-a_v)$ gives a sharp ceiling on the gain in joint probability. The terms $h$ are computed under the hypothesis represented by the edge. They are visible because the two hypothetical confirmations are ordinary proposals in the three-word problem. This construction assumes that protecting the product on every edge is required, even for unlikely assignments.
+
+\textit{Proof.}
+For any candidate $Q$, the argument following Eq.~\ref{eq:perron} gives a largest eigenvalue of at most one for the symmetric matrix with entries $\sqrt{Q_{uv}Q_{vu}}$. Increasing an entry and its counterpart strictly increases the largest eigenvalue on our connected graph, by evaluation on its positive eigenvector. Thus for an upper bound on a single edge we can leave all other entries of $C$ fixed. This proves the claim for $\rho=1$.
+
+For $\rho<1$, add $d$ at $uv$ and $vu$. With $e_u$ the unit vector for $u$, the new largest eigenvalue is at most one exactly when
+\[
+ I-C-d(e_u e_v^\top+e_v e_u^\top)\succeq 0 .
+\]
+Conjugating by $B^{1/2}$ reduces this to an identity matrix minus $d(ab^\top+ba^\top)$ for $a=B^{1/2}e_u$ and $b=B^{1/2}e_v$. The largest eigenvalue of this rank-two term before scaling is $a^\top b+\|a\|\|b\|$, as seen by adding the two unit vectors in the directions of $a$ and $b$. This gives Eq.~\ref{eq:edge-limit}. At the bound the modified matrix has largest eigenvalue one. Applying the rescaling in Eq.~\ref{eq:perron} to that matrix gives a valid policy attaining \emph{all} its edge products, so the bound is tight. \hfill$\square$
+
+\paragraph{Two changes to the policy.}
+Focus picks the edge with the highest ceiling on absolute joint gain in each public graph and attains that ceiling. All other edge products stay fixed. The choice uses the scores for the six arrangements and never reads the true slot. We verify the bounds for 1,800 edges by direct bisection, separately from our calculation with matrix minors.
+
+To limit losses in individual corrections, mix the edited and original rows with one common mixing weight per graph. If the largest decrease in an unconditional correction probability is $L>0$, use the edited policy with probability $\min(1,0.01/L)$. For $L=0$ use it always. No decrease can then exceed one point. Each edge product remains at least its original value by concavity of the logarithm applied to both factors.
+
+\paragraph{Results.}
+Averaging the individual ceilings gives an upper bound on the mean improvement. The policies that attain them may be mutually incompatible. On the frozen 4B reader the mean bound is 0.117 points. Focus gains 0.089 points. The extra cost is substantial in individual corrections. Of 11,520 opportunities, 610 lose more than one point. Imposing the cap retains a gain of 0.014 points without any large decrease (Table~\ref{tab:limits}). The frozen 8B reader shows the same tradeoff. Focus gains 0.097 points but lowers 593 corrections by over one point. The capped version gains 0.018 with no such loss. These statements concern a restricted decoding problem. A better model or a policy allowed to change its rates of agreement faces a different bound.

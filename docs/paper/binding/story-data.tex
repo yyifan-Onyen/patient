@@ -1,0 +1,50 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{All (131)} & \multicolumn{4}{c}{Exact (106)} & \multicolumn{4}{c}{Other (25)}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(l){11-14}
+Size & Options & First & Two & Swap & Four & First & Two & Swap & Four & First & Two & Swap & Four\\
+\midrule
+4B & Frozen & 60 & 65 & 75 & 78 & 48 & 53 & 63 & 67 & 12 & 12 & 12 & 11\\
+8B & Frozen & 63 & 74 & 82 & 80 & 51 & 62 & 71 & 68 & 12 & 12 & 11 & 12\\
+\bottomrule\end{tabular*}\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrrrrrr@{}}
+\toprule
+Reader & \multicolumn{7}{c}{4B, no options} & \multicolumn{7}{c}{8B, no options}\\
+\cmidrule(lr){2-8}\cmidrule(lr){9-15}
+and seed  & Copy & Raw & Swap & Check & $+S$ & $-S$ & $+C$ & Copy & Raw & Swap & Check & $+S$ & $-S$ & $+C$\\
+\midrule
+Frozen & 140 & 5 & 3 & 6 & 0 & 2 & 1 & 95 & 18 & 13 & 22 & 6 & 11 & 4\\
+\addlinespace[2pt]
+Vanilla 27 & 32 & 6 & 1 & 6 & 0 & 5 & 0 & 24 & 25 & 33 & 31 & 9 & 1 & 6\\
+Vanilla 37 & 48 & 16 & 4 & 17 & 0 & 12 & 1 & 22 & 37 & 23 & 43 & 7 & 21 & 6\\
+Vanilla 47 & 64 & 10 & 4 & 10 & 0 & 6 & 0 & 27 & 40 & 26 & 46 & 7 & 21 & 6\\
+\addlinespace[2pt]
+Paired 27 & 45 & 12 & 3 & 12 & 0 & 9 & 0 & 14 & 49 & 37 & 52 & 4 & 16 & 3\\
+Paired 37 & 64 & 6 & 5 & 7 & 1 & 2 & 1 & 18 & 40 & 42 & 48 & 10 & 8 & 8\\
+Paired 47 & 44 & 6 & 4 & 7 & 2 & 4 & 1 & 9 & 40 & 30 & 47 & 7 & 17 & 7\\
+\addlinespace[2pt]
+Shuffle 27 & 66 & 8 & 3 & 8 & 0 & 5 & 0 & 24 & 41 & 18 & 45 & 3 & 26 & 4\\
+Shuffle 37 & 34 & 9 & 7 & 10 & 3 & 5 & 1 & 0 & 5 & 10 & 10 & 5 & 0 & 5\\
+Shuffle 47 & 95 & 7 & 1 & 7 & 0 & 6 & 0 & 68 & 22 & 16 & 24 & 2 & 8 & 2\\
+\bottomrule\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Block pronoun} & \multicolumn{3}{c}{Name the referent}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Size & Reader & Raw & Swap & Check & Raw & Swap & Check\\
+\midrule
+4B & Frozen & 21 & 26 & 31 & 44 & 58 & 56\\
+4B & Vanilla 27 & 7 & 2 & 8 & 46 & 41 & 54\\
+8B & Frozen & 29 & 45 & 46 & 40 & 67 & 62\\
+8B & Vanilla 27 & 31 & 39 & 38 & 21 & 40 & 39\\
+\bottomrule\end{tabular*}
+\caption{Switchable Winograd pairs from \citet{trichelair2019how}. With options, First reads once,
+Two reverses the menu for a second reading, Swap exchanges words instead and Four combines both
+operations. Without options we use the 106 exact pairs. Copy counts first guesses of the pronoun
+out of 212 sentences. Raw, Swap and Check count pairs resolved by the first guess, exchange and
+protected exchange respectively. We give gains and losses relative to Raw for Swap ($+S,-S$)
+and gains for Check ($+C$), which loses no correct pair.}
+\label{tab:stories}\end{table*}

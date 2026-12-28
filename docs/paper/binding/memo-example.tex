@@ -1,0 +1,47 @@
+\begin{figure*}[t]
+\centering
+\definecolor{clay}{HTML}{963F24}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={inner sep=0,text=ink,font=\sffamily\small}]
+\path[use as bounding box] (0,0) rectangle (462,145);
+\newcommand{\memoh}[3]{\node[anchor=west,font=\sffamily\bfseries] at (#1,#2) {#3};}
+\newcommand{\memou}[3]{\node[anchor=west] at (#1,#2) {#3};}
+\newcommand{\memot}[3]{\node[align=center] at (#1,#2) {#3};}
+\memoh{0}{137}{A\quad What do the recordings say?}
+\memoh{236}{137}{B\quad Which sticker was on the folder?}
+\foreach \x in {0,236} {
+  \path[fill=ink!7] (\x,106) rectangle ++(223,18);
+  \draw[ink,line width=.7pt] (\x,124) -- ++(223,0);
+  \draw[ink!28,line width=.4pt] (\x,86) -- ++(223,0);
+  \draw[ink,line width=.7pt] (\x,66) -- ++(223,0);
+}
+\draw[ink!20] (228,66)--(228,124);
+\memou{5}{115}{Memo}
+\memot{84}{115}{Folder}
+\memot{139}{115}{Suitcase}
+\memot{194}{115}{Guitar}
+\memou{5}{96}{Moon}
+\memou{5}{76}{Pebble}
+\foreach \x/\y in {84/96,139/76,342/96,417/76} {
+  \fill[clay!8] (\x-23,\y-8) rectangle ++(46,16);
+  \node[text=clay,font=\sffamily\bfseries\small] at (\x,\y) {ochre};
+}
+\foreach \x/\y in {139/96,84/76,342/76,417/96} {
+  \fill[teal!8] (\x-23,\y-8) rectangle ++(46,16);
+  \node[text=teal!85!black,font=\sffamily\bfseries\small] at (\x,\y) {lilac};
+}
+\memot{194}{96}{lavender}
+\memot{194}{76}{lavender}
+\memou{241}{115}{Trust}
+\memot{342}{115}{As told}
+\memot{417}{115}{Words swapped}
+\memou{241}{96}{Moon}
+\memou{241}{76}{Pebble}
+\memoh{0}{49}{C\quad The clinician checks each possible answer separately}
+\memou{0}{30}{If the speaker endorses Moon and the words stay as told, the correct detail is \textcolor{clay}{\textbf{ochre}}.}
+\memou{0}{12}{``Was it ochre?''\quad $\longrightarrow$\quad ``Yes.''}
+\memou{236}{12}{``Was it lilac?''\quad $\longrightarrow$\quad ``No, it was ochre.''}
+\end{tikzpicture}}
+\caption{One development design, condensed. The speaker describes three stickers twice. Swapping \emph{ochre} and \emph{lilac} in both accounts changes the folder's color. Changing which recording the speaker endorses also changes it. Doing both restores it. Each cell in B generates two separate requests as in C. The model sees the text of one history at a time. The tables display the construction to the reader.}
+\label{fig:memo}
+\end{figure*}

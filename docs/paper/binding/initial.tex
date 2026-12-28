@@ -1,0 +1,59 @@
+\subsection{What did the sampler buy?}
+\label{sec:opportunity-check}
+\input{initial-rates}
+\input{initial-bounds}
+We evaluate the distribution over the 4,608 prioritized positions of each direct schedule, pooling three runs. We keep the model frozen and do not use any of the survey replies to estimate the probabilities below. This is a retrospective diagnostic of the proposed selection criterion.
+
+\paragraph{Two events.}
+Draw a single fresh episode, one reply in each cell. Let $W_j$ be the probability that only cell $j$ fails. Independently draw eight more replies to prompt $j$. Write $C_j$ for the probability of the first event and both rewards appearing among the eight replies. For fixed probabilities,
+\begin{align}
+ W_j &=(1-p_j)\prod_{\ell\ne j}p_\ell,\\
+ C_j &= W_j h_K(p_j).
+\end{align}
+A schedule assigns probability $a_{gj}$ to cell $j$ of episode $g$. We estimate the sums of $a_{gj}W_{gj}$ and $a_{gj}C_{gj}$ over the fixed training bank. Repeated visits change the weight of a prompt. They supply no new evidence about its reward distribution.
+
+\paragraph{Why the second event is difficult.}
+Let $J=\prod_j p_j$ be the probability of success on the episode. For $0<p_j<1$,
+\begin{align}
+ C_j &= J\,r(p_j),\\
+ r(p)&=(1-p)\left(\sum_{i=0}^{K-1}(1-p)^i-p^{K-1}\right).
+\end{align}
+The expression in parentheses is positive and decreasing. Thus $C_j\le KJ$, with the same inequality at the endpoints by continuity. If any correction is impossible, every $C_j$ is zero, even when one $W_j$ is large. For an episode with all $p_j$ strictly positive, both priorities rank its cells from hardest to easiest.
+
+This order also holds for the posterior means of Eq.~\ref{eq:opportunity} at $d=1$. Divide the score by $\prod_j\mathbb{E}p_j$. The result is the expectation of $r(p_j)$ under a posterior reweighted by $p_j$. For an observed count $s$, this is the $\mathrm{Beta}(2+s,1+K-s)$ law. Its density ratio for $s+1$ versus $s$ increases with $p_j$, so increasing the count can only lower the expected score. We checked all 495 sorted quadruples of counts at $K=8$. Priorities can change considerably \emph{between} episodes.
+
+\paragraph{Estimation.}
+In cell $j$ let $s_j$ count successes among $n_j$ independent diagnostic draws. For $s_j<n_j$ we use
+\begin{align}
+ \widehat W_j&=\frac{n_j-s_j}{n_j}\prod_{\ell\ne j}\frac{s_\ell}{n_\ell},\\
+ \widehat C_j&=\widehat W_j\,\widehat h_K(s_j,n_j-1).
+\end{align}
+Set both quantities to zero if every draw succeeds. Here $\widehat h$ is Eq.~\ref{eq:hyper} with the indicated sample size. Conditional on choosing a failure for the first episode, exactly $s_j$ successes remain among $n_j-1$ draws. Averaging over all disjoint choices yields these unbiased estimates. We verified the formulas by summing over all possible count vectors at three settings including endpoints. Of 256 training episodes, only six at 4B and 66 at 8B have any positive $\widehat C_j$. These are finite samples, so we cannot infer impossibility for the remaining prompts.
+
+\paragraph{Alternative schedules.}
+Table~\ref{tab:conditional} includes Eq.~\ref{eq:opportunity}, its version with the other scores shuffled, and its version using only the current prompt. Another pair multiplies the original paired or shuffled weight by $\max(0,-S)$ on the survey (Eq.~\ref{eq:association}). This requires observing both unqualified agreement and a specific correction on a false prompt. If an entire stratum has zero weight we revert to the original schedule there. At 4B this happens in 10, 10 and 11 of the 16 strata.
+
+\paragraph{Bounding sampling error.}
+The uncertainty in Table~\ref{tab:conditional-ci} conditions on the training prompts, initial surveys and selected lists. It assumes independent draws from each fixed distribution. Let $m_g=\max_j a_{gj}$, $M=\max_g m_g$, and $D=\sum_g m_g$. For a disjoint block of draws in episode $g$, use one common fresh reply per cell, then a fresh group for each cell where needed. At most one cell can be the only failure. The weighted score $X_g$ lies in $[0,m_g]$.
+
+We can pack $L=\min_j n_j$ blocks for $W$ or $\lfloor\min_j n_j/(K+1)\rfloor$ for $C$, taking the minimum across all episodes. Form the mean of the $L$ sums of scores. Its conditional expectation given the counts is exactly our estimator $\widehat\mu$. Randomly order the draws within each cell to see this. Let $\mu=\sum_g\mathbb E X_g$. For any real $t$, convexity gives
+\begin{align}
+ \log\mathbb E e^{t X_g/M}
+ &\le \frac{m_g}{M}
+ \log\left(1+(e^t-1)\frac{\mathbb E X_g}{m_g}\right).
+\end{align}
+Ignore zero weights. This follows by applying concavity of $x^{m_g/M}$ to $e^{t X_g/m_g}$, then bounding the exponential by the chord between zero and one. Independence, concavity of the logarithm and averaging over the orderings give
+\begin{equation}
+ \mathbb E e^{tL\widehat\mu/M}
+ \le \left(1+(e^t-1)\mu/D\right)^{LD/M}.
+\end{equation}
+The Chernoff bound for either tail therefore inverts by retaining values $u\in[0,D]$ satisfying
+\begin{equation}
+ \frac{LD}{M}\mathrm{kl}(\widehat\mu/D,u/D)
+ \le \log(32/.05),
+\end{equation}
+where $\mathrm{kl}$ is binary relative entropy. For differences use the positive and negative parts of the weight difference separately and subtract opposite endpoints. An identically zero vector gives the singleton zero. The 32 tails cover two sizes, two events, four weight vectors and two directions. We developed this analysis after seeing the training dynamics and also inspected a looser bound using total episode weights. The intervals describe sampling error for these functions of fixed lists, with no adjustment for exploratory design choices.
+
+\paragraph{Sampling seeds.}
+Distinct prompts can share a 32-bit seed. Across the direct survey, diagnostic bank and the development and test grids, we found four pairs of collisions, all involving the diagnostic bank. We removed all five affected diagnostic draws from the analysis above. This leaves 98,299 replies per size, at least 95 per prompt. Restoring all five changes every rate in Table~\ref{tab:conditional} by less than 0.008 per thousand. Within each split the three main evaluation runs have distinct seeds across all episodes and cells for a given policy. One test draw shares a seed with one offline training draw on a different prompt. Changing that test response alone could move the mean joint score by at most $1/(3\cdot960\cdot8)$, or 0.0044 percentage points. We keep every original evaluation draw. This sensitivity calculation holds the policy fixed.
+

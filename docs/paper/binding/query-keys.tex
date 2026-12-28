@@ -1,0 +1,61 @@
+\subsection{Can an internal score locate the answer?}
+\label{sec:qk}
+
+A reader may copy the wrong word even when its internal states contain the relevant association \citep{ravulapalli2026legible}. Attention can also help identify evidence for an extractive answer \citep{basu2025on}. We test whether scores from the initial survey can train a reader over positions in a \emph{single} account. Unlike the location diagnostic above, this reader considers a word even if it occurs repeatedly. We use its first occurrence. Words in the masked question remain ineligible.
+
+\paragraph{What the question adds.}
+For a single attention head, let $q$ be the normalized query at the last prompt token and $k_w$ a normalized key at word $w$. Following \citet{tulchinskii2026listening}, we record $q^\top k_w/\sqrt{d}$ before applying rotary positions. We also record the rotated score. We sample the first and last subword of the occurrence and the token immediately after it. A single reading yields $3\cdot36\cdot32=3{,}456$ features per word for each convention. A single-head baseline picks one of these features by training accuracy.
+
+We compare those features with the difference obtained by replacing the question with \emph{you mentioned \_\_\_}. The account precedes both questions. For unrotated scores in exact arithmetic the difference equals $(q-q_0)^\top k_w/\sqrt{d}$, where $q_0$ denotes the query after the neutral prompt. This removes any contribution from the keys that is constant across these two queries. The position of the last token can also change. We make no causal claim about attention or the contribution of a particular head to the original output.
+
+\paragraph{Fitting from successful replies.}
+We keep only histories with an approved answer in the same 8,192-response survey. A successful affirmation of a word and a successful correction to that word supply the same label. Duplicate labels count once and we use no label inferred from another history. At 4B we recover 490, 492 and 493 of 512 histories. At 8B we recover 464, 461 and 463. Both members have labels for 241, 242 and 243 episodes at 4B and 219, 217 and 215 at 8B. Histories lacking a labeled partner enter separately in every comparison.
+
+\paragraph{Which losses can see the links?}
+Let $s_i(w)$ be a shared linear score and $t_i$ the word recovered from feedback. Put
+\[
+  a_i = \sum_{w\ne t_i} \exp(s_i(w)-s_i(t_i)).
+\]
+Ordinary cross-entropy is $\log(1+a_i)$. Taking a negative logarithm of the product of individual success probabilities gives the same sum of losses for every grouping. To make grouping matter we use one smooth maximum over errors on the whole group $G$,
+\[
+ L(G)=\log\Big(1+\sum_{i\in G}a_i\Big).
+\]
+This is a zero-bounded log-sum-exp loss \citep{su2022zlpr}. It is convex in the weights. If even one incorrect candidate ties or outranks a target, the sum is at least one. Thus $L(G)/\log 2$ bounds the deterministic failure indicator from above. The bound can be loose.
+
+For a pair, the reduction from the sum of separate losses is
+\[
+ \log\Big(1+\frac{a_i a_j}{1+a_i+a_j}\Big).
+\]
+The reduction is largest when both histories incur large losses. A smaller training objective can therefore reflect similar difficulty within pairs, even with identical predictions. We compare true links, links shuffled at fixed candidate count and individual training. We divide all differences in feature vectors by their pooled training root mean squared Euclidean length and add $.05\|\theta\|_2^2$ to the summed loss, using the same scaling in each comparison.
+
+\paragraph{Extremal groupings.}
+At fixed scores, sort the values of $a_i$ for histories with partners. Pairing adjacent values minimizes the summed loss over all perfect matchings. Pairing largest with smallest maximizes it. Put $P_{ab}=1+a+b$. For $a\le b\le c\le d$,
+\[
+ P_{ab}P_{cd}\le P_{ac}P_{bd}\le P_{ad}P_{bc}.
+\]
+The two inequalities follow by expanding and collecting products of nonnegative differences. In any matching we can thus pair the smallest two entries without increasing loss, or pair the smallest with the largest without decreasing it. Applying the same argument to the remaining entries proves both results. We checked all 105 matchings of eight histories under 40 random score assignments. These bounds need no assumption about the shape of the loss distribution. They say nothing about which grouping leads to better generalization.
+
+\input{key-values}
+
+\paragraph{A comparator requiring no links.}
+The difference from cross-entropy need not come from the identity of a partner. Define $h_i=\log(1+2a_i)$. There is an exact decomposition
+\begin{align*}
+ L(\{i,j\}) &= (h_i+h_j)/2\\
+             &\quad + \log\cosh\big((h_i-h_j)/2\big).
+\end{align*}
+Indeed the logarithm of the arithmetic mean of $e^{h_i}$ and $e^{h_j}$ is the left side. Factoring out their geometric mean gives the right side. Thus each example can pay half the loss of a pair consisting of two copies of itself. A genuine pair adds a nonnegative penalty for imbalance. Two histories that each have $m$ candidates both start at $h=\log(2m-1)$ under zero weights, so that penalty has zero gradient there. It follows that any reassignment preserving candidate count and singleton status gives the same initial update. We verified exact gradient agreement between the true and shuffled links in all six runs.
+
+\paragraph{Design.}
+We selected the map by ordinary cross-entropy on the first survey at each scale. We scored the two rotation choices with and without neutral subtraction, crossed with three transformations (raw, standardized or softmax over candidate words) and three regularization coefficients ($.1,.01,.001$, with a factor of $1/2$). We averaged development accuracy over eight conditions and froze the best of 36 configurations (50.59\%). All results below use the raw unrotated scores. These fits use L-BFGS from zero with at most 1,200 iterations. They are separate from the training budget comparison. We froze this analysis before extracting test features, having seen other analyses on the same accounts.
+
+\paragraph{Uncertainty.}
+Table~\ref{tab:qk} averages joint accuracy first within each available profile and then across profiles and surveys. We resampled all 240 profiles together 20,000 times, excluding missing profiles only from the affected condition. We used the 95th percentile of the maximum absolute centered deviation divided by each contrast's bootstrap standard deviation. We kept the surveys fixed. The first family contains 16 comparisons to true links (random and individual across both sizes and all four conditions).
+
+\paragraph{Does the link help?}
+At 4B, true links beat a single random reassignment in all four conditions. At 8B only the original wording supports this conclusion. One simple baseline is especially informative. The same 8B coordinate selected by training accuracy in all three surveys solves 93.6\% of dialogues and 84.4\% of prose episodes. A score that is easily read in one setting can be much harder to use in another. On reworded accounts this coordinate solves 34.2\%. Shuffling the word-to-feature correspondence within each history at test time brings joint success below 1\% throughout.
+
+\paragraph{Does numerical precision affect selection?}
+We repeated the first development survey analysis with bfloat16 features from CPU (batch 8) and GPU (batch 24). Using GPU fits with CPU inputs changes 8 of 1,524 joint outcomes for the linked reader, with no net change. Using CPU fits and inputs changes 15, with a net gain of three. The single-coordinate rule is much less stable. It picks a different head at \emph{both} scales. Changing training features alone changes 385 joint outcomes (net loss 31), compared with 14 for a change of input features alone. These descriptive counts pool settings and include repeated profiles. Test results use GPU features throughout.
+
+\paragraph{Follow-up after inspecting test results.}
+We refit with 32 new random cyclic shifts within candidate count strata. The 4B reader with true links scored above all 32 in every condition. However, the comparison to the mean shuffle in dialogue includes zero ($[-0.37,5.03]$ points). We also tried three derangements, maximizing cosine similarity between initial gradients, minimizing pair loss at the individual fit or maximizing that loss. Two further controls pay $h_i/2$ for histories with a labeled partner or for \emph{all} labeled histories. Only the former needs to know which histories have partners. These six comparisons across eight settings form a separate family of 48. The control requiring no partner information (Self) beats true links by 5.52 points for 4B dialogue and 4.70 points for 8B prose. In no setting do the intervals support an advantage over Self. A contrast with shuffled links alone can therefore overstate the value of seeing the original pairs.

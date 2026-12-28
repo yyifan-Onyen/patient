@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+& &\multicolumn{2}{c}{Joint}&\multicolumn{2}{c}{Correction}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Size & Input & Base & Shift & Base & Shift\\\midrule
+4B & Notes & 48.38 & 48.50 & 73.40 & 72.58\\
+ & Reworded & 28.10 & 28.26 & 49.05 & 47.37\\
+ & Prose & 79.83 & 79.85 & 91.96 & 91.89\\
+ & Dialogue & 92.94 & 92.94 & 97.32 & 97.32\\
+\addlinespace
+8B & Notes & 36.31 & 36.68 & 69.30 & 67.41\\
+ & Reworded & 24.24 & 24.64 & 55.10 & 52.56\\
+ & Prose & 68.60 & 68.66 & 87.41 & 87.20\\
+ & Dialogue & 73.88 & 73.88 & 90.29 & 90.28\\
+\bottomrule\end{tabular*}
+\caption{Test set, three runs. Increasing agreement in the four-reader distribution can raise joint success while reducing specific corrections (\%). Each profile has equal weight. Table~\ref{tab:capscore} gives each episode equal weight, which affects prose.}
+\label{tab:moreyes}\end{table}
+The shift increases the expected joint score of the four-reader distribution by up to 0.41 points (Table~\ref{tab:moreyes}). With sampled answers from the linked recall policy it applies much less often. At either size in each condition, fewer than 0.07\% of prompts yield more than two distinct valid words. The absolute change in joint score stays below 0.003 points. The two samples for the same masked question can have different supports, so the empirical product can fall even though Eq.~\ref{eq:hedge} holds for a common distribution.

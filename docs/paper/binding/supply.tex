@@ -1,0 +1,21 @@
+\subsection{How many full sets can a collector obtain?}
+\label{sec:supply}
+A collector may want one positive example of each response for supervised training. It might instead need both reward values for each prompt to form comparisons. We ask whether a different allocation alone could supply those examples from the frozen model. A learning algorithm can generalize across prompts. Collecting these sets is neither necessary nor sufficient for learning.
+
+\input{supply-figure}
+\paragraph{A limit with immediate feedback.}
+Fix an episode. Imagine that each prompt $j$ has its own randomly ordered stream of replies. A collector sees a reply and its grade only when it requests the next element of that stream. Let $T_j$ be the position of the first success or, in the second experiment, the first position by which both reward values have appeared. Set $T_j=\infty$ if the stream never supplies the requested evidence. With a budget $B$ of replies, the best attainable probability of completing the set is
+\[
+              \Pr\!\left\{\sum_j T_j\le B\right\}.
+\]
+Indeed, on every realization any successful collector must read at least $T_j$ replies from prompt $j$. Every rule that samples only unfinished prompts until completion or exhaustion attains this bound. The order among those prompts does not matter. This argument does not assume that the collector knows the success rates.
+
+\paragraph{Experiment.}
+We reuse the frozen pools for 256 training episodes. A draw must terminate and pass the original training grader to succeed. We permute the replies for each prompt independently, removing five draws with repeated seeds from 98,304 draws per model and interface. Figure~\ref{fig:supply} compares the interfaces with a separate demand for each of the four cells. The recall prompts for two statements about the same history coincide. We still require separate draws in the main comparison.
+
+We can compute the probability exactly without simulating a collector. With $s$ successes out of $n$ replies, the chance of the first success by draw $k$ is $1-\binom{n-s}{k}/\binom{n}{k}$. For both grades we subtract $\binom{s}{k}/\binom{n}{k}$ as well for $k\ge1$. Both probabilities are zero for $k=0$. Differencing gives the mass functions. We convolve them across the four prompts. No event at our budgets needs a stream longer than its bank.
+
+\paragraph{Three times as many replies.}
+Even with 96 draws for direct verification, a collector can obtain a full set of positive examples in only 2.64\% of episodes at 4B and 25.25\% at 8B in expectation. With 32 draws, recall already yields 45.55\% and 55.98\%. Each number averages exact probabilities over the same episodes. To assess variation in the banks, suppose replies are independent draws within and across prompts at fixed rates. A random permutation then recovers the original sampling law. The conditional probabilities are bounded, unbiased episode estimates. Applying the binary relative entropy tail bound for independent variables in $[0,1]$ to their mean, we allocate $0.05/48$ per tail across sizes, events, three interfaces and two budgets. The upper endpoints for direct verification at 96 are 8.13\% and 36.07\%. The lower endpoints for recall at 32 are 34.33\% and 44.42\%. These checks condition on the prompts and frozen model.
+
+The distinction between collecting a demonstration and obtaining reward variation matters. With 32 draws at 8B, the probabilities of collecting both grades everywhere are 6.84\% with direct verification and 5.37\% with recall. A generator can be so consistent, even when correct, that it supplies no within-prompt contrast.

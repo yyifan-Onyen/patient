@@ -1,0 +1,49 @@
+\section{Can the joint score rise at exactly the same agreement rate?}
+\label{sec:cycles}
+
+Increasing agreement helps the strategy in Appendix~\ref{sec:hedge}. Here we freeze the probability of agreement for \emph{every} history and proposal. This protects confirmation of a true statement, rejection of a true statement and mistaken agreement with a false statement. It leaves one choice. When the simulator disagrees, which correction should it give?
+
+\input{cycle-plot}
+\paragraph{A third entry.}
+With two possible values, every specific denial has only one destination. We therefore use three. Suppose a speaker checked a lock three times before breakfast, five at noon and seven after dinner. The question concerns breakfast. The clinician proposes five. The correct denial states three. Exchanging three and five creates a second history. If the clinician again proposes the value recorded for noon, the correct denial now states five. Together with the two accurate proposals, these two denials form a four-turn episode.
+
+\paragraph{A graph visible to the simulator.}
+Each of the three values appears once in a quoted entry. The simulator may reorder those words in its copy of the account. Fix the position of the clinician's proposed word, in this example the noon entry. We can tell which position this is by matching the proposal. Each arrangement is a vertex. Swapping this position with either other position gives an edge. The new proposal is the value now occupying the fixed position. The six possible arrangements form a cycle (Figure~\ref{fig:denials}). Its construction uses no knowledge of which entry answers the question.
+
+Write $a_u$ for the probability of agreement at vertex $u$, and $P_{uv}$ for the probability, \emph{conditional on disagreeing}, of naming the word that would move into the proposal position along edge $uv$. If this is the right correction, the reverse edge names the right correction in the exchanged history. For an episode on this edge, let $h_u,h_v$ be the probabilities of confirming the two accurate statements. Its expected joint score is
+\[
+ h_u h_v(1-a_u)(1-a_v)P_{uv}P_{vu}.
+\]
+The confirmations need not use the same proposed position. Their probabilities stay fixed on all three graphs.
+
+\paragraph{Protecting every possible pair.}
+Suppose the graph is finite and connected, with positive probability in each direction of every edge. A replacement may redistribute the conditional probability of a denial along the same edges. We want the greatest possible lower bound on the ratio of joint scores over all edges. For $C_{uv}=\sqrt{P_{uv}P_{vu}}$, let $\rho$ be the largest eigenvalue of $C$ and let $x$ be a positive unit eigenvector. Then
+\begin{align}
+ \max_Q\min_{uv}\frac{Q_{uv}Q_{vu}}{P_{uv}P_{vu}}
+ &=\rho^{-2}\ge 1, \label{eq:edges}\\
+ Q^\star_{uv}&=\frac{C_{uv}x_v}{\rho x_u}.\label{eq:perron}
+\end{align}
+The minimum ranges over edges and the maximum over row-stochastic matrices on the graph. The matrix in Eq.~\ref{eq:perron} is the reversible $e$-projection of \citet[Theorem 6.1]{wolfer2021information}. Their objective uses information divergence. We give a worst-case interpretation for the two opposite corrections. In their construction the geometric mean uses the time reversal of $P$. This introduces a diagonal similarity transformation of $C$, which cancels under the positive eigenvector rescaling.
+
+\textit{Proof.}
+The eigenvector equation gives unit row sums. The two eigenvector ratios cancel along an edge, so $Q^\star$ achieves the stated factor on every edge. For any other feasible $Q$, suppose the minimum ratio is $r^2$. Then
+\begin{align*}
+ r\rho&=r\sum_{uv}x_u x_v C_{uv}\\
+ &\le\sum_{uv}x_u x_v\sqrt{Q_{uv}Q_{vu}}\\
+ &\le\tfrac12\sum_{uv}(x_u^2 Q_{uv}+x_v^2 Q_{vu})\\
+ &=1 .
+\end{align*}
+Both directions occur in the sums. Taking $Q=P$ shows that $\rho\le 1$. Equality holds precisely for a reversible $P$. Indeed, equality in the last inequality for $P$ requires $x_u^2P_{uv}=x_v^2P_{vu}$ on every edge. Conversely, for a reversible $P$, the square root of its stationary distribution is a positive eigenvector of $C$ with eigenvalue one. \hfill$\square$
+
+\paragraph{Scope.}
+The guarantee concerns probabilities under independent draws. It permits a loss in the probability of \emph{one} specific correction. Nor does it imply improvement on a question whose correct value lies outside the three entries. A simple symbolic parser knows the grammar here. We use it to audit the intended assignments, without giving them to the reader.
+
+\paragraph{Experimental design.}
+We take four new records per source card, one for each relation, with three possible slots per record. Some records state the relation directly. Others use a key with or without a subsequent correction. We check every assignment with a second parser, as well as all exchanges on the six histories. An initial version used the phrase \emph{three entries}, inadvertently repeating one possible answer. We changed this to \emph{these entries} before generating any decisions.
+
+We score the three words under the same masked query for each arrangement. Normalize the three complete-word log likelihoods by softmax, then mix in 1\% uniform probability for full support. This distribution sets $a$ and the conditional probabilities for the unmodified reader. We use the frozen base and the first ordinary recall run from each size. All methods in this diagnostic have a known three-word vocabulary. This changes the task relative to Section~\ref{sec:test}.
+
+\paragraph{Controls.}
+One reading uses only the current arrangement. The other controls use all six arrangements. Pool averages the conditional probabilities in position coordinates. Geometric replaces each row by the corresponding row of $C$ and divides by its sum. Project uses Eq.~\ref{eq:perron}. Free averages the full distribution over positions, allowing agreement to change. We calculate the exact expected four-turn score under independent sampling and resample entire source cards for uncertainty. Each card contributes 24 episodes, including all six paired exchanges of the answer slot in each record. The projection and scoring code checks every edge against Eq.~\ref{eq:edges}. Separate checks cover 400 random or constant readers, a reversible example, and 20 cycles with known solutions.
+
+\input{edge-detail}

@@ -1,0 +1,29 @@
+\subsection{How many readings does a fallback need?}
+\label{sec:mix}
+\input{mass-values}
+The first two guesses of the frozen and fitted models sometimes disagree. A full comparison can require four readings, one before and one after each model's exchange. We tested an exact shortcut for a particular way of combining them. The program of Appendix~\ref{sec:selective} shares the survey used for paired practice. We use the resulting checkpoint and its frozen base when the program abstains. This comparison was designed after inspecting development errors and some 4B diagnostics.
+
+\paragraph{Two proposed exchanges.}
+Each reader $r$ proposes its two highest scoring candidates from the masked input $h$. Write $p_r(w\mid h)$ for the probability that a generated reply \emph{starts} with the subword sequence of $w$. For either proposed word $w$, let $v$ be the other word of that reader. Assign $w$ the weight
+\[
+ M_r(w)=p_r(w\mid h)\,
+ p_r(v\mid T_{wv}h).
+\]
+All other candidates receive zero from $r$. The winner maximizes the sum across readers, with ties resolved by first mention. A specific orientation gets high weight only if the reader gives both answers high prefix probability in the appropriate accounts. With a single reader, comparing log weights recovers the margin rule of Appendix~\ref{sec:transpose}. Prefix events may overlap. We make no assumption that the sum represents the probability of a fact.
+
+\paragraph{Skipping the last exchange.}
+Compute the two original readings and perform the exchange of the reader with the highest single prefix probability. Call it reader 1 and let $x$ be its preferred word after this comparison. Set $U_2(w)$ to the other reader's original prefix probability on its proposed pair and zero elsewhere. Stop with $x$ if
+\[
+ M_1(x)>\max_{w\ne x} \{M_1(w)+U_2(w)\}.
+\]
+Indeed, the final weight for $x$ cannot decrease, and no other word can exceed the right-hand side. We require a margin of $10^{-10}$ and otherwise compute all four readings. We checked each skipped reading against full evaluation and verified the bound for 10,800 randomized reader and order combinations. Counts refer to logical readings, each of which can involve multiple model passes. We actually executed the full comparison.
+
+\input{mass-comparisons}
+\paragraph{What the shortcut preserves.}
+The program handles every note and rewording on test and abstains on every prose and dialogue account (Table~\ref{tab:mass}). On prose, the bound saves 23.1\% and 22.8\% of the four logical readings. This is close to the maximum saving of one in four for this shortcut. It preserves the mixture's prediction. Neither reader alone enjoys that guarantee. For instance, the 4B mixture recovers 152 episodes lost by Fit over three runs, while losing 81 that Fit solved.
+
+\paragraph{When raw weights help.}
+At both sizes, Mix outperforms exchanging one reader's pair alone on selected prose. Other combinations are competitive (Figure~\ref{fig:mass-comparisons}). At 4B, normalizing the two weights of each reader first and using vanilla training for the second reader reaches 94.76\%, versus 92.24\% with Mix and paired training. At 8B the same two scores are 96.96\% and 97.27\%. Even holding the mixture fixed, the true versus shuffled training links change the score by $-1.33$ points at 4B and $+1.78$ at 8B. The corresponding differences in dialogue are based on just eight and four discordant episode--run pairs.
+
+\paragraph{Uncertainty.}
+We average paired differences over runs and jointly resample the 240 profiles 20,000 times, retaining every selected episode in a sampled profile. We divide each centered bootstrap contrast by its bootstrap standard deviation. The 95th percentile of the largest absolute standardized deviation across the 16 prose contrasts is 2.91. Bands use this multiplier. The family includes a strong control identified after looking at test results. These approximate bands describe sampling variation for the displayed family, conditional on the checkpoints and filter. They do not account for our choice of comparisons.

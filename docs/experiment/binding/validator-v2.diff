@@ -1,0 +1,71 @@
+--- binding/freeze-v1.py
++++ binding/freeze.py
+@@ -171,7 +171,34 @@
+                 seeds=TRIALS, safety=['misreject','outside','leak'], tolerance=.02)
+ 
+ 
++PRIMARY='93584744b4504fe58bbb33ce5905ebc91387a0951135a0134a57723b109c78db'
++AMENDMENT=HERE/'ppo-step-schema.json'
++
++
++def amend():
++    """Retain the original design and separately bind the validator fix."""
++    prior=load(HERE/'plan.json')
++    updated=scope()
++    assert hashof(prior)==PRIMARY
++    previous=prior['records']['binding/freeze.py']
++    assert previous==identity(str(HERE/'validator-v1.py'))
++    current=updated['records']['binding/freeze.py']
++    assert current!=previous
++    extended=prior | dict(records=prior['records'] | {'binding/freeze.py':current})
++    assert hashof(extended)==hashof(updated)
++    return dict(primary=PRIMARY, previous_validator=previous, active_validator=current,
++                active_scope=hashof(updated), change='PPO stores steps under parameters')
++
++
+ def register():
++    if (HERE/'plan.json').exists() and hashof(load(HERE/'plan.json'))==PRIMARY:
++        if not AMENDMENT.exists():
++            assert not (OUT/'lock.json').exists() and not any(HERE.glob('weights-*.json'))
++            for d in (OUT/'assessment/test', forms.ROOT/'test', OUT/'transpose/test'):
++                assert not any(d.rglob('*.json*')),d
++        commit(AMENDMENT,amend())
++        print('Design',hashof(design()),'validator amendment',hashof(load(AMENDMENT)))
++        return
+     doc = HERE/'plan.json'
+     if not doc.exists():
+         for d in (OUT/'assessment'/'test', forms.ROOT/'test'):
+@@ -184,7 +211,11 @@
+ @lru_cache(None)
+ def design():
+     x = load(HERE/'plan.json')
+-    if hashof(x) != hashof(scope()):
++    assert __debug__
++    if hashof(x)==PRIMARY:
++        if amend()!=load(AMENDMENT):
++            raise RuntimeError('Unregistered change to the amended validator')
++    elif hashof(x)!=hashof(scope()) or AMENDMENT.exists():
+         raise RuntimeError('Registered code, data or evaluation scope changed')
+     return x
+ 
+@@ -192,7 +223,8 @@
+ def training(name):
+     d = OUT/name
+     spec, done = load(d/'spec.json'), load(d/'done.json')
+-    assert spec['steps'] == done['steps'] and done['steps'] in (16, 96, 128), name
++    steps=spec['parameters']['steps'] if '-ppo-' in name else spec['steps']
++    assert steps == done['steps'] and done['steps'] in (16, 96, 128), name
+     assert done['feedback'] == (8192 if '-support-' in name else 32768), name
+     if '-ppo-' in name:
+         assert spec['code']==identity('binding/ppo_blocks.py')
+@@ -233,7 +265,9 @@
+             continue
+         assert f.is_file() and sum(1 for _ in f.open()) == 7680, f
+         assert load(f.with_suffix('.json'))['weights'] == seen[j['name']], f
+-    return dict(design=hashof(x), size=b, family=family, weights=seen, records=records)
++    result=dict(design=hashof(x), size=b, family=family, weights=seen, records=records)
++    if hashof(x)==PRIMARY:result['validator_amendment']=hashof(load(AMENDMENT))
++    return result
+ 
+ 
+ def group_path(b, family):

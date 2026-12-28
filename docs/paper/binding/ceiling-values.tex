@@ -1,0 +1,22 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & Base & \multicolumn{3}{c}{After increasing agreement}\\
+\cmidrule(l){4-6}
+Size & History & Joint & Joint & $F_N$ & $F_\infty$\\
+\midrule
+4B & Notes & 48.38 & 48.50 & 48.39 & 48.09\\
+ & Reworded & 28.10 & 28.26 & 28.10 & 27.70\\
+ & Accounts & 79.86 & 79.88 & 79.86 & 79.79\\
+ & Dialogue & 92.94 & 92.94 & 92.94 & 92.94\\
+\addlinespace
+8B & Notes & 36.31 & 36.68 & 36.33 & 35.48\\
+ & Reworded & 24.24 & 24.64 & 24.26 & 23.32\\
+ & Accounts & 68.57 & 68.63 & 68.57 & 68.41\\
+ & Dialogue & 73.88 & 73.88 & 73.88 & 73.87\\
+\bottomrule
+\end{tabular*}
+\caption{Held out, mean of three trials. The same four deterministic predictions underlie every column. We integrate over the response probabilities and multiply the two history scores, in percent. The finite bound $N$ is the number of distinct predictions, floored at two.}
+\label{tab:capscore}
+\end{table}

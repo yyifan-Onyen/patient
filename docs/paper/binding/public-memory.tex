@@ -1,0 +1,60 @@
+\section{Which bindings survive compression?}
+\label{sec:retention}
+
+\paragraph{Source and terms.}
+We use the \href{https://huggingface.co/datasets/yoonLM/CarryKV}{CarryKV synthetic evaluation inputs} of Jeongho Yoon and Heuiseok Lim (2026) under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. We extract, reorder and truncate candidate spans and compare readers on the resulting text. The \href{https://huggingface.co/datasets/yoonLM/CarryKV/blob/main/LICENSE.md}{data terms} exclude the two NatRel dialogue fields from this grant and do not license the experiment logs. We use the dialogues for local evaluation only. We do not redistribute the conversations, logs or third-party predictions. Our lexical checks flagged none of the 400 B and 240 NatRel histories (Appendix~\ref{sec:materials}).
+
+Consider a patient who reports the same people and places in two versions of a story, but assigns a different person to each place. A list of the people and places loses precisely the distinction that verification requires. We test this failure on independent, public, nonclinical data and then construct a case where preserving local word pairs also fails.
+
+\paragraph{Setting.}
+\citet{yoon2026same} ask whether contextualized keys and values can distinguish histories when the visible memory is identical. We use their 200 controlled evaluation pairs (B) and 120 NatRel pairs. NatRel comprises model-written dialogues with validated assignments. Each history contains eight facts. Two questions change answers between histories and two keep their answers. Each question must be answered correctly in both histories. We average the two change scores within each pair, then across pairs. We call the corresponding score on the other two questions retention. A third score requires all eight answers.
+
+\paragraph{Available information.}
+We use the supplied list of entities and possible values for each role. The two histories share this list. The writer sees the list and one history, and commits its memory before the first question. A reader gets that memory and a fresh query. We keep the fixed prefix separate and cap the additional length at $K$, the Qwen3 token count of the list. A table of token IDs and a bank of $K$ contextual states have different storage costs. Writing down a mapping also changes what a reader can see. The original study includes a mapping-text condition on B.
+
+\paragraph{Write.}
+For entity $i$ and value $j$ in one role, define $c_{ij}$ as the minimum over mention pairs of the number of intervening whitespace characters plus 100 times the number of sentence delimiters. We use complete words, ignoring case. For equal list sizes, assign each value to a different entity to minimize total cost. Otherwise take the nearest value per entity. A control always takes the nearest. Two further controls align the lists in the supplied order or rotate the inferred answers by one. The writer tries fixed table and equation formats in order, using the first that fits. If none fits, it retains the supplied list.
+
+\paragraph{Read.}
+A simple reader decodes only the retained tokens. It matches entity names in the question and ranks matching cells by lexical overlap between column heading and question, allowing regular plural variants. It returns a value only for a unique winning answer. Missing and ambiguous answers fail. The registered control includes the surrounding prompt instructions in the overlap calculation. We use the original question formats and scoring functions.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Controlled B} & \multicolumn{2}{c}{NatRel}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Read from & Change & Keep & Change & Keep\\
+\midrule
+List order & 0 & 24.75 & 0 & 21.25\\
+Rotated & 0 & 0 & 0 & 0\\
+Whole prompt & 92.75 & 91.25 & 100 & 100\\
+Nearest & 100 & 100 & 100 & 100\\
+Assignment & 100 & 100 & 100 & 100\\
+\bottomrule
+\end{tabular}
+\caption{Percent of questions correct in both histories, split by whether the answer changes. All rows use text lookup. Whole prompt reads the assignment table with instruction words included.}
+\label{tab:memory-lookup}
+\end{table}
+
+\paragraph{Where is the information?}
+The assignment reader returns the exact answer string on all 2,560 questions (Table~\ref{tab:memory-lookup}). Its output costs 44.39 of 46.33 tokens on average on B and 38.24 of 43.31 on NatRel. The same table emerges from independent nearest values in all 640 histories. A separate audit explains why. For each of the 5,120 entity--role entries, we split the history at sentence boundaries and collect candidate values mentioned in a sentence containing the entity. Each set contains exactly the correct value. This property suffices for a simpler form of recovery on these samples. We find no advantage for global assignment. We also do not test the cost or reliability of constructing an inventory from an unconstrained interview.
+
+\paragraph{Archived comparisons.}
+Table~\ref{tab:archive-comparison} recomputes query-independent results from the released records. We join by question identifier and independently by fact within each pair. The study adapts SnapKV \citep{li2024snapkv} to select $K$ history positions per layer and head. One 4B condition adapts H2O \citep{zhang2023h2o}, retaining half the positions by recency. Every compressed state method receives the same position budget. Full history and explicit mappings use different inputs. Reading the full history gives at least 97.5\% on changed questions in all four cases. The archive therefore exposes two potential losses, discarding information during compression and failing to read available information from a short memory.
+
+\input{memory-archive}
+
+\paragraph{Separating two errors.}
+In 64 controlled development pairs, the same tables with greedy Qwen3 readers solve 101 and 107 of 128 changed questions at 4B and 8B. Their retention counts are 103 and 109. All eight answers are correct in 31 and 43 pairs. Exact lookup solves all 64. For these pairs some error lies in reading an available mapping. This comparison uses development data and CPU inference.
+
+\input{memory-method}
+\input{slot-results}
+
+\subsection{A counterexample with a correction}
+
+After evaluation, we vary the construction in two ways. First, a speaker lists both values in a single sentence and confirms either the former or the latter. Second, a speaker presents two versions of the full report, then chooses the first or the second. Only the scope word changes between histories. We test both presentation orders on each of the 200 B pairs. In each construction, the matrices $c$ are identical across histories. Any deterministic assignment based only on $c$ and the inventory therefore writes the same memory for the two histories. A deterministic reader of this memory cannot give two different answers to the same question.
+
+Both assignment and nearest recover 0 of 800 changed questions and all 800 unchanged questions in each construction. Taking the first or last report unconditionally shows the same failure. Selecting the explicitly confirmed clause or report with a rule that knows the construction solves all 800 of each kind. These are repeated probes of 200 sources. They isolate the cost of discarding scope and do not establish how often this problem occurs in human conversations.

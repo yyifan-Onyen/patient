@@ -1,0 +1,33 @@
+\section{Variation within a fixed prompt}
+\label{sec:coverage}
+\input{coverage}
+Figure~\ref{fig:support} uses three offline pools, each with 32 frozen responses per training prompt. All 96 draws use distinct sampling seeds for a given prompt. We separate confirmations from corrections, with 512 prompts for each. The offline pool was sampled separately from the initial survey. We use it to estimate the terms in Section~\ref{sec:signal} before any policy update. Appendix~\ref{sec:opportunity-check} audits seed reuse across different prompts.
+
+\paragraph{Where are the corrections?}
+Across 49,152 direct responses to incorrect statements, 4B produces 831 successful corrections. Of these, 683 come from notes that give the two associations directly. Only 26 prompts have even one successful correction, including 18 of the 128 literal notes. Ten prompts account for 87.6\% of successful corrections. The 8B model gives 10,464 successful corrections on 272 prompts, with 9.2\% of successes on the ten most productive prompts. These counts describe observed support. A zero count provides no proof that a correct answer has zero probability.
+
+\paragraph{Probability of a mixed group.}
+For one prompt with $s$ rewarded responses in $n$ independent draws, sampling $K\leq n$ indices without replacement gives the conditional probability
+\begin{equation}
+ \widehat h_K(s)=
+ 1-\frac{\binom{s}{K}+\binom{n-s}{K}}{\binom{n}{K}}.
+ \label{eq:hyper}
+\end{equation}
+The two terms in the numerator count groups with identical rewards. Each subset of independent draws has the original sampling distribution. Consequently Eq.~\ref{eq:hyper} is unbiased for $h_K(p)$ at a fixed prompt with success rate $p$. It does not require fitting $p$ or extrapolating beyond the observed 96 replies.
+
+\paragraph{Why pooling can mislead.}
+The function $h_K$ is concave for $K\geq2$, since $p^K$ and $(1-p)^K$ are convex. Thus using the average success probability can overestimate the chance of a mixed group. We compute a finite-sample comparison by pooling responses to all incorrect statements and drawing $K$ replies uniformly. At 4B, groups of eight drawn this way have both reward values 12.75\% of the time. Drawing within a prompt reduces this to 2.00\% (95\% source interval 0.87 to 3.36). At 8B the rates are 85.27\% and 26.87\% (23.34 to 30.52). These are averages over uniformly selected prompts with the base policy held fixed. The values change under nonuniform practice or adaptation.
+
+\paragraph{Projecting agreement.}
+Let $g_K(p)$ be defined as in Eq.~\ref{eq:simple}. If $j$ of the $K$ replies succeed, the empirical reward standard deviation is $\sqrt{j(K-j)}/K$. For a true statement every affirmation is a success and every success is an affirmation under the training rule. For a false statement, an affirmation is a failure. Conditional on $j$ successes, the expected number of affirmations is $(K-j)q/(1-p)$. Substitution into Eq.~\ref{eq:association} yields Eq.~\ref{eq:simple}. In a finite pool with $s$ successes and $v$ affirmations, $j$ instead follows a hypergeometric distribution. The corresponding conditional proportion among failures is $v/(n-s)$. This gives an exact expectation over the observed replies. All identical-reward groups contribute zero. We checked this calculation by enumerating all subsets of small pools.
+
+\section{Repeated calls and repeated prompts}
+\label{sec:repeated}
+When both versions of the clinician's assertion become the same blank, the model sees identical prompts. Write $X$ and $Y$ for the number of successful retrievals in two independent batches of eight. Under identical sampling, given $S=X+Y$ each assignment of the $S$ successful draws to 16 slots is equally likely. Each of the $8^2$ pairs with one slot in each batch therefore has probability $S(S-1)/(16\cdot15)$ of containing two successes. It follows that
+\begin{equation}
+ \mathbb E\left[\frac{XY}{64}\,\middle|\,S\right]
+ = \frac{S(S-1)}{16\cdot 15}.
+\end{equation}
+Taking the product of these conditional means for the two histories estimates the same independent-call endpoint, with no larger variance under the sampling assumptions. Simply squaring $S/16$ would include self-pairs. Using one answer for both statements in a history changes the target from $a^2b^2$ to $ab$.
+
+We also consider spending more inference on one conversation. For each cell we enumerate the distribution of plurality votes over all subsets of one, three, five or seven of its eight draws. Ties are broken uniformly. Invalid replies count as one common abstention, which earns no credit if selected. A supplementary version ignores invalid votes, accepts the exact sentence completion and requires a proposed replacement to occur in the current history. An empty ballot always fails. Neither version consults another conversation when making a prediction. All reported votes over $k$ replies cost $k$ calls per turn.

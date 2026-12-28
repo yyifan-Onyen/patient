@@ -1,0 +1,30 @@
+\subsection{Sharp limits with one row of votes}
+\label{sec:rowlimit}
+
+Consider a reader that sees the release, the question and its five votes. Within each group of identical inputs write $n_1\geq\ldots\geq n_c>0$ for the frequencies of the distinct correct answers. We allow a different lookup for every group, even one chosen using the test labels. No lookup sees a person's index or any other votes. The following are finite-sample ceilings on expected performance.
+
+\paragraph{When abstention is allowed.}
+A reader answering $s$ uniformly chosen cases in a group can expect at most $s n_1/\sum_i n_i$ correct. Predicting the mode attains the bound. To answer $k$ people per question and release, fill groups in decreasing order of this fraction. Moving a slot to a lower fraction cannot help. Break ties within the last group uniformly. At $k=96$ this gives 89.03\% for computed and 88.49\% for extracted votes. Same dates exceeds the former ceiling for every $k$ and the latter for 109 of 120 values of $k$ (Figure~\ref{fig:quota}A).
+
+\paragraph{When the four replies are independent.}
+Take all pairs with different answers in a group. Each reply sees only the row and one claim. For claim $i$, let $a_i$ be the probability of confirming and $r_{ij}$ that of correcting to $j$. For targets $i,j$ the four-way probability is $a_i r_{ij} a_j r_{ji}$. We can allocate all remaining mass to corrections to the other observed answers. Write $r_{ij}=(1-a_i)d_{ij}$ where $d_i$ is a probability vector over those alternatives. Setting every $a_i=1/2$ maximizes every term simultaneously. The expected number solved becomes
+\[
+ \tfrac{1}{16}\sum_{i<j} n_i n_j d_{ij}d_{ji}.
+\]
+For each $i$ the sum is linear in $d_i$ with other choices fixed. Thus an optimum assigns one correction to each claim. Only mutual choices count, so the contributing pairs form a matching. Pairing the two largest counts and repeating is optimal. For $a\ge b\ge c\ge d$, $ab+cd\ge ac+bd\ge ad+bc$. Pad with a zero for odd size. The unpaired claim can point to any other claim.
+
+\paragraph{When one answer is reused.}
+Instead, independently draw one answer per person from the same distribution $p$ and use it for both claims. Now the expected count is $F(x)=\sum_{i<j}x_ix_j$, where $x_i=n_i p_i$. For $c\ge2$ choose $t$ such that
+\[
+ \sum_i (1-t/n_i)_+=1.
+\]
+The left side decreases continuously from $c$ to zero. Choose $x_i=S(1-t/n_i)_+$, with $S$ set by $\sum_i x_i/n_i=1$. Then $\sum_i x_i=S$ and $n_i(S-x_i)\le St$, with equality on the support. Hence $2F(x)=St$. For any other feasible $z$,
+\[
+ 2\sqrt{F(x)F(z)}
+ \ \le\ S\sum_i z_i-x^\top z
+ \ \le\ St .
+\]
+For the first inequality, divide by $S\sum_i z_i$. Write $u=x/S$ and $v=z/\sum_i z_i$. Append $\sqrt{1-\|u\|^2}$ to $u$ and do the same for $v$. The resulting unit vectors have inner product at most one. The second inequality uses $\sum_i z_i/n_i=1$. This proves optimality.
+
+\paragraph{How much can reuse buy?}
+With computed votes, 7,707 of 23,702 pairs belong to groups with at least three distinct answers. Summing the attainable counts over all groups and dividing by the number of pairs gives 5.67\% for independent replies and 22.68\% for reused answers. With extracted votes the limits are 5.74\% and 22.96\%. They describe different policies. Neither result assumes that the reader can see the two people together.

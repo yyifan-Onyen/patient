@@ -1,0 +1,53 @@
+\section{Can a shared fallback change a ranking?}
+\label{sec:common}
+
+\input{common-figure}
+
+A formatting requirement can change both how a model replies and which replies count as correct \citep{long2025llms,molfese2025right}. Suppose we keep each well-formed reply and call a second reader once after an invalid one. Any particular choice of reader may benefit one method more than another. We ask how much the difference in joint success could move \emph{over all common readers}.
+
+\paragraph{Allowable replacements.}
+The fallback sees the same masked prompt as the original retrieval model. It does not see the proposed word, the failed reply, the policy that produced it, the seed, or any other trial. Use one fixed function or distribution for every application. Its draws are independent given the prompt. Treat truncations and failures to yield a single word as invalid, even if a sentence happens to contain the right fact. We apply this analysis only to explicit verification requests where disclosure is allowed. It is separate from rescoring the original sentence in Figure~\ref{fig:format}.
+
+\paragraph{A sharp range.}
+Let $a_j$ and $u_j$ count correct and invalid outputs among the $K$ samples in cell $j$. The same masked prompt occurs twice in each history. Let $x$ and $y$ denote a fallback's success probabilities for the two prompts. Set $z=(x,x,y,y)$. For one seed the joint score after replacement, in expectation over the extra draws, is
+\begin{equation}
+  F(x,y)=\prod_{j=1}^{4}\frac{a_j+u_j z_j}{K}.
+  \label{eq:backup}
+\end{equation}
+Strict success is $F(0,0)$. No replacement can decrease it. A replacement can introduce an incorrect denial or a fact outside the two accounts.
+
+Subtract Eq.~\ref{eq:backup} for two policies and average the difference across seeds \emph{before} optimizing. A deterministic fallback gives one of the four corners of the unit square. Each is attainable by a fixed table of answers. We verified that within each condition the two prompts per episode are distinct, have unique targets and never reappear in another episode. Thus we can choose a corner independently for each episode and average the minima or maxima. The resulting endpoints are sharp on the recorded episodes. An attaining table may require knowing the labels. The calculation bounds sensitivity and says nothing about how to learn that table.
+
+\paragraph{Randomized fallback.}
+Allowing independent fresh draws can widen the range. If one method needs one replacement to pass and another needs two for the same history, the difference can be $x-x^2$. It vanishes at both endpoints but reaches $1/4$ at $x=1/2$. Any success probability is attainable at a fixed prompt by mixing one correct and one wrong word. Hence minimizing and maximizing over the whole unit square is sharp as well.
+
+\paragraph{Computing the endpoints.}
+Equation~\ref{eq:backup} is quadratic in each argument. For a pair of cells with counts $(a,u),(b,v)$, its three coefficients in the degree-two Bernstein basis are
+\[
+  \frac{1}{K^2}\left(ab,\ ab+\frac{av+bu}{2},\
+                        (a+u)(b+v)\right).
+\]
+The basis is $((1-x)^2,2x(1-x),x^2)$. Taking outer products, differences and averages gives nine coefficients for the contrast. Their extrema enclose the values of the surface because the basis is nonnegative and sums to one \citep{magron2018certified}.
+
+On each rectangle the corner coefficients give attained values. For tighter bounds we bisect the axis with the larger absolute second difference across its coefficient triples. For example, a triple $(a,b,c)$ splits at its midpoint into $(a,(a+b)/2,h)$ and $(h,(b+c)/2,c)$, with $h=(a+2b+c)/4$. We use integer numerators and a common denominator within each rectangle. We stop when the remaining bound is within $10^{-7}$ of an attained score difference. This numerical tolerance is separate from the sampling uncertainty in Appendix~\ref{sec:sampling}.
+
+\paragraph{Two concrete policies.}
+We also dispatch invalid replies to the frozen model's first candidate or its answer after an exchange (Appendix~\ref{sec:transpose}). This extra inference costs more when a policy generates many invalid replies. A policy that always fails the format check simply hands over every decision. The range concerns only the observed calls and the class of replacements above. Rewriting the original prompt, reading a failed reply to infer its intent, or changing an already valid answer could move the difference outside this range.
+
+\paragraph{A handoff can mask failure.}
+All 30,720 replies from the second shuffled 8B run fail the format check on original test notes. The first vanilla and uniform runs have the same failure. Handing each failure to the frozen reader after exchange reduces the difference between linked and shuffled recall from 28.53 to 9.68 points. Averaged over the three shuffled policies, this adds 13.75 points of erroneous denials and 4.38 points of corrections outside the two values. At 4B, every common fallback leaves the linked policy ahead of the shuffled one on original notes and behind it on rewordings (Figure~\ref{fig:common}).
+
+\input{quality-values}
+\paragraph{Holding the fallback's quality fixed.}
+The endpoints so far allow the fallback to be perfect or useless. We asked after seeing them whether the ranking could change between two deterministic readers that recover equally many histories and solve equally many episodes. Let $n$ be the number of episodes. If the reader recovers $H$ individual histories and solves $J$ episodes, it must have zero, one and two hits on $n-H+J$, $H-2J$ and $J$ episodes respectively.
+
+We give an exact $O(n\log n)$ algorithm. For episode $i$ write $d_{i0},d_{i1},d_{i2}$ for the differences between policies with zero, one or two correct fallback answers. For one hit use the better of the two orientations. The objective is the largest total with the three required counts. Negating all differences \emph{before} choosing the orientation gives the minimum.
+
+Start with one hit everywhere. Put $u_i=d_{i0}-d_{i1}$ and $v_i=d_{i2}-d_{i1}$. Sort episodes by decreasing $u_i-v_i$. Some optimum assigns every zero before every two. If a two at $i$ precedes a zero at $j$, exchanging them gains $(u_i-v_i)-(u_j-v_j)\geq 0$. Try each possible cut. On its left take the largest $n-H+J$ increments $u_i$ and on its right the largest $J$ increments $v_i$. A heap in each direction provides all prefix and suffix sums. The best feasible cut supplies an attaining assignment.
+
+To fix only $J$, use the better of zero and one hit for each episode, then take the $J$ largest increments for giving two. To fix only $H$, use a dynamic program over the number of episodes and the hits so far. We verified all bounds on 109,200 assignments in 1,660 comparisons and checked 30 larger optimization problems independently with linear assignment.
+
+\paragraph{What drives the difference?}
+A fallback that solves $543$ of the $960$ original test episodes raises the three-run mean for shuffled 8B recall by exactly $543/(3\cdot960)$, since only one run ever uses the fallback. Linked recall occasionally needs it too. At this same count of solved episodes, the difference must lie between 9.672 and 9.677 points, irrespective of \emph{which} episodes the fallback solves. Fixing only the number of individual hits permits a much wider range (Table~\ref{tab:fixed-backup}).
+
+Deleting the second paired trial instead leaves a difference of $+0.07$ points under strict scoring and $+0.08$ after exchange. For comparison with vanilla, deleting the first trial puts linked recall $0.98$ points behind under strict scoring. We keep every trial in the estimates. Limiting the quality of an auxiliary reader and changing the set of training runs answer different questions.

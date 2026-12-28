@@ -1,0 +1,22 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+& Echo & Raw & Eq & One & Tol & 1--2 & Note\\
+\midrule
+4B F & Neither & 93 & 113 & 113 & 101 & 101 & 120\\
+ & Both & 81 & 89 & 126 & 81 & 89 & 101\\
+ & One & 81 & 8 & 14 & 81 & 81 & 82\\
+\addlinespace[3pt]
+4B V & Neither & 204 & 206 & 206 & 206 & 206 & 208\\
+ & Both & 210 & 212 & 218 & 210 & 212 & 213\\
+ & One & 198 & 9 & 16 & 198 & 198 & 198\\
+\addlinespace[3pt]
+8B F & Neither & 102 & 121 & 121 & 106 & 106 & 134\\
+ & Both & 99 & 104 & 142 & 99 & 104 & 113\\
+ & One & 94 & 6 & 12 & 94 & 94 & 98\\
+\addlinespace[3pt]
+8B V & Neither & 0 & 3 & 3 & 0 & 0 & 164\\
+ & Both & 8 & 104 & 12 & 8 & 8 & 103\\
+ & One & 1 & 0 & 0 & 1 & 1 & 3\\
+\bottomrule\end{tabular*}
+\caption{Test episodes solved out of 240 after a microphone check repeats neither, both or one of the words. F and V are the frozen reader and first vanilla adapter. Eq uses equal counts and One requires a single mention. Tol allows one extra mention per word. 1--2 additionally assumes each word occurs once in the account proper. Note excludes the known microphone sentence before counting. All readers score the complete text.}
+\label{tab:microphone}\end{table}

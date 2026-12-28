@@ -1,0 +1,26 @@
+\subsection{When two policies share a random seed}
+\label{sec:draw-pairs}
+\input{draw-errors}
+We reuse the same draw indices and sampling seeds across methods. This can couple their replies even though we never reuse a generated reply. We therefore added a check on the generation variance of a \emph{difference}. We use the independence across cells that motivates product estimators \citep{kuntz2021product}. We allow arbitrary dependence between policies on a given draw, assuming independent, identically distributed pairs within each cell and independence across cells.
+
+Let $x_j$ and $y_j$ denote the two success counts in cell $j$, and $c_j$ the number of indices for which both policies succeed. Write $X,Y$ for the two estimated episode products. Then an unbiased estimate of their covariance is
+\begin{equation}
+ \widehat C=XY-
+ \prod_{j=1}^4\frac{x_jy_j-c_j}{K(K-1)} .
+\end{equation}
+Indeed, subtracting $c_j$ leaves exactly the ordered pairs with distinct indices. Those pairs have independent outcomes. Each factor thus estimates the product of the two cell probabilities, and the four factors are independent. Subtracting their product from $XY$ gives the claim by taking expectations.
+
+\paragraph{Why the estimated variance is nonnegative.}
+We use $\widehat V_X+\widehat V_Y-2\widehat C$. For positive counts the ratio of each distinct-index factor to $x_jy_j/K^2$ is
+\[
+ \frac{K}{K-1}\left(1-\frac{c_j}{x_j y_j}\right).
+\]
+Since $c_j\le\min(x_j,y_j)$, the ratio is at least each corresponding within-policy ratio, obtained by substituting $1/x_j$ or $1/y_j$ for the fraction. Multiplying over cells gives
+\[
+ \frac{\widehat C}{XY}
+ \le \min\left\{\frac{\widehat V_X}{X^2},
+                    \frac{\widehat V_Y}{Y^2}\right\}.
+\]
+This bounds $\widehat C$ by the geometric mean of the two estimated variances. A zero count forces $\widehat C=0$. As a separate check we replace each $c_j$ by its largest and smallest feasible counts. Both endpoints are attainable by arranging the successes within cells.
+
+On the 4B development data the estimated covariance vanishes for all six contrasts, even at these endpoints. The generation standard error for paired versus shuffled recall is 0.099 points, much smaller than the spread from resampling profiles. This describes variation conditional on these prompts and checkpoints. An observed zero variance does not establish that future draws are deterministic.

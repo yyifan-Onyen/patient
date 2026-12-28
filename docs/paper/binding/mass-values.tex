@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrrr@{}}\toprule
+& & & \multicolumn{6}{c}{Reader on every account} & \multicolumn{4}{c}{Program first}\\
+\cmidrule(lr){4-9}\cmidrule(lr){10-13}
+Size & Input & $n$ & Base & Fit & One & Align & Norm & Mix & Cover & Joint & Outside & Save\\\midrule
+4B & Notes & 960 & 49.4 & 76.7 & 63.0 & 74.3 & 71.7 & 66.2 & 100.0 & 100.0 & 0.0 & 100.0\\
+ & Reworded & 960 & 34.0 & 35.6 & 35.5 & 41.9 & 35.0 & 36.0 & 100.0 & 100.0 & 0.0 & 100.0\\
+ & Dialogue & 157 & 95.5 & 94.7 & 94.9 & 98.3 & 98.3 & 97.5 & 0.0 & 97.5 & 1.1 & 23.8\\
+ & Prose & 954 & 89.9 & 89.8 & 84.5 & 93.8 & 93.6 & 92.2 & 0.0 & 92.2 & 3.0 & 23.1\\
+\addlinespace[.4em]
+8B & Notes & 960 & 56.6 & 87.6 & 83.3 & 87.4 & 84.3 & 80.3 & 100.0 & 100.0 & 0.0 & 100.0\\
+ & Reworded & 960 & 37.9 & 60.7 & 60.3 & 63.5 & 56.6 & 56.2 & 100.0 & 100.0 & 0.0 & 100.0\\
+ & Dialogue & 157 & 98.7 & 98.5 & 98.5 & 98.9 & 98.9 & 99.2 & 0.0 & 99.2 & 0.4 & 24.2\\
+ & Prose & 954 & 94.4 & 95.8 & 94.7 & 97.0 & 97.2 & 97.3 & 0.0 & 97.3 & 1.2 & 22.8\\
+\bottomrule\end{tabular*}
+\caption{Test, three trials. All scores in percent. Base and Fit exchange their own top two words. One adds their original prefix weights without an exchange. Align adds both margins when the two pairs agree and otherwise keeps the fitted reader's first choice. Norm divides each pair's orientation weights by their sum. Mix uses the raw weights. All six report joint success. We also use the program first, backed by Mix. Cover is the share of histories handled by the program. Outside measures returned words outside the two reference options. Save is the share of the four readings that can be skipped.}
+\label{tab:mass}\end{table*}

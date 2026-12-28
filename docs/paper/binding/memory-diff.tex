@@ -1,0 +1,32 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+& & \multicolumn{3}{c}{Controlled B} & \multicolumn{3}{c}{NatRel}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Reader & Comparison & W/T/L & $\Delta$ & Interval & W/T/L & $\Delta$ & Interval \\
+\midrule
+4B & Table vs. List & 100/81/19 & $27.25$ & $[17.77,\,36.73]$ & 51/68/1 & $23.75$ & $[15.00,\,32.50]$ \\
+ & Table vs. Rotated & 192/7/1 & $80.75$ & $[74.42,\,87.08]$ & 120/0/0 & $99.17$ & $[97.36,\,100.00]$ \\
+ & Table vs. Nearest & 0/200/0 & $0.00$ & $[-4.01,\,4.01]^{*}$ & 0/120/0 & $0.00$ & $[-6.60,\,6.60]^{*}$ \\
+ & Cue vs. List & 29/114/57 & $-8.25$ & $[-16.04,\,-0.46]$ & 11/56/53 & $-21.25$ & $[-33.01,\,-9.49]$ \\
+ & Cue vs. Wrong cue & 122/77/1 & $39.75$ & $[31.48,\,48.02]$ & 75/45/0 & $37.50$ & $[28.08,\,46.92]$ \\
+ & Spans vs. Words & 46/151/3 & $12.00$ & $[6.37,\,17.63]$ & 3/100/17 & $-6.67$ & $[-13.00,\,-0.34]$ \\
+ & Reread spans vs. Spans & 19/134/47 & $-6.25$ & $[-13.64,\,1.14]$ & 11/95/14 & $-1.25$ & $[-9.13,\,6.63]$ \\
+\midrule
+8B & Table vs. List & 100/91/9 & $28.25$ & $[19.63,\,36.87]$ & 33/87/0 & $14.17$ & $[7.53,\,20.81]$ \\
+ & Table vs. Rotated & 196/4/0 & $92.50$ & $[88.01,\,96.99]$ & 120/0/0 & $99.58$ & $[98.32,\,100.00]$ \\
+ & Table vs. Nearest & 0/200/0 & $0.00$ & $[-4.01,\,4.01]^{*}$ & 0/120/0 & $0.00$ & $[-6.60,\,6.60]^{*}$ \\
+ & Cue vs. List & 23/104/73 & $-18.00$ & $[-27.09,\,-8.91]$ & 9/50/61 & $-30.42$ & $[-42.59,\,-18.24]$ \\
+ & Cue vs. Wrong cue & 118/81/1 & $40.00$ & $[31.50,\,48.50]$ & 68/49/3 & $35.83$ & $[24.87,\,46.80]$ \\
+ & Spans vs. Words & 53/147/0 & $13.50$ & $[8.50,\,18.50]$ & 3/111/6 & $-1.25$ & $[-5.11,\,2.61]$ \\
+ & Reread spans vs. Spans & 2/155/43 & $-12.25$ & $[-18.13,\,-6.37]$ & 5/99/16 & $-5.00$ & $[-11.18,\,1.18]$ \\
+\midrule
+Lookup & Table vs. Supplied & 200/0/0 & $100.00$ & $[91.98,\,100.00]^{*}$ & 120/0/0 & $100.00$ & $[86.81,\,100.00]^{*}$ \\
+ & Table vs. Nearest & 0/200/0 & $0.00$ & $[-4.01,\,4.01]^{*}$ & 0/120/0 & $0.00$ & $[-6.60,\,6.60]^{*}$ \\
+ & Table vs. Whole prompt & 20/180/0 & $7.25$ & $[2.12,\,12.38]$ & 0/120/0 & $0.00$ & $[-6.60,\,6.60]^{*}$ \\
+ & Table vs. Rotated & 200/0/0 & $100.00$ & $[91.98,\,100.00]^{*}$ & 120/0/0 & $100.00$ & $[86.81,\,100.00]^{*}$ \\
+\bottomrule\end{tabular*}
+\caption{Paired differences on questions whose answers change. W/T/L counts history pairs
+with more, equal or fewer successes on the two questions. Differences are in percentage points.
+Intervals are simultaneous within each dataset, splitting the 5\% error budget between the bootstrap
+and the bound for constant observed differences ($*$).}
+\label{tab:retention-ci}\end{table*}

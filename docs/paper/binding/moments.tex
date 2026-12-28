@@ -1,0 +1,31 @@
+\subsection{Do the parameters stop moving?}
+\label{sec:moment}
+\input{moment-figure}
+
+A batch can supply no fresh reward contrast and still change the policy. Consider a run that always says \emph{Yes}. Every group then has constant reward, one for a true suggestion and zero for a false one. Our group loss supplies no gradient. A first moment left over from earlier batches can nevertheless keep moving the parameters. We check this distinction after inspecting the training curves.
+
+\paragraph{Prediction from past gradients.}
+We use AdamW with zero weight decay, so the relevant equations are those of Adam \citep{kingma2017adam,loshchilov2019decoupled}. Let $m_t,v_t$ be the saved, uncorrected moments for a scalar parameter at step $t$. For $j$ subsequent steps with zero gradients the two moments become $\beta_1^jm_t,\beta_2^jv_t$. Write $c_j=\sqrt{1-\beta_2^{t+j}}$. The predicted displacement over 32 steps is
+\[
+ -\eta\sum_{j=1}^{32}
+ \frac{c_j\beta_1^jm_t}{(1-\beta_1^{t+j})
+ (\sqrt{\beta_2^jv_t}+c_j\epsilon)}.
+\]
+The learning rate $\eta=10^{-4}$ is constant over these intervals. We checked $\epsilon=10^{-8}$ and $(\beta_1,\beta_2)=(0.9,0.999)$ in the saved states. This calculation assumes an optimizer step with a zero gradient tensor. Omitting that step would hold the parameters fixed.
+
+\paragraph{Observed displacement.}
+We use adjacent checkpoints from step 32 onward in paired, shuffled and vanilla direct training. Uniform and vanilla weights were byte identical at steps 32, 64 and 96 in all six size--seed combinations. We count the shared intervals once. In 36 of 42 intervals all 32 reported gradient norms are zero. We regraded every reply and verified that each group of eight in those intervals had constant reward.
+
+All 252 adapted matrices change in each such interval. For an adapter with factors $A,B$ we measure its contribution $2BA$ to the layer weight. We concatenate these contributions across modules and divide the Frobenius norm of the change by the norm at the start of the interval. This ratio ranges from 0.011\% to 13.04\% with a median of 0.31\% (Figure~\ref{fig:moment}A). It concerns only the adapter's contribution.
+
+For a numerical check, we sample 1,024 coordinates without replacement from each of the 504 factor tensors per interval. On these coordinates the largest absolute forecast error in any zero-gradient interval is $1.36\times 10^{-8}$. The norm of the error reaches 3.76\% of the observed displacement when that displacement is small. In the six intervals with new gradients the same forecast misses by at least 41.88\% (Figure~\ref{fig:moment}B). The six comparisons all come from 8B, and the intervals share training histories.
+
+\paragraph{What is visible in the replies?}
+Among 294,912 online replies during the zero-gradient intervals, 294,898 affirm the suggestion. The remaining 14 begin with a denial. Thus substantial movement in the factors can accompany almost no diversity of action. The training prompts vary across steps, which limits what we can infer from these samples.
+
+\input{agreement-table}
+
+\paragraph{A fixed set of prompts.}
+We read the same 960 development prompts, half with false suggestions, at 31 snapshots per size including the frozen model. The input ends just before the first reply token. We use Transformers on CPU with bfloat16 base weights and unmerged float32 adapters. We record the top token, the logit difference $d$ between \texttt{Yes} and \texttt{No}, and their probabilities under the full vocabulary. The 4B model initially gives \texttt{Yes} a mean probability of 71.90\% on false suggestions. By step 32 this rises to 99.96\%, averaged over nine runs. The corresponding 8B values are 30.96\% and 79.02\%.
+
+During later intervals with zero gradients, the margin changes on 32,637 of 34,560 comparisons of a prompt across snapshots (Table~\ref{tab:first-token}). The top token changes just once, from \texttt{Yes} to \texttt{No} on a false suggestion at 4B. At 8B the mean absolute change in margin is 0.595 while every prompt keeps its top token. In the six 8B intervals with some new gradients, 553 of 5,760 top tokens change, including 194 changes from affirmation to denial. These are repeated observations on the same inputs. The first token cannot establish whether a denial is followed by the right fact.

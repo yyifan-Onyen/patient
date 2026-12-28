@@ -1,0 +1,15 @@
+\subsection{Exchanges that share all five votes}
+\label{sec:diary-collision}
+
+After seeing test results, we asked how often compression removes a difference the reader needs. Within a release and question, group people by their vector of five votes. If $n_{gy}$ people in group $g$ have answer $y$, no deterministic reader restricted to this row can answer more than $\sum_g\max_y n_{gy}$ records correctly. Even allowing a separate lookup per release, this gives 7,302 of 8,640 correct on computed votes (84.51\%) and 7,247 on extracted votes (83.88\%). Both are below Same dates. Neither bound applies to readers of all 18 rows. Indeed, no two entire grids coincide within a release.
+
+\paragraph{Crossed accuracy.}
+Within each group we take every unordered pair with distinct answers. A reader may give its answer first, then confirm the matching claim and otherwise supply that answer as a correction. Under this rule both answers are correct exactly when all four replies succeed. A deterministic reader of the shared row cannot succeed. An independent stochastic reader restricted to the row and claim has joint probability at most $1/16$. For each claim, the two people require disjoint responses to an identical input. Their success probabilities sum to at most one, and their product is at most $1/4$. The second claim gives the other factor.
+
+\paragraph{Results.}
+There are 23,702 qualifying pairs on computed votes. Same dates solves 49.13\%, compared with 41.92\% for Totals, 42.52\% for Random dates and 18.74\% for DSNBF on the full computed grid. The change from Random dates is 6.61 points (pointwise 95\% interval $[4.89,8.36]$). On the 27,623 pairs defined by extracted votes, the corresponding change is 2.98 points ($[1.07,4.98]$). Pairs overlap. We resample people as above and weight each pair by the product of its two multiplicities. These pooled scores give more weight to questions with more collisions. On computed votes a simple average of 18 pair accuracies gives 40.10\% for Same dates and 33.59\% for Random dates.
+
+\paragraph{A reversal.}
+For missing timesheets (F3), alignment improves individual accuracy by 4.5 points. On 370 pairs with coincident computed votes, it solves only 95, compared with a mean of 158.1 with random dates (Figure~\ref{fig:public-diary}). The large gains for missing workouts (F2) do not extend uniformly to other missing records. People in these pairs can differ on many attributes. This analysis measures the information left by compression and gives no causal effect of changing a single fact.
+
+

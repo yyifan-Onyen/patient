@@ -1,0 +1,22 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Comparison & Paired & Indep. & Sum\\\midrule
+\multicolumn{4}{@{}l}{\emph{4B}}\\
+Linked vs. shuffled & 0.000 & 0.000 & 0.000\\
+Same, recall & 0.099 & 0.099 & 0.137\\
+Recall vs. direct, vanilla & 0.049 & 0.049 & 0.049\\
+Same, frozen & 0.144 & 0.144 & 0.190\\
+Linked vs. vanilla & 0.000 & 0.000 & 0.000\\
+Same, recall & 0.072 & 0.072 & 0.102\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{8B}}\\
+Linked vs. shuffled & 0.048 & 0.048 & 0.048\\
+Same, recall & 0.078 & 0.078 & 0.106\\
+Recall vs. direct, vanilla & 0.048 & 0.048 & 0.048\\
+Same, frozen & 0.203 & 0.203 & 0.287\\
+Linked vs. vanilla & 0.048 & 0.048 & 0.048\\
+Same, recall & 0.082 & 0.082 & 0.115\\
+\bottomrule\end{tabular*}
+\caption{Conditional generation standard errors in percentage points on the development split. Paired retains the common draw indices across methods. Indep.\ sets the estimated covariance to zero. Sum adds the two separate standard errors. Rows use direct verification unless indicated. A zero can result from a constant sample.}
+\label{tab:common-rng}\end{table}

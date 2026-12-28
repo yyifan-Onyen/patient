@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Four correct}&\multicolumn{3}{c}{Two correct}&\multicolumn{2}{c}{Selective}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
+Reader & One & Change & Fixed & All & Change & Fixed & Shared & Kept & Correct\\
+\midrule
+DSNBF & 82.11 & 30.67 & 77.81 & 60.07 & 44.83 & 81.63 & 0.56 & 77.63 & 89.68\\
+Grid & 82.27 & 31.14 & 77.71 & 60.22 & 45.40 & 81.75 & 0.20 & 82.92 & 88.12\\
+\addlinespace[2pt]
+Totals & 81.86 & 32.34 & 77.54 & 57.14 & 41.46 & 81.24 & 25.17 & 80.47 & 88.14\\
+Random dates & 82.94 & 33.10 & 76.74 & 58.75 & 46.41 & 81.40 & 27.24 & 82.32 & 88.68\\
+\textbf{Same dates} & 86.72 & 38.65 & 78.51 & 65.91 & 58.51 & 84.56 & 37.09 & 84.06 & 92.25\\
+\bottomrule
+\end{tabular*}\par
+\medskip
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Difference (points) & One [95\% SI] & Four, change [95\% SI]\\
+\midrule
+Same dates $-$ Totals & $+4.85~[4.74,\,4.96]$ & $+6.31~[5.70,\,6.93]$\\
+Same dates $-$ Random dates & $+3.77~[3.69,\,3.86]$ & $+5.55~[5.06,\,6.05]$\\
+Same dates $-$ Grid & $+4.44~[4.28,\,4.60]$ & $+7.52~[6.74,\,8.30]$\\
+Same dates $-$ DSNBF & $+4.61~[4.45,\,4.77]$ & $+7.99~[7.23,\,8.75]$\\
+Grid $-$ DSNBF & $+0.16~[0.08,\,0.25]$ & $+0.47~[0.14,\,0.81]$\\
+\bottomrule
+\end{tabular*}
+\caption{Two possible months per profile, with two sets of reports for each month. One measures accuracy on all 552,960 decisions (\%). The four-answer sets include 29,091 with distinct answers by month (Change) and 86,033 with one common answer (Fixed). All also includes sets where reporting affects the answer. The pairs hold the reporting seed fixed. Shared uses the 19,769 pairs where the five votes on this question are identical but the answers differ. Kept is the fraction answered under the original rules. Correct is accuracy among them. We report simultaneous intervals (SI) for the ten differences below.}
+\label{tab:months}
+\end{table*}

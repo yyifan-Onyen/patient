@@ -1,0 +1,26 @@
+\section{Which answers can change?}
+\label{sec:certificate}
+
+The training intervention assumes that related examples are known. At inference a reader sees a single account. Could it use the same relationship to check an answer when the second account and the two disputed words are hidden?
+
+Consider deterministic recovery from the masked query. Let $h$ include the account, profile and query. A reader $f$ returns one word. The two assertions are compared to that word separately. If the answers for two histories are $a$ and $b$, success on the whole episode is equivalent to recovering $a$ from one history and $b$ from the other. This gives a way to check which predictions could belong to a success.
+
+\input{witness-gains}
+\paragraph{A tempting edit.}
+For the reader's two best words, exchange their occurrences throughout the account and read it again. Select the word whose score falls most when it trades places with the other (Appendix~\ref{sec:transpose}). A stable preference for a particular word cancels in the subtraction. But the reader's second guess can be a word unrelated to the question. Exchanging the wrong words can undo a correct answer (Figure~\ref{fig:regressions}).
+
+\paragraph{Preserving joint successes.}
+Let $T_{ab}$ exchange words $a$ and $b$, keeping the rest of the input fixed. For $a=f(h)$, look for a possible second word $b$ satisfying
+\begin{equation}
+  b\ne a,\qquad f(T_{ab}h)=b.
+  \label{eq:witness}
+\end{equation}
+Consider every word with the same count as $a$ in the account that is absent from the masked question and for which the exchange is reversible. This rule uses neither the clinician's proposed word nor the second account. Keep $a$ if any such $b$ exists. Otherwise allow the proposed edit. With a limited budget, keep $a$ whenever the check would exceed the limit.
+
+\textbf{Proposition.}
+For every episode formed by an admissible exchange, the edited reader retains a joint success of $f$. Moreover, a deterministic rule that must retain every possible such success can change an output only where the check finds no $b$.
+
+\textit{Proof.}
+If $f$ succeeds on the two histories, it returns $a$ on $h$ and $b$ on $T_{ab}h$. Each answer therefore supplies a witness for the other, and both survive. Conversely, any $b$ in Eq.~\ref{eq:witness} defines a possible successful episode with targets $a,b$. Changing $a$ loses that success. \hfill$\square$
+
+The converse ranges over all admissible exchanges. Many may be linguistically implausible, so this check can be conservative. The guarantee permits an edit that turns one incorrect history into two. Appendix~\ref{sec:guard} considers individual replies. Neither check protects private information.

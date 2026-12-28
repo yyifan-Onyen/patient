@@ -1,0 +1,16 @@
+\begin{table}[t]\centering\small
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Size & Contrast & Gap & Min. & Ep. & Prof.\\\midrule
+4B & Direct & 0.00 & 0.00 & 0 & 0\\
+ & Recall & 2.94 & -1.31 & 30 & 19\\
+ & Vanilla & 79.92 & 74.92 & $\infty$ & $\infty$\\
+ & Frozen & 34.13 & 29.02 & 334 & 199\\
+\midrule
+8B & Direct & 17.94 & 15.45 & 497 & 240\\
+ & Recall & 28.53 & 23.92 & 699 & 203\\
+ & Vanilla & 58.00 & 54.67 & $\infty$ & $\infty$\\
+ & Frozen & 38.46 & 33.33 & 372 & 200\\
+\bottomrule\end{tabular*}
+\caption{Test gaps in joint success (points) on 960 episodes. Direct and Recall compare paired with shuffled practice. Vanilla and Frozen compare recall with direct verification. Min. is the smallest attainable gap after exchanging at most 48 episode assignments. The last two columns give the fewest episodes or profiles needed to make the gap nonpositive. $\infty$ means that no allowed choice suffices.}
+\label{tab:reference-change}\end{table}

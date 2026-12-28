@@ -1,0 +1,15 @@
+\subsection{Can the program work without the suggested word?}
+\label{sec:selective}
+\input{question-scope}
+Suppose we withhold the proposed word even during the search for the two values. The rule in Appendix~\ref{sec:attribution} can still learn from a rewarded completion. It now needs a way to decide which two words to compare.
+
+\paragraph{Finding alternatives.}
+We train on the same 8,192 responses collected to prioritize recall prompts. We only use a word if the survey awarded it a point. We find pairs with mutually best local contexts, also admitting the right-hand sides of an explicit two-entry table. In a training example, we keep the unique pair containing the rewarded word. This gives 565--567 usable prompt records per 4B survey and 685--686 per 8B survey, including repeated masked prompts. As before, we learn one set of binary weights and store the four supported question frames. All six fits yield the same rule.
+
+At inference, we try every eligible word in the history as a starting point. We retain alignments with supported question frames and prefer a link through a repeated mark, then a shorter distance and then a closer match of contexts. We defer when there is no alignment or the best alignments disagree. We explored 13 orderings of these clues and their combinations on training and tuning examples. The chosen ordering solved all 112 tuning episodes in both presentations. A rule prioritizing local context solved only 63 rewordings. On development, this simpler rule solves all 240 original notes and 137 rewordings. A second ablation also requires agreement of the two fits that allow an interaction in Appendix~\ref{sec:attribution}.
+
+\paragraph{When the rule abstains.}
+We use the original paired recall policy when the rule abstains. Both components use the same survey and the policy receives another 24,576 scores. Replacing that policy with frozen recall requires only the survey. The program solves all 960 test episodes on both original and reworded notes before the fallback makes a single decision. This raises the two sizes' original scores by 25.21 and 14.00 points over paired training alone (Table~\ref{tab:selective-results}). Changing the fallback has no effect there. On dialogue and prose the same program never answers both histories of an episode. Its performance after deferral measures the fallback.
+
+\paragraph{A change of four words.}
+Prepending \emph{Let me confirm that} to a note question prevents the program from answering either history (Table~\ref{tab:question-scope}). Removing this introduction and a final period from questions about free accounts allows the program to answer both histories in 58 development episodes and 225 test episodes. It solves only 31 and 133 respectively. We give the results before any fallback. These comparisons change only the text of the question presented to the program. We never reuse a generation as a response to a different prompt.

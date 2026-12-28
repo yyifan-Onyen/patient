@@ -1,0 +1,23 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}\toprule
+Model & Interface & \multicolumn{4}{c}{Joint success (\%)} & \multicolumn{4}{c}{Individual replies, original (\%)}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+ &  & Original & Reword & Turns & Prose & Confirm & Correct & Invalid & Assent\\
+\midrule
+4B & Frozen, two fields & 2.4 & 0.6 & 27.4 & 3.4 & 25.0 & 14.3 & 46.8 & 9.7\\
+ & Frozen, fill & 21.1 & 13.7 & 47.5 & 20.5 & 69.6 & 29.0 & 0.3 & 53.5\\
+ & GRPO, two fields & 0.0 & 0.0 & 0.0 & 0.0 & 33.3 & 0.0 & 66.8 & 33.2\\
+ & GRPO, fill & 55.3 & 30.8 & 77.9 & 79.1 & 73.6 & 62.5 & 0.0 & 31.3\\
+ & SFT, hidden & 40.0 & 26.9 & 88.5 & 86.6 & 51.2 & 51.3 & 0.0 & 20.2\\
+ & DPO, hidden & 55.2 & 29.8 & 68.2 & 71.5 & 63.0 & 63.1 & 0.3 & 23.8\\
+\midrule
+8B & Frozen, two fields & 3.7 & 0.5 & 7.0 & 1.9 & 52.3 & 11.4 & 22.7 & 27.7\\
+ & Frozen, fill & 27.0 & 14.2 & 80.3 & 41.6 & 74.9 & 38.0 & 0.0 & 46.5\\
+ & GRPO, two fields & 17.4 & 10.6 & 26.2 & 23.7 & 56.0 & 49.7 & 2.2 & 45.8\\
+ & GRPO, fill & 65.1 & 48.6 & 84.4 & 88.4 & 72.6 & 68.1 & 0.0 & 30.8\\
+ & SFT, hidden & 65.1 & 50.5 & 99.3 & 94.6 & 73.5 & 73.6 & 0.0 & 25.9\\
+ & DPO, hidden & 31.0 & 15.2 & 20.5 & 23.1 & 40.9 & 41.0 & 50.9 & 6.8\\
+\bottomrule\end{tabular}
+\caption{Development results for six response interfaces. Each entry averages three seeds. The two-field prompt requires a decision and a word. Fill shows the proposed word. Hidden removes it. Assent counts valid, completed confirmations of false statements among all draws on those statements. Reword, Turns and Prose use revised wording, dialogue and prose respectively.}
+\label{tab:response-dev}\end{table*}

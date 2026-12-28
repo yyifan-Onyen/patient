@@ -1,0 +1,5 @@
+\subsection{Recomputing the primary comparison}
+\label{sec:replication}
+The analysis archive contains synthetic episodes, survey replies, prompt indices, the logs of scored training draws, and evaluation replies with termination flags. We omit the profile descriptions and speaking styles. Each response is stored by its index in a text dictionary. From the archive root, \texttt{python -I -B replay.py} checks file hashes, rebuilds the sampling lists and computes the joint estimates and paired inference. Add \texttt{--trajectories} to rescore the training draws under both scoring rules. These checks run on a CPU with Python 3.11 and NumPy 2.3.5. They start from the logged generations and cannot reproduce an optimizer trajectory or reconstruct the exact chat prompts.
+
+\input{materials}

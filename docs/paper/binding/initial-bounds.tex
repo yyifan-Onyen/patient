@@ -1,0 +1,13 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}\toprule
+& & \multicolumn{2}{c}{Paired}&\multicolumn{2}{c}{Shuffled}&\multicolumn{2}{c}{Difference}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Size & Event & Rate & Interval & Rate & Interval & Rate & Interval\\
+\midrule
+4B & One error & 20.04 & $[14.27,\,27.13]$ & 1.90 & $[0.73,\,3.92]$ & 18.14 & $[12.00,\,24.86]$\\
+4B & Both & 5.57 & $[0.36,\,23.38]$ & 0.28 & $[0.00,\,7.33]$ & 5.28 & $[-5.44,\,22.57]$\\
+8B & One error & 168.31 & $[150.62,\,186.85]$ & 27.14 & $[21.73,\,33.35]$ & 141.17 & $[124.02,\,158.11]$\\
+8B & Both & 55.73 & $[26.86,\,98.20]$ & 8.72 & $[2.00,\,23.28]$ & 47.01 & $[13.83,\,85.23]$\\
+\bottomrule\end{tabular*}
+\caption{Simultaneous 95\% intervals per thousand prioritized slots. Only the independent diagnostic replies vary. To bound differences we remove the mass shared by both schedules before calculating the intervals. Small positive lower bounds can round to zero.}\label{tab:conditional-ci}\end{table*}

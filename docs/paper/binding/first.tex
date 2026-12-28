@@ -1,0 +1,39 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Policy & Confirm & Correct & Joint\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Qwen3-4B}}\\
+Frozen & 76.7 & 10.7 & 3.4\\
+Frozen, recall & 41.8 & 41.7 & 29.2\\
+\addlinespace[2pt]
+Paired & 100.0 & 0.0 & 0.0\\
+Shuffled & 100.0 & 0.0 & 0.0\\
+Uniform & 100.0 & 0.0 & 0.0\\
+Vanilla & 100.0 & 0.0 & 0.0\\
+\addlinespace[2pt]
+Recall, paired & 74.5 & 74.5 & 69.7\\
+Recall, shuffled & 81.9 & 81.8 & 74.1\\
+Recall, uniform & 73.2 & 72.9 & 67.8\\
+Recall, vanilla & 82.0 & 81.9 & 78.4\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Qwen3-8B}}\\
+Frozen & 49.5 & 31.8 & 10.2\\
+Frozen, recall & 57.2 & 57.7 & 41.0\\
+\addlinespace[2pt]
+Paired & 64.1 & 74.5 & 48.9\\
+Shuffled & 100.0 & 0.0 & 0.0\\
+Uniform & 100.0 & 0.0 & 0.0\\
+Vanilla & 100.0 & 0.0 & 0.0\\
+\addlinespace[2pt]
+Recall, paired & 79.5 & 79.5 & 74.4\\
+Recall, shuffled & 73.3 & 73.1 & 70.2\\
+Recall, uniform & 0.0 & 0.0 & 0.0\\
+Recall, vanilla & 0.0 & 0.0 & 0.0\\
+\bottomrule
+\end{tabular*}
+\caption{First development run (seed 27). Confirmation and specific correction rates use true and false suggestions, respectively. Joint success requires all four responses. All values are percentages over 240 synthetic episodes from 60 sources.}
+\label{tab:first}
+\end{table}

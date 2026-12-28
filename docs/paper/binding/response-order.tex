@@ -1,0 +1,20 @@
+\section{When a failed reply starts with Yes}
+\label{sec:reply-order}
+\input{response-interface-dev}
+
+\paragraph{Keeping the proposal visible.}
+A simulator can copy the proposed word and affirm it. This earns a reward on exactly half the turns even when every confirmation must include the word. We test this possibility in two variants of vanilla GRPO. In the first, the patient answers \emph{Yes} or \emph{No} and gives the correct word in either case. An answer is accepted for scoring only if its two parts agree with each other. In the second, the patient fills a blank with the proposal still visible. An external comparison supplies the decision. Both variants use the same training prompts by index, in the same order, with 32,768 replies. The instructions and required responses differ.
+
+\paragraph{Where the corrections disappear.}
+On the 4B development set the first variant has zero joint success on all four collections (Table~\ref{tab:response-dev}). In trials 27, 37 and 47 the last training update with even one rewarded correction is 7, 8 and 5, respectively. For visible fill all three runs still earn rewards on corrections at update 128. Its mean joint success falls from 55.3\% on the original accounts to 30.8\% on rewordings. A one-word answer with the proposal hidden permits other learners. Using the same pool of 32,768 frozen-model samples per seed, SFT draws accepted completions and DPO pairs them with rejected ones. They can only train on prompts with the requisite samples.
+
+\paragraph{Two ways to score zero.}
+At 8B, the mean of 17.4\% on original development accounts conceals two opposite failures. Trial 27 confirms 94.4\% of true proposals and corrects none of the false ones. Trial 47 corrects 93.4\% of false proposals and confirms none of the true ones. Only trial 37 solves any complete sets (52.1\%). Invalid replies account for just 0.5\% of trial 47, ruling out a failure to follow the format as a sufficient explanation. Visible fill reaches 61.9\%, 72.2\% and 61.3\% in trial order. It changes both the form of the target and who makes the final comparison.
+
+\paragraph{What does a low false assent rate mean?}
+The first word of all 73,152 two-field replies across the four 4B development collections is \emph{Yes}, including truncated replies. This is a surface observation. The rest of a sentence can change its meaning. On the original accounts, trials 27 and 37 yield no accepted replies, even among the 6,701 and 6,760 outputs that end normally. Trial 47 yields 3,820 accepted agreements with 3,840 false proposals. The remaining 20 fail the format check.
+
+Let $y$ be the number of accepted agreements and $u$ the number of invalid replies on $n$ false proposals. If a reader keeps the accepted decisions and could interpret each invalid reply either way, the fraction agreeing lies in $[y/n,(y+u)/n]$. For these three runs, the lower endpoint pooled over draws is 33.2\% and the upper endpoint is 100\%. This calculation measures how little the format check alone can establish. We retain every invalid reply in the denominator and award no credit.
+
+\paragraph{A narrower contrast.}
+After seeing this failure we designed a separate intervention. Both systems see the clinician's statement and must generate a fact and a verdict. One prompt ends with \emph{Use the order fact verdict.} The other reverses the last two words. Under both tokenizers the prompts differ by exactly one adjacent token exchange in every case. Training requires both fields to be right in the requested order, with no extra words. Both learners use the same 128 vanilla updates. We compare the final checkpoints under the requested orders, also testing the frozen model and switching instructions at evaluation. The intervention changes both the instruction and the order of generation. The corpus has already informed its design.

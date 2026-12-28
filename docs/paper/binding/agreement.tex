@@ -1,0 +1,57 @@
+\section{Can more agreement buy a better score?}
+\label{sec:hedge}
+
+Paired questions can expose reliance on a prior \citep{zhang2016yin}. Whole-set accuracy still depends on individual accuracy \citep{johnson2023how}, and the scoring rule can affect incentives to guess \citep{balepur2025which}. Here we ask a precise question. Given a fixed distribution over the missing word, how much can a policy increase joint success \emph{for every possible true word and every distinct false proposal} by changing only how it responds?
+
+\paragraph{An example.}
+Suppose a reader returns one of four words uniformly. Checking an accurate statement and giving a specific correction of an inaccurate one both succeed with probability $1/4$. The product is $1/16$. Now, on one third of calls, simply agree. On the rest, use exactly the same reader. The confirmation probability becomes $1/2$ and the correction probability falls to $1/6$. Their product increases to $1/12$. The reader has acquired no information about the patient.
+
+\paragraph{Setup.}
+Fix one history and masked query. Let $p_i>0$ be the probability of recalling word $i$, with $\sum_{i=1}^n p_i=1$. The usual policy agrees when its sample matches the proposal and otherwise states its sample. Conditional on any truth $i$ and any other word $j$ as the false proposal, its probability of answering both correctly is $p_i^2$. We use independent random draws on the two calls. A general policy may depend on the proposed word. Let $q_{ji}$ be the probability of replying to $j$ with word $i$, where the diagonal represents agreement. These rows sum to at most one.
+
+\paragraph{The best uniform improvement.}
+For $n\ge 2$, define
+\begin{align}
+ Z(s) &= \sum_i \sqrt{p_i^2+s^2}-(n-2)s,\\
+ s_* &= \arg\min_{s\in\mathbb R} Z(s).
+\end{align}
+Then
+\begin{equation}
+ \max_q \min_{i\ne j}\frac{q_{ii} q_{ji}}{p_i^2}
+ = \frac{1}{Z(s_*)^2}.
+ \label{eq:hedge}
+\end{equation}
+The minimizer is zero at $n=2$ and strictly positive for $n>2$, since $Z$ is strictly convex and $Z'(0)=2-n$. With more than two supported answers the factor exceeds one. A singleton already succeeds with certainty whenever its word is correct.
+
+\textit{Construction.}
+Write $Z=Z(s_*)$ and set
+\begin{equation}
+ b_i=\frac{\sqrt{p_i^2+s_*^2}-s_*}{Z},
+ \qquad d=\frac{2s_*}{Z}.
+\end{equation}
+Use probability $d$ to agree unconditionally and mass $b_i$ to compare word $i$ with the proposal. The resulting row sums are $d+\sum_i b_i=1$. The product $(b_i+d)b_i$ equals $p_i^2/Z^2$ regardless of the false proposal. In particular, the policy can handle a proposal outside the support. No hidden list of the two claims is needed.
+
+\textit{Upper bound.}
+Suppose every product is at least $r^2 p_i^2$ for $r>0$. Let $a_i=q_{ii}$ and $u_i=r^2p_i^2/a_i$. Each row $j$ must put mass at least $u_i$ on every $i\ne j$. Hence $a_j-u_j\le D=1-\sum_i u_i$. Using $a_j u_j=r^2p_j^2$ yields
+\begin{align}
+ u_j&\ge\sqrt{r^2p_j^2+D^2/4}-D/2,\\
+ 1=D+\sum_j u_j&\ge r Z(D/(2r))\ge r Z(s_*).
+\end{align}
+This proves the bound for arbitrary proposal-dependent policies. It suffices to consider false proposals inside the support for the upper bound. \hfill$\square$
+
+For uniform $p$, the factor per history is $n^2/[4(n-1)]$. This is also an upper bound over all $p$ on $n$ words, by convexity of $\sqrt{x^2+s^2}$ in $x$. The two histories contribute multiplicatively. A large factor on a tiny baseline can leave joint success near zero.
+
+\paragraph{Random samples.}
+A policy can form its own estimate $P$ on each call. Assume the estimates have the same distribution for the two claims and the calls are independent. Keep the original probability of an invalid response. Conditional on the samples, let $A_i$ and $B_i$ be the resulting correct confirmation and correction masses, including the valid response rate. Let $P_i$ include that rate as well. Cauchy--Schwarz gives
+\begin{equation}
+ {\mathbb E}[A_i]\,{\mathbb E}[B_i]
+ \ge \big({\mathbb E}\sqrt{A_i B_i}\big)^2
+ \ge ({\mathbb E}[P_i])^2.
+\end{equation}
+This comparison holds in expectation. An estimate from one pair of independent samples can decrease. We check the unrestricted optimum numerically by optimizing all $n^2$ log probabilities for 56 distributions with $n$ between two and eight. We also enumerate every positive count composition with total at most eight and at least two words.
+
+\paragraph{Empirical stress test.}
+In addition to the eight independent samples per question, we use a deterministic distribution of four predictions. They are the most likely words under the frozen reader and the vanilla, linked and shuffled recall adapters of the same trial, using Appendix~\ref{sec:transpose}'s prefix rule before any swap. A uniform choice among the four gives $p$. For a control we assign equal mass to every eligible history word. In each case we integrate exactly over the response randomization and report both confirmation and specific correction. The intervention is confined to this diagnostic.
+\input{agreement-values}
+
+Appendix~\ref{sec:ceiling} asks whether changing the metric removes this incentive. Appendix~\ref{sec:cycles} instead fixes the probability of agreement for each statement and tests whether exchanging the evidence can still improve joint success.

@@ -1,0 +1,27 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{12}{r}@{}}\toprule
+ & \multicolumn{3}{c}{4B on B} & \multicolumn{3}{c}{4B on NatRel} & \multicolumn{3}{c}{8B on B} & \multicolumn{3}{c}{8B on NatRel} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Archive & Both & Keep & All & Both & Keep & All & Both & Keep & All & Both & Keep & All \\
+\midrule
+List text & 0.00 & 22.75 & 0.00 & 0.00 & 21.67 & 0.00 & 0.00 & 19.00 & 0.00 & 0.00 & 21.25 & 0.00 \\
+Cached text & 0.00 & 22.75 & 0.00 & --- & --- & --- & 0.00 & 19.00 & 0.00 & --- & --- & --- \\
+\addlinespace[3pt]
+CarryKV & 54.00 & 62.25 & 11.50 & 74.58 & 83.33 & 40.83 & 65.50 & 74.00 & 22.00 & 86.25 & 90.42 & 61.67 \\
+SnapKV, prompt & 5.25 & 7.00 & 0.00 & 1.25 & 1.67 & 0.00 & 3.75 & 6.00 & 0.00 & 1.67 & 2.50 & 0.00 \\
+SnapKV, last 32 & 50.75 & 48.00 & 4.00 & 24.17 & 28.75 & 0.00 & 56.00 & 52.50 & 8.00 & 24.17 & 31.67 & 1.67 \\
+SnapKV, all & 40.00 & 51.75 & 6.00 & 31.25 & 34.58 & 0.83 & 64.75 & 74.50 & 22.50 & 34.17 & 38.33 & 3.33 \\
+H2O & 2.75 & 5.25 & 0.00 & --- & --- & --- & --- & --- & --- & --- & --- & --- \\
+Initial and recent & --- & --- & --- & 0.00 & 2.08 & 0.00 & --- & --- & --- & 0.00 & 0.83 & 0.00 \\
+Global attention & --- & --- & --- & 14.58 & 20.42 & 0.00 & --- & --- & --- & 18.75 & 21.25 & 0.00 \\
+\addlinespace[3pt]
+Explicit mapping & 72.50 & 78.75 & 31.50 & --- & --- & --- & 95.00 & 95.25 & 81.50 & --- & --- & --- \\
+Full history & 97.75 & 99.00 & 93.50 & 97.50 & 97.92 & 91.67 & 99.75 & 100.00 & 99.50 & 98.75 & 99.58 & 96.67 \\
+\bottomrule\end{tabular*}
+\caption{Recomputed from the public records of \citet{yoon2026same}. Both and Keep require
+correct answers in both histories for changed and unchanged questions, respectively. All requires
+all eight answers. Entries are percentages. A dash denotes an absent condition.
+SnapKV scores history positions using the last 32 prompt tokens, the last 32 list tokens or all
+list tokens. Full history retains the original text. No selection method in this table sees a query
+when writing the memory.}
+\label{tab:archive-comparison}\end{table*}

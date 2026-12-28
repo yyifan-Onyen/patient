@@ -1,0 +1,38 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrrrr@{}}
+\toprule
+ & &\multicolumn{4}{c}{Joint success (\%)} & \multicolumn{3}{c}{Extra questions} &
+ \multicolumn{3}{c}{Spoiled replies (\%)} &\multicolumn{2}{c}{False yes (\%)}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(l){13-14}
+Input & Reader & Raw & All & One & Deny & All & One & Deny & All & One & Deny & Raw & Deny \\
+\midrule
+Notes & 4B frozen & 40.9 & 45.4 & 45.4 & 41.2 & 1.43 & 0.70 & 0.08 & 1.7 & 3.8 & 2.9 & 27.1 & 31.2\\
+ & 4B vanilla & 88.5 & 88.6 & 88.6 & 88.5 & 0.14 & 0.08 & 0.01 & 0.1 & 0.5 & 0.5 & 8.8 & 9.6\\
+ & 8B frozen & 48.2 & 54.2 & 54.2 & 48.9 & 1.46 & 0.75 & 0.07 & 1.9 & 3.9 & 2.9 & 29.6 & 34.9\\
+ & 8B vanilla & 11.8 & 17.8 & 17.9 & 17.7 & 6.66 & 0.53 & 0.38 & 0.4 & 0.8 & 0.6 & 4.8 & 6.9\\
+\addlinespace[2pt]
+Reworded & 4B frozen & 26.1 & 34.9 & 35.0 & 26.5 & 2.70 & 1.29 & 0.11 & 4.5 & 5.2 & 2.9 & 19.9 & 23.1\\
+ & 4B vanilla & 50.5 & 51.5 & 50.9 & 50.6 & 1.97 & 1.10 & 0.13 & 2.3 & 3.9 & 2.7 & 25.2 & 27.5\\
+ & 8B frozen & 31.7 & 39.2 & 39.3 & 32.7 & 2.92 & 1.39 & 0.12 & 5.7 & 6.6 & 3.8 & 25.5 & 29.6\\
+ & 8B vanilla & 14.0 & 19.2 & 19.2 & 18.3 & 6.29 & 0.59 & 0.25 & 1.4 & 1.7 & 1.1 & 5.1 & 8.3\\
+\addlinespace[2pt]
+Dialogue & 4B frozen & 91.1 & 94.9 & 94.9 & 92.4 & 1.11 & 0.47 & 0.03 & 0.3 & 0.6 & 0.5 & 3.5 & 4.5\\
+ & 4B vanilla & 98.7 & 100.0 & 100.0 & 100.0 & 0.32 & 0.11 & 0.01 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0\\
+ & 8B frozen & 98.1 & 99.4 & 99.4 & 99.4 & 0.19 & 0.04 & 0.01 & 0.0 & 0.0 & 0.0 & 0.3 & 0.3\\
+ & 8B vanilla & 87.9 & 92.4 & 92.4 & 89.8 & 1.98 & 0.40 & 0.06 & 0.0 & 0.0 & 0.0 & 1.6 & 1.9\\
+\addlinespace[2pt]
+Accounts & 4B frozen & 71.0 & 81.7 & 82.0 & 73.4 & 2.05 & 0.90 & 0.08 & 0.7 & 1.3 & 1.0 & 12.1 & 13.9\\
+ & 4B vanilla & 93.8 & 95.9 & 96.1 & 95.9 & 0.55 & 0.17 & 0.04 & 0.1 & 0.2 & 0.2 & 0.7 & 0.7\\
+ & 8B frozen & 86.7 & 93.3 & 93.5 & 88.3 & 1.24 & 0.52 & 0.04 & 0.5 & 0.8 & 0.5 & 5.0 & 5.9\\
+ & 8B vanilla & 90.0 & 94.7 & 94.7 & 92.7 & 0.82 & 0.25 & 0.04 & 0.2 & 0.3 & 0.2 & 2.5 & 2.9\\
+\bottomrule
+\end{tabular*}
+\caption{Test data, frozen and first vanilla recall adapter (seed 27). Raw is the first word. All
+ignores the proposal when searching for a witness. One restricts the search on denials to the
+single possible partner. Deny adds a veto against editing any agreement. We count extra top-one
+requests per conversation beyond computing the proposed exchange, stopping at the first witness.
+Spoiled is the fraction of all replies that were correct and became wrong. False yes is conditional
+on an incorrect suggestion.}
+\label{tab:claim-certificate}
+\end{table*}

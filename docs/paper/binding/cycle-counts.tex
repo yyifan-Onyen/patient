@@ -1,0 +1,30 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrcrr@{}}\toprule
+Size & Reader & Rule & Joint & Corr. & False & $\Delta$ & 95\% interval & Lost pairs & Lost corr.\\\midrule
+4B & Frozen & One & 47.03 & 62.42 & 18.79 & -- & -- & -- & --\\
+ &  & Pool & 44.38 & 61.92 & 18.79 & -2.656 & [-2.932, -2.383] & 2,526 & 6,439\\
+ &  & Geometric & 47.01 & 62.91 & 18.79 & -0.027 & [-0.087, +0.034] & 1,940 & 5,208\\
+ &  & Project & 47.05 & 62.36 & 18.79 & +0.014 & [+0.012, +0.017] & 0 & 5,196\\
+ &  & Free & 44.19 & 62.42 & 18.79 & -2.844 & [-3.178, -2.517] & 2,051 & 5,928\\
+\addlinespace[3pt]
+ & Vanilla & One & 82.01 & 85.21 & 7.39 & -- & -- & -- & --\\
+ &  & Pool & 81.51 & 85.40 & 7.39 & -0.503 & [-0.664, -0.351] & 726 & 2,091\\
+ &  & Geometric & 82.00 & 85.33 & 7.39 & -0.015 & [-0.040, +0.011] & 502 & 1,492\\
+ &  & Project & 82.01 & 85.18 & 7.39 & +0.002 & [+0.002, +0.003] & 0 & 1,612\\
+ &  & Free & 81.34 & 85.21 & 7.39 & -0.668 & [-0.885, -0.468] & 879 & 2,118\\
+\addlinespace[3pt]
+8B & Frozen & One & 49.98 & 66.71 & 16.65 & -- & -- & -- & --\\
+ &  & Pool & 47.73 & 66.39 & 16.65 & -2.251 & [-2.511, -1.991] & 2,692 & 6,531\\
+ &  & Geometric & 50.11 & 67.16 & 16.65 & +0.127 & [+0.068, +0.186] & 2,108 & 5,176\\
+ &  & Project & 50.00 & 66.66 & 16.65 & +0.016 & [+0.012, +0.021] & 0 & 5,071\\
+ &  & Free & 47.84 & 66.71 & 16.65 & -2.144 & [-2.416, -1.870] & 2,050 & 6,090\\
+\addlinespace[3pt]
+ & Vanilla & One & 28.96 & 57.65 & 21.17 & -- & -- & -- & --\\
+ &  & Pool & 26.18 & 57.25 & 21.17 & -2.781 & [-3.011, -2.554] & 3,006 & 6,896\\
+ &  & Geometric & 29.12 & 58.91 & 21.17 & +0.157 & [+0.089, +0.227] & 2,722 & 6,146\\
+ &  & Project & 28.97 & 57.62 & 21.17 & +0.010 & [+0.009, +0.011] & 0 & 5,758\\
+ &  & Free & 26.92 & 57.65 & 21.17 & -2.035 & [-2.272, -1.806] & 1,768 & 5,938\\
+\bottomrule\end{tabular*}
+\caption{Held-out records with three quoted values. Expected joint success, specific correction and mistaken agreement are percentages. $\Delta$ is the joint gain over One in points, with a 95\% interval over sources. The last two columns count decreases in success probability exceeding $10^{-8}$ among 5,760 pairs of histories and 11,520 individual corrections. Only Free can alter agreement. Vanilla uses the first ordinary recall run.}
+\label{tab:edges}\end{table*}

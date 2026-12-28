@@ -1,0 +1,30 @@
+\subsection{Whose mistake was it?}
+\label{sec:attribution}
+\input{ownership-figure}
+A person can retract an earlier statement. This is central to repairs in dialogue \citep{chiyahgarcia2024repairs}. A speaker can also \emph{report another person's} repair. We test a gap of the kind studied in compositional generalization \citep{kim2020cogs}. Our training set contains accounts with retractions and accounts with competing speakers. The two never occur together.
+
+\paragraph{Learning how to combine clues.}
+The experiment here uses the original direct survey. A successful affirmation identifies the proposed word. A successful correction gives the replacement. Depending on size and seed this reveals 505 to 588 of the 1,024 training answers. We charge all 8,192 draws. No episode links are used.
+
+Starting with a marked query, shift pronouns to the speaker's perspective and locate a long matching phrase in the account. We replace the four hand-coded slot rules of Appendix~\ref{sec:small-space} by this alignment. Identify an alternative to the proposed word using a repeated table delimiter or reciprocal context matching. Record the value nearest the phrase, $a\in\{0,1\}$ in mention order. If a repeated name connects the phrase to the two entries, following the name can give a different value $b$. Otherwise set $b=a$. We construct five binary features,
+\[
+ u=(1,a\oplus b, e, r, o).
+\]
+Here $e$ indicates a link, $r$ a retraction of the speaker's key and $o$ a mention of another speaker. We detect the last two by lexical cues. The estimate of $r$ excludes clauses about other people. An ablation discards entire sentences containing such cues. Another reads the whole text.
+
+The prediction, in mention order, is $a\oplus (w^\top u\bmod 2)$. We enumerate the 32 binary vectors $w$ and require exact agreement with every recovered answer. Each survey covers seven distinct feature patterns. All six identify the same unique vector $(0,1,0,1,0)$. The selected rule follows a link if one exists, then inverts the assignment on a retraction.
+
+\paragraph{What the survey leaves open.}
+Add a sixth term $ro$ to the vector. Since $ro=0$ on every training case, exactly two rules fit. They disagree on \emph{every} instance with both cues. The smallest class resolved the question by assumption. Extra draws from the same support cannot establish that the assumption holds. In this expanded class one reliable answer with $ro=1$ suffices to resolve the ambiguity.
+
+\paragraph{A direct check.}
+Starting with one unambiguous indirect record per source, we add two reports of how the keys were described (Figure~\ref{fig:attribution}). Each report is consistent with one of the two people having given the wrong mapping. Changing who made the mistake reverses the correct answer while preserving every word count. We also vary who comes first. Joining the statements with \emph{whereas} breaks the sentence filter. Resolving a reference to \emph{mine} or \emph{my neighbor's} requires information that both filters discard. A failed parse counts as an error. This test is a designed diagnostic of attribution, with one template per construction.
+
+\input{ownership-details}
+\paragraph{Is the error in finding the two words?}
+We can rule this out for the attribution test. The candidate finder uses the proposed word, the repeated delimiter or the matching context. Its fallback was never needed. We verified the resulting unordered pair against the design in all 11,520 requests. We then remove the proposal from the query. The reader compares the two words in the original account, optionally adding evidence from their exchange (Table~\ref{tab:owners}).
+
+For instance, the 4B shuffled reader with exchange answers 74.3\% of individual questions when two accounts are joined in one sentence. Only 89 of 240 sources survive all 16 questions. Replacing the explicit clauses with a reference brings this down to three. The 8B models solve no complete source with references. These single-seed comparisons concern specific readers. They do not rank the training objectives.
+
+\paragraph{How often does this rule apply?}
+For ordinary inputs, remove the matched phrase from the query and store each resulting frame seen during training. There are four. Outside those frames, or if alignment fails, we use the frozen reader with the check in Eq.~\ref{eq:witness}. On held-out notes and rewordings the learned rule applies throughout and passes all 960 episodes in each set. It applies to none of the 157 dialogues or 954 free accounts. Here the frozen reader with the exchange check succeeds on 149 dialogues and 779 free accounts at 4B, and on 156 and 890 at 8B. Replacing the learned rule by the hand parser leaves every aggregate score unchanged. The attribution intervention separates two readers that would otherwise tie.

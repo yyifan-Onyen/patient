@@ -1,0 +1,13 @@
+\subsection{How different are the test cases?}
+\label{sec:reuse}
+\input{novelty-counts}
+A new card can reuse a fact pattern. For each episode we record its relation, the unordered pair of proposed words, the clinician's statement with the disputed word removed, and the way the patient gives the information. We refer to the first two fields together as a pair. This definition allows the queried slot and note structure to change.
+
+\paragraph{Exposure.}
+Among the 960 test episodes, 727 use a pair absent from the 256 training episodes. Adding the masked statement raises this count to 861 and adding the note structure raises it to 932. Restricting novelty to pairs absent from training, pilot, tuning and development leaves 690 episodes. In 232 test episodes neither value appeared as a proposed word in training. In 476 just one is new. The maximum Jaccard similarity of word trigrams between any training and test history is 0.1875 after excluding profile, style and verification instructions. Similarities of this kind are sensitive to template changes. They do not establish semantic independence.
+
+\paragraph{Shared words across patients.}
+There are only 129 distinct pairs on the test set. One pair appears 17 times. As a sensitivity check, we first give each pair equal weight, averaging episode scores within a pair. We also adapt the product reweighting of \citet{owen2012bootstrapping}. In each of 10,000 replicates give every profile and every pair independent exponential weights of mean one. Weight an episode by the product of its two weights and normalize over episodes. All methods use the same draws. We report the 2.5th and 97.5th percentiles as a sensitivity range. This diagnostic retains the original templates and cannot measure uncertainty about new authors.
+
+On development episodes, the 4B recall comparison of paired and shuffled practice changes from $+0.63$ points to $-0.26$ with equal weight per pair. The product reweighting gives $[-4.77,5.81]$ points. For paired versus vanilla practice the corresponding values are $-8.28$, $-7.61$ and $[-13.91,-3.23]$. The first comparison is fragile even within the observed vocabulary.
+

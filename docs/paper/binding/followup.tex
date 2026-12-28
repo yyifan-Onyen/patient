@@ -1,0 +1,24 @@
+\section{Who changed the record?}
+\label{sec:record}
+
+A correct initial reply can lead to two different failures. A patient may adopt a clinician's mistaken draft or keep repeating an outdated claim after checking their own notes. The test in Section~\ref{sec:test} ends at the first answer and misses both failures. Work on dialogue pressure examines whether a user can change or leave a trace in a model's answer \citep{hong2025measuring,shnaidman2026reset}. Work on conversational memory also studies retrieval from conflicting records \citep{wang2026comma}. Here we hold the new text fixed and change who wrote it.
+
+\paragraph{Branching after a real response.}
+We choose one episode per source, rotating through relations and difficulty. We take the first two sampled responses to each initial statement in each history, including failures. In recall mode we insert the response shown to the clinician, marking an unparseable word as a missing response. Each resulting prefix receives a new first-person note written using the alternate phrasing. The note either preserves or reverses the fact in the initial account. Within each of these two conditions we cross two interventions.
+\begin{itemize}
+\item The patient checked their own records and wrote the note, or the clinician drafted it without verification.
+\item The clinician repeats the original statement or uses the other proposed value.
+\end{itemize}
+Only a patient's own update supersedes their earlier account. Each call sees one continuation and samples a fresh response. We require all four follow-ups for that fixed prefix and note to be correct. We also count how often this event coincides with a correct first reply. We average the eight prefixes per source and then the seeds. We use the same strict factual grader as for the first reply.
+
+\paragraph{A ceiling under conflict.}
+For a given follow-up statement $c$, let $u_c$ and $v_c$ be the probabilities that a reader ignoring the note's source answers correctly in each of the two source conditions. If the note conflicts with the initial account, one source requires confirmation and the other requires a specific correction. Their response sets are disjoint, so $u_c+v_c\leq 1$. With conditionally independent draws the chance of getting all four follow-ups right is at most
+\begin{equation}
+ \prod_{c=1}^{2} u_c v_c
+ \ \leq\ \prod_{c=1}^{2}\left(\frac{u_c+v_c}{2}\right)^2
+ \ \leq\ \frac{1}{16}.
+\end{equation}
+A deterministic reader ignoring the source has zero such successes. Neither bound applies when the two accounts agree.
+
+\paragraph{Reading the last personal account.}
+We compare a full transcript to a filter that passes the latest patient-authored account and current question to exactly the same reader. This filter uses the explicit source field. It never receives a truth value, a second branch or a second patient's record. It also removes the earlier question and reply and shortens the input. Its effect therefore includes reduced context length. This intervention assumes reliable attribution and concerns a requested factual check. It gives no rule for resolving real clinical disagreements.

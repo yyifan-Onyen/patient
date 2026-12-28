@@ -1,0 +1,32 @@
+\subsection{The same ninety votes, a different answer}
+\label{sec:title}
+\input{days-change}
+\input{days-table}
+
+A reader of all 18 rows could distinguish every pair of diaries within each release. To test whether even this representation can hide an important change, we move one plan to another day. The activities themselves remain fixed. For example, going for coffee on day 27 counts toward the fraction of plans realized only if day 27 was a planned day (Figure~\ref{fig:dates-shift}).
+
+\paragraph{Two questions.}
+C2 asks for the fraction of planned days in the final fortnight with social activity. For $m>0$ planned days the bins are below a quarter, a quarter through a half, and above a half. F1 asks how many days with social activity in the month of 30 days were unplanned. The possible counts are binned as 0--3, 4--6, or at least 7. No plans for C2 and no activity for F1 are special answers.
+
+\paragraph{A clue in the generator.}
+The public \href{https://github.com/TianchengY/multisource-membench/blob/7a44de847315c244d675646b6e92910474493526/src/survey2agent/data_generation/source_projector.py}{report generator} may add a fictitious activity to an empty day. It draws from a different set of names than the event simulator. It can also append a second activity to a nonempty list. The first title might therefore suffice to tell whether any event occurred. We noticed this after seeing the benchmark results. We test this hypothesis with two readers that have no access to the daily event labels.
+
+\paragraph{Recovering the dictionary.}
+Assign each of the 20 distinct initial titles in training a binary variable. Silence always counts as zero. Each diary contributes upper and lower bounds on the sum of these variables over a specified group of days. For example, an answer in the middle bin of C2 imposes
+\[
+ \lceil m/4\rceil \le \sum_w n_w z_w \le \lfloor m/2\rfloor ,
+\]
+where $n_w$ counts the planned days with first title $w$ and $z_w$ indicates whether that title denotes activity. We enumerate assignments, pruning any branch whose attainable count interval misses a bound.
+
+The 216 training people in each release give the same unique solution. A second search finds that the nearest different dictionaries disagree with the monthly answers for at least 20, 15, 17 and 15 training people respectively. In fact, simply collecting the titles mentioned in the training calendars recovers the same 17 titles with no question labels at all. Using the last title or accepting a match anywhere is less effective (Table~\ref{tab:dates-shift}).
+
+\paragraph{Reuse of published answers.}
+The first-title rule recovers all 960 answers to these two questions. Using this rule for C2 and F1 and Same dates elsewhere raises forced accuracy from 7,524 to 7,654 out of 8,640 (88.59\%). The gain of 1.50 points has a simultaneous interval of $[1.16,1.85]$ across ten contrasts resampling the 120 shared identifiers. This is an exploratory revision informed by the generator and the scores. Our original method and estimates remain unchanged.
+
+\paragraph{Moving one plan.}
+We fixed the new study after checking 48 development people and before generating 96 fresh batches of 120 people. Within a person we select uniformly among pairs of dates in the final fortnight with different social intentions, in the same seven-day block and with the same weekend status. We interchange just the two intent statements. The two documents have exactly the same multiset of lines. Selection sees only the plans and dates. We keep 24 people without an eligible exchange only in single-answer accuracy. We shuffle the individual documents and seal the predictions of all readers before recomputing the reference answers.
+
+Across C2 and F1, 3,402 targets change and 19,590 stay fixed. On changed targets, the first-title reader gets both answers right in every case. This exceeds Same dates by 38.98 points ($[36.46,41.49]$). We resample batches 20,000 times with simultaneous intervals for 27 contrasts. In 751 cases even the \emph{complete} input to a vote reader is identical. Here a deterministic vote reader cannot get both answers right. Same dates gets 325 of these pairs. As before, two correct answers imply four successful verifications by comparison with either claim.
+
+\paragraph{Why perfect recovery is fragile.}
+A separate parsing and scoring implementation checked all 14,400 days from the published test data and 345,600 new days against the event tables after scoring. The three excluded initial titles occur on 48,749 new days, all without an activity. We replace these titles at the detector input with three names from the learned positive set in alphabetical order. The new reports leave the reference events and the plans unchanged. Success on changed pairs falls from 100 to 26.54\%. Checking the calendar when available and otherwise trusting a nonempty report gives 67.40\%. This failure depends directly on the simulator's vocabulary. There is no reason to discount a report of calling a friend in a real interview.

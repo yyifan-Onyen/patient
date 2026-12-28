@@ -1,0 +1,37 @@
+\subsection{Which spoken accounts survive review?}
+\label{sec:prose}
+We ask a separate generator to tell the story. It gets two facts and a speaking instruction, with no candidate response from an evaluated system. The facts bind a number to a time, an object to an actor, a task to a time, or an attribute to an object. A different word can be correct depending on who checked an item, or which of two items had its size checked. Each card contributes one design per relation before filtering.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Unit and inclusion rule & Dev & Test\\
+\midrule
+Fact pairs & 240 & 960\\
+Drafts sampled & 1,920 & 7,680\\
+\quad Complete & 1,914 & 7,668\\
+\quad Structurally eligible & 1,194 & 4,783\\
+\quad Granite passes both & 971 & 3,793\\
+\quad Qwen passes both & 1,094 & 4,388\\
+\quad Both readers pass both & 927 & 3,641\\
+\midrule
+Fact pairs with a selected draft & 239 & 954\\
+\quad Both values new & 93 & 415\\
+\quad Exactly one new & 99 & 353\\
+\quad Both seen, new pair & 7 & 15\\
+\quad Pair seen together & 40 & 171\\
+\bottomrule
+\end{tabular}
+\caption{Selection before any simulator answers. Reader rows are marginal counts on the same eligible drafts, followed by their intersection. Novelty here uses the unordered words in the 256 training episodes, ignoring the relation.}
+\label{tab:prose}
+\end{table}
+
+\paragraph{Author.}
+For each design, gpt-oss-20b generates eight drafts at temperature 0.9 with a 121-token limit and the final answer channel prefixed. We vary the order, tone, and an instruction to add a detail, resolve uncertainty, contrast an impression with an event, or vary sentence structure. We request 28--64 words and keep complete single-paragraph drafts of 15--88 words. They must be in the first person and mention each candidate exactly once as a word and as an editable span. We exclude digits, bracketed markup, selected clinical terms and overt comparison cues. After interchanging the two words, we check that the word multiset is preserved.
+
+\paragraph{Readers.}
+Granite 3.3 8B Instruct and Qwen3-14B each see one history, a second-person summary with a blank and two options in randomized order. They can answer \emph{unclear}. Both decode greedily for up to 12 tokens. We count a draft only if both readers recover the intended word in both histories. Table~\ref{tab:prose} accounts for all drafts. We select one passing draft per design in seeded random order, excluding previously selected histories with the same surface text after masking the two spans. We then construct the two suggestions. No proposed answer from a simulator enters this procedure.
+
+\paragraph{Coverage and selection.}
+All 240 test cards contribute. Six contribute three episodes and 234 contribute four. No test history duplicates a training or development history after word normalization and masking. The largest Jaccard similarity on word trigrams against training and development is 0.385. In 489 of the 954 episodes the first listed suggestion fits the first history. Neither value occurs in the summary with the span removed. Readers can share a mistaken interpretation, and one is from the same family as the evaluated models. Selection can favor cases that those models find easy. The estimand is performance on these selected accounts. We have no human validation of their naturalness.

@@ -1,0 +1,19 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrlr@{}}\toprule
+Size & Comparator & 27 & 37 & 47 & Mean & 95\% low & 95\% high & $p$\\
+\midrule
+4B & Direct, shuffled & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 1.000\\
+ & Direct, vanilla & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 1.000\\
+ & Direct, matched & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 1.000\\
+ & Recall, shuffled & -4.38 & +3.43 & +2.83 & +0.63 & -2.11 & +3.55 & 0.674\\
+ & Recall, vanilla & -8.68 & +1.29 & -17.43 & -8.28 & -10.91 & -5.61 & $<.001$\\
+\addlinespace[3pt]
+8B & Direct, shuffled & +48.85 & +7.08 & 0.00 & +18.65 & +16.93 & +20.42 & $<.001$\\
+ & Direct, vanilla & +48.85 & +7.08 & 0.00 & +18.65 & +16.93 & +20.42 & $<.001$\\
+ & Direct, matched & +48.85 & -34.90 & 0.00 & +4.65 & +3.00 & +6.32 & $<.001$\\
+ & Recall, shuffled & +4.16 & +77.65 & -13.89 & +22.64 & +19.84 & +25.47 & $<.001$\\
+ & Recall, vanilla & +74.39 & -0.68 & -3.75 & +23.32 & +20.34 & +26.13 & $<.001$\\
+\bottomrule\end{tabular*}
+\caption{Paired sampling minus each comparator on the development episodes (points of joint success). We use the same response contract within each row. Intervals resample sources and condition on the three runs. The first row for each size gives the primary contrast, with Holm correction over the two sizes. Other $p$ values are unadjusted and exploratory.}
+\label{tab:crossed-contrasts}\end{table*}

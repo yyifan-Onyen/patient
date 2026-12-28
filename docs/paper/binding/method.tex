@@ -1,0 +1,46 @@
+\section{What should a simulator practise?}
+\label{sec:method}
+\input{priority-example}
+\paragraph{Where a repair would matter.}
+Training one patient reply at a time leaves a mismatch with Eq.~\ref{eq:joint}. If three cells already work, repairing the fourth can rescue the entire episode. If all four cells fail, a single repair leaves a failed episode. Write $p_j$ for cell $j$'s success probability in one episode. If an intervention changed only that cell by $\delta$, the gain in joint success would be $\delta\prod_{\ell\ne j}p_\ell$. The largest such gain occurs at $\delta=1-p_j$.
+
+We estimate this quantity before training. A frozen policy draws eight completions per cell. With $s_j$ successes we set
+\begin{align}
+q_j &= (s_j+1)/10, \label{eq:smooth}\\
+w_j &= (1-q_j)\prod_{\ell\ne j}q_\ell.\label{eq:priority}
+\end{align}
+The smoothing in Eq.~\ref{eq:smooth} corresponds to independent uniform beta priors on the four Bernoulli probabilities. Under this model, $w_j$ is also the posterior predictive probability that cell $j$ alone fails. We treat the weights as a hypothesis about where to allocate practice. They do not estimate how much a gradient step will change any of the four probabilities.
+
+\paragraph{Stratified practice.}
+We stratify by relation and cell position, yielding 16 pools of 64 prompts. At each update we draw one prompt uniformly from each pool and a second with probability proportional to $w_j$ within that pool. Sampling is with replacement. We fix priorities after the initial survey and regenerate all completions on policy. Group relative policy optimization \citep[GRPO,][]{shao2024deepseekmath} assigns credit within each set of eight replies to one prompt. Only correct completions earn a unit reward. Neither the reward nor its normalization pools different prompts.
+
+\paragraph{Does alignment of the scores help?}
+Within each stratum, we randomly permute the other three cells' scores as a block, rejecting permutations with fixed points. Each prompt retains its own $q_j$, text and reward. The two runs use the same survey, the same uniform half of each update, and the same random numbers to sample the other half. Only the source of the three partner scores changes. The contrast measures the effect of using the correct association in this sampler. The association is recoverable from a pool of public prompts (Appendix~\ref{sec:matching}).
+
+\paragraph{An exact control for difficulty and answer type.}
+The permutation can change how many corrections the model practises. We added a second control after observing this shift in the schedules. Within each stratum we subdivide inputs by the number of initial successes and whether the clinician is right. Fix a random permutation $\sigma$ with no fixed points within each such block, leaving singletons unchanged. In the prioritized half, replace each sampled $j$ by $\sigma(j)$. The uniform half stays intact. Every update now contains exactly the same empirical distribution over the four stratifying variables. The control breaks the association with the partners within those constraints. It can still change the text and which inputs receive repeated practice.
+
+\paragraph{Where a gradient is possible.}
+For binary rewards, a group contributes a nonzero within-prompt advantage only when both reward values occur. Under independent draws with success probability $p$, the chance is
+\begin{equation}
+h_K(p)=1-p^K-(1-p)^K.
+\label{eq:mixed}
+\end{equation}
+At $p=0$ the hypothetical gain in Eq.~\ref{eq:priority} can be large even though $h_K(p)=0$. Figure~\ref{fig:priority} illustrates why we count groups with mixed rewards. It also separates our question from allocating different rollout counts to prompts \citep{nguyen2026adaptive} and replaying prompts with useful gradients \citep{baroian2026prompt}.
+
+\paragraph{Recall before comparison.}
+A second intervention changes what the policy must produce. We replace the disputed word in the clinician's assertion with a blank and ask the model to generate the missing word from the patient's account. A deterministic comparison then confirms an exact match or returns the recalled word as the correction. In the controlled grammar we can recover the slot and the proposed value by parsing the clinician's turn alone. We verify this for every turn. No alternative answer list is supplied. For conversational transfer the clinician explicitly marks the word to check. An erroneous retrieval can lead to a confidently wrong denial. We therefore measure rejections of true statements separately.
+
+This intervention collapses the two clinician proposals for a given patient into the same retrieval prompt. We still generate each reply with an independent seed. In the idealized case of exact single-word generation let $a,b$ be the probabilities of correct retrieval in the two histories. The joint success is then $a^2b^2$. A deterministic reader succeeds on all four turns if it resolves both histories. We compare priorities within each interface (Appendix~\ref{sec:repeated}).
+
+\paragraph{What is the other observation worth?}
+Two eight-draw surveys of the same retrieval prompt supply more information about that prompt. A permutation that breaks both this link and the link across histories cannot isolate the value of the other history. We therefore also keep the two surveys of each prompt together and shuffle only the opposite history. The same donor serves both proposals.
+
+\paragraph{A signal-aware allocation.}
+After observing sparse gradients, we derived a supplementary allocation for either interface. Let $d$ be the number of cells with the same public prompt and deterministic correctness condition, one for direct verification and two for recall. We pool its $8d$ survey replies. Given $s$ successes, the posterior is $\mathrm{Beta}(1+s,1+8d-s)$. Each distinct prompt $u$ contributes a factor $p_u^d$ to the episode success probability. We use
+\begin{equation}
+\label{eq:opportunity}
+\mathbb{E}[(1-p_u^d)h_8(p_u)]
+\prod_{v\ne u}\mathbb{E}[p_v^d].
+\end{equation}
+Equation~\ref{eq:opportunity} is the predictive probability of two events. Only this prompt prevents joint success in a fresh episode, and its next group has mixed rewards (Eq.~\ref{eq:mixed}). We assume independent draws given fixed rates. The two events share $p_u$, so we take the expectation of their product. Removing or shuffling the other factors isolates their contribution. In a changing policy even this signal can quickly become stale.

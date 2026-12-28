@@ -1,0 +1,30 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrrrrr@{}}\toprule
+&&&\multicolumn{4}{c}{Fixed counts} & \multicolumn{4}{c}{Stop in blocks of} &\\
+\cmidrule(lr){4-7}\cmidrule(lr){8-11}
+Need & LM & Prompt & Equal & Sum & Joint & Best & 8 & 4 & 2 & 1 & Pool\\\midrule
+One hit & 4B & Direct & 1.26 & 1.59 & 1.61 & 1.69 & 1.26 & 1.72 & 1.87 & 1.93 & 7\\
+ &  & Recall & 43.04 & 44.08 & 44.10 & 44.40 & 43.04 & 44.76 & 45.32 & 45.55 & 131\\
+ &  & Shared & 46.61 & 48.06 & 48.08 & 48.16 & 47.68 & 48.08 & 48.25 & 48.33 & 134\\
+\addlinespace[.22em]
+ & 8B & Direct & 13.55 & 16.23 & 16.23 & 17.22 & 13.55 & 18.06 & 19.22 & 19.66 & 67\\
+ &  & Recall & 52.58 & 53.71 & 53.71 & 54.19 & 52.58 & 54.94 & 55.67 & 55.98 & 166\\
+ &  & Shared & 57.87 & 59.50 & 59.55 & 59.69 & 59.40 & 59.98 & 60.23 & 60.34 & 173\\
+\midrule
+Both grades & 4B & Direct & 0.12 & 0.13 & 0.13 & 0.14 & 0.12 & 0.29 & 0.36 & 0.38 & 3\\
+ &  & Recall & 0.52 & 0.55 & 0.56 & 0.62 & 0.52 & 1.14 & 1.35 & 1.42 & 17\\
+ &  & Shared & 2.87 & 3.16 & 3.20 & 3.30 & 3.63 & 3.91 & 4.02 & 4.06 & 28\\
+\addlinespace[.22em]
+ & 8B & Direct & 3.43 & 3.51 & 3.56 & 3.87 & 3.43 & 5.96 & 6.64 & 6.84 & 33\\
+ &  & Recall & 2.81 & 2.88 & 2.90 & 3.09 & 2.81 & 4.67 & 5.20 & 5.37 & 36\\
+ &  & Shared & 7.77 & 8.21 & 8.27 & 8.44 & 9.09 & 9.55 & 9.73 & 9.80 & 52\\
+\bottomrule\end{tabular*}
+\caption{Probability of collecting the required responses for every prompt within 32 new
+draws per training episode (\%). Shared combines the identical recall prompts within each history.
+Sum and Joint use a separate survey of 32 replies to maximize a predicted sum or product. Best
+optimizes the fixed counts using the scoring pools themselves. The stopping rules need no survey.
+Pool counts how many of the 256 episodes contain all required replies in the entire retained bank,
+ignoring cost.}
+\label{tab:supply}
+\end{table*}

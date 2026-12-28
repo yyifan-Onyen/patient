@@ -1,0 +1,50 @@
+\section{When two recordings conflict}
+\label{sec:recordings}
+\input{memo-example}
+In the main experiment the speaker has one known history. What happens if two accounts of the same event disagree and the speaker identifies which account to trust? The inference problem now has two parts. The model must recover what each recording says and follow the speaker's final assessment of it. We constructed this secondary test after the earlier evaluations and froze its primary comparison before generating any recordings. All recordings are fictional text.
+
+\paragraph{An additional intervention.}
+A design specifies three associations from one of four domains. We vary the color of a sticker, the location of an object, a food at a meal or an activity. A writer receives the same three associations twice, in separate requests. We exchange two values in one account, creating a disagreement in which both alternatives occur exactly once in each recording. The third association is a distractor. A separate request asks which file the speaker endorses. Each prompt contains just one verification request. Both alternatives have to elicit the appropriate response. We also exchange the two target words in both recordings and exchange the names in the endorsement independently (Figure~\ref{fig:memo}). All eight replies must be correct. A second endpoint requires success with both the trusted and distrusted file named first, a total of sixteen replies. Each history permits one deterministic prediction, so no sampling estimate of a product is needed here.
+
+\paragraph{Coverage of the author.}
+For each of 80 development and 640 evaluation designs, Mistral generated four candidates per passage. The first qualifying candidate was used, preferring a distinct second rendering. If none passed the lexical checks, the corresponding template stayed in place. The two recordings used generated prose in 630 and 628 evaluation designs respectively. Only 13 endorsements passed, so the original test primarily measures inference with templated endorsements. We keep all designs and separately count successes that required no fallback. A high rate of template use also makes the order of file names a potential shortcut.
+
+\paragraph{Which file?}
+We ask which file to trust and which to discard. We cross each question with both answer orders and with exchanging the names in the statement. Each letter logit difference is signed so that it favors the original first file when positive. We sum the eight margins and resolve an exact tie by first mention. Each pair of renamed prompts occurs again with the sign reversed when the input names trade places. The signed sum must therefore negate, and even the tie rule reverses. This guarantees a changed selection. A reader that consistently chooses the wrong file also obeys the guarantee.
+
+\paragraph{What did it say?}
+The detail reader receives the blank and the recordings without file names, the endorsement or the proposed answer. Candidate words occur once in each recording, are absent from the query and allow a reversible case-preserving exchange. Denote the log probability of the complete token prefix for word $w$ in recording $i$ by $s_i(w)$. Superscript $xy$ denotes rereading after exchanging words $x,y$. Score an ordered pair of distinct words by
+\begin{align*}
+ V(x,y)={}&s_1(x)+s_2(y)\\
+           &+s_1^{xy}(y)+s_2^{xy}(x).
+\end{align*}
+All terms are nonpositive. For each unordered pair, the larger of the two sums on the first line bounds the best attainable score. We visit pairs in descending order of this bound. One visit evaluates both orientations. Stop once the largest remaining bound is strictly below the best observed score. Ties are resolved by the positions in the first recording. This returns the same ordered pair as exhaustive search. In an oracle model allowing arbitrary nonpositive unseen scores, any unvisited pair with a strictly larger bound could still beat the answer. This argument bounds oracle queries. A language model can share work across them.
+
+\paragraph{Which predictions to protect?}
+A cheaper reader visits just the first pair and uses the better orientation under $V$. If it succeeds across both word assignments and both endorsement assignments, it must have found the same unordered pair in both word assignments. This holds even if the reader reverses both file identity and content. We retain its decision if the leading unordered pair survives its own exchange. Otherwise we use exact search. On this design the protected reader preserves every complete success of the cheaper reader. The highest value of $V$ alone has no such guarantee.
+
+\paragraph{An error that cancels.}
+For a fixed wording, a reader that separates trust from content has only two routes to complete success. It can identify the correct file under both name assignments and retrieve the right contents of both recordings in both word assignments. It can also pick the wrong file both times and interchange all four contents. Choosing the same file under both endorsements cannot succeed because its target words must differ. We count the two routes separately.
+
+\paragraph{Inference.}
+We compare the protected reader with ten controls at each size on both endpoints. We use exact paired tests with Holm correction for the forty differences. We resample designs within each of four equally represented families, retaining predictions for all systems together. We report simultaneous bootstrap bands from the maximum absolute standardized deviation over 20,000 draws. For constant differences, a separate bounded-variable check avoids interpreting zero empirical variance as certainty. These analyses condition on the models and the observed writing procedure. Two additional models independently read each association and endorsement with an option to report uncertainty. We never filter the primary sample on their decisions.
+
+\paragraph{A separate test of endorsement wording.}
+After seeing the fallback counts and inspecting development drafts, we allowed the longest qualifying prefix of complete sentences in the first usable draft for each missing order. This change removes enclosing quotation marks or emphasis and permits a verdict as short as five words. Both file names must still appear exactly once. Of 640 designs, 508 supply both orders without relying on a verdict template, including 490 with both recordings also generated. We additionally compare two scripts that maintain or retract an initial assessment. These analyses have their own forty comparisons. They leave the original samples and the fact reader unchanged.
+
+\input{memo-controls}
+\input{memo-checks}
+
+\paragraph{Which comparisons isolate the mechanism?}
+Together fills the blank from the full text. Four votes combines its predictions before and after exchanging its top two words, in each order of the recordings. The most frequent word wins with ties decided by first occurrence in the vote list. Separate fills each blank on its own. Exchange also uses the score change after swapping its top two words in that recording alone. Shared list restricts both readers to the same candidates. Distinct then maximizes the sum of the original log probabilities subject to different answers. Contrast maximizes the difference in the two recordings' preferences for one word over the other. First pair, Exact and Protected use the joint exchange described above. All these detail readers use the same eight endorsement queries. For Protected we also vary the endorsement rule alone. One trust query uses a single choice between the files. Lexical trust uses positive and negative cues. First and last name refer to the order of mention in the statement.
+
+\paragraph{The bottleneck is locating the detail.}
+Table~\ref{tab:memo-controls} shows that on both orders Protected solves 615 of 640 designs at 4B and 624 at 8B. All successes have the correct file and details. Indeed, the eight-query reader, a single query and lexical trust each select the correct file on all designs. The first name is a strong shortcut on the original statement and fails every design when both orders count (Table~\ref{tab:memo-checks}). A reader that already separates the notes and reads the endorsement correctly solves 489 and 521. Restricting it to a shared list accounts for 101 of the 126 additional successes at 4B and 89 of 103 at 8B. Simply requiring distinct answers raises the totals to 605 and 617.
+
+\paragraph{What protection buys.}
+Relative to orienting just the first pair, protection adds ten designs at 4B and seven at 8B, losing none by construction (adjusted $p=.039$ and $.250$). Against Exact it gains seven and loses six at 4B, then gains two and loses three at 8B. These data show no reliable advantage over Exact. A privileged control looks up the roles and values in the generator's two dictionaries and matches by order if possible, otherwise by proximity. With the same endorsement reader it solves 633 designs at both sizes. This gap matters because the writer often keeps the associations in order. Neither the scores nor the large margins over Together establish superiority over task-specific rules.
+
+\paragraph{How much search?}
+For the original statements, counting each of the 2,560 detail inputs separately, the search visits 3,214 of 157,216 candidate pairs at 4B and 2,848 at 8B. Every input stops early. Of those visits, 3,214 and 2,750 have an upper bound strictly above the final maximum. The certificate concerns pairs visited. Generating all scores for the original text, checking stability and reading the endorsement also incur costs. The fractions are not speedups.
+
+\input{memo-bound}

@@ -1,0 +1,17 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}\toprule
+& &\multicolumn{2}{c}{Backup alone}&\multicolumn{3}{c}{Fixed quality, all three runs}&\multicolumn{2}{c}{Omit any one run}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(l){8-9}
+Size & Input & Hits & Pairs & Hits only & Pairs only & Observed & Strict & Exchange\\\midrule
+4B & Notes & 1002 & 474 & $[+2.33, +2.94]$ & $[+2.33, +2.94]$ & $+2.63$ & $[+0.46, +5.04]$ & $[+0.46, +4.59]$\\
+ & Reworded & 699 & 326 & $[-5.45, -3.56]$ & $[-5.45, -3.56]$ & $-4.84$ & $[-8.88, +3.37]$ & $[-9.74, +3.55]$\\
+ & Prose & 1757 & 858 & $[-0.54, +2.32]$ & $[-0.54, +2.32]$ & $+1.42$ & $[-3.76, +4.17]$ & $[-1.96, +4.67]$\\
+ & Dialogue & 303 & 150 & $[-0.50, +0.74]$ & $[-0.50, +0.74]$ & $+0.11$ & $[-1.25, +1.51]$ & $[-1.25, +1.46]$\\
+\addlinespace
+8B & Notes & 1128 & 543 & $[+8.94, +22.70]$ & $[+9.67, +9.68]$ & $+9.68$ & $[+0.07, +44.37]$ & $[+0.08, +16.09]$\\
+ & Reworded & 823 & 364 & $[+2.44, +16.85]$ & $[+4.07, +4.28]$ & $+4.11$ & $[-5.42, +29.27]$ & $[-5.47, +10.26]$\\
+ & Prose & 1824 & 901 & $[+0.71, +3.09]$ & $[+1.06, +2.01]$ & $+1.69$ & $[+0.97, +49.24]$ & $[+1.04, +2.68]$\\
+ & Dialogue & 312 & 155 & $[+0.36, +0.97]$ & $[+0.36, +0.97]$ & $+0.57$ & $[+0.52, +50.37]$ & $[-0.34, +1.52]$\\
+\bottomrule\end{tabular*}
+\caption{Test differences in points between linked and shuffled recall. The frozen exchange reader alone recovers the indicated numbers of histories (Hits) and whole episodes (Pairs). We compare bounds matching either count with the actual difference after exchange. Matching both counts gives exactly the Pairs only bounds in every row. At right we instead keep the actual scoring rule and omit each paired trial in turn. Strict gives invalid answers no credit. Exchange dispatches them to the frozen reader. The ranges describe the recorded sample.}
+\label{tab:fixed-backup}\end{table*}

@@ -1,0 +1,35 @@
+\subsection{Replaying the public generator}
+\label{sec:event-streams}
+
+\paragraph{Where the release matters.}
+We regenerated the profiles using the published software, fixed across all four releases. The profiles match in 1,440 of 1,920 cases. All 480 discrepancies are in the group with a gap between stated and revealed behavior, in the last three releases. Starting from the \emph{archived} profiles reproduces all five sources, the processed English diaries, the votes, and the reference answers with their derivations in every case. We use the archive throughout the preceding analysis.
+
+\paragraph{Shared randomness.}
+The event generator adds an offset in $\{0,\ldots,9999\}$ to each release's seed. This yields only 1,754 distinct seeds. In every release three test records share a seed with a training record. The event tables and processed diaries are all distinct. Different profiles can use the same random draw in different ways.
+
+In a post hoc check we link records across releases if they share a profile identifier or an event seed. We keep these links through non-test records. Resampling the 113 connected groups of test records gives a 3.97 point advantage of Same dates over Random dates (simultaneous interval $[3.29,4.65]$). Excluding all repeated event seeds leaves 389 test records in 107 groups and a difference of 4.02 points ($[3.26,4.78]$). We repeat the 18-contrast procedure for each analysis, weighting each sampled group by its number of retained records.
+
+\subsection{Two possible months for one person}
+\label{sec:new-month}
+\input{month-table}
+
+\paragraph{Design.}
+The vote collisions in Appendix~\ref{sec:diary-collision} concern different people. To hold the person fixed, we drew two 30-day histories for the same synthetic profile. For each history we generated two sets of reports. We paired the random seeds for reporting across histories. Thus there are four documents per profile. We recomputed the reference answer in each cell because some questions depend on reported plans or missing records. The random seeds for new profiles, event histories and reporting streams are distinct across people and separate from the released seeds.
+
+We fixed this follow-up after inspecting the preceding results, before generating any new records. We use the published \emph{generator} here, including the group whose profiles differed in replay. Each of 64 new batches yields 120 profiles from the standard test partition, 40 per difficulty. We assign 16 batches to the models fitted on each release. All readers retain their training sets and thresholds. We shuffle the documents and score each in isolation. We require all predictions before generating any answers for evaluation.
+
+\paragraph{Two primary outcomes.}
+First, we measure accuracy over all $64\times120\times4\times18$ decisions. Second, consider questions on which the correct answers agree across reports within each month and differ between months. We require all four answers to be correct. Eligibility uses the references alone. This tests stability to reporting noise and sensitivity to events together. Either change may affect many sentences. The four answers here concern four documents, whereas the main interview test crosses two histories with two claims.
+
+For each outcome we compare Same dates to Totals, Random dates, Grid and DSNBF. We also compare Grid to DSNBF. Both vote readers take computed votes. We score each random date model on complete sets before averaging. We resample whole batches within each original fit 30,000 times, recomputing all denominators. We use a common critical value for the ten contrasts as above. Our criterion requires positive lower limits against both date controls on both outcomes. Inference conditions on the four original fits, the generator and the question inventory.
+
+\paragraph{Results.}
+Same dates answers 479,502 of 552,960 decisions correctly and solves 11,245 of 29,091 sets that require a change. The corresponding gains over Random dates are 3.77 and 5.55 points (Table~\ref{tab:months}). Both gains are positive for each of the four original fits and both clear our criterion against each control. Even with the dates, the reader misses at least one decision in 61.35\% of these sets. Grid also improves over DSNBF on the same votes, by 0.16 and 0.47 points. These last differences are small.
+
+\paragraph{Which questions drive the change?}
+A post hoc recount finds gains over Random dates in 17 of the 18 questions on four-answer sets requiring a change. The exception concerns the type of activity ($-0.18$ points). Removing any two questions gives a pooled gain between 3.73 and 6.92 points.
+
+Six questions can change their reference answer when only the reports change. For example, an activity can be absent from a record in one reporting stream and present in another. These six account for all 23,116 sets excluded for changing within a month. Even among the 5,008 retained change sets for these questions, the gain is 19.64 points. On the remaining twelve questions, which supply 24,083 change sets, it falls to 2.62 points. Alignment helps most when the question explicitly asks for a relationship between records. All results in this follow-up concern generated records and fixed question types.
+
+\paragraph{Independent replay.}
+A separate archive provides integer decisions for both diary studies. The replay verifies all 18 and 10 simultaneous intervals in their respective families from the forced choices. It needs only Python 3.11 and NumPy 2.3.5. We also checked that it detects a change of one in the reported number correct even after the checksums have been updated. This test covers the scoring of stored decisions. It leaves generation, fitting and abstention outside its scope.

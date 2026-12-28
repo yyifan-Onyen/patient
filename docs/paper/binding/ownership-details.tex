@@ -1,0 +1,27 @@
+\begin{table}[t]\small\centering\setlength{\tabcolsep}{1.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Separate} & \multicolumn{2}{c}{Joined} & \multicolumn{2}{c}{Reference}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Model & Hit & All & Hit & All & Hit & All\\\midrule
+\multicolumn{7}{@{}l}{\emph{4B}}\\
+Frozen & 49.4 & 0 & 50.0 & 0 & 50.0 & 0\\
+\quad exchange & 49.6 & 0 & 50.5 & 3 & 49.3 & 0\\
+Vanilla & 64.2 & 15 & 67.0 & 27 & 51.6 & 0\\
+\quad exchange & 64.3 & 21 & 67.3 & 38 & 52.3 & 5\\
+Linked & 51.9 & 1 & 50.8 & 1 & 50.4 & 0\\
+\quad exchange & 52.2 & 3 & 51.1 & 3 & 49.9 & 0\\
+Shuffled & 71.9 & 61 & 72.9 & 61 & 51.6 & 2\\
+\quad exchange & 73.9 & 88 & 74.3 & 89 & 52.3 & 3\\
+\addlinespace
+\multicolumn{7}{@{}l}{\emph{8B}}\\
+Frozen & 50.5 & 0 & 50.1 & 0 & 49.8 & 0\\
+\quad exchange & 51.0 & 3 & 50.2 & 0 & 50.0 & 0\\
+Vanilla & 50.3 & 0 & 50.5 & 0 & 49.9 & 0\\
+\quad exchange & 50.5 & 0 & 50.4 & 0 & 50.1 & 0\\
+Linked & 50.9 & 0 & 50.7 & 0 & 49.4 & 0\\
+\quad exchange & 50.8 & 1 & 50.2 & 0 & 49.4 & 0\\
+Shuffled & 51.3 & 0 & 51.8 & 2 & 49.8 & 0\\
+\quad exchange & 50.7 & 2 & 50.8 & 3 & 49.9 & 0\\
+\bottomrule\end{tabular*}
+\caption{Speaker attribution on 240 sources. Hit is the percentage of correct answers. All counts sources with 16 correct answers under every assignment of speaker, error, history and claim. Each model scores two candidates. The indented row also scores the account after exchanging the words. All trained models here use seed 27 and a masked query.}
+\label{tab:owners}\end{table}

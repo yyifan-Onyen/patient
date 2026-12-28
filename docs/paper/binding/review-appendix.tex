@@ -1,0 +1,41 @@
+\input{coverage-study}
+\input{initial}
+\input{supply}
+\input{transpose-study}
+
+\subsection{Protecting a single correct reply}
+\label{sec:guard}
+A guarantee for joint success gives little protection to one patient in a failed set. Suppose the clinician suggests $x$ and an initial answer reports $z$. Count exact word occurrences in the history alone. If the only edit between two histories exchanges all occurrences of two words and preserves the bag of words, then those two words must have the same count. This gives a stricter check.
+
+Keep an agreement with the suggestion. Also keep a specific correction if it proposes a different word with the same positive count as the suggestion. These are exactly the responses that could be right if every such word were a plausible partner. The remaining replies can be replaced freely under this assumption. A correction missed by the parser, a change in morphology or a history mentioning an answer word outside the exchange can invalidate the count condition. It is a property of the controlled inputs.
+
+\input{common}
+\input{statistics}
+\input{draw-variance}
+\input{novelty}
+\input{prose-selection}
+\input{matching}
+\input{feedback}
+
+\subsection{A small class of reading rules}
+\label{sec:small-space}
+A reply distinguishes two interpretations if its binary reward depends on which is correct. We take the first such reply in a survey episode before reading its score. If a single reading rule applies across episodes, one observation can eliminate hypotheses for other episodes too.
+
+We define twelve possible programs. The program can use the nearest value, the first available key or the speaker's own key. Two further choices are whether to apply corrections and whether to invert the result. At each step we choose a response splitting the remaining programs as evenly as possible on predicted reward. For each model size, 4, 3 and 4 queries on three runs suffice to select the same reading rule. It follows the speaker's key, applies corrections and makes no final inversion. This is a deliberately small class, chosen after examining how the episodes were made. Recovering the group structure can be much easier than learning the mapping from raw strings.
+
+\input{moments}
+\input{comparison}
+\subsection{Individual runs and comparisons}
+\label{sec:main-runs}
+\input{crossed-contrasts}
+\input{crossed-runs-0}
+For each run we compute the product of the four success fractions within an episode. Each fraction uses eight samples. We average over episodes before averaging runs. This preserves between-run variation, including runs with no joint successes.
+\subsection{Hardware and token use}
+\label{sec:hardware}
+\input{expense-values}
+\input{reproduction}
+\input{day-facts}
+\input{day-votes}
+\input{new-month}
+\input{schedule}
+\input{dated}

@@ -1,0 +1,22 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}\toprule
+ & & \multicolumn{4}{c}{Joint success} & \multicolumn{3}{c}{Prose only}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-9}
+Model & Rule & Notes & Reworded & Dialogue & Prose & Gain [95\% interval] & False yes & False no\\\midrule
+4B & Mutual & 65.73 & 62.19 & 98.09 & 87.81 & $-2.12$ $[-4.17, -0.10]$ & 8.94 & 5.07\\
+ & Score & 65.73 & 62.19 & 98.09 & 89.31 & $-0.62$ $[-2.40, 1.15]$ & 7.93 & 5.23\\
+ & Both & 65.73 & 33.96 & 98.09 & 91.18 & $+1.25$ $[0.00, 2.50]$ & 6.01 & 6.27\\
+ & Guesses & 49.38 & 33.96 & 95.54 & 89.93 & --- & 5.12 & 7.93\\
+\addlinespace[3pt]
+8B & Mutual & 66.25 & 64.06 & 100.00 & 90.80 & $-3.68$ $[-5.66, -1.70]$ & 6.51 & 2.50\\
+ & Score & 66.25 & 64.06 & 100.00 & 92.29 & $-2.19$ $[-3.96, -0.42]$ & 5.68 & 2.55\\
+ & Both & 66.25 & 37.92 & 100.00 & 94.79 & $+0.31$ $[-0.83, 1.46]$ & 3.23 & 3.23\\
+ & Guesses & 56.56 & 37.92 & 98.73 & 94.48 & --- & 2.34 & 4.38\\
+\bottomrule\end{tabular*}
+\caption{Post hoc rules for accepting a reciprocal match on held-out inputs.
+All four use the frozen reader and the same exchange. The last three columns concern model-written prose.
+Gains are changes in joint success from Guesses in percentage points, with pointwise bootstrap intervals
+over source profiles. False yes is agreement with an incorrect suggestion. False no is rejection of a
+correct one. Rates are percentages.}
+\label{tab:gates}\end{table*}

@@ -1,0 +1,42 @@
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Input & Reader & All & Kept & On kept & $F_{0.5}$ & Gap [95\% SI]\\
+\midrule
+English, direct prompt & GPT-5.4 & 68.62 & 92.28 & 70.30 & 74.10 & 18.46 [16.71,\,20.21] \\
+ & Gemini & 67.79 & 98.46 & 68.42 & 72.96 & 19.29 [17.55,\,21.04] \\
+ & Qwen3 & 42.09 & 99.31 & 42.16 & 47.65 & 44.99 [43.26,\,46.71] \\
+ & DeepSeek & 56.06 & 100.00 & 56.06 & 61.47 & 31.02 [29.05,\,32.99] \\
+\midrule
+English, schema prompt & GPT-5.4 & 69.66 & 95.41 & 70.96 & 75.01 & 17.42 [15.40,\,19.44] \\
+ & Gemini & 70.02 & 99.19 & 70.36 & 74.75 & 17.06 [15.06,\,19.06] \\
+ & Qwen3 & 47.97 & 98.80 & 48.01 & 53.51 & 39.11 [37.41,\,40.80] \\
+ & DeepSeek & 56.89 & 100.00 & 56.89 & 62.25 & 30.20 [28.27,\,32.12] \\
+\midrule
+Extracted votes & LLM & 71.41 & 83.62 & 76.19 & 78.48 & 15.67 [13.89,\,17.45] \\
+ & DSNBF & 80.29 & 78.26 & 85.34 & 84.85 & 6.79 [5.55,\,8.04] \\
+ & Grid & 80.84 & 83.01 & 84.05 & 84.47 & 6.24 [4.97,\,7.51] \\
+\midrule
+Computed votes & LLM & 73.50 & 84.91 & 77.37 & 79.51 & 13.59 [11.97,\,15.21] \\
+ & DSNBF & 82.34 & 77.22 & 88.79 & 87.58 & 4.75 [3.52,\,5.97] \\
+ & Grid & 82.60 & 83.25 & 86.76 & 86.87 & 4.48 [3.19,\,5.77] \\
+\midrule
+English, trained & Totals & 82.12 & 79.95 & 87.50 & 87.01 & 4.97 [3.97,\,5.96] \\
+ & Random dates & 83.12 & 81.88 & 87.97 & 87.66 & 3.97 [3.28,\,4.65] \\
+ & \textbf{Same dates} & \textbf{87.08} & \textbf{83.84} & \textbf{91.66} & \textbf{90.94} & -- \\
+\midrule
+Components & Mixed kernel & 86.69 & 83.61 & 91.54 & 90.86 & -- \\
+ & Linear kernel & 86.26 & 83.21 & 91.43 & 90.75 & -- \\
+ & Ordered & 87.18 & 82.43 & 91.91 & 90.84 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Multi-Source Memory Benchmark, 18 questions about each of 120 people in four versions.
+\emph{All} requires an answer, \emph{Kept} is coverage and \emph{On kept} averages accuracy across questions
+with at least one retained answer. The last column gives Same dates minus each reader on All, in percentage
+points, with simultaneous intervals (SI). Bold marks the registered reader. The last three rows decompose
+it. Prompt and LLM outputs are the authors' archived generations, scored again here. Grid and the three
+trained diary readers are ours.}
+\label{tab:public-memory}
+\end{table*}

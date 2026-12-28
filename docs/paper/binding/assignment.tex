@@ -1,0 +1,13 @@
+\subsection{If a history implied the opposite assignment}
+\label{sec:assignment}
+\input{assignment-values}
+The note generator records which of two values applies. A reader could understand the note differently. As a stress test we exchange these assignments for both histories of an episode at once. Both affirmations become corrections and both corrections become affirmations. We leave all text and sampled replies untouched. Every method and trial receives the same hypothetical key within the episode.
+
+Let $d_i$ denote the difference in joint success averaged across paired runs on episode $i$. Regrade all draws, including the replacement word, and repeat the four-way product to obtain $d'_i$. The smallest mean gap after changing at most $k$ episodes is
+\[
+ \frac{1}{n}\left(\sum_i d_i-\sum_{j=1}^{k} r_{(j)}\right),
+ \quad r_i=\max(0,d_i-d'_i),
+\]
+where $r_{(j)}$ is the $j$th largest reduction. Every changed episode costs one unit and can attain its own maximum, which proves the formula. If a unit covers a profile, an adversary may exchange the assignments in any subset of its four episodes. Add the four nonnegative reductions before sorting profiles. Table~\ref{tab:reference-change} treats each contrast separately. The calculation concerns the sample gap at fixed checkpoints. It makes no estimate of how often people disagree with the recorded assignments.
+
+At 4B the test gap between paired and shuffled recall vanishes under as few as 30 reversals among 960 episodes. At 8B the corresponding number is 699. For vanilla training, recall leads direct verification even with all assignments open to revision. The direct policy often affirms both statements. Such replies cannot both be right under either assignment. A large threshold can reflect a failed comparison policy.

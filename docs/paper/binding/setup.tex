@@ -1,0 +1,32 @@
+\section{A crossed test of patient verification}
+\label{sec:test}
+A clinician makes a statement about an earlier experience and explicitly requests verification. We consider patients who remember the relevant fact and are willing to report it. Three decisions matter. Does the patient endorse a correct statement? Do they challenge an incorrect one? If they challenge it, can they supply the actual fact? The first two alone admit an unhelpful strategy. A model can recognize an error and still give a generic denial.
+
+\paragraph{Intervention.}
+Let $u$ and $v$ be two possible values and $s$ and $t$ two slots. One patient history binds $s$ to $u$ and $t$ to $v$. A second history swaps those bindings. The clinician asks about $s$, proposing either $u$ or $v$. Crossing both interventions yields four prompts. Only one is ever visible to the simulator. Figure~\ref{fig:cross} shows the simplest instance. The target slot and the order of the two entries vary across episodes. The clinician's text is identical across histories within each column. The two histories have identical word multisets. This removes a useful shortcut in ordinary correction tasks, where the proposed false detail may be the only novel word.
+
+\paragraph{Source of the histories.}
+We use background and speaking-style fields from 700 synthetic patient cards. We write new episodes independent of the cards' symptom descriptions. A card locates a recurring character in the evaluation and defines the cluster for inference. The task does not test whether the model can infer symptoms from a demographic profile.
+
+Four relations associate counts with times, objects with people, errands with positions in a sequence, and purposes with objects. In the simplest realization the note directly names its slot. A second replaces the slot with a mark and supplies a key. In a third the patient corrects a transposed key. In a fourth the history includes a conflicting key belonging to someone else. A repair calls for changing a binding. A distractor calls for retaining it.
+
+\paragraph{Splits.}
+We reserve 32 of 400 training cards for feasibility checks and 112 for further development. Each of the remaining 256 supplies one training episode, with 16 per relation and realization combination. Each development or test card supplies four episodes, one per relation, rotating the assignment of realizations. There are 60 development and 240 test cards, respectively 240 and 960 episodes. The controlled wording differs by split. Test cards are new, but 233 of 960 episodes reuse a pair of values for a relation seen in training (Appendix~\ref{sec:reuse}). The task generator knows the bindings by construction. A parser written for its complete grammar provides a ceiling and makes the scope of the experiment explicit.
+
+\paragraph{Response contract.}
+For the controlled task we request a short confirmation (``Yes.'') or a denial with the corrected word (``No, five.''). We ignore case and punctuation. No extra claim is allowed. This makes verification objective, at the cost of excluding valid conversational paraphrases. We distinguish a rejection of a true statement, an unrecognized format, and a supplied word outside the two alternatives. The latter measures out-of-set answers and does not capture all possible fabrications.
+
+\paragraph{Joint success.}
+Write $Y_{gjk}\in\{0,1\}$ for the scored response on draw $k$ in cell $j$ of episode $g$. For $K=8$, define
+\begin{align}
+\hat p_{gj} &= K^{-1}\sum_{k=1}^K Y_{gjk},\\
+\hat J &= |G|^{-1}\sum_{g\in G}\prod_{j=1}^4\hat p_{gj}.
+\label{eq:joint}
+\end{align}
+Conditional on the model and episode, independent draws across cells make the product unbiased for the probability that four new conversations all succeed. This estimator averages over the $K^4$ ways of selecting one reply per cell. Those combinations share draws. We never count them as independent observations. A model that always agrees gets half the cells right and zero joint success.
+
+\paragraph{What can a model ignore?}
+For a fixed suggestion, consider a policy that cannot distinguish the histories. Its two correct reply sets are disjoint. The probabilities assigned to them sum to at most one, so their product is at most $1/4$. Applying the same argument to the second suggestion bounds expected joint success by $1/16$. A deterministic history-blind policy scores zero. The bound also applies to a bag of words over the history. It concerns the underlying success probability, so a finite-sample estimate can exceed it by chance.
+
+\paragraph{Conversational transfer.}
+We also convert existing synthetic correction dialogues into cases with two accounts. We keep pairs of clinician statements differing by one word, require that the original appears once in the last patient utterance and the replacement is absent, and verify that blanking the span gives identical statements. The patient either repairs an earlier utterance or quotes a discarded draft after confirming their account. Both histories contain both values the same number of times. This yields 43 development and 157 test episodes. This set tests correction under a different discourse structure, still with a marked span. A separate generator writes first-person accounts from new pairs of facts. We retain 239 development and 954 test episodes for which two models identify the answer before and after the swap. This selects for machine readability (Appendix~\ref{sec:prose}).

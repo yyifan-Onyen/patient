@@ -1,0 +1,21 @@
+\section{When agreement dominates}
+\label{sec:signal}
+Consider a simulator with a shared tendency to agree, regardless of the statement. Let $A$ indicate an unqualified affirmation and $R$ indicate a rewarded response. For eight recorded replies to the same prompt, we measure
+\begin{equation}
+ S = \frac{\widehat{\mathrm{Cov}}(A,R)}{\widehat{\mathrm{sd}}(R)}.
+ \label{eq:association}
+\end{equation}
+Both moments use denominator eight. We set $S=0$ for constant rewards. This statistic describes agreement among the better replies in a sampled group. It does not require fitting a classifier or accessing model parameters.
+
+Suppose the simulator agrees with probability $q$. When it withholds agreement on a false statement, suppose it produces the correct detail with probability $c$. Denote by $\alpha$ the share of true statements sampled for training. A true statement rewards agreement. On a false statement, successful correction has probability $p=(1-q)c$. Every agreement then lies among failures. Let $g_K(p)$ be the expected empirical standard deviation of $K$ independent Bernoulli draws. Conditioning on the number of successes gives
+\begin{align}
+ \mathbb{E} S &= \alpha g_K(q)
+ -(1-\alpha)\frac{q}{1-p}g_K(p).
+ \label{eq:simple}
+\end{align}
+Near universal agreement, $q=1-\epsilon$, a single minority response accounts for all first-order variation. Thus
+\begin{equation}
+ \lim_{\epsilon\downarrow0}\frac{\mathbb E S}{\epsilon}
+ =\sqrt{K-1}\,[\alpha-(1-\alpha)c].
+\end{equation}
+Even with more false statements than true ones, agreement can be positively associated with reward if specific corrections are sufficiently rare. In the limit the signal itself vanishes. The calculation concerns a single common agreement probability. Real prompts differ, tokens share parameters, and the optimizer has memory. We use this model to motivate a diagnostic of recorded replies, without predicting a parameter gradient. Even a zero gradient can leave the weights moving (Appendix~\ref{sec:moment}).

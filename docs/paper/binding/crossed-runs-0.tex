@@ -1,0 +1,38 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}\toprule
+&\multicolumn{4}{c}{Qwen3-4B}&\multicolumn{4}{c}{Qwen3-8B}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method & 27 & 37 & 47 & Mean & 27 & 37 & 47 & Mean\\
+\midrule
+\texttt{frozen/base} & 3.39 & 3.39 & 3.12 & 3.30 & 10.20 & 10.20 & 10.26 & 10.22\\
+\texttt{frozen/blank} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00\\
+\texttt{frozen/recall} & 29.21 & 29.19 & 29.56 & 29.32 & 41.00 & 40.98 & 41.17 & 41.05\\
+\texttt{frozen/persona} & 0.42 & 0.42 & 0.42 & 0.42 & 6.13 & 6.09 & 6.03 & 6.09\\
+\texttt{frozen/rules} & 0.43 & 0.32 & 0.48 & 0.41 & 3.97 & 3.92 & 3.93 & 3.94\\
+\texttt{frozen/demo} & 0.42 & 0.42 & 0.42 & 0.42 & 5.45 & 5.41 & 5.32 & 5.39\\
+\texttt{frozen/contrast} & 3.35 & 3.19 & 3.18 & 3.24 & 8.34 & 8.36 & 8.90 & 8.53\\
+\texttt{frozen/bm25} & 0.00 & 0.00 & 0.00 & 0.00 & 6.87 & 7.50 & 6.58 & 6.98\\
+\texttt{frozen/raw} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00\\
+\addlinespace[2pt]
+\texttt{legacy/vanilla} & 9.22 & 9.48 & 9.22 & 9.31 & -- & -- & -- & --\\
+\texttt{legacy/paired} & 0.83 & 0.83 & 0.83 & 0.83 & -- & -- & -- & --\\
+\texttt{legacy/sft} & 1.49 & 1.20 & 1.48 & 1.39 & -- & -- & -- & --\\
+\texttt{legacy/dpo} & 3.44 & 3.69 & 3.28 & 3.47 & -- & -- & -- & --\\
+\addlinespace[2pt]
+\texttt{base/paired} & 0.00 & 0.00 & 0.00 & 0.00 & 48.85 & 7.08 & 0.00 & 18.65\\
+\texttt{base/shuffle} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00\\
+\texttt{base/uniform} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00\\
+\texttt{base/vanilla} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00\\
+\texttt{base/hard} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00\\
+\texttt{base/uncertain} & 0.00 & 0.00 & 0.00 & 0.00 & 11.51 & 35.47 & 4.79 & 17.26\\
+\texttt{base/exact} & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 41.98 & 0.00 & 13.99\\
+\texttt{base/sft} & 4.22 & 8.49 & 8.51 & 7.07 & 43.96 & 43.43 & 39.79 & 42.39\\
+\texttt{base/dpo} & 11.50 & 36.15 & 28.23 & 25.29 & 61.35 & 61.25 & 69.58 & 64.06\\
+\texttt{recall/paired} & 69.71 & 64.64 & 64.71 & 66.36 & 74.39 & 77.65 & 69.71 & 73.92\\
+\texttt{recall/shuffle} & 74.08 & 61.21 & 61.88 & 65.73 & 70.23 & 0.00 & 83.61 & 51.28\\
+\texttt{recall/uniform} & 67.84 & 60.17 & 67.29 & 65.10 & 0.00 & 82.15 & 64.23 & 48.79\\
+\texttt{recall/vanilla} & 78.39 & 63.36 & 82.15 & 74.63 & 0.00 & 78.33 & 73.46 & 50.60\\
+\bottomrule\end{tabular*}
+\caption{Checkpoints and training schedules on the development episodes. Joint success (\%) by seed. For fixed policies only the sampling seed changes. Each row uses the original parser. A dash indicates an unavailable run. Archived policies exist only at 4B.}
+\label{tab:crossed-runs-0}\end{table*}

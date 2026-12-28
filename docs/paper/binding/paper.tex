@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype,inconsolata}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,tabularx,xcolor,tikz}
+\definecolor{ink}{HTML}{1A3246}
+\definecolor{teal}{HTML}{087D77}
+\definecolor{ochre}{HTML}{CC611E}
+\title{When Should a Simulated Patient Disagree?\\A Crossed Test of Factual Verification}
+\author{Anonymous ACL submission}
+\begin{document}
+\maketitle
+\begin{abstract}
+A simulated patient that agrees with every clinician statement earns half the rewards in a balanced verification task. We cross two patient histories with two clinician statements and require correct replies in all four conversations. A correction must supply the right word. Both words occur in both histories. We use the probability of joint success to allocate a fixed budget of training replies. Our sampler targets cases where repairing one error could complete an episode. On 240 development episodes, giving the sampler the true links between conversations instead of shuffled links improves joint success by 18.6 points at 8B but increases rejection of true statements by 41.7 points. At 4B both policies agree on every draw. Asking for the missing word before comparing it with the suggestion raises joint success above 65\% for both 4B policies. We trace unstable gains to groups with identical rewards and to failures of the response format. We also give an inference check that preserves every joint success under an explicit exchange condition.
+\end{abstract}
+\section{Introduction}
+``I checked it three times in the morning and five times at night.'' A clinician hearing this might ask whether the morning count was five. A patient simulator that says ``No'' has detected a possible error. Whether it knows the morning count is still unclear. The answer ``No, three'' supplies stronger evidence. Even that answer could come from a simulator that always substitutes the other number it saw.
+
+Simulated patients are useful in dialogue research because they can hold a case fixed across repeated interactions \citep{wang2024patient,sabour2026patientact}. This advantage creates a testable obligation. When the case changes and the clinician says the very same thing, a simulator should sometimes change its answer. When the clinician is right, it should also be able to agree. We probe both requirements using one small factual change at a time.
+
+We draw on behavioral testing \citep{ribeiro2020beyond} and contrast sets \citep{gardner2020evaluating}. Our intervention crosses a change to the patient's history with a change to the clinician's assertion. The resulting four conversations distinguish agreement, generic opposition, and grounded correction. We ask whether the relationships among them also help allocate a fixed budget of scored training replies.
+
+There are two plausible obstacles. Sampling may concentrate updates on cases that are already easy or hopeless. Alternatively, the clinician's suggestion may influence the model before it recovers the relevant fact. We investigate these explanations separately by shuffling the information used for sampling and by withholding the proposed word during recall.
+
+\input{example}
+\input{setup}
+\input{method}
+\input{model}
+\input{certificate}
+\section{Experimental protocol}
+We use the 4B and 8B variants of Qwen3 \citep{yang2025qwen3} with thinking disabled. We use vLLM \citep{kwon2023efficient} for generation and TRL \citep{vonwerra2020trl} for adaptation. We train rank-16 LoRA adapters on all linear layers \citep{hu2022lora}. Each survey consumes 8,192 scored replies. The remaining 24,576 replies support 96 updates, each with 32 prompts and eight completions per prompt. A vanilla baseline uses all 32,768 replies for 128 updates. We also compare difficulty, uncertainty and uniform selection at the shorter horizon. We use the token-level DAPO loss in TRL \citep{yu2025dapo}. Supervised fine-tuning and direct preference optimization \citep{rafailov2023direct} select responses from a common pool of 32 draws per training prompt. We discard truncated replies and cases of disagreement between the training and evaluation parsers from that pool. We evaluate the final checkpoint at temperature 0.7 (Appendices~\ref{sec:sampling} and~\ref{sec:training-details}).
+\input{development}
+\input{diaries-main}
+\section{Related work}
+\paragraph{Correcting an interlocutor.}
+Work on sycophancy studies changes of stance during a dialogue \citep{hong2025measuring}, including in medical conversations \citep{kim2026doctor}. SycoBench-600 explicitly measures selective acceptance of right and wrong suggestions \citep{sinha2026sycobench}. Our question also requires selective agreement. Here the instance-specific truth resides in the patient's history and the false suggestion must be replaced with the correct detail. A failure can reflect poor binding \citep{feng2024how}, misreading the clinician or an output error. It need not reflect a preference for agreement.
+
+\paragraph{Removing the suggestion.}
+Question framing can change how often a model agrees \citep{dubois2026ask}. \citet{christian2026self} let a decision maker consult a second instance with the potentially biasing information removed. Our verification interface has a narrow advantage here. The disputed span is identifiable, and the missing fact can be compared to the suggestion exactly. We vary whether retrieval itself sees the suggested word and whether affirmations must also supply a fact.
+
+\paragraph{Counterfactual checks.}
+Changing a part of an input can test whether a model attends to it \citep{elazar2024measuring}. Counterfactual interventions can also target invariance \citep{cotta2024test}. Test-time symmetrization aggregates answers to equivalent rewritings \citep{tahmasebi2026test}. Here the exchange changes the correct answer, and the relevant exchange itself is hidden. Our check identifies predictions that could belong to an already correct pair.
+
+\paragraph{Simulated patients.}
+Patient simulators model both what a speaker knows and what the speaker chooses to communicate. Work in this area emphasizes resistance to overly cooperative behavior \citep{sabour2026patientact}, control over interaction \citep{hu2026interact}, communication noise \citep{mansouri2026verisim} and interpretation of simulator behavior \citep{hoang2026psi}. We measure verification of one known fact. In set consistency verification \citep{song2025introducing}, a model can examine all statements for a contradiction. Here only the evaluator sees the entire episode at inference. Joint performance across a contrast set complements per-example accuracy \citep{johnson2023how}.
+
+\paragraph{Choosing prompts for reinforcement learning.}
+Uniform rewards can eliminate the group advantage even when many responses are wrong \citep{he2026advantage}. Sampling rules can also change the effective training objective \citep{zhang2026which}. Permutation-aware training can reward consistent choices across option orderings \citep{zheng2026mitigating}. Our priority uses a fixed survey of other prompts. This permits a controlled permutation of the links while keeping the current prompt's own score intact.
+\paragraph{Related manuscript.}
+\emph{One Question Left. Testing Whether Interviewers Follow New Evidence} (anonymous manuscript) applies a whole-set score to the choice of an interviewer's next action under changed evidence and wording. Here the second factor is a clinician's claim. We require a specific correction and use the four success rates to allocate training draws.
+\section{Conclusion}
+A useful patient simulator must sometimes disagree and must know which detail to supply. In our controlled interviews, paired sampling finds prompts where a single repair would help. A policy that almost always agrees can rarely produce that repair within a training group. Asking it to recall the detail first changes both the failure mode and the evidence needed to score a reply. We therefore recommend measuring confirmations, specific corrections and joint success together.
+
+\section*{Limitations}
+The controlled grammar makes the information structure explicit. It underrepresents the ambiguity of ordinary patient speech. The shortest permitted answer cannot express hesitation or individual voice. Synthetic transformations do not show that a simulator is realistic or suitable for training clinicians. The role of card identity is limited to background and style.
+\section*{Ethical considerations}
+All episodes are fictional. Correcting a fact in a requested verification exercise should not be interpreted as a duty to disclose private information. The simulator is a research instrument and has not been evaluated for care delivery.
+\section*{Acknowledgments}
+The case cards, research question, proposed allocation rule and main comparison came from an existing project. OpenAI Codex extended that design, contributed methods and mathematical arguments, implemented and ran the experiments, searched for related work, and produced the analyses, graphics and text throughout this draft. We used local language models to generate synthetic accounts and to assess language. Machine assessments are reported separately from any human judgments.
+\bibliography{refs}
+\clearpage
+\appendix
+\input{guide}
+\input{coverage-study}
+\input{initial}
+\input{supply}
+\input{supply-more}
+\input{transpose-study}
+\input{common}
+\input{alternatives}
+\input{witness-detail}
+\input{budget}
+\input{cap-results}
+\input{claim}
+\input{story}
+\input{guard}
+\input{statistics}
+\input{draw-variance}
+\input{assignment}
+\input{novelty}
+\input{prose-selection}
+\input{selection-figure}
+\input{selection-result}
+\input{location}
+\input{query-keys}
+\input{matching}
+\input{feedback}
+\input{moments}
+\input{active}
+\input{ownership}
+\input{selective}
+\input{selective-results}
+\input{mixture}
+\input{comparison}
+\subsection{Individual runs and comparisons}
+\label{sec:main-runs}
+\input{crossed-contrasts}
+\input{crossed-runs-0}
+For each trial we take the product of the four empirical success rates, each based on eight draws. We average these products across episodes, then across trials. Pooling the replies from the three checkpoints before computing a product would mix policies within an episode. Table~\ref{tab:crossed-runs-0} gives every available checkpoint. Table~\ref{tab:crossed-contrasts} keeps the same trials paired across policies. The intervals measure sensitivity to the sampled profiles at fixed checkpoints. They provide no confidence statement about the sign of the effect in a new training run.
+\subsection{Hardware and token use}
+\label{sec:hardware}
+\input{expense-values}
+\input{reproduction}
+\input{followup}
+\input{positive}
+\input{response-order}
+\input{agreement}
+\input{ceiling}
+\input{cycles}
+\input{recordings}
+\input{public-diary}
+\input{public-memory}
+\end{document}

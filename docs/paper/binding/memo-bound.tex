@@ -1,0 +1,10 @@
+\paragraph{What does zero observed error rule out?}
+A zero empirical variance can give a misleadingly sharp bootstrap interval. We added a sensitivity calculation after inspecting development results and generating some of the alternative wording results. It covers both statement studies jointly. We condition on the development pairs. In each of four domains there are $\binom{24}{2}-20=256$ remaining word pairs, of which we draw 160 without replacement. Suppose that roles, text generation and placements are independent across designs conditional on these pairs and follow the same mechanism at every index. We keep the models fixed.
+
+For an event such as a gain on one design, let $p_j$ be its probability conditional on pair $j$. At exponent $t$, define $v_j=1-p_j+p_j e^t$. Within a domain the moment generating function for the count equals the average product of the $v_j$ over all subsets of size 160. This is at most the mean of the $v_j$ raised to power 160. To see why, hold the sum of two entries fixed and replace both by their average. The terms containing one entry are unchanged in aggregate, and those containing both can only increase. Iterating with the largest and smallest entries gives the bound. Multiply over independent domains and apply the arithmetic--geometric mean inequality. This bounds the moment generating function by that of a binomial count of size 640 with the overall mean probability.
+
+We invert the two exponential tail bounds for every rate. For an observed proportion $x$, the interval contains $p$ satisfying
+\[
+ 640\,\mathrm{kl}(x,p)\le\log(336/.05),
+\]
+where $\mathrm{kl}$ is binary relative entropy. The factor 336 covers both tails for eight complete success rates and the gain and loss probabilities in 80 comparisons. Subtract opposite endpoints for a difference. An event observed zero times still has an upper limit of 1.37\%. These limits address repetitions of this design. They do not cover changes to the writer, new domains or common generation errors that violate independence.

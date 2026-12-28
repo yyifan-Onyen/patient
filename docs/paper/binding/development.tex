@@ -1,0 +1,23 @@
+\section{Development results}
+\input{crossed-main}
+\input{dynamics}
+\paragraph{Does pairing improve verification?}
+Table~\ref{tab:crossed-main} reports 240 episodes from 60 profiles. At 4B all 46,080 draws from the paired and shuffled runs say \emph{Yes.} This earns half of the individual rewards and solves zero episodes. At 8B, pairing improves joint success by 18.65 points (profile interval $[16.93,20.42]$). Its rejection of correct statements rises by 41.70 points, well beyond the two-point tolerance. The three gains in joint success are 48.85, 7.08 and zero. Resampling profiles and runs together gives a range of $[0,48.02]$. Direct preference optimization reaches 64.1\% joint success at 8B. A parser with the note grammar solves all episodes.
+
+\paragraph{Where does the variation disappear?}
+All twelve direct 4B runs and ten of twelve direct 8B runs end in 2,048 consecutive affirmations (Figure~\ref{fig:training}). This count covers the paired, shuffled and two uniform schedules. The two uniform schedules share their first 96 updates. The three paired 4B runs have only eight, two and four updates with nonzero gradient norms. In seed order the paired 8B policy ends training with 32.3\%, 7.0\% and 100\% affirmations.
+
+\input{initial-figure}
+\paragraph{Did pairing help select prompts?}
+Consider the event that a selected prompt gives the only error in a fresh episode. We estimate its probability at the frozen policy on the prioritized half of each training list, using a separate pool of replies. Paired sampling raises this probability from 1.90 to 20.04 per thousand at 4B and from 27.14 to 168.31 at 8B (Figure~\ref{fig:initial}).
+
+If we additionally require mixed rewards in a fresh training group, the gains fall to 5.28 and 47.01 per thousand. Only the second difference excludes zero under simultaneous bounds for variation in the diagnostic draws. For joint success probability $J$ the probability of the combined event is at most $8J$. If one correction is impossible, no prompt in that episode can meet both requirements (Appendix~\ref{sec:opportunity-check}). These events describe the starting policy.
+
+\paragraph{Can a collector find four successes?}
+Suppose a collector sees each grade immediately and stops spending on a prompt as soon as it succeeds. At 8B, the best chance of collecting one positive reply per cell from the frozen model is 25.25\% with 96 direct draws. Recall reaches 55.98\% with 32 (Appendix~\ref{sec:supply}). When every cell must supply both grades, the rates at 32 draws are 6.84\% for direct replies and 5.37\% for recall.
+
+\paragraph{Does recall help?}
+At 4B, asking for the missing word before comparison brings both paired and shuffled policies above 65\%. The paired advantage is 0.63 points ($[-2.11,3.55]$), and the longer vanilla schedule beats paired practice by 8.28. The 8B paired advantage over shuffling is 22.64 points, with trial differences of $+4.16$, $+77.65$ and $-13.89$. In the middle run all 7,680 shuffled replies hit the length limit. Handing failed replies to a common frozen reader with the exchange edit reduces the mean difference to 4.58 points (Appendix~\ref{sec:common}).
+
+\paragraph{Two ways to score zero.}
+The first vanilla 8B recall run also scores zero. After its last nonzero gradient, it fills the blank correctly in 19,480 of 20,480 training replies. It earns no reward because it returns the whole statement. The shuffled model instead runs out of tokens on all 12,544 remaining replies (Figure~\ref{fig:format}). A second parser accepts a completed statement if the surrounding words and order match exactly. It sees neither answer. On development this recovers 59.5\% joint success for the vanilla run and nothing for the shuffled run. We keep the original scoring rule (Table~\ref{tab:tails}).

@@ -1,0 +1,23 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+&\multicolumn{3}{c}{Qwen3-4B}&\multicolumn{3}{c}{Qwen3-8B}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Practice & One error & Both & Mixed group & One error & Both & Mixed group\\
+\midrule
+Uniform & 2.52 & 0.54 & 53.85 & 29.15 & 11.29 & 263.00\\
+Difficulty & 3.38 & 0.64 & 46.65 & 35.22 & 12.29 & 261.19\\
+Uncertainty & 1.84 & 0.39 & 96.05 & 28.96 & 15.99 & 386.27\\
+\addlinespace[2pt]
+Paired & 20.04 & 5.57 & 25.08 & 168.31 & 55.73 & 290.96\\
+Shuffled & 1.90 & 0.28 & 35.72 & 27.14 & 8.72 & 246.66\\
+Matched & 11.08 & 3.55 & 24.47 & 38.22 & 18.06 & 261.74\\
+\addlinespace[2pt]
+Mixed reward & 22.57 & 6.59 & 39.44 & 164.51 & 67.63 & 375.04\\
+Mixed, shuffled & 2.85 & 0.57 & 68.50 & 36.91 & 16.25 & 382.24\\
+Mixed, own & 4.66 & 1.14 & 73.98 & 34.83 & 15.71 & 340.30\\
+\addlinespace[2pt]
+Correction & 41.29 & 15.60 & 285.04 & 120.86 & 89.11 & 723.58\\
+Correction, shuffled & 35.70 & 13.62 & 290.89 & 48.37 & 30.51 & 689.20\\
+\bottomrule\end{tabular*}
+\caption{Expected occurrences per thousand draws of a prompt from the prioritized half of the training schedules. Each prompt is evaluated at the frozen policy with independent replies. One error counts episodes with an error only on that prompt. Mixed group counts a fresh group with both rewards. Both requires both events for the same selected prompt. The table averages the three schedules for each condition.}\label{tab:conditional}\end{table*}

@@ -1,0 +1,21 @@
+\section{Can a confirmation teach a correction?}
+\label{sec:complete}
+\input{positive-figure}
+
+A sampling policy cannot give a learner a good correction to imitate if every sampled correction fails. Yet a reward on a different prompt can certify the missing fact. Figure~\ref{fig:coverage-positive} gives a case in which one accepted \emph{Yes} determines three additional responses. This is a form of weak supervision. Prior work derives implications from question--answer pairs \citep{ribeiro2019red} and uses comparison rules for consistency training \citep{asai2020logic}. We ask how much supervision we can recover from a sparse table of accepted model replies. In particular, we measure the extra contribution of linking different histories after linking the two questions about one history.
+
+\paragraph{From replies to facts.}
+Let $C=\{a,b\}$ be the two proposed words in a training episode. The verifier approves a confirmation of $a$ only when $a$ is true. It approves a correction giving $b$ only when $b$ is true. Either event identifies the answer $f(h)$ for that history $h$. In a crossed episode $f$ is a bijection from the two histories to $C$. Consequently, one certified fact $f(h_1)=a$ also fixes $f(h_2)=b$. This last step requires both a closed set of alternatives and the different-answer constraint. It would be invalid for two arbitrary patients who might have the same history.
+
+\paragraph{Coverage.}
+Write $U_{hc}$ for the event that no reply to claim $c$ in history $h$ earns a positive reward in the initial survey. An observed example for a particular incorrect claim is missing on $U_{hc}$. Sharing a fact within its history leaves the example missing only on $U_{ha}\cap U_{hb}$. Sharing across the two histories leaves it missing only on $\bigcap_{h,c} U_{hc}$. These inclusions need no independence assumption. They concern which targets can be constructed. Parameters shared across prompts can still cause interference.
+
+\paragraph{Training controls.}
+All four conditions reuse exactly the same 8,192 scored responses per model and seed. We discard unsuccessful or truncated replies. The completion step receives an unordered set of questions, their histories and the accepted facts. It does not receive the true word or a row or column index. A separate check compared every inferred target with the simulator after we fixed the supervision tables.
+\begin{itemize}
+\item \textbf{Observed} keeps just those prompts with at least one successful draw. It renders the answer in a canonical form.
+\item \textbf{Same history} adds the entailed response for the other claim about that history.
+\item \textbf{Both histories} also uses the bijection to complete a history with no accepted replies. An episode with no accepted reply contributes nothing.
+\item \textbf{Recall} trains on the same prompt indices as the preceding condition, masking the proposed word and targeting the missing fact. The comparator supplies the patient-facing reply.
+\end{itemize}
+We build an exactly balanced table of 8,192 demonstrations by resampling confirmations and corrections separately with replacement. We use supervised fine-tuning for 64 updates with batch size 128 and a learning rate of $2\cdot10^{-5}$ after five warmup updates. We keep the final checkpoint. The first three conditions change the support of the demonstrations under the same output contract. The fourth also changes the target and the information that reaches the generator. All links are removed at inference. This exploratory intervention modifies supervision, so it cannot establish a benefit from the sampling rule in Eq.~\ref{eq:priority}.

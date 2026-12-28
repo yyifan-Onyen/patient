@@ -1,0 +1,11 @@
+\subsection{Comparing to the strongest archived reader at a fixed memory budget}
+\label{sec:retained-best}
+
+An apparent improvement can depend on which reference we choose. We consider every query-independent method in Table~\ref{tab:archive-comparison} that selects or compresses contextual states, plus our replication of CarryKV. We also estimate differences from the full history and, on B, from the explicit mapping. These latter two have more or different information and do not enter the reference maximum. We chose seven readers before running them on NatRel, after seeing the earlier B conditions and the public records on both datasets.
+
+\input{memory-gap}
+
+For reader $i$ and baseline $j$ write $d_{ij}$ for their difference in mean dual recovery on changed questions. The difference from the best baseline is $\min_j d_{ij}$. We first apply the same simultaneous procedure to all contrasts at both sizes within a dataset, including those with the separate references ($m=105$ for B, $112$ for NatRel). Whenever all intervals $[L_{ij},U_{ij}]$ contain their respective differences, the minimum must lie between $\min_j L_{ij}$ and $\min_j U_{ij}$. This protects against selecting the best aggregate baseline in the set. An oracle that chooses a different baseline after each question would have access to its outcome.
+
+We also inspect sensitivity to the mix of histories. The two changed questions test the same field in every pair. B has 83 pairs that switch owners and 117 that switch identifiers. NatRel has eight fields with 11--21 pairs each and twelve topics with 7--14 pairs each. For each grouping we inspect the mean of the within-group differences with equal weights and omit one group at a time, keeping the full-data reference fixed. These comparisons are descriptive.
+

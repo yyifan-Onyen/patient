@@ -1,0 +1,69 @@
+\subsection{What if activity names are unavailable?}
+\label{sec:no-names}
+
+The previous detector depends on exact names. We remove those names and ask a narrower question. Can a reader improve the probability of getting two related questions right when it sees just one of them? We study the two count questions C2 and F1. The unit here is a synthetic person with a month of observations. Each alternative plan retains the same actual events.
+
+\paragraph{A small example.}
+Consider F1 and two plans. Both leave two certain activities and one uncertain activity $C$ unplanned. Swapping two weekend dates leaves either $I$ or $J$ unplanned as well. Suppose these three events are independent with probabilities $.6,.9,.8$. Call two or three unplanned days Low and four High. For the two plans the counts are $2+C+I$ and $2+C+J$. Their joint answer probabilities are
+\[
+\begin{array}{c|cc|c}
+ & \text{Low} & \text{High} & \text{Total}\\\hline
+ \text{Low}  & .412 & .048 & .460\\
+ \text{High} & .108 & .432 & .540\\\hline
+ \text{Total} & .520 & .480
+\end{array}
+\]
+Choosing the more likely answer on each plan yields High and Low. This gets both right with probability $.108$. Giving High twice raises it to $.432$. The shared uncertain day matters. Multiplying the two marginals would assign $.281$ to the first decision. If getting a changed pair right earns six times the reward, $.108\times6$ beats $.432$ and the preference reverses. This is an illustrative distribution.
+
+\paragraph{Learning from monthly answers.}
+For each release we fit a model to the two categorical answers of 216 training people. This is learning from aggregate observations \citep{zhang2020learning}, related to learning text labels from group proportions \citep{chauhan2023learning}. Here the same latent activity days give rise to two binned counts. We knew the simulator and inspected event labels for 192 development people. No day labels enter the fit.
+
+The reader sees the dates, plans and number of reports on each day. An empty report pins the event indicator to zero. A report with three entries or an explicit marker for helping another person pins it to one. This marker is retained even when the activity names are hidden. In a second view the calendar may also show a social activity, which pins the event to one. A visible calendar with no such listing can miss an activity. It does so on 97 of the 5,760 development days. We therefore learn an offset for this case.
+
+On the remaining days we model independent Bernoulli probabilities by logistic regression. Let $r$ count days with a report and $h$ count days with three entries or the helping marker. The features are an intercept, the calendar omission indicator above, weekend and two-entry indicators scaled by $1/2$, and $0.3(r-16)/5$ and $0.3(h-3)/2$. For a subset $S$ of dates the coefficient of $z^k$ in
+\[
+ \prod_{i\in S}(1-p_i+p_i z)
+\]
+gives the probability of $k$ events. We compute coefficients recursively, as in count inference \citep{tarlow2012fast}. C2 counts planned days and F1 counts unplanned days. Multiply their bin probabilities and move the probability of no activity in the whole month to the special F1 category, retaining the appropriate C2 category. We minimize the negative log likelihood with $10^{-12}$ added inside the logarithm and penalty $\|\beta\|^2/2$.
+
+\paragraph{One document at a time.}
+From the input we construct every plan with the same first 16 days and the same number of planned days in each of the four strata in the final fortnight. These are the two weeks crossed with weekday or weekend. Join plans that exchange two different intentions in one stratum. There are at most $\binom{5}{2}^2\,2^2=400$ vertices. The resulting graph is regular. The reader sees no selected partner. It computes a single answer per vertex and returns the one for its input. Repeating this operation at another vertex recovers the same full table.
+
+For edge $e=(u,v)$ compute $P_e(a,b)$, the joint probability that the correct answers at $u,v$ are $a,b$. Sum over the event count on the shared dates and the four event patterns on the two exchanged dates. The special F1 case again uses the full month. For $w>0$ let
+\[
+ F_e(a,b)=P_e(a,b)\big(1+(w-1)[a\ne b]\big).
+\]
+Brackets give one if the condition holds and zero otherwise. A decision scores the mean of $F_e$ over edges. This rewards both answers being right. We also compute the product of the two marginals as a control. It changes neither marginal.
+
+\paragraph{First test.}
+We weight a changed pair by six, rounding the earlier ratio $19{,}590/3{,}402$. This is a sensitivity choice, with no clinical interpretation. For each question we start at the marginal mode and perform up to three sweeps. We color each plan by the sum of the within-stratum ranks of its planned days modulo five. A swap changes the sum by one through four in absolute value, so each color can update in parallel. A vertex changes only for a strict gain given the current answers at its neighbors. A capped version limits the loss of expected correct unchanged pairs, relative to Mode, to one point of the predicted unchanged mass for that person and question. Each color accepts costless gains first and then orders the rest by gain per unit of loss. This bounds a model expectation only.
+
+We froze all answers before computing reference labels for 120 new batches of 120 people. Of these, 14,371 admit a swap. An independent implementation enumerated the same 1,911,820 plans and 11,831,010 edges and recovered every aggregate score. Within a person we average uniformly over edges. We pool success and eligibility masses across people and the two questions before division. We also test just the original plan and one random neighbor. Each design uses 20,000 paired resamples of whole batches within the four fixed fits. Intervals use a common critical value from the maximum absolute standardized deviation across 32 main differences in that design.
+
+On reports, sixfold weighted success rises by 3.23 points ($[2.90,3.56]$). Correct changed pairs rise from 28.85 to 40.90\%, but correct unchanged pairs fall from 69.46 to 63.76\%. Unweighted success falls from 63.59 to 60.46\%. With the calendar, weighted success rises by 1.53 points and unchanged success falls by 2.84. Both miss our two-point retention criterion. The cap brings the loss below a quarter point in either view. Weighted gains shrink to 0.16 and 0.09 points. Their intervals include zero on the sampled neighbors. A limit for every person can discard useful changes.
+
+\paragraph{Charging for lost agreement.}
+After inspecting these results we tried weights between one and six on the earlier development set. Suppose a loss of one unit of correct unchanged mass carries a penalty $\lambda$. With $s$ and $c$ the expected masses of correct unchanged and changed answers, maximizing $(1+\lambda)s+6c$ is equivalent to using $w=6/(1+\lambda)$. We chose $\lambda=5/3$, hence $w=2.25$, targeting about a one-point loss under the development model. We still evaluate with the original weight six. This choice does not ensure the loss will remain small on new people.
+
+\paragraph{How much room is left?}
+We bound the best possible fitted score using a form of max-marginal averaging \citep{globerson2007fixing,sontag2009tree}. For endpoint $u$ let $r_{ue}(a)$ maximize $F_e$ over the other answer, and let $\bar r_u(a)$ average $r_{ue}(a)$ over incident edges. Update all edges by adding
+\[
+ \tfrac12\big[\bar r_u(a)-r_{ue}(a)
+               +\bar r_v(b)-r_{ve}(b)\big].
+\]
+The sum for any assignment stays fixed because the terms for each vertex cancel. On each edge both conditional maxima dominate the old entry. Hence the new maximum is at most the average of the two maxima of $\bar r_u$ and $\bar r_v$. Summed over edges, this bound is itself at most the old sum of edge maxima. Each step therefore tightens or preserves an upper bound. We retain the best feasible assignment seen in at most 16 rounds, starting with the better of the coordinate solution and a policy scoring individual endpoints. We stop early if the gap is below $10^{-10}$. Tightness within $10^{-9}$ certifies numerical optimality for that person, question and fitted objective alone.
+
+\input{price-chart}
+\input{price-table}
+
+\paragraph{Second test.}
+We froze the revised policy and then generated 192 more batches of 120 people, using new random streams and the same four fits. We sealed decisions for all 3,053,369 schedules before scoring 18,883,053 possible swaps. The new main family includes both views and both exchange designs in a single set of 20 comparisons. We require positive lower bounds on sixfold weighted improvement and lower bounds of at least $-2$ points for unchanged answers in all four settings. Price passes both tests, and all four intervals on changed answers also lie above zero (Table~\ref{tab:price}).
+
+\paragraph{Which gain matters?}
+Across the graph, Price gains 4.16 points on changed answers with reports and 3.73 points with the calendar. It gives up 1.07 and 1.22 points on unchanged answers. With no extra weight for changes this is a net loss in both views. Holding the predictions fixed, the weight at which the empirical gain turns positive is 1.52 and 1.93, respectively. In particular, if $S,C$ are the total unchanged and changed masses and $\Delta_s,\Delta_c$ the two conditional differences, the sign depends on $S\Delta_s+wC\Delta_c$ (Figure~\ref{fig:prices}). These thresholds describe this sample. They do not determine what a user should value.
+
+\paragraph{How much of the dependence is needed?}
+A stronger control draws both labels from the same uniform quantile of their respective marginal distributions. All three models have the same marginals. The sixfold score of Price exceeds Product by 0.70 points with reports and 0.82 with the calendar. Its advantage over the quantile control is only 0.10 $[0.05,0.15]$ and 0.001 $[-0.032,0.033]$, respectively. Their predicted answers differ on just 0.42\% and 0.08\% of single-plan decisions. On one sampled neighbor both intervals against the quantile control include zero. Evidence against independence is stronger than evidence for the exact joint model. This family covers 32 comparisons, including an individual endpoint policy and the coordinate solution at the same price.
+
+\paragraph{Optimization error and model error.}
+For the fitted objective at $w=2.25$, the bounds close within $10^{-9}$ on 92.70\% of eligible person--question combinations with reports and 97.42\% with the calendar. The pooled expected scores are 60.11 and 83.39, versus upper bounds of 60.13 and 83.39. The corresponding measured scores are 58.27 and 83.91. The upper bounds apply to the model, so a measured score can exceed its fitted bound. Repeating the search at $w=1$ raises ordinary pair accuracy over Mode by 0.98 and 0.14 points with all neighbors, but lowers success on changes by 5.28 and 0.94 points. At $w=6$ the losses on unchanged answers reach 8.49 and 3.84 points. These cost comparisons comprise a separate family of 28. The synthetic generator and the assumed cost of missing a change limit the interpretation of all three studies.

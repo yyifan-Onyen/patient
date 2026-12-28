@@ -1,0 +1,26 @@
+\begin{table*}[t]\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr*{2}{rrrrrr}@{}}\toprule
+&&\multicolumn{6}{c}{Qwen3-4B}&\multicolumn{6}{c}{Qwen3-8B}\\
+\cmidrule(lr){3-8}\cmidrule(l){9-14}
+Schedule & Seed & Last & Left & Hits & Cut & Fill & Gain & Last & Left & Hits & Cut & Fill & Gain\\
+\midrule
+Paired & 27 & 90 & 1,536 & 1,520 & 0 & 0 & 0.00 & 77 & 4,864 & 4,784 & 0 & 0 & 0.00\\
+ & 37 & 89 & 1,792 & 1,768 & 0 & 0 & 0.00 & 92 & 1,024 & 992 & 0 & 0 & 0.00\\
+ & 47 & 85 & 2,816 & 2,568 & 0 & 0 & 0.00 & 86 & 2,560 & 2,488 & 0 & 0 & 0.00\\
+\addlinespace[.28em]
+Shuffled & 27 & 95 & 256 & 232 & 0 & 0 & 0.00 & 90 & 1,536 & 1,536 & 0 & 0 & 0.00\\
+ & 37 & 78 & 4,608 & 4,552 & 0 & 0 & 0.00 & 47 & 12,544 & 0 & 12,544 & 0 & 0.00\\
+ & 47 & 77 & 4,864 & 4,864 & 0 & 0 & 0.00 & 95 & 256 & 248 & 0 & 0 & 0.00\\
+\addlinespace[.28em]
+Uniform & 27 & 94 & 512 & 512 & 0 & 0 & 0.00 & 48 & 12,288 & 0 & 0 & 11,642 & 60.21\\
+ & 37 & 95 & 256 & 256 & 0 & 0 & 0.00 & 80 & 4,096 & 4,072 & 0 & 0 & 0.00\\
+ & 47 & 93 & 768 & 728 & 0 & 0 & 0.00 & 94 & 512 & 512 & 0 & 0 & 0.00\\
+\addlinespace[.28em]
+Vanilla & 27 & 117 & 2,816 & 2,784 & 0 & 0 & 0.00 & 48 & 20,480 & 0 & 0 & 19,480 & 59.52\\
+ & 37 & 126 & 512 & 488 & 0 & 0 & 0.00 & 117 & 2,816 & 2,808 & 0 & 0 & 0.00\\
+ & 47 & 121 & 1,792 & 1,752 & 0 & 0 & 0.00 & 118 & 2,560 & 2,560 & 0 & 0 & 0.00\\
+\bottomrule\end{tabular*}
+\caption{All recall schedules. Last is the final update with a positive logged gradient norm. Of the subsequent training replies (Left), we count rewarded outputs (Hits), unfinished outputs (Cut) and correctly filled complete sentences (Fill). Gain is the change in joint development success in percentage points when the parser also accepts complete sentences. Only vanilla runs for 128 steps. Uniform has the same first 96 steps.}
+\label{tab:tails}
+\end{table*}

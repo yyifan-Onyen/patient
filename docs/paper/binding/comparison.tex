@@ -1,0 +1,45 @@
+\section{What a unit of feedback buys}
+\label{sec:training-details}
+
+The 32,768 cap applies to scored model outputs per run. The information conveyed by a score varies with what the collector already knows (Appendices~\ref{sec:feedback} and~\ref{sec:small-space}). It does not count extra passes over an offline pool or backpropagation through a value network. We use three trials with seeds 27, 37 and 47. Within a trial, both allocations read the very same survey. We charge its full size to each run when comparing the cost of reproducing any single policy.
+
+\paragraph{Online generation.}
+A batch of 256 actual replies corresponds to 32 prompts with eight samples per prompt. We use temperature one with no nucleus truncation, a 24-token training limit and zero credit for unfinished outputs. GRPO uses group standardization, a clipping threshold of $0.2$ and no reference penalty. The main run uses fused AdamW, gradient norm clipping at one, no weight decay, five warmup steps and a constant learning rate of $10^{-4}$ thereafter. Adapter scaling is 32 with no dropout. Our final evaluation allows 32 tokens per reply. There is no validation-based checkpoint selection.
+
+\paragraph{Offline controls.}
+At each eligible prompt, we draw a random successful response for supervised training. Preference training requires a failure on the same prompt, sampled uniformly as the rejected response. We reshuffle the eligible prompts at the end of each pass. We take 128 steps of 256 supervised examples or 128 preference pairs at the main learning rate. The preference coefficient is 0.1. Sampling successful demonstrations can amplify the effects of sparse support. We count training prompts with at least one correction separately from the total number of corrections.
+
+\paragraph{Changing the starting point.}
+In a supplementary condition we alternate confirmations and corrections from successful survey responses in 16 supervised batches of size 128. This uses a step size of $2\cdot 10^{-5}$. We then apply the original schedule for 96 online updates at $10^{-5}$. To distinguish the contribution of this initialization from the learning rate change, we also apply the smaller step size from the base weights. Both conditions include linked, shuffled and uniform practice. This control reuses the initial feedback and requires additional training computation.
+
+\paragraph{Sharing credit between statements.}
+For an adaptation of a previous simulation objective we give the model both proposals for one history in separate calls. We generate eight responses per proposal and standardize rewards over all 16. One variant keeps the exact reward. The other gives credit for a stronger tendency to object to the false statement than to the true one. A faithful response receives the fraction of comparisons it wins against the other branch, counting a tie as half. An unfaithful response gets zero. A bare denial qualifies as faithful only in response to a false statement. It can win a comparison in training, but never passes the correction test. Each of the 1,024 training prompts occurs four times before expansion to eight responses.
+
+\paragraph{Proximal policy optimization.}
+We give PPO \citep{schulman2017proximal} the vanilla direct policy's sequence of training prompts. We use the released experimental trainer and configuration from TRL 1.9.0, with the same runtime dependencies as the group trainer. A linear critic reads the frozen model's hidden state. Each rollout batch supports a single pass over two shuffled minibatches of 128 responses, yielding 256 optimizer updates. The reference penalty coefficient is 0.05 and the clipping threshold is 0.2. We use the same response cap and score as for direct GRPO.
+
+\paragraph{Replay.}
+At both model sizes, we recompute the binary rewards from text, verify that the actor and critic both change, restore a checkpoint after two small batches, and compare the next batch and parameters with an uninterrupted trial. An initial 4B attempt did not reproduce the actor weights exactly. With deterministic kernels and restored optimizer and random state, both model sizes reproduced the final 64 draws and both parameter sets byte for byte in this check. The check establishes consistency on a short replay. It gives no guarantee of identical long training runs on different hardware.
+
+
+\paragraph{What do 32 additional updates change?}
+The short uniform control and the vanilla run use identical uniform sampling code and common random numbers. Vanilla omits the survey and spends the allocation of 8,192 replies on an extra 32 updates. We compare their first 96 training steps, the 24,576 sampled records in each prefix and the actual adapter files saved at steps 32, 64 and 96. Agreement here lets us isolate the continuation of one training path. The two endpoints are statistically dependent.
+
+Each of the twelve comparisons across the two interfaces, sizes and three seeds agrees exactly on every sampled record and every saved adapter in the prefix. Among the extra direct replies, 24,575 of 24,576 at 4B and all 24,576 at 8B are endorsements. No additional prompt receives both binary rewards, and no additional update has a nonzero logged gradient norm. Nevertheless a zero instantaneous gradient need not imply fixed parameters when optimizer state carries forward.
+
+We compare the actual low-rank weight updates at 96 and 128 steps. For each projection let $B_i A_i$ denote the update before applying the common scale. To avoid forming the dense difference we use
+\begin{align}
+ U &= [B_{128}-B_{96}\quad B_{96}], \\
+ V &= [A_{128}^{\top}\quad (A_{128}-A_{96})^{\top}]^\top.
+\end{align}
+The squared norm of the change is $\mathrm{tr}(U^\top U V V^\top)$. We sum the squared norms over projections, divide by the corresponding total at 96 and take the square root. In all three direct 4B trials this amounts to about $0.011\%$. The same three runs under recall have two, five and two additional updates with nonzero gradient norms and relative weight changes of 26.4\%, 22.5\% and 20.2\%. For 8B the corresponding direct changes are 0.196\%, 0.013\% and 0.011\%. The recall changes are 0.088\%, 4.72\% and 27.36\%, with zero, one and three further updates with nonzero gradient norms. A parameter distance does not measure a change in task performance.
+
+\input{format-audit}
+\input{stopping}
+\paragraph{When the reward stops varying.}
+We inspected the training trajectories after seeing unexpected replies on development. We take the suffix following the last nonzero logged gradient norm, retaining all steps through the specified endpoint. In all 24 recall runs, each group in that suffix has constant reward. Twenty-one runs still earn rewards for at least nine out of ten replies. Three earn none. Two of those three share their first 96 updates. The third, shuffled 8B with seed 37, already has 245 unfinished generations at update 47 and all 256 at update 48. The fall to zero happens during training despite a perfect score still being possible for a short reply.
+
+On development the vanilla model with seed 27 terminates on all 7,680 draws. Of these, 7,643 preserve the question context around a single inserted word and 5,138 supply the target word. Reading the completed statements raises the three-run vanilla 8B mean from 50.6\% to 70.4\%. This is a retrospective scoring check. It leaves the training rewards unchanged.
+
+\paragraph{Agreement between scorers.}
+We regraded all 1,277,952 online training draws in these 48 runs with the independent evaluation code, including both copies of a common prefix. Here we include the paired and shuffled runs alongside the two uniform schedules. We found one difference. At step 16 of 8B paired recall with seed 47, the policy produced three underscores followed by the correct word \emph{quantity}. Training discarded the underscores during normalization and awarded a point. Evaluation required the word alone and assigned zero. We retain both scoring rules and the original training path.

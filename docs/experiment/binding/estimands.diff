@@ -1,0 +1,50 @@
+--- binding/initial-sensitivity.py
++++ binding/sensitivity.py
+@@ -7,7 +7,6 @@
+ import argparse
+ from itertools import product
+ from math import prod,sqrt
+-import numpy as np
+ from .analysis import cached,verify_holdout,write
+ from .assessment import TRIALS,K,identity
+ from .bounded import diagnostic
+@@ -63,12 +62,25 @@
+ 
+ 
+ def scope():
+-    return dict(design=hashof(design()),implementations={k:identity('binding/'+k+'.py') for k in ('bounded','sensitivity')},
++    original=load(HERE/'amendment.json')
++    assert hashof(original)=='db40493f8b18b8a8777d17c3dab56829a26f5208b66d8cbf71f47e5bbff85403'
++    assert original['implementations']['sensitivity']==identity(str(HERE/'first-sensitivity.py'))
++    planned=design()
++    assert hashof(planned)==original['design']
++    from .results import record_path
++    for b in (4,8):
++        existing={job['path'] for job in planned['jobs'][f'{b}-core']}
++        for pair,(c,k) in product(METHODS,METRICS):
++            for m,t in product(pair,TRIALS):
++                path=str(record_path(*experiment(b,m,t).args('test',c)))
++                assert (path not in existing)==(m=='frozen/recall' and c=='refuse')
++    return dict(previous=hashof(original),skip='identical frozen direct refusal prompts only sampled once',
++                design=hashof(planned),implementations={k:identity('binding/'+k+'.py') for k in ('bounded','sensitivity')},
+                 pairs=list(map(list,METHODS)),metrics=list(map(list,METRICS)))
+ 
+ 
+ def register():
+-    path=HERE/'amendment.json'
++    path=HERE/'estimands.json'
+     if not path.exists():
+         assert not any((OUT/'assessment/test').rglob('*.json*'))
+     commit(path,scope())
+@@ -77,9 +89,10 @@
+ 
+ def run(part):
+     verify_holdout(part)
+-    assert load(HERE/'amendment.json')==scope()
++    assert load(HERE/'estimands.json')==scope()
+     report={}
+     for b,pair,(c,k) in product((4,8),METHODS,METRICS):
++        if 'frozen/recall' in pair and c=='refuse':continue
+         result=analysis(b,part,pair,c,k)
+         if result is None:continue
+         code='-'.join((str(b),*pair,c,k))

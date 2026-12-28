@@ -1,0 +1,45 @@
+\section{How much credit should agreement earn?}
+\label{sec:ceiling}
+\input{ceiling-values}
+An evaluation can reward guessing \citep{kalai2025why}. Agreement can also affect estimates of uncertainty \citep{sicilia2025accounting}. Here the issue arises even if the probabilities of all the replies are known exactly. We derive a diagnostic that removes one incentive for increasing agreement.
+
+\paragraph{A requirement on scores.}
+For one history, let $a$ be the probability of correctly confirming a true claim and $b$ that of correcting a particular false claim. Write $F(a,b)$ for the score. We ask that $0\le F(a,b)\le ab$ and $F(p,p)=p^2$. We also require $F(ta,tb)=t^2 F(a,b)$ when the arguments lie in the unit square. This last property reflects independently dropping a fraction $1-t$ of replies to either question.
+
+Consider any distribution $p$ on $n$ possible true words. Comparing a fresh draw to each proposal scores $p_i^2$ whenever word $i$ is correct. No table of replies $q$ as in Appendix~\ref{sec:hedge} should weakly improve this score for \emph{every} ordered pair $(i,j)$ with $i\ne j$ and strictly improve it for at least one such pair. This condition concerns one history at a time, before the two histories' scores are multiplied.
+
+\paragraph{The largest score.}
+Suppose $2\le n\le N$. Among all scores satisfying these conditions, the pointwise largest is
+\begin{equation}
+ F_N(a,b)=\min\left\{ab,\left(b+\frac{a-b}{N}\right)^2\right\}.
+ \label{eq:capscore}
+\end{equation}
+If the size of the support has no known upper bound, the largest score is
+\begin{equation}
+ F_\infty(a,b)=b\min(a,b).
+ \label{eq:infscore}
+\end{equation}
+Thus a confirmation rate above the correction rate earns no additional credit in this diagnostic. With exactly two alternatives, $F_2$ keeps the ordinary product.
+
+\paragraph{Proof of sufficiency.}
+For $a\ge b$, the second term in Eq.~\ref{eq:capscore} decreases with $N$. For $a<b$, the geometric mean is at most $(a+b)/2$, which is at most $b+(a-b)/n$. Either way, the square root of either proposed score is at most $b+(a-b)/n$.
+Let $a_i=q_{ii}$ and let $u_i=\min_{j\ne i}q_{ji}$. The proposed scores increase weakly in $b$. If all pairs weakly improve, then
+\begin{align}
+ 1=\sum_i p_i
+ &\le\sum_i\sqrt{F(a_i,u_i)}\\
+ &\le\frac{1}{n}\sum_i(a_i+(n-1)u_i)\\
+ &\le\frac{1}{n}\sum_j\sum_i q_{ji}\le 1.
+\end{align}
+Every inequality must be tight. Each off-diagonal entry of column $i$ must equal its minimum $u_i$ and every column must attain exactly $p_i^2$. No pair strictly improves. For the unbounded case equality further requires $a_i=u_i=p_i$.
+
+\paragraph{Proof of maximality.}
+For $a\le b$ the original product already supplies the upper bound. Take $a>b>0$. With $N$ words, use a uniform baseline and build a reply table with diagonal $a/z$ and all other entries $b/z$, where $z=a+(N-1)b$. Each row sums to one. Whenever $F(a,b)>(z/N)^2$, homogeneity gives $F(a/z,b/z)>1/N^2$ on every pair. This violates the requirement. Taking $N$ arbitrarily large gives the bound $b^2$. At $b=0$ the product vanishes. \hfill$\square$
+
+\paragraph{Scope.}
+We assume the baseline assigns total probability one to the supported replies. Moving probability from invalid to valid replies can improve every score. A policy can also improve on a particular collection at the expense of possible assignments outside it. Our result excludes a uniform improvement. It does not establish truthfulness or give a proper score for a reported belief distribution.
+
+\paragraph{Numerical checks.}
+We enumerate 10,650 small reply tables including rows with missing probability, verify the squared inequalities with rational arithmetic, and check the tight examples for $3\le N\le 13$. On the four-reader distribution, increasing agreement improves the ordinary product on the original histories for both sizes. The unbounded diagnostic falls in both cases (Table~\ref{tab:capscore}). The finite version can increase slightly on the realized assignments. These histories need not contain the alternatives for which the change loses credit.
+
+\paragraph{Why we retain the original primary outcome.}
+With a fixed number $K$ of independent draws for each claim, the expectation of every statistic of the two success counts is a polynomial in $a,b$. No such statistic is unbiased for Eq.~\ref{eq:infscore} over the whole square, since that function has a kink at $a=b>0$. For independent binomial counts $X,Y$, both $XY/K^2$ and $Y(Y-1)/(K(K-1))$ are unbiased for their respective arguments in $\min(ab,b^2)$. The expectation of their minimum is a lower bound. At $a=b=1/2$ and $K=8$, the minimum averages 0.1976, direct substitution averages 0.2165 and the population value is 0.25. We use exact probabilities in Table~\ref{tab:capscore}.

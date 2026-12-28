@@ -1,0 +1,22 @@
+\input{slot-description}
+\input{slot-net}
+
+\paragraph{The cost of a second pass.}
+The mean number of stored positions per history is 46.325 on B and 43.308 on NatRel. For both models, this corresponds to 6.83 and 6.39 MB of key and value tensors, respectively, excluding the fixed prefix. Bulk and Move prefill the same number of tokens, averaging 1,128.90 and 688.36 in the two datasets. Move also computes the assignment and permutation. Inline and Front both add 40.30 and 45.82 tokens. Two ways adds 95.86 and 104.02. All restore exactly the same token IDs in the same order. The largest measured difference between first-layer values across orders was 0.00049. Relocation itself preserves every value exactly. The control Bulk differs from the sequential writer on 42 and 18 individual answers on B and 15 and 11 on NatRel, at 4B and 8B respectively. We keep Bulk as the comparison for Move.
+
+\input{slot-comparisons}
+
+\paragraph{A difference at writing time.}
+For example, the 4B model on B answers both versions correctly in 216 of 400 changed questions with Bulk, 365 with Move and 63 with the wrong rotation of Move. At 8B on NatRel the counts are 206, 239 and 19 of 240. Move exceeds Bulk in all four settings (Tables~\ref{tab:slot-net} and~\ref{tab:slot-compare}). Giving the writer \emph{more} cues can hurt. Two ways loses 15.75 and 10.25 points against Inline on B. The comparison of Inline to Front suggests that having a cue close to its value matters even with the same extra tokens.
+
+\input{slot-resources}
+
+\paragraph{A difference at reading time.}
+Of 734 individual owner questions on B, Spans at 4B gets 188 correct and answers 524 with a number from the inventory. Permitting any listed value leaves all these errors undetected. Checking the field and decoding again fixes 425 of 524, with zero regressions in this sample (Table~\ref{tab:slot-cost}). Changed recovery rises from 62 to 84.50\%. Even a perfect second pass triggered by the field check could only reach 94.25\%, since some errors propose a value of the correct type. The initial 8B reader answers 731 owner questions correctly. The same repair adds just half a point on changed questions at 8B.
+
+\input{memory-external}
+
+\paragraph{How far from the best reference?}
+The strongest compression reference is always a version of CarryKV. For 4B, the local replication is stronger. For 8B the archived predictions are stronger. At 4B and 8B respectively, Move is ahead by 37.00 and 20.75 points on B, and by 21.25 and 13.33 on NatRel (Figure~\ref{fig:retained-comparison}). Each simultaneous lower limit is positive. On NatRel no field or topic gives a negative point difference. Deleting one topic gives differences in $[19.03,22.77]$ at 4B and $[12.26,14.29]$ at 8B.
+
+The full history is a different reference. On B, Move falls short by 6.50 points ($[0.92,12.08]$) and 13.50 points ($[6.57,20.43]$). Spans does better at 8B on B. It reaches 99.25\% and trails the full history by 0.50 points ($[-1.27,2.27]$). On NatRel the differences of Move from the full history are $-0.83$ and $+0.83$ points, with both intervals containing zero. This is evidence for changing a cache writer in two frozen readers when links are easy to extract. An exact table suffices if we can replace the reader. The comparison does not address recovering the links in unrestricted conversation.

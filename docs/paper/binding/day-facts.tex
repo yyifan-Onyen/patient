@@ -1,0 +1,40 @@
+\section{Can an answer table preserve a relationship?}
+\label{sec:public-memory}
+
+\paragraph{Source and terms.}
+We credit the \href{https://github.com/TianchengY/multisource-membench}{survey2agent benchmark} of \citet{yang2026selective} (\href{https://huggingface.co/datasets/ytc1997/multisource-membench}{public dataset}, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}). We parse its English records into dated features, derive paired comparisons and generate additional synthetic months. The repository licenses its code separately under Apache 2.0. No entry in the 1,920 rendered English diaries matched our lexical checks (Appendix~\ref{sec:materials}).
+
+An account can get each of two counts right and still lose the answer to a question about their intersection. Suppose a person planned two meetings and attended two. Were these the same two meetings? We examine this problem on independent public data. This section evaluates readers of written records. It does not evaluate patient behavior or further train the dialogue policies.
+
+\input{public-diary-values}
+
+\paragraph{Setting.}
+We use the Multi-Source Memory Benchmark of \citet{yang2026selective}. A synthetic person has a profile and 30 days of plans, self-reports, objective records and device measurements. There are 18 questions, including how often social plans were realized. The reference uses the underlying events and, for some questions, specific reports. Reports can disagree. One interface compresses each source to a vote for each question. A second supplies the rendered English record. We remove the biography and personal identifiers before parsing. Methods see neither the latent event table nor the person's reporting regime at prediction time.
+
+\paragraph{Design.}
+For each of the four releases we fit on 216 people, develop on 48, calibrate on 96 and test on 120. The same identifiers appear across releases, within the same split. We knew the published totals and used development labels repeatedly. We froze inputs, models and comparisons before running on test documents. A receipt for every prediction file was required before reading test answers. This is a separate experiment from our survey and training comparison.
+
+\paragraph{Votes.}
+We ran the original DSNBF estimator with its own fitting and calibration code. We use both the authors' archived model extractions and votes computed by their functions on the structured reports. Our Grid reader uses regularized multinomial regression per question on one-hot votes plus an estimate of reporting regime. It learns from the training regime labels. At inference it sums log frequencies of votes on \emph{other} topics under each regime, with add-half smoothing, multiplies by 0.2, adds a smoothed log prior and applies softmax. Grid exceeds DSNBF by 0.56 points on extracted votes and 0.27 on computed votes. Both simultaneous intervals include zero ($[-0.25,1.36]$ and $[-0.44,0.97]$).
+
+\paragraph{Dates.}
+A deterministic parser uses the English headings, bullet vocabulary and dates. For each question we calculate counts, rates, threshold indicators and deviations from the profile over the requested time window. Totals includes within-source events and comparisons across summaries. Same dates also includes features requiring two records from the same day. For example, if $p_t$ indicates a social plan and $s_t$ a report of activity, one feature is
+\[
+ \frac{\sum_{t=17}^{30}p_t s_t}{\max(1,\sum_{t=17}^{30}p_t)}.
+\]
+Other features use the calendar in place of self-reports, or their intersection or union. These choices use the question definitions. The parser and feature functions are specific to this benchmark.
+
+\paragraph{Prediction.}
+We average three probability vectors. The first uses multinomial logistic regression on standardized features. The second replaces its linear kernel with a mixture of linear (0.4), rank threshold (0.4) and neighborhood (0.2) kernels. The third uses the public ordinal categories, sharing slopes across cumulative binary thresholds, and inherits the second reader's mass on special outcomes and its predictions for nominal questions. Quadratic penalty coefficients are 0.3, 1 and 1. The margin between the two highest probabilities determines abstention. We follow the reference search over 101 thresholds using micro $F_{0.5}$ on calibration data. We report the authors' macro metrics. The computed DSNBF abstains on an entire question in each of two releases. The reference selective metric omits those empty cells.
+
+\input{public-diary-chart}
+
+\paragraph{Randomization.}
+We refit all three predictors for each of 32 random assignments of dates. Within each stream we permute whole daily records within blocks defined by weekend status and days 1--14, 15--16, 17--23 and 24--30. These blocks preserve the windows in the questions. We use the same mapping in all splits, check all Totals features to numerical tolerance and reuse their original values. We average correctness over assignments. Thus, extra columns and the opportunity to learn from them are common to Same dates and Random dates.
+
+\paragraph{Uncertainty.}
+We average the 18 question scores, then average across releases. For each of 20,000 resamples we draw 120 identifiers with replacement, retaining every version, question and system. We standardize centered paired differences by their bootstrap standard deviations. The 95th percentile of the maximum absolute deviation is 2.90. The family consists of the 16 differences in Table~\ref{tab:public-memory} and the two Grid comparisons with DSNBF. Intervals condition on fits and date assignments. Selective results are descriptive.
+
+\paragraph{What survives?}
+Same dates answers 7,524 of 8,640 questions correctly. It improves on Totals and Random dates in all four releases. Its 87.08\% exceeds the eight archived full-release prompts (best 70.02\%) and both DSNBF runs. Those comparisons change the representation or the amount of supervision. The closest control is the same reader with random dates, at 83.12\%. Averaging its 32 probability vectors before answering raises this to 84.21\% in a subsequent check. The Ordered component alone answers eight more questions than the registered mixture. We retain that mixture for all contrasts. The archived few-shot prompt is available only in the first release (75.37\%).
+

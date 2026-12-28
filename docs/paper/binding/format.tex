@@ -1,0 +1,29 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,line join=round,line cap=round,font=\sffamily\scriptsize]
+\draw[ink!23,line width=.32pt] (0.84,0.62)--(7.29,0.62);
+\node[anchor=east,inner sep=2pt] at (0.84,0.62){0\%};
+\node[anchor=north,inner sep=2pt] at (0.84,0.62){0};
+\draw[ink!23,line width=.32pt] (0.84,1.1825)--(7.29,1.1825);
+\node[anchor=east,inner sep=2pt] at (0.84,1.1825){25\%};
+\node[anchor=north,inner sep=2pt] at (2.4525,0.62){32};
+\draw[ink!23,line width=.32pt] (0.84,1.745)--(7.29,1.745);
+\node[anchor=east,inner sep=2pt] at (0.84,1.745){50\%};
+\node[anchor=north,inner sep=2pt] at (4.065,0.62){64};
+\draw[ink!23,line width=.32pt] (0.84,2.3075)--(7.29,2.3075);
+\node[anchor=east,inner sep=2pt] at (0.84,2.3075){75\%};
+\node[anchor=north,inner sep=2pt] at (5.6775,0.62){96};
+\draw[ink!23,line width=.32pt] (0.84,2.87)--(7.29,2.87);
+\node[anchor=east,inner sep=2pt] at (0.84,2.87){100\%};
+\node[anchor=north,inner sep=2pt] at (7.29,0.62){128};
+\node[anchor=north,font=\sffamily\footnotesize,inner sep=0pt] at (4.05,.20){Training update};
+\draw[teal!86!black,line width=1.15pt] plot coordinates {(0.9408,1.9208) (1.1423,2.0900) (1.3439,2.2240) (1.5455,2.3097) (1.7470,2.4371) (1.9486,2.6459) (2.1502,2.7228) (2.3517,2.7667) (2.5533,2.6722) (2.7548,2.6854) (2.9564,2.6700) (3.1580,2.7030) (3.3595,2.7733) (3.5611,2.7535) (3.7627,2.7294) (3.9642,2.7008) (4.1658,2.7513) (4.3673,2.7887) (4.5689,2.7470) (4.7705,2.8217) (4.9720,2.6898) (5.1736,2.7513) (5.3752,2.7689) (5.5767,2.7448) (5.7783,2.7821) (5.9798,2.7777) (6.1814,2.7777) (6.3830,2.7294) (6.5845,2.7997) (6.7861,2.7557) (6.9877,2.7909) (7.1892,2.7689)};
+\draw[teal!86!black,line width=1.15pt] (0.760,3.25)--(1.460,3.25);
+\node[anchor=west,inner sep=0pt,font=\sffamily\footnotesize] at (1.590,3.25){Word or filled sentence};
+\draw[ochre!93!black,line width=1.3pt,dash pattern=on 3.8pt off 1.6pt] plot coordinates {(0.9408,1.9208) (1.1423,2.0900) (1.3439,2.2240) (1.5455,2.3097) (1.7470,2.4371) (1.9486,2.6459) (2.1502,2.7228) (2.3517,2.7667) (2.5533,2.6722) (2.7548,2.2262) (2.9564,0.8617) (3.1580,0.6266) (3.3595,0.6200) (3.5611,0.6200) (3.7627,0.6200) (3.9642,0.6200) (4.1658,0.6200) (4.3673,0.6200) (4.5689,0.6200) (4.7705,0.6200) (4.9720,0.6200) (5.1736,0.6200) (5.3752,0.6200) (5.5767,0.6200) (5.7783,0.6200) (5.9798,0.6200) (6.1814,0.6200) (6.3830,0.6200) (6.5845,0.6200) (6.7861,0.6200) (6.9877,0.6200) (7.1892,0.6200)};
+\draw[ochre!93!black,line width=1.3pt,dash pattern=on 3.8pt off 1.6pt] (4.960,3.25)--(5.660,3.25);
+\node[anchor=west,inner sep=0pt,font=\sffamily\footnotesize] at (5.790,3.25){Word only};
+\end{tikzpicture}
+\caption{The same replies scored twice during the first 8B vanilla recall run. The strict word-only reward drives learning. The second score also accepts an exact copy of the query with its blank correctly filled. Each point covers four updates.}
+\label{fig:format}
+\end{figure}

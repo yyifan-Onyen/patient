@@ -1,0 +1,18 @@
+\subsection{Reconstructing a training episode}
+\label{sec:matching}
+A collector holding a pool of prompts can often identify companion inputs. This is a different problem from recovering the missing word. We remove the proposed word using the masked question from the recall interface. We give a matching program the masked question, history, background and speaking style, in random order across the collection. It receives no source identifier, row, position or verified value.
+
+The first matching rule takes identical masked questions and identical multisets of lowercased alphanumeric strings in the history. A match counts only if it returns all four records of the true episode and no other record. If two episodes collide, both count as failures. Adding agreement on the background separates all such collisions. A background need not be unique to achieve this result.
+
+\begin{center}\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Partition & Words & With style & With background\\ \midrule
+Training & 248 & 256 & 256\\
+Development & 229 & 238 & 240\\
+Evaluation & 847 & 930 & 960\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The first column of counts also suffices for the 954 freely written evaluation episodes and the 157 dialogue episodes. These checks use the public prompts before evaluation, with no generated responses.
+
+Given a focal input, multiply the three other survey estimates in its recovered block. This recovers the partner term in Eq.~\ref{eq:priority}. The two copies of a recall input each have a survey estimate. No ordering of these two copies is needed for the product. Taking the original strata and random streams as given, we can therefore check every weighted draw independently. The 1,024 weights and 3,072 sampled positions match exactly for all twelve paired runs across two interfaces, two model sizes and three seeds. Reversing the product order also preserves every sampled index. This tests the availability of the input relationships to the data collector. An individual simulator still sees only one account and one query.
