@@ -20,6 +20,7 @@ SPEAKER = {
     "ranked": ("both", PRIORITY, EVIDENCE),
     "gated": ("both", 0.0, EVIDENCE),
     "gated_own": ("both", 0.0, EVIDENCE),
+    "staged": ("both", 0.0, EVIDENCE),
     "probe": ("both", 0.0, EVIDENCE),  # Vanilla GRPO that also computes the speaker score and ignores it
     "soft": ("both", 0.0, EVIDENCE),
     "balanced": ("both", PRIORITY, EVIDENCE),
@@ -41,7 +42,10 @@ SPEAKER = {
 # "soft" is a fallback that has not been run: where one line is fully on target, the normalized score is weighted by
 # how much the two lines are told apart, max(0, q_a + q_b - 1) with q the mean f * t of a line. A policy that reacts
 # alike to both lines has q_a + q_b = 1 on average.
-GATED = ("gated", "gated_own", "soft")
+GATED = ("gated", "gated_own", "staged", "soft")
+# "staged" is Vanilla GRPO for the first FIRST updates and "gated" afterwards: behavior is learned before identity
+# counts. It continues Vanilla's own checkpoint of that update, so both share their first part and their total budget.
+FIRST = 75
 OWN_ADVANTAGE = (*GATED, "balanced", "matched")
 TIED = 0.5
 SPREAD = 0.4
@@ -89,6 +93,14 @@ def speaker_scores(trainer, tok, items, cards, method, seed, completion):
     return out
 
 
+def origin(method, seed):
+    """Where a run continues from: the recipe names the Vanilla run of its own size and seed, and the update."""
+    if method != "staged":
+        return {}
+    run = {"cross-4b": "acl21"}.get(CONFIG["run"], CONFIG["run"])  # the 4B Vanilla runs are older than this folder
+    return dict(origin=dict(run=run, name=f"vanilla-{seed}", step=FIRST))
+
+
 def advantages(method, rewards, behavior, speaker, contrast=True):
     """Advantages of both lines of one item, normalized per line as in the trainer. Groups whose replies tie differ."""
     out = []
@@ -101,7 +113,7 @@ def advantages(method, rewards, behavior, speaker, contrast=True):
             out += [apart * (x - mean(s)) / (stdev(s) + 1e-4) for x in s]
         elif tied and method in GATED and not learned:
             out += [0.0] * K
-        elif tied and method == "gated":
+        elif tied and method in ("gated", "staged"):
             out += [(x - mean(s)) / (stdev(s) + 1e-4) for x in s]
         elif tied and method in ("matched", "gated_own"):
             out += [b[0] * (x - mean(s)) / SPREAD for x in s]
@@ -156,6 +168,8 @@ def rollout(cards, items, method, seed, run):
         start = time.monotonic()
         step = trainer.state.global_step
         batch = items[step * PAIRS : (step + 1) * PAIRS]
+        if method == "staged" and step < FIRST:
+            raise ValueError("The first part belongs to Vanilla GRPO")
         order, width = prompt_order(batch, method)
         if prompts != [x for x in order for _ in range(width)]:
             raise ValueError("TRL batch did not match the paired manifest")

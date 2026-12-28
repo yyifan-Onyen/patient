@@ -21,7 +21,7 @@ from .acl_stats import aggregate, paired
 RUNS = Path(CONFIG["paths"]["runs"])
 OLD, FOUR, EIGHT = "acl21", "cross-4b", "cross-8b"
 OURS = "ranked"
-CANDIDATES = ("gated", "gated_own")  # written down before either had a development result
+CANDIDATES = ("gated", "staged")  # written down before either had a development result
 # Compared on the test set next to our method. Runs that have not started are sealed by recipe.
 PLANNED = {FOUR: ("vanilla_kl", "added"), EIGHT: ("sft", "dpo", "vanilla")}
 READER = "J14-standard-sample"
@@ -165,21 +165,29 @@ def gate(report, size, margin=0.02, method=OURS):
 
 
 def select(table, size="4B"):
-    """Among the candidates that meet the rule on the development split, the one with the higher joint measure."""
+    """Among the candidates that meet the rule on the development split, the one with the higher joint measure.
+
+    The rule must hold against the mean of every Vanilla seed and against the Vanilla runs of the candidate's own seeds.
+    """
     results = {}
     for m in CANDIDATES:
-        pair = against_all(table, size, m)
-        if len(pair) == 5:
-            stats = {f"{size}/{n}": dict(stats=aggregate(list(table[size, n].values()))) for n in (m, "vanilla")}
-            results[m] = gate(stats | {f"{size}/ours-vanilla": pair}, size, method=m)
-            # The rule as first written, against the shared seed only. Reported next to the verdict, never used for it.
-            seeds = {s: {n: r for n, r in table[size, s].items() if n.endswith(str(SEEDS[0]))} for s in (m, "vanilla")}
-            if all(seeds.values()):
-                one = against_all({(size, s): r for s, r in seeds.items()}, size, m)
-                stats = {f"{size}/{s}": dict(stats=aggregate(list(r.values()))) for s, r in seeds.items()}
-                results[m]["same_seed"] = gate(stats | {f"{size}/ours-vanilla": one}, size, method=m)["checks"]
+        ours = table.get((size, m), {})
+        vanilla = table.get((size, "vanilla"), {})
+        seeds = {n.rsplit("-", 1)[1] for n in ours}
+        verdicts = {}
+        for name, others in (
+            ("all_seeds", vanilla),
+            ("own_seeds", {n: r for n, r in vanilla.items() if n[-8:] in seeds}),
+        ):
+            part = {(size, m): ours, (size, "vanilla"): others}
+            pair = against_all(part, size, m)
+            if len(pair) == 5:
+                stats = {f"{size}/{k}": dict(stats=aggregate(list(part[size, k].values()))) for k in (m, "vanilla")}
+                verdicts[name] = gate(stats | {f"{size}/ours-vanilla": pair}, size, method=m)
+        if len(verdicts) == 2:
+            results[m] = verdicts | dict(proceed=all(v["proceed"] for v in verdicts.values()))
     passed = [m for m, r in results.items() if r["proceed"]]
-    best = max(passed, key=lambda m: results[m]["pair"]["joint"]["delta"]) if passed else None
+    best = max(passed, key=lambda m: results[m]["all_seeds"]["pair"]["joint"]["delta"]) if passed else None
     return dict(selected=best, results=results)
 
 

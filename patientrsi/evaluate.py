@@ -11,7 +11,7 @@ from ocd_bench.inference.worker import THINK_MARKERS, render
 from ocd_bench.spec import NULL, template
 from ocd_bench.store import cached, digest, file_digest, read_json, write_json
 
-from .online import SPEAKER
+from .online import SPEAKER, origin
 from .protocol import BASE, CKPT, CONFIG, EVAL, EXP, JUDGES, ROOT, SEEDS, STEPS, K
 
 REFERENCES = ("base", "psi", "rules", *(("q8",) if CONFIG["run"] == "acl21" else ()))
@@ -89,9 +89,10 @@ def planned_spec(name):
     method, seed = name.rsplit("-", 1)
     for s in SEEDS:
         if (ROOT / f"{method}-{s}" / "spec.json").exists():
-            return training_spec(f"{method}-{s}") | dict(seed=int(seed))
+            return training_spec(f"{method}-{s}") | dict(seed=int(seed)) | origin(method, seed)
     micro = 2 if method in SPEAKER else EXP["micro"].get(method, EXP["micro"]["online"])
-    return dict(method=method, seed=int(seed), steps=STEPS, config=CONFIG["_hash"], micro=micro, checkpointing=False)
+    base = dict(method=method, seed=int(seed), steps=STEPS, config=CONFIG["_hash"], micro=micro, checkpointing=False)
+    return base | origin(method, seed)
 
 
 def implementation():

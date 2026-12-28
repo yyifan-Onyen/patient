@@ -2,13 +2,14 @@
 
 import os
 import random
+import shutil
 import time
 
 from ocd_bench import bench
 from ocd_bench.inference.worker import render
 from ocd_bench.store import cached, read_json, read_jsonl, write_json
 
-from .online import SPEAKER
+from .online import SPEAKER, origin
 from .protocol import BASE, BATCH, CKPT, CONFIG, EXP, PAIRS, ROOT, STEPS, TRAIN, K, schedule
 
 OFFLINE = ("sft", "dpo")
@@ -52,6 +53,17 @@ def offline_data(tokenizer, method, seed, size, smoke):
     return [rows[i] for i in indices[:size]]
 
 
+def continue_from(start, save, order):
+    """Copy the checkpoint that a run continues from, once both are known to see the same prompts in the same order."""
+    if read_json(ROOT.parent / start["run"] / start["name"] / "schedule.json")["result"] != order:
+        raise ValueError("The first part was trained on other prompts")
+    if not list(save.glob("checkpoint-*/trainer_state.json")):
+        part = f"checkpoint-{start['step']}"
+        shutil.rmtree(save / "copy", ignore_errors=True)
+        shutil.copytree(CKPT.parent / start["run"] / start["name"] / part, save / "copy")
+        (save / "copy").rename(save / part)
+
+
 def train(method, seed, smoke=False, micro=None, tag=None, checkpointing=False):
     started = time.time()
     gpu = os.environ["CUDA_VISIBLE_DEVICES"]
@@ -72,6 +84,7 @@ def train(method, seed, smoke=False, micro=None, tag=None, checkpointing=False):
     micro = micro or EXP["micro"].get(method, EXP["micro"]["online"])
     rows, accum = budget(method, micro)
     spec = dict(method=method, seed=seed, steps=steps, config=CONFIG["_hash"], micro=micro, checkpointing=checkpointing)
+    spec |= origin(method, seed)
     # Early v6 launches also loaded archived training defaults. Only permit
     # reuse if every effective training and sampling setting still matches.
     if (run / "spec.json").exists() and (ROOT / "initial-config.json").exists():
@@ -135,6 +148,8 @@ def train(method, seed, smoke=False, micro=None, tag=None, checkpointing=False):
         pairs = pairs[: steps * PAIRS]
         order, width = prompt_order(pairs, method)
         cached(run / "schedule.json", order, lambda: order)
+        if "origin" in spec:
+            continue_from(spec["origin"], save, order)
         args = GRPOConfig(
             **cfg,
             steps_per_generation=accum,

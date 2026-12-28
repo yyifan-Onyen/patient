@@ -230,19 +230,48 @@ def test_selection_takes_the_better_candidate_that_meets_the_rule(monkeypatch):
         return cross.select({("4B", m): {f"{m}-{seed}": x} for m, x in policies.items()})
 
     base = policy(0.90, 0.10)
-    out = choose(vanilla=base, gated=policy(0.90, 0.25), gated_own=policy(0.91, 0.20))
+    out = choose(vanilla=base, gated=policy(0.90, 0.25), staged=policy(0.91, 0.20))
     assert out["selected"] == "gated"
-    out = choose(vanilla=base, gated=policy(0.85, 0.25), gated_own=policy(0.91, 0.20))
-    assert out["selected"] == "gated_own" and not out["results"]["gated"]["checks"]["DA"]
+    out = choose(vanilla=base, gated=policy(0.85, 0.25), staged=policy(0.91, 0.20))
+    assert out["selected"] == "staged" and not out["results"]["gated"]["all_seeds"]["checks"]["DA"]
     assert choose(vanilla=base, gated=policy(0.85, 0.25))["selected"] is None
-    # Every baseline seed counts: matching the weakest of three is not enough.
-    seeds = {f"vanilla-{x}": policy(da, 0.10) for x, da in zip(cross.SEEDS, (0.85, 0.95, 0.96), strict=True)}
-    table = {("4B", "vanilla"): seeds, ("4B", "gated"): {f"gated-{seed}": policy(0.86, 0.25)}}
-    assert cross.select(table)["selected"] is None
-    result = cross.select(table)["results"]["gated"]
-    assert result["same_seed"]["DA"] and not result["checks"]["DA"]
-    delta = result["pair"]["DA"]["delta"]
-    assert delta == pytest.approx(0.86 - 0.92)
+    # Every baseline seed counts: matching the weakest of three is not enough, nor is beating the mean alone.
+    for das, ours, fails in (((0.85, 0.95, 0.96), 0.86, "all_seeds"), ((0.95, 0.85, 0.85), 0.90, "own_seeds")):
+        seeds = {f"vanilla-{x}": policy(da, 0.10) for x, da in zip(cross.SEEDS, das, strict=True)}
+        out = cross.select({("4B", "vanilla"): seeds, ("4B", "staged"): {f"staged-{seed}": policy(ours, 0.25)}})
+        result = out["results"]["staged"]
+        assert out["selected"] is None and [k for k in ("all_seeds", "own_seeds") if not result[k]["proceed"]] == [
+            fails
+        ]
+        assert result[fails]["pair"]["DA"]["delta"] == pytest.approx(ours - (0.92 if fails == "all_seeds" else 0.95))
+
+
+def test_staged_continues_the_vanilla_run_of_its_size_and_seed(monkeypatch, tmp_path):
+    from patientrsi import evaluate, online, train
+
+    monkeypatch.setattr(online, "CONFIG", CONFIG | dict(run="cross-4b"))
+    assert online.origin("staged", 7) == dict(origin=dict(run="acl21", name="vanilla-7", step=75))
+    monkeypatch.setattr(online, "CONFIG", CONFIG | dict(run="cross-8b"))
+    assert online.origin("staged", 7)["origin"]["run"] == "cross-8b"
+    assert online.origin("gated", 7) == {}
+    monkeypatch.setattr(evaluate, "ROOT", tmp_path / "runs/cross-8b")
+    monkeypatch.setattr(evaluate, "CONFIG", CONFIG | dict(run="cross-8b"))
+    assert evaluate.planned_spec("staged-20261208")["origin"]["name"] == "vanilla-20261208"
+
+    monkeypatch.setattr(train, "ROOT", tmp_path / "runs/cross-4b")
+    monkeypatch.setattr(train, "CKPT", tmp_path / "saves/cross-4b")
+    start = dict(run="acl21", name="vanilla-7", step=75)
+    old = tmp_path / "saves/acl21/vanilla-7/checkpoint-75"
+    old.mkdir(parents=True)
+    (old / "trainer_state.json").write_text("{}")
+    (tmp_path / "runs/acl21/vanilla-7").mkdir(parents=True)
+    (tmp_path / "runs/acl21/vanilla-7/schedule.json").write_text('{"result": ["p", "q"]}')
+    save = tmp_path / "saves/cross-4b/staged-7"
+    with pytest.raises(ValueError):
+        train.continue_from(start, save, ["q", "p"])
+    train.continue_from(start, save, ["p", "q"])
+    train.continue_from(start, save, ["p", "q"])
+    assert [p.name for p in save.iterdir()] == ["checkpoint-75"]
 
 
 def test_identity_counts_only_when_both_lines_are_learned():
@@ -287,7 +316,7 @@ def test_gated_is_vanilla_wherever_behavior_differs():
         s = [rng.random() for _ in range(2 * K)]
         plain = torch.tensor(reward("vanilla", item, m, ok, s)).view(2, K)
         trl = (plain - plain.mean(1, keepdim=True)) / (nanstd(plain, dim=1).unsqueeze(1) + 1e-4)
-        for method in ("gated", "gated_own", "soft"):
+        for method in ("gated", "gated_own", "staged", "soft"):
             got = torch.tensor(reward(method, item, m, ok, s)).view(2, K)
             for i in range(2):
                 if plain[i].min() != plain[i].max():
