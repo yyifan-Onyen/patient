@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from math import isclose, isfinite
 
+from ocd_bench.readings import valid
 from ocd_bench.sampling import row_seed
 from ocd_bench.spec import NULL
 from ocd_bench.store import file_digest, read_json, write_json
@@ -63,6 +64,7 @@ def verify_draws(name, info):
         reference = schedule(seed)[1]
         assert all((a == b) == (a["family"] != NULL) for a, b in zip(reference, items, strict=True))
     total = 0
+    changes = Counter()
     for step in range(STEPS):
         raw = read_json(ROOT / name / "draws" / f"{step:03}.json")
         rows = raw["replies"]
@@ -76,11 +78,23 @@ def verify_draws(name, info):
                     assert (r["item_id"], r["k"], r["side"]) == (item["item_id"], j, side)
                     assert r["seed"] == row_seed(seed, r["item_id"], side, j)
                 assert len(rec["replies_" + side]) == K
-            values.extend(credit(method, item, rec, rows, raw["quality"]))
+            assigned = credit(method, item, rec, rows, raw["quality"])
+            values.extend(assigned)
+            if method == "paired" and item["family"] != NULL:
+                before = rec["u_a"] + rec["u_b"]
+                indices = rec["replies_a"] + rec["replies_b"]
+                valid_only = [x if valid(rows[i]) else 0 for x, i in zip(before, indices, strict=True)]
+                assert valid_only == credit("no_veto", item, rec, rows)
+                key = "".join("1" if len(set(x)) > 1 else "0" for x in (before, valid_only, assigned))
+                changes[key] += 1
         assert values == raw["reward"] and all(0 <= x <= 1 for x in values)
         total += len(values)
     assert total == info["replies"]
-    return dict(replayed=total, counts=dict(family_counts))
+    out = dict(replayed=total, counts=dict(family_counts))
+    if method == "paired":
+        assert sum(changes.values()) == sum(v for k, v in family_counts.items() if k != NULL)
+        out["varying_raw_valid_checked"] = dict(changes)
+    return out
 
 
 def validate(name):
@@ -119,6 +133,7 @@ def full_report():
         ["Setting", "Pairs", "Dir.", "Ctrl.", "Hours"],
         body,
         space=2.6,
+        pos=None,
     )
     hours = sum(r["hours"] for r in results.values())
     write_json(ROOT / "summary/budgets.json", dict(runs=results, total_policy_hours=hours))

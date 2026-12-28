@@ -12,7 +12,20 @@ from patientrsi.evaluate import REFERENCES, design
 from patientrsi.protocol import ROOT, SEEDS
 
 from .acl_stats import aggregate, paired, read_part, subsamples
-from .acl_tables import BASELINES, NAMES, PRIMARY, SECONDARY, fmt, load_runs, number, read, row, table, write
+from .acl_tables import (
+    BASELINES,
+    NAMES,
+    PRIMARY,
+    SECONDARY,
+    fmt,
+    load_runs,
+    number,
+    pattern_counts,
+    read,
+    row,
+    table,
+    write,
+)
 from .rephrasing import match
 
 PROBE_SEED = 4093
@@ -30,25 +43,33 @@ def uncertainty(values):
 
 
 def style(methods):
-    stats, lines = {}, []
+    stats, lines, by_case = {}, [], {}
     for m in methods:
         data = [read_json(ROOT / "summary/dev/style" / (n + ".json")) for n in names(m)]
         assert all(x["n"] == 9216 and x["cases"] == 24 for x in data)
         assert all(x["styles"] == data[0]["styles"] for x in data)
         cases = np.mean([r["per_case"] for r in data], axis=0)
+        by_case[m] = cases
         cm = np.sum([np.array(r["confusion"]) for r in data], axis=0)
         recall = np.diag(cm) / cm.sum(axis=1)
         assert np.isclose(recall.mean(), cases.mean())
         stats[m] = uncertainty(cases) | dict(recall=recall.tolist(), categories=data[0]["styles"])
         lines.append(row([NAMES[m], fmt(cases.mean()), *(fmt(v) for v in recall)]))
     assert data[0]["styles"] == ["direct", "reserved", "irritable", "pleasing"]
+    ours = methods[-1]
+    gap = uncertainty(by_case[ours] - by_case["vanilla"])
+    stats[ours]["difference_vs_vanilla"] = gap
+    lo, hi = gap["ci"]
     table(
         "style",
-        r"Speaking style recall on 24 development cards (\%). Chance is 25\%.",
+        r"Speaking style recall on 24 development cards (\%). Chance is 25\%. "
+        rf"{NAMES[ours]} minus Vanilla GRPO is ${gap['mean'] * 100:+.2f}$ points "
+        rf"(paired 95\% interval ${lo * 100:.2f}$ to ${hi * 100:.2f}$).",
         "lrrrrr",
         ["Patient", "Avg.", "Dir.", "Res.", "Irr.", "Pls."],
         lines,
         space=2.0,
+        pos=None,
     )
     return stats
 
@@ -129,8 +150,8 @@ def sensitivity(methods):
         "lrrrrrrr",
         ["Patient", "1", "2", "4", "8", r"$s_1$", r"$s_2$", r"$s_4$"],
         lines,
-        space=1.4,
-        size="scriptsize",
+        star=True,
+        pos="p",
     )
     return data
 
@@ -210,17 +231,21 @@ def replication(methods):
                 continue
             dev = read("dev", n)
             cols = [fmt(test[k], k) for k in ("DA", "OR", "F", "distinct", "copy")]
-            rows.append(row([NAMES[m], n.split("-")[-1], fmt(dev["DA"]), *cols, str(meta["unparsed"])]))
+            extremes = [count for f in ("R5", "R7", "R8") for count in pattern_counts(test, f)[2:4]]
+            rows.append(row([NAMES[m], n.split("-")[-1], fmt(dev["DA"]), *cols, meta["unparsed"], *extremes]))
     assert checks == 53760 and len(rows) == 12
     table(
         "replication",
         r"Final checkpoints by training seed. Dev reports DA on 60 development cases. The remaining measures "
-        r"use 240 test cases. Missing counts unparsed case verdicts among 3,360 audits per run.",
-        "llrrrrrrr",
-        ["Patient", "Seed", "Dev", "DA", "OR", "F", "Distinct/8", "Copy", "Missing"],
+        r"use 240 test cases. Missing counts unparsed case verdicts among 3,360 audits per run. "
+        r"The last six columns count test cases with zero or all 16 replies labeled positive for each "
+        r"behavior (Table~\ref{tab:patterns}).",
+        "ll" + "r" * 13,
+        ["Patient", "Seed", "Dev", "DA", "OR", "F", "Distinct/8", "Copy", "Missing", *(["0", "16"] * 3)],
         rows,
         star=True,
-        space=4,
+        space=1.5,
+        pos="p",
     )
     write(
         "audit_count",

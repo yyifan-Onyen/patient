@@ -7,11 +7,11 @@ from statistics import mean
 from ocd_bench import metrics
 from ocd_bench.spec import NULL, direction
 from ocd_bench.store import write_json
-from patientrsi.protocol import ROOT, K
+from patientrsi.protocol import ROOT, SEEDS, K
 
 from .acl_appendix import names
-from .acl_stats import aggregate, read_part, text_stats
-from .acl_tables import BASELINES, NAMES, PRIMARY, number, row, table
+from .acl_stats import aggregate, paired, patients, read_part, text_stats
+from .acl_tables import ABLATIONS, BASELINES, NAMES, PRIMARY, number, row, table
 
 
 def diagnostic(rows):
@@ -88,12 +88,37 @@ def report(method):
     )
 
 
+def variants():
+    """First-seed dev diagnostics. Keep text out of the machine-readable report."""
+    data = {}
+    scores = {}
+    for arm in ABLATIONS:
+        rows = read_part("dev", f"{arm}-{SEEDS[0]}", "core", PRIMARY)
+        scores[arm] = patients(rows)
+        assert len(scores[arm]) == 60
+        texts = [text.lower().split() for r in rows for text in r["draws"]]
+        counts = Counter(tuple(words[:5]) for words in texts if len(words) >= 5)
+        pos = {f: sum(sum(r["m_a"] + r["m_b"]) for r in rows if r["family"] == f) for f in ("R5", "R7", "R8")}
+        data[arm] = dict(total=len(texts), top_five=max(counts.values(), default=0), positives=pos)
+        if arm == "absolute":
+            data[arm]["i_feel_like_i_need"] = counts[("i", "feel", "like", "i", "need")]
+    pairs = [(arm, "paired") for arm in ABLATIONS if arm != "paired"] + [("replace", "silent"), ("no_veto", "anchor")]
+    diffs = {f"{a}-{b}": paired([scores[a]], [scores[b]]) for a, b in pairs}
+    write_json(ROOT / "summary/ablation-checks.json", dict(diagnostics=data, paired=diffs))
+    print("Dev diagnostics, quality rating", data["absolute"])
+    for key, result in diffs.items():
+        print(key, *(round(v * 100, 2) for v in [result["delta"], *result["ci"]]))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("runs", nargs="*")
+    p.add_argument("--variants", action="store_true")
     p.add_argument("--method", default="paired")
     args = p.parse_args()
-    if args.runs:
+    if args.variants:
+        variants()
+    elif args.runs:
         for name in args.runs:
             protocol = "J14-standard-none" if "@" in name else PRIMARY
             d = diagnostic(read_part("dev", name, "core", protocol))

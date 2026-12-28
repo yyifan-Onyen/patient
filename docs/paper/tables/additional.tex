@@ -18,14 +18,23 @@ For the second seed of \Ours{}, only 23 of 480 responses to erroneous summaries 
 \section{Behavior by Branch and Sensitivity}
 \label{app:seed}
 \input{tables/action_rates}
+\input{tables/extra_rates}
+\input{tables/patterns}
 \input{tables/screen}
 \input{tables/sd}
 \input{tables/replication}
 \input{tables/k_sensitivity}
 \input{tables/reuse}
-Table~\ref{tab:action_rates} gives the individual rates behind the binary comparisons in Figure~\ref{fig:behavior}. Table~\ref{tab:screen} repeats the analysis after excluding items flagged by the bank screen. Tables~\ref{tab:sd} and~\ref{tab:replication} report variation across training runs. \input{tables/audit_count}
+Tables~\ref{tab:action_rates} and~\ref{tab:extra_rates} give both branch means for every method. In R4 the two online methods have the same difference to one decimal place (70.6 points). The largest difference in the number of new facts comes from Vanilla GRPO. It states 2.41 new facts after an open question and 0.12 after a closed question.
+
+\paragraph{When the counts agree.}
+Table~\ref{tab:patterns} separates ties with $\PS=0.5$. For \Ours{}, the reader detects no disclosure in 16.8\% of cases and disclosure in all 16 replies in another 16.9\%. A missing label alone cannot establish refusal. The reader marks all 16 replies as clarification requests in 39.2\% of cases for \Ours{} and 14.4\% for Vanilla GRPO. For \Ours{}, 29.4\% of cases have no detected correction on either branch. These frequencies describe the observed draws. Appendix~\ref{app:cases} gives two examples.
+
+Table~\ref{tab:screen} repeats the analysis after excluding items flagged by the bank screen. Tables~\ref{tab:sd} and~\ref{tab:replication} report variation across training runs. \input{tables/audit_count}
 
 \paragraph{Patient and training variation.}
+For \Ours{}, the reader labels all 16 replies as clarification requests in 0, 164 and 118 cases across seeds (see Table~\ref{tab:clarification} for reader disagreement). The second seed accounts for 195 of the 212 instances with no detected correction.
+
 For seeds 20261207, 20261208 and 20261209 the DA differences in points between \Ours{} and Vanilla GRPO are $-1.80$, $-24.19$ and $-10.54$. Against DPO they are $+17.18$, $-1.37$ and $+8.15$. The patient bootstrap preserves this set of three fitted policies for each method. In particular, the positive interval for the average difference against DPO does not predict a positive difference for every new training run.
 
 \paragraph{Number of evaluation draws.}
@@ -43,7 +52,10 @@ For \Ours{}, the DA changes are $+0.50$ points for the added rules (95\% interva
 
 \section{Speaking Style and Human Evaluation}
 \label{app:style}
-\input{tables/style}
+\begin{table*}[p]
+\input{tables/style}\hfill
+\input{tables/signal}
+\end{table*}
 \paragraph{Speaking style.}
 On the first 24 development cards in identifier order we vary only the style field. The four instructions request direct, reserved, irritable or pleasing speech. We match the case facts, conversation, clinician line and generation seeds. For each of twelve lines per patient and each style we draw eight replies, yielding 9,216 replies per policy.
 
@@ -65,7 +77,20 @@ On the initial run the fraction of binary groups with nonconstant raw win rates 
 
 For each of the 400 controls in that run, we compute the covariance between the median indicator and the inherited target before checking the case. Of 160 groups with a varying median indicator, 95 have positive covariance, 64 negative and one zero. For R8 all five varying groups have negative covariance. The direction of this diagnostic depends on the policy that supplies the draws.
 
-\input{tables/signal}
+\paragraph{What each ablation changes.}
+Starting from the initial rule, the quality and direct variants replace the contrast reward by a 1--5 rating divided by five or by the branch target $t$, respectively. Both retain pooled normalization and the lower-median reward on controls. Vanilla GRPO uses $t$ on both contrasts and controls and normalizes each prompt separately. The separate-groups ablation changes only the normalization group of the initial rule. Removing the case check still excludes empty and truncated replies from credit.
+
+To test the effect of the control reward, we set every reward on the 400 controls to zero, keeping all prompts and draws in the budget. To test the effect of allocating those samples to further contrasts, we substitute 400 previously unused directional pairs at those same positions. The other 1,600 pairs retain their order. All comparisons in Table~\ref{tab:ablations} use seed 20261207. The revision changes tie and control credit together, so its gain cannot be attributed to either component alone.
+
+With the same 400 controls, removing the median reward raises DA by 7.85 points (paired 95\% interval 5.64 to 10.09). Using 400 extra contrasts instead of the zero-reward controls reduces DA by 2.41 points (interval for the difference $-4.55$ to $-0.27$). This comparison concerns the initial median reward. It does not isolate the effect of using $t$ on controls in the revision.
+
 Table~\ref{tab:signal} counts each group that reaches the optimizer with unequal scores. Vanilla GRPO and separate normalization use two groups of eight per pair. The other rows use a single group of sixteen. Comparisons of these percentages depend on group size. In particular a pooled group may vary even when each of its two halves is constant.
 
+\paragraph{When the case check determines the ranking.}
+Of 1,600 contrasts in the initial run, 638 have unequal raw scores. Checking for empty or truncated outputs adds one such group. Applying the reader's case verdict adds another 385, for a total of 1,024. In those 385 groups, the only distinction between rewards comes from the case verdict. Its errors can therefore affect learning even when the behavioral readings give no preference among the replies.
+
+Removing the case check yields 89.5\% development DA, including corrections after all mistaken summaries and 1.7\% of accurate ones. This variant scores 0.59 points above the revision (paired 95\% interval $-2.06$ to $3.40$). It yields 3.43 distinct replies per eight against 7.02 for the revision. We obtained this diagnostic after freezing the test comparison. These intervals describe one training seed, conditional on the fitted models. The component analyses are exploratory.
+
+% Flush the wide appendix tables before the two examples start a fresh pair of columns.
+\clearpage
 \input{tables/cases}

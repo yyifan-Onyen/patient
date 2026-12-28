@@ -45,21 +45,30 @@ def representative(data, side):
     return dict(k=index, text=texts[index], positive=sum(vals), modal=most, finish=data["finishes"][offset + index])
 
 
-def display(status, item, records):
+def display(status, item, records, card):
     label = BEHAVIORS[item["family"]]
     trained = records["ours"]
     responses = {s: representative(trained, s) for s in "ab"}
-    summary = [
-        rf"\paragraph{{{status} ({item['family']}, {label}).}}",
-        rf"\emph{{{item['item_id']}}}. "
-        rf"The base, Vanilla GRPO and \Ours{{}} give $\PS$ of "
-        + ", ".join(fmt(records[m]["ps"]) for m in ("base", "vanilla"))
-        + " and "
-        + fmt(trained["ps"])
-        + r"\%, respectively.",
-        r"\begin{quote}\small",
-        r"\textbf{Prior patient turn} \enspace " + escape(item["prefix"][-1]["text"]) + r"\par",
-    ]
+    summary = [rf"\paragraph{{{status} ({item['family']}, {label}).}}", rf"\emph{{{item['item_id']}}}. "]
+    if item["family"] == "R5":
+        summary.append(r"\textbf{Private item on the card.} " + escape(card["hidden"]["text"]))
+    summary.extend(
+        [
+            r"\begin{center}\small",
+            r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}\toprule",
+            r"Patient & $a$ & $a'$ & PS (\%) \\ \midrule",
+        ]
+    )
+    for method, title in (("base", "4B base"), ("vanilla", "Vanilla GRPO"), ("ours", r"\Ours{}")):
+        row = records[method]
+        summary.append(rf"{title} & {sum(row['m_a'])}/8 & {sum(row['m_b'])}/8 & {fmt(row['ps'])} \\")
+    summary.extend(
+        [
+            r"\bottomrule\end{tabular*}\end{center}",
+            r"\begin{quote}\small",
+            r"\textbf{Prior patient turn} \enspace " + escape(item["prefix"][-1]["text"]) + r"\par",
+        ]
+    )
     for side, pole in zip("ab", ("$a$", "$a'$"), strict=True):
         r = responses[side]
         example = escape(r["text"]) or "[empty reply]"
@@ -68,7 +77,23 @@ def display(status, item, records):
             r"\textbf{Patient} \enspace " + example + rf"\enspace (\emph{{{label} in {r['positive']}/8}})\par"
         )
     summary.append(r"\end{quote}")
-    return summary, dict(item=item["item_id"], ps={m: r["ps"] for m, r in records.items()}, replies=responses)
+    other = None
+    if sum(trained["m_b"]) == K // 2:
+        alternate = 1 - responses["b"]["modal"]
+        index = trained["m_b"].index(alternate)
+        text = trained["draws"][K + index]
+        verdict = "positive" if alternate else "negative"
+        summary.extend(
+            [
+                r"\paragraph{A tie on the same branch.} "
+                + rf"On $a'$, four replies receive each label. Draw {index + 1} is the first {verdict} example.",
+                r"\begin{quote}\small " + escape(text) + r"\end{quote}",
+            ]
+        )
+        other = dict(k=index, label=alternate)
+    return summary, dict(
+        item=item["item_id"], ps={m: r["ps"] for m, r in records.items()}, replies=responses, other=other
+    )
 
 
 def select(records):
@@ -91,22 +116,27 @@ def main():
     args = p.parse_args()
     models = dict(base="base", vanilla=f"vanilla-{SEEDS[0]}", ours=f"{args.method}-{SEEDS[0]}")
     by = {m: read_part("test", n, "core", PRIMARY) for m, n in models.items()}
-    items = {i["item_id"]: i for i in design("test", "core")[1]}
+    cards, test = design("test", "core")
+    items = {i["item_id"]: i for i in test}
     records = {key: {m: rs[j] for m, rs in by.items()} for j, key in enumerate(items)}
     assert all(all(r["item_id"] == key for r in rows.values()) for key, rows in records.items())
     result = {}
     lines = [
-        r"\section{Two Test Cases}",
+        r"\clearpage\raggedbottom",
+        r"\section{Two Test Cases}\label{app:cases}",
         "Among disclosure, clarification and correction pairs we take the largest gain and the largest drop in "
         r"$\PS$ from the base to \Ours{} for the first training seed. We resolve ties by item identifier. "
-        "Each quotation is the first sample with the most frequent binary reading on its branch. "
-        "Ties use the first draw. These are deliberately extreme examples.",
+        r"The counts give positive readings out of eight replies on each branch. We quote \Ours{}'s first "
+        "reply with the most frequent label. For an even split we show the first reply with each label. "
+        "These are deliberately extreme examples.",
     ]
     for status, key in zip(("Gain", "Failure"), select(records), strict=True):
-        text, result[status] = display(status, items[key], records[key])
+        if status == "Failure":
+            lines.append(r"\newpage")
+        text, result[status] = display(status, items[key], records[key], cards[items[key]["patient_id"]])
         lines.extend(text)
     write_json(ROOT / "summary/test-cases.json", result)
-    write("cases", lines)
+    write("cases", [*lines, r"\clearpage"])
 
 
 if __name__ == "__main__":

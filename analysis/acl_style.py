@@ -63,7 +63,8 @@ def predict(data):
     return dict(accuracy=float(np.mean(acc)), per_case=acc, confusion=counts.tolist())
 
 
-def analyze(split, name):
+def feature_blocks(split, name):
+    """Return feature means in patient, matched line, assigned style and feature order."""
     folder = path(split, name, "persona")
     cards, items = design(split, "persona")
     expected = read_json(folder / "generated.json")["n"]
@@ -79,10 +80,17 @@ def analyze(split, name):
             assert all(r["item_id"] == it["item_id"] and r["side"] == side for r in batch)
             fixed = tuple((k, str(v)) for k, v in card.items() if k not in ("style", "patient_id"))
             key = (pid, it["family"], side, fixed, it["line_" + side], tuple(r["seed"] for r in batch))
+            if style in blocks[key]:
+                raise ValueError("Duplicate speaking style for the same patient and line")
             blocks[key][style] = np.mean([features(r["text"]) for r in batch], axis=0)
     x = defaultdict(list)
     for key, group in sorted(blocks.items()):
         assert set(group) == set(STYLES)
         x[key[0]].append([group[s] for s in STYLES])
     assert len(x) == 24 and all(len(v) == 12 for v in x.values())
-    return predict(np.array(list(x.values()))) | dict(styles=STYLES, cases=len(x), n=expected)
+    return np.array(list(x.values()))
+
+
+def analyze(split, name):
+    blocks = feature_blocks(split, name)
+    return predict(blocks) | dict(styles=STYLES, cases=len(blocks), n=int(np.prod(blocks.shape[:3])) * K)

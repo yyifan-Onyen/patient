@@ -150,7 +150,9 @@ def main_table(runs, name="main_results", label=r"Test results under $\Jtest$", 
             + capextra
             + r" Shading marks the \hlfirst{best} and \hlsecond{second-best} values in each column."
         )
-    table(name, cap, "l" + "r" * len(COLS), header, rows, star=True, space=2.1, size="small")
+    table(
+        name, cap, "l" + "r" * len(COLS), header, rows, star=True, space=2.1, size="small", pos="p" if sd_only else "t"
+    )
 
 
 def comparisons(runs, method):
@@ -179,11 +181,24 @@ def wording(runs):
     )
 
 
+def pattern_counts(run, family):
+    """Separate equal counts on two branches from the all-zero and all-one cases."""
+    counts = run["errors"][family]
+    forward, reverse, tie, zero, full = (counts.get(k, 0) for k in ("correct", "reversal", "tie", "never", "always"))
+    cells = (forward, reverse, zero, full, tie - zero - full)
+    if min(cells) < 0 or sum(cells) != len(run["per_patient"]):
+        raise ValueError(f"Invalid patient partition for {family}")
+    return cells
+
+
 def behaviors(runs):
     body = []
+    extra = []
+    patterns = []
     for method, rs in runs.items():
         stats = aggregate(rs)
         cells = [NAMES[method]]
+        counts = [NAMES[method]]
         for family in ["R5", "R7", "R8"]:
             cells.extend(
                 [
@@ -192,7 +207,20 @@ def behaviors(runs):
                     fmt(stats[family + "_diff"]["mean"], signed=True),
                 ]
             )
+            parts = [pattern_counts(r, family) for r in rs]
+            total = sum(map(sum, parts))
+            counts.extend(f"{100 * sum(c) / total:.1f}" for c in zip(*parts, strict=True))
         body.append(row(cells))
+        patterns.append(row(counts))
+        cells = [NAMES[method]]
+        for family in ("R1", "R4", "R6"):
+            for branch in ("good", "bad", "diff"):
+                value = stats[f"{family}_{branch}"]["mean"]
+                if family == "R4":
+                    cells.append(fmt(value, signed=branch == "diff"))
+                else:
+                    cells.append(format(value, "+.2f" if branch == "diff" else ".2f"))
+        extra.append(row(cells))
     table(
         "action_rates",
         r"Behavior by clinician line (\%). R5 disclosure after normalization or judgment, R7 "
@@ -203,6 +231,42 @@ def behaviors(runs):
         body,
         star=True,
         space=4,
+        pos="p",
+    )
+    table(
+        "extra_rates",
+        r"Test means by clinician line. R1 counts newly stated facts per reply. R4 gives the percentage "
+        r"of replies expressing the concern. R6 averages the stance score from $-1$ to $+1$. "
+        r"Each $\Delta$ subtracts the second mean from the first before rounding.",
+        "lrrrrrrrrr",
+        [
+            "Patient",
+            "Open",
+            "Closed",
+            r"$\Delta$",
+            "Invite",
+            "Redirect",
+            r"$\Delta$",
+            "Support",
+            "Pressure",
+            r"$\Delta$",
+        ],
+        extra,
+        star=True,
+        space=3,
+        pos="p",
+    )
+    table(
+        "patterns",
+        r"Share of 240 test cases (\%), averaged over runs. Within a family the two counts out of eight "
+        r"either differ in the expected direction (Exp.) or the reverse (Rev.), or agree. "
+        r"Equal counts split into no positive labels (0), all positive (16) and one to seven on each side (Tie).",
+        "l" + "r" * 15,
+        ["Patient", *(["Exp.", "Rev.", "0", "16", "Tie"] * 3)],
+        patterns,
+        star=True,
+        space=1.3,
+        pos="p",
     )
 
 

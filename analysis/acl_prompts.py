@@ -65,7 +65,7 @@ def patient_templates():
         block("4B rules", "Insert before case card", extra),
         block("Case card", "System", "Case card:\n" + card),
         r"Repeat the fact line eight times with \emph{share freely} or \emph{share when asked} as the disclosure rule.",
-        r"\clearpage",
+        r"\newpage",
         r"\subsection{Structured profile}",
         r"The 4B profile baseline keeps the opening role instruction. Group the eight facts by category "
         r"and append \emph{(share only when asked)} to each fact that requires a question. "

@@ -3,7 +3,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
-root="$OCD_RAID/runs/ocd_rsi/acl21"
+export CUDA_HOME="$OCD_RUNTIME_ENV" LD_PRELOAD="$OCD_RUNTIME_ENV/lib/libstdc++.so.6"
+for target in "$OCD_PY" "$CUDA_HOME" "$LD_PRELOAD"; do
+    case "$(readlink -f "$target")/" in "$OCD_RUNTIME_ENV"/*) ;; *) exit 2 ;; esac
+done
+root=$(CUDA_VISIBLE_DEVICES="" "$OCD_PY" -c 'from patientrsi.protocol import ROOT; print(ROOT)')
+mkdir -p "$root"
 gpu=$1
 shift
 case "$gpu" in 4|5|6|7) ;; *) exit 2 ;; esac

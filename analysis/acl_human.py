@@ -108,8 +108,8 @@ def score(folder, files):
             data = list(csv.DictReader(f))
         if len(data) != len(key) or {r["id"] for r in data} != set(key):
             raise ValueError(f"{file} does not contain each blinded id exactly once")
-        labels = {r["rater"] for r in data}
-        if len(labels) != 1 or identities & labels:
+        labels = {r["rater"].strip() for r in data}
+        if not all(labels) or len(labels) != 1 or identities & labels:
             raise ValueError("Each rater must have a unique id")
         identities.update(labels)
         raters.append({r["id"]: {d: int(r[d]) for d in DIMS} for r in data})
@@ -129,10 +129,15 @@ def score(folder, files):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--split", choices=["test", "dev"], default="test")
-    p.add_argument("--method", default="paired")
+    p.add_argument("--method", choices=("paired", "anchor"))
     p.add_argument("--ratings", type=Path, nargs="+")
     args = p.parse_args()
     if args.ratings:
         print(score(ROOT / "human" / args.split, args.ratings))
     else:
-        packet(args.method, args.split)
+        method = args.method
+        if method is None:
+            method = (
+                read_json(ROOT / "freeze.json")["result"]["selection"]["method"] if args.split == "test" else "paired"
+            )
+        packet(method, args.split)

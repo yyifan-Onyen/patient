@@ -18,9 +18,9 @@
 
 \subsection{Which Comparisons Supply Credit?}
 \label{sec:ablations}
-The original rule fails in a revealing way. On 60 development cases the trained policy never corrects a summary, whether it contains an error or not. It discloses the private item in just 4.4\% of replies after normalization and 1.0\% after judgment. With both rates near zero, apparent invariance can coexist with little response to the clinician.
+On 60 development cases, the initial rule never yields a correction. The patient discloses after normalization just 4.4\% of the time and after judgment 1.0\%. Low OR can reflect inaction.
 
-Only 39.9\% of the 1,600 training contrasts in that run give unequal raw rewards. Rescoring the same replies with the revised tie rule increases this share to 74.3\% before case checks. Some new variation is entirely between prompts (Appendix~\ref{app:signal}). Retraining with the revised tie and control rules improves development DA by 21.4 points for this seed. We selected the revision for replication on this basis. We fixed the final update, methods, seeds and evaluation before generating test replies.
+Before case checks, only 39.9\% of the 1,600 training contrasts give unequal rewards. Rescoring the same replies with revised tie credit raises this to 74.3\%, partly through differences between prompts (Appendix~\ref{app:signal}). Retraining with both tie and control changes raises DA by 21.4 points for this seed. This joint change drove our choice for replication. We fixed the protocol before test generation.
 
 \input{tables/ablation_result}
 

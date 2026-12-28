@@ -46,6 +46,7 @@ if [[ "$phase" != primary ]]; then
     "$OCD_PY" -m analysis.acl_verify "${variants[@]}" --split dev
     "$OCD_PY" -m analysis.acl_tables --phase variants
     "$OCD_PY" -m analysis.acl_budgets
+    "$OCD_PY" -m analysis.acl_reuse --variants
     "$OCD_PY" -m analysis.acl_trajectory "${variants[@]}" vanilla-20261207
 fi
 if [[ "$phase" == all ]]; then "$OCD_PY" -m analysis.acl_evidence --full; fi

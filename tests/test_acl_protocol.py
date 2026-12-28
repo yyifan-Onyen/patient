@@ -3,6 +3,8 @@ import pytest
 
 from analysis.acl_human import alpha
 from analysis.acl_stats import paired
+from analysis.acl_tables import pattern_counts
+from analysis.reproduce_acl import branch_values, speaking, style_scores
 from ocd_bench import metrics
 from patientrsi import evaluate
 from patientrsi.online import credit, prompt_order, target
@@ -30,6 +32,28 @@ def test_unpaired_and_paired_use_same_inputs():
     assert [f"{x}/{side}" for x in paired for side in "ab"] == flat
     assert prompt_order(items, "separate") == (flat, w)
     assert prompt_order(items, "direct") == (paired, v)
+
+
+def test_branch_patterns_do_not_double_count_ties():
+    counts = dict(correct=2, reversal=1, tie=3, never=1, always=1)
+    run = {"errors": {"R5": counts}, "per_patient": dict.fromkeys(range(6))}
+    assert pattern_counts(run, "R5") == (2, 1, 1, 1, 1)
+    counts.update(always=3)
+    with pytest.raises(ValueError, match="partition"):
+        pattern_counts(run, "R5")
+
+
+@pytest.mark.parametrize("family", ["R5", "R7", "R8"])
+def test_anonymous_binary_patterns(family):
+    cases = []
+    for a, b in [(7, 2), (1, 0), (2, 4), (0, 0), (8, 8), (6, 6)]:
+        cases.append({family: {f"{s}{j}": int(j < n) for s, n in (("a", a), ("b", b)) for j in range(8)}})
+    expected, reverse = (2, 1) if family == "R5" else (1, 2)
+    target = [24 / 48, 20 / 48, 4 / 48, expected / 6, reverse / 6, 1 / 6, 1 / 6, 1 / 6]
+    np.testing.assert_allclose(branch_values(cases, family), target)
+    cases[0][family]["a0"] = 2
+    with pytest.raises(ValueError, match="binary readings"):
+        branch_values(cases, family)
 
 
 def test_vanilla_score_uses_own_pole():
@@ -134,6 +158,31 @@ def test_style_probe_chance_and_perfect_recovery():
 
     assert predict(np.zeros((3, 2, 4, 3)))["accuracy"] == 0.25
     assert predict(np.tile(np.eye(4), (4, 3, 1, 1)))["accuracy"] == 1.0
+
+
+def test_public_style_probe_holds_out_patient_and_splits_ties():
+    from analysis.acl_style import predict
+
+    blocks = np.tile(np.eye(4), (4, 3, 1, 1))
+    np.testing.assert_array_equal(style_scores(blocks), np.ones((4, 4)))
+    np.testing.assert_array_equal(style_scores(blocks * 0), np.full((4, 4), 0.25))
+    blocks[0] = blocks[0, :, ::-1]
+    np.testing.assert_allclose(style_scores(blocks).mean(axis=1), predict(blocks)["per_case"])
+    assert not style_scores(blocks)[0].any()
+    with pytest.raises(ValueError):
+        style_scores(blocks[:1])
+
+
+def test_public_style_file_rejects_missing_or_repeated_dimensions(tmp_path):
+    source = tmp_path / "example.csv"
+    header = "method,seed,case,line,style," + ",".join(f"v{i}" for i in range(17)) + "\n"
+    row = "example,0,1,1,1," + ",".join(["0"] * 17) + "\n"
+    source.write_text(header + row)
+    with pytest.raises(ValueError, match="Incomplete"):
+        speaking(source)
+    source.write_text(header + 2 * row)
+    with pytest.raises(ValueError, match="duplicate"):
+        speaking(source)
 
 
 def test_training_diagnostics_use_trl_group_boundaries():

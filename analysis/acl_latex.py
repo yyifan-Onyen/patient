@@ -10,8 +10,10 @@ BANDS = {
     "ablations": [(2, r"Errors $\downarrow$"), (2, "Diversity")],
     "wording": [(4, r"DA $\uparrow$"), (2, r"OR $\downarrow$")],
     "action_rates": [(3, "R5 Disclosure"), (3, "R7 Clarification"), (3, "R8 Correction")],
+    "extra_rates": [(3, "R1 New facts"), (3, "R4 Emotion"), (3, "R6 Change talk")],
+    "patterns": [(5, "R5 Disclosure"), (5, "R7 Clarification"), (5, "R8 Correction")],
     "clarification": [(4, "Plain language"), (2, "R7 score"), (2, "Overall")],
-    "replication": [(1, "Dev"), (6, "Test")],
+    "replication": [(1, "Dev"), (6, "Test"), (2, "R5"), (2, "R7"), (2, "R8")],
     "stage_times": [(4, "Elapsed time (min)"), (2, "Resources")],
     "k_sensitivity": [(4, r"DA by $K$"), (3, "SD")],
     "instructions": [(4, "Responsiveness"), (2, "Errors"), (3, "Reply statistics")],
@@ -128,11 +130,16 @@ def body_lines(name, rows):
 
 def render(name, cap, columns, header, rows, star, space, size, pos):
     env = "table*" if star else "table"
+    # Two adjacent appendix tables share one enclosing float, each with its own caption.
+    if pos is None:
+        begin, end = r"\begin{minipage}[t]{\columnwidth}", r"\end{minipage}"
+    else:
+        begin, end = rf"\begin{{{env}}}[{pos}]", rf"\end{{{env}}}"
     cells = cells_for_print(name, rows, columns)
     stretch = 1.12 if name == "main_results" else 1.0
     # Align the rules to the column edges, with extra width shared by the inter-column gaps.
     return [
-        rf"\begin{{{env}}}[{pos}]",
+        begin,
         rf"\caption{{{cap}}}\label{{tab:{name}}}",
         rf"\centering\renewcommand{{\arraystretch}}{{{stretch}}}",
         rf"\{size}\setlength{{\tabcolsep}}{{{space}pt}}",
@@ -143,5 +150,5 @@ def render(name, cap, columns, header, rows, star, space, size, pos):
         *body_lines(name, cells),
         r"\bottomrule",
         r"\end{tabular*}",
-        rf"\end{{{env}}}",
+        end,
     ]
