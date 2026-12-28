@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Recreate the quantitative tables from this run's completed v6 readings.
+# Recreate the quantitative tables from this run's completed v6 readings. Old methods print as Paired GRPO.
+# The main table and the lineup ablation come from analysis.cross_tables, which needs the report of analysis.cross.
+# Prose in docs/paper is written by hand, and no command here overwrites it.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
@@ -39,6 +41,8 @@ if [[ "$phase" != variants ]]; then
     "$OCD_PY" -m analysis.acl_disclosure --method "$method"
     "$OCD_PY" -m analysis.acl_reuse --method "$method"
     "$OCD_PY" -m analysis.acl_appendix --method "$method" --judges dev "$@"
+    "$OCD_PY" -m analysis.acl_interchange
+    "$OCD_PY" -m analysis.cross_tables
     if [[ "$phase" == primary ]]; then "$OCD_PY" -m analysis.acl_evidence; fi
 fi
 if [[ "$phase" != primary ]]; then

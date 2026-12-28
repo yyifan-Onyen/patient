@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Are replies tied to a speaker? Share of identical pairs of replies (\%) when both draws use the same assigned manner and when only the manner differs, and the ratio of the two. Manner recall classifies sets of eight replies from surface features (chance 25\%). We use 24 development cases and average trained models over three seeds.}\label{tab:interchange}
+\caption{Are replies tied to a speaker? Identical pairs of replies (\%) under the same assigned manner and when only the manner differs. Manner recall classifies sets of eight replies from surface features (chance 25\%). We use 24 development cases and three seeds per trained model.}\label{tab:interchange}
 \centering\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
@@ -7,13 +7,18 @@
 \cmidrule(lr){2-4}
  & Same & Other & Ratio$\downarrow$ & \\
 \midrule
-4B base & $10.2$ & $3.0$ & $0.29$ & $56.8$ \\
+\multicolumn{5}{@{}l}{\textit{Qwen3-4B}} \\
+\quad Untrained & $10.2$ & $3.0$ & $0.29$ & $56.8$ \\
+\quad SFT & $3.8$ & $0.4$ & $0.11$ & $71.2$ \\
+\quad DPO & $41.5$ & $4.3$ & $0.10$ & $50.5$ \\
+\quad Vanilla GRPO & $53.5$ & $43.9$ & $0.82$ & $31.7$ \\
+\quad \Paired{} & $15.0$ & $11.9$ & $0.80$ & $32.6$ \\
+\quad \Ours{} & \pending & \pending & \pending & \pending \\
 \midrule
-SFT & $3.8$ & $0.4$ & $0.11$ & $71.2$ \\
-DPO & $41.5$ & $4.3$ & $0.10$ & $50.5$ \\
-Vanilla GRPO & $53.5$ & $43.9$ & $0.82$ & $31.7$ \\
-\Paired{} & $15.0$ & $11.9$ & $0.80$ & $32.6$ \\
-\Ours{} & \pending & \pending & \pending & \pending \\
+\multicolumn{5}{@{}l}{\textit{Qwen3-8B}} \\
+\quad Untrained & $11.3$ & $4.3$ & $0.38$ & $54.9$ \\
+\quad Vanilla GRPO & \pending & \pending & \pending & \pending \\
+\quad \Ours{} & \pending & \pending & \pending & \pending \\
 \bottomrule
 \end{tabular*}
 \end{table}

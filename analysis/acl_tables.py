@@ -10,7 +10,7 @@ from patientrsi.evaluate import REFERENCES
 from patientrsi.protocol import ROOT, SEEDS
 
 from .acl_latex import render
-from .acl_stats import aggregate, paired
+from .acl_stats import aggregate, locate, paired
 
 PAPER = Path(__file__).resolve().parents[1] / "docs/paper"
 TABLES = PAPER / "tables"
@@ -24,8 +24,9 @@ NAMES = {
     "sft": "SFT",
     "dpo": "DPO",
     "vanilla": "Vanilla GRPO",
-    "paired": r"\Ours{}",
-    "anchor": r"\Ours{}",
+    "paired": r"\Paired{}",
+    "anchor": r"\Paired{}",
+    "cross-4b/cross": r"\Ours{}",
     "absolute": "Quality rating",
     "direct": "Direct target",
     "separate": "Separate groups",
@@ -39,7 +40,8 @@ ABLATIONS = ("anchor", "paired", "absolute", "direct", "separate", "no_veto", "s
 
 
 def read(split, name, protocol=PRIMARY, coverage="core"):
-    return read_json(ROOT / "summary" / split / protocol / coverage / (name + ".json"))
+    root, policy = locate(name)
+    return read_json(root / "summary" / split / protocol / coverage / (policy + ".json"))
 
 
 def load_runs(split, method, protocol=PRIMARY, coverage="core", seeds=SEEDS):

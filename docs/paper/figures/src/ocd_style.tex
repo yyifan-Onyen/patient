@@ -31,7 +31,7 @@
 % Kit, the synthetic patient. The same original line drawing identifies the policy in both figures.
 \newcommand{\kit}[3]{%
   \begin{scope}[shift={(#1,#2)},scale=#3]
-    % Shirt, shoulder seams, collar and small name patch.
+    % Shirt, shoulder seams and collar.
     \path[contour,fill=lightmetal] (-20,17)
       .. controls (-19,6) and (-14,5) .. (-7,3)
       -- (7,3) .. controls (14,5) and (19,6) .. (20,17)
@@ -53,6 +53,4 @@
     \kitmouth
     \draw[contour] (0,-19) -- (-2,-22);
     \filldraw[contour,fill=white] (-2.6,-23) circle[radius=1.7bp];
-    \path[fine,fill=white,rounded corners=.8bp] (-8.2,11) rectangle (8.2,17.3);
-    \node[font=\sffamily\bfseries\figsize{5.7}{6}] at (0,14.3) {KIT};
   \end{scope}}

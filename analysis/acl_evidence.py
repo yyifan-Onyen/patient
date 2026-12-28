@@ -20,12 +20,12 @@ from .acl_style import CUES, STYLES, feature_blocks
 from .acl_tables import ABLATIONS, NAMES, PAPER, PRIMARY, pattern_counts, read
 from .rephrasing import match
 
-OUR_LABEL = method_name(PAPER)
+PAIRED_LABEL = method_name(PAPER, "Paired")
 LABELS = dict(
-    base="4B", psi="Profile", rules="Rules", q8="8B", sft="SFT", dpo="DPO", vanilla="Vanilla", anchor=OUR_LABEL
+    base="4B", psi="Profile", rules="Rules", q8="8B", sft="SFT", dpo="DPO", vanilla="Vanilla", anchor=PAIRED_LABEL
 )
 VARIANT_LABELS = {m: NAMES[m] for m in ABLATIONS} | {"paired": "Initial rule", "anchor": "Revised rule"}
-DOC = f"""# Numerical evidence for {OUR_LABEL}
+DOC = f"""# Numerical evidence for {PAIRED_LABEL}
 
 Extract the ZIP and run reproduce.py with Python 3.11 and NumPy (tested with 2.3.5).
 It recomputes the included tables and patient-paired intervals without loading a model.
@@ -65,7 +65,7 @@ DEV_DOC = f"""
 
 Same columns as readings.csv for the 60 development cases under a single training seed.
 The exploratory DA intervals resample these 60 cases in pairs, 10,000 times.
-Revised rule is the first run of {OUR_LABEL}. The six variants following Initial rule
+Revised rule is the first run of {PAIRED_LABEL}. The six variants following Initial rule
 change one component of the initial reward. Each row still gives two branches of eight.
 
 ## wording.csv
@@ -234,7 +234,7 @@ def build(pilot=False, full=False):
         return
     intervals = read_json(ROOT / "summary/paired-bootstrap.json")
     for m in ("vanilla", "dpo"):
-        x = public.resample(stats, OUR_LABEL, LABELS[m])
+        x = public.resample(stats, PAIRED_LABEL, LABELS[m])
         assert np.allclose(x, [intervals[m]["delta"], *intervals[m]["ci"]], atol=1e-12, rtol=0)
     (folder / "README.md").write_text(DOC + (DEV_DOC if full else ""))
     shutil.copyfile(public.__file__, folder / "reproduce.py")

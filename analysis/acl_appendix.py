@@ -159,15 +159,16 @@ def sensitivity(methods):
 def times(costs):
     body, runs = [], []
     for m, data in costs.items():
-        elapsed = [d["elapsed"] / 3600 for d in data]
+        hours = {d["seed"]: d["elapsed"] / 3600 for d in data}
+        elapsed = list(hours.values())
         assert all(d["steps"] == 125 and d["replies"] == 32000 for d in data)
         body.append(
             row(
                 [
                     NAMES[m],
-                    *[f"{v:.2f}" for v in elapsed],
+                    *[f"{hours[s]:.2f}" if s in hours else "--" for s in SEEDS],
                     f"{mean(elapsed):.2f}",
-                    f"{stdev(elapsed):.3f}",
+                    f"{stdev(elapsed):.3f}" if len(elapsed) > 1 else "--",
                 ]
             )
         )

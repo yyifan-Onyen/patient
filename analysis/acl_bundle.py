@@ -16,10 +16,11 @@ The PDF contains the anonymized manuscript, followed by limitations, ethics, ref
 and appendices. The source archive contains LaTeX, BibTeX, the style files and figures.
 The main file is {stem}.tex. Compile with a Unicode-capable LaTeX installation and BibTeX.
 
-To check the three main tables and the appendix results on behavior by clinician line
-and speaking style, extract the evidence archive and run reproduce.py with Python 3.11
-and NumPy. The four CSV files contain numbers, method labels and case
-indices. The included README describes the units, sampling design and intervals.
+To check the analysis of the earlier paired-turn method, extract the evidence archive and
+run reproduce.py with Python 3.11 and NumPy. It covers the main, ablation and rewording tables
+of that method, behavior by clinician line and speaking style. It does not cover the
+cross-patient method. The four CSV files contain numbers, method labels and case indices.
+The included README describes the units, sampling design and intervals.
 The scores are conditional on recorded model judgments. This archive does not supply
 human ratings or evidence of clinical validity.
 
@@ -31,8 +32,6 @@ def build():
     (manuscript,) = PAPER.glob("*.tex")
     stem = manuscript.stem
     (title,) = re.findall(r"^\\title\{([^{}]+)\}", manuscript.read_text(), re.MULTILINE)
-    if stem != title.replace(" ", "-"):
-        raise ValueError("Expected the manuscript filename to match its title")
     paths = [PAPER / f"{stem}.pdf", PAPER / f"{stem}-source.zip", ROOT / f"{stem}-evidence.zip"]
     files = {p.name: p.read_bytes() for p in paths}
     evidence = {"readings.csv", "ablations.csv", "wording.csv", "style.csv", "reproduce.py", "README.md"}

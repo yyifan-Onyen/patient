@@ -14,7 +14,7 @@ The original R5 sample of three cases permits only a descriptive comparison.}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lcrrrrr}
 \toprule
-Behavior and wording & $n$ & Reader & Base & \Ours{} & Trained gap & Change in gap \\
+Behavior and wording & $n$ & Reader & Base & \Paired{} & Trained gap & Change in gap \\
 \midrule"""
 FOOTER = r"""\bottomrule
 \end{tabular}

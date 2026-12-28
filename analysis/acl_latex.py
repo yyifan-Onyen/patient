@@ -27,12 +27,13 @@ RANKS = {
 }
 
 
-def method_name(paper):
-    """Read the manuscript's display name for use in plots and numerical reports."""
+def method_name(paper, macro="Ours"):
+    """Read a display name from the manuscript for use in plots and numerical reports."""
     (manuscript,) = paper.glob("*.tex")
-    match = re.search(r"^\\newcommand\{\\Ours\}\{\\mbox\{([^{}]+)\}\}", manuscript.read_text(), re.MULTILINE)
+    pattern = rf"^\\newcommand\{{\\{macro}\}}\{{\\mbox\{{([^{{}}]+)\}}\}}"
+    match = re.search(pattern, manuscript.read_text(), re.MULTILINE)
     if not match:
-        raise ValueError(rf"Missing plain-text \Ours name in {manuscript}")
+        raise ValueError(rf"Missing plain-text \{macro} name in {manuscript}")
     return match[1]
 
 
@@ -121,8 +122,6 @@ def body_lines(name, rows):
                 title = "Prompting" if i == 0 else "Trained from Qwen3-4B"
                 yield rf"\multicolumn{{{len(r)}}}{{@{{}}l}}{{\textit{{{title}}}}} \\"
             label = r"\quad " + label
-            if r[0] == r"\Ours{}":
-                label += " (Ours)"
         if name in {"ablations", "signal"} and label == "Quality rating":
             yield r"\midrule"
         yield line([label, *r[1:]])

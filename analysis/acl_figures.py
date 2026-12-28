@@ -16,7 +16,7 @@ from patientrsi.protocol import ROOT, SEEDS, STEPS
 
 from .acl_diagnostics import compare_inputs, policy_times
 from .acl_latex import method_name
-from .acl_stats import read_part
+from .acl_stats import locate, read_part
 from .acl_tables import PAPER, PRIMARY, load_runs
 
 INK = "#253246"
@@ -25,6 +25,7 @@ BLUE = "#498ED4"
 GOLD = "#F3B524"
 GREEN = "#46B077"
 VIOLET = "#896FAD"
+RED = "#C8443C"
 # The clinician turns follow the reference/alternative order of the benchmark.
 BEHAVIORS = {
     "R1": ("New facts", "Open question", "Closed question"),
@@ -34,8 +35,17 @@ BEHAVIORS = {
     "R7": ("Clarification", "Plain language", "Jargon"),
     "R8": ("Correction", "Accurate summary", "Faulty summary"),
 }
-OUR_LABEL = method_name(PAPER)
-LABELS = dict(base="4B base", sft="SFT", dpo="DPO", vanilla="Vanilla GRPO", paired=OUR_LABEL, anchor=OUR_LABEL)
+OURS = "cross-4b/cross"
+PAIRED_LABEL = method_name(PAPER, "Paired")
+LABELS = {
+    "base": "4B base",
+    "sft": "SFT",
+    "dpo": "DPO",
+    "vanilla": "Vanilla GRPO",
+    "paired": PAIRED_LABEL,
+    "anchor": PAIRED_LABEL,
+    OURS: method_name(PAPER),
+}
 OUTPUT = PAPER / "figures"
 WIDTH = 450 / 72
 plt.rcParams.update(
@@ -73,7 +83,7 @@ def draw_behavior(runs, target):
     """Show the two observed means side by side across methods, in native units."""
     # Coordinates are PDF points at full manuscript width.
     width, pitch = WIDTH * 72, 26
-    top, left = 19, 145
+    top, left = 29, 145 if len(runs) < 6 else 138
     height = top + pitch * len(FAMILIES) + 1
     step = (width - left) / len(runs)
     fig = plt.figure(figsize=(WIDTH, height / 72))
@@ -81,12 +91,14 @@ def draw_behavior(runs, target):
     ax.axis("off")
 
     def label(x, y, text, align="left", *, bold=False, size=9):
-        ax.text(x, y, text, va="center", ha=align, size=size, weight="bold" if bold else "normal", color="#222B32")
+        weight = "bold" if bold else "normal"
+        ax.text(x, y, text, va="center", ha=align, size=size, weight=weight, color="#222B32", linespacing=1.0)
 
-    label(1, 9, "Behavior", bold=True, size=9.6)
-    label(71, 9, "Clinician turn", bold=True, size=9.6)
+    label(1, 14, "Behavior", bold=True, size=9.6)
+    label(71, 14, "Clinician turn", bold=True, size=9.6)
     for j, method in enumerate(runs):
-        label(left + step * (j + 0.5), 9, LABELS[method], "center", bold=True, size=9.1)
+        title = LABELS[method].replace(" GRPO", "\nGRPO")
+        label(left + step * (j + 0.5), 14, title, "center", bold=True, size=9.1 if len(runs) < 6 else 8.6)
     ax.hlines([top, height - 1], 0, width, color="#53616A", lw=0.65)
     positions = left + step * np.arange(len(runs)) + 3
     for i, family in enumerate(FAMILIES):
@@ -127,10 +139,27 @@ def collect_curve(method, seed, protocol):
     return values
 
 
+def available(split, method):
+    """Seeds with a finished primary summary. The new runs may be missing or incomplete."""
+    root, policy = locate(method)
+    folder = root / "summary" / split / PRIMARY / "core"
+    return [s for s in SEEDS if (folder / f"{policy}-{s}.json").is_file()]
+
+
+def has_curve(method, seed, protocol):
+    """All four intermediate checkpoints and the final one have development readings."""
+    root, policy = locate(method)
+    steps = [root / "evaluation/dev" / f"{policy}-{seed}@{s}" / "core" / protocol for s in range(25, STEPS, 25)]
+    return seed in available("dev", method) and all((f / "complete.json").is_file() for f in steps)
+
+
 def draw_cost(curves, costs, target):
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(WIDTH, 2.37))
-    fig.subplots_adjust(left=0.083, right=0.993, bottom=0.172, top=0.745, wspace=0.31)
-    styles = {"sft": (VIOLET, "^"), "dpo": (BLUE, "s"), "vanilla": (GREEN, "D")}
+    # A fifth method needs a third legend row and a third line under its bar.
+    many = len(curves) > 4
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(WIDTH, 2.66 if many else 2.37))
+    bottom, top = (0.2, 0.7) if many else (0.172, 0.745)
+    fig.subplots_adjust(left=0.083, right=0.993, bottom=bottom, top=top, wspace=0.31)
+    styles = {"sft": (VIOLET, "^"), "dpo": (BLUE, "s"), "vanilla": (GREEN, "D"), OURS: (RED, "v")}
     steps = np.arange(0, STEPS + 1, 25)
     for method, values in curves.items():
         color, marker = styles.get(method, (GOLD, "o"))
@@ -181,13 +210,14 @@ def draw_cost(curves, costs, target):
             fontsize=9.5,
             bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.4},
         )
-    bx.set_xticks(xs, [LABELS[m].replace(" GRPO", "\nGRPO") for m in costs], fontsize=9, linespacing=1.0)
-    bx.set_yticks([0, 20, 40, 60, 80, 100])
+    names = [LABELS[m].replace(" GRPO", "\nGRPO").replace("-", "-\n") for m in costs]
+    bx.set_xticks(xs, names, fontsize=9, linespacing=1.0)
+    bx.set_yticks(np.arange(0, max(bottom) + 10, 20))
     bx.set_ylim(0, max(bottom) * 1.17)
     bx.set_ylabel("Minutes per run")
     bx.grid(axis="y")
     for axis, title in [(ax, "(a) Learning curves"), (bx, "(b) Training time")]:
-        axis.set_title(title, pad=32)
+        axis.set_title(title, pad=45 if many else 32)
         axis.legend(
             ncol=2,
             loc="lower center",
@@ -210,14 +240,22 @@ def main():
     args = p.parse_args()
     if not args.curve_protocol.startswith(PRIMARY.removesuffix("sample")):
         raise ValueError("Use one judge across checkpoints")
-    LABELS[args.method] = OUR_LABEL
-    methods = ("sft", "dpo", "vanilla", args.method)
+    methods = ["sft", "dpo", "vanilla", args.method]
     runs = {m: load_runs("test", m) for m in ("base", *methods)}
+    tested = available("test", OURS)
+    if tested:
+        runs[OURS] = load_runs("test", OURS, seeds=tested)
+    print("behavior.pdf", LABELS[OURS], "seeds:", tested or "pending")
     draw_behavior(runs, OUTPUT / "behavior.pdf")
-    costs = {m: [policy_times(f"{m}-{s}") for s in SEEDS] for m in methods}
-    for s in SEEDS:
-        compare_inputs(s, args.method)
-    curves = {m: collect_curve(m, SEEDS[0], args.curve_protocol) for m in methods}
+    seeds = {m: SEEDS for m in methods}
+    if has_curve(OURS, SEEDS[0], args.curve_protocol):
+        seeds[OURS] = available("dev", OURS)
+    print("learning_cost.pdf", LABELS[OURS], "seeds:", seeds.get(OURS, "pending"))
+    costs = {m: [policy_times(f"{m}-{s}") for s in seeds[m]] for m in seeds}
+    for m in {args.method, OURS} & seeds.keys():
+        for s in seeds[m]:
+            compare_inputs(s, m)
+    curves = {m: collect_curve(m, SEEDS[0], args.curve_protocol) for m in seeds}
     write_json(ROOT / "summary" / "timing.json", costs)
     write_json(ROOT / "summary" / "curves.json", curves)
     draw_cost(curves, costs, OUTPUT / "learning_cost.pdf")

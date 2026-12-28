@@ -8,8 +8,10 @@ import numpy as np
 
 from ocd_bench.spec import NULL, direction
 from ocd_bench.store import read_json, read_jsonl
-from patientrsi.online import anchored_scores, prompt_order
-from patientrsi.protocol import BATCH, CKPT, PAIRS, ROOT, STEPS, schedule
+from patientrsi.online import SINGLE, anchored_scores, prompt_order
+from patientrsi.protocol import BATCH, CKPT, PAIRS, STEPS, schedule
+
+from .acl_stats import locate
 
 
 def homogeneous(vals, k):
@@ -50,7 +52,7 @@ def varying_groups(records, method):
         k = len(record["m_a"])
         if len(vals) != k + len(record["m_b"]):
             raise ValueError("Reward count does not match the pair")
-        groups = (vals[:k], vals[k:]) if method in ("vanilla", "separate") else (vals,)
+        groups = (vals[:k], vals[k:]) if method in (*SINGLE, "separate") else (vals,)
         status.extend(len(set(x)) > 1 for x in groups)
     return mean(status) if status else None
 
@@ -78,9 +80,10 @@ def raw_signal(records, method="paired"):
 
 
 def policy_times(name):
-    run = ROOT / name
+    root, policy = locate(name)
+    run = root / policy
     done = read_json(run / "done.json")
-    state = read_json(CKPT / name / f"checkpoint-{STEPS}" / "trainer_state.json")
+    state = read_json(CKPT.parent / root.name / policy / f"checkpoint-{STEPS}" / "trainer_state.json")
     assert state["global_step"] == state["max_steps"] == done["steps"] == STEPS
     assert done["replies"] == BATCH * STEPS
     logs = [r for r in state["log_history"] if "loss" in r]
@@ -104,7 +107,7 @@ def policy_times(name):
         offline_score=0.0,
     )
     if done["method"] == "dpo":
-        d = ROOT / "preferences"
+        d = root / "preferences"
         prep = [read_json(f)["result"] for f in d.glob("sample-*.json")]
         ratings = [read_json(f)["result"] for f in d.glob("checked-*.json")]
         assert sum(len(x["replies"]) for x in prep) == 32000
@@ -128,7 +131,8 @@ def policy_times(name):
                 it["item_id"] for it in expected[step * PAIRS : (step + 1) * PAIRS]
             ]
             out["generation"] += x["generation"]
-            out["judging"] += x["judging"]
+            # Asking who would have said a reply is part of scoring. Earlier runs have no such field.
+            out["judging"] += x["judging"] + x.get("speaking", 0.0)
             for r in x["records"]:
                 indices = r["replies_a"] + r["replies_b"]
                 n += len(indices)
@@ -141,7 +145,7 @@ def policy_times(name):
 
 
 def compare_inputs(seed, method="paired"):
-    runs = [ROOT / f"{m}-{seed}" for m in (method, "vanilla")]
+    runs = [root / policy for root, policy in (locate(f"{m}-{seed}") for m in (method, "vanilla"))]
     for i in range(STEPS):
         a, b = [read_json(run / "draws" / f"{i:03}.json") for run in runs]
         assert [(r["item_id"], r["side"], r["seed"], r["k"]) for r in a["replies"]] == [

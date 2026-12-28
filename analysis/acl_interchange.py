@@ -10,18 +10,33 @@ from itertools import combinations
 import numpy as np
 
 from ocd_bench.store import read_json
-from patientrsi.evaluate import path
 from patientrsi.protocol import SEEDS, K
 
+from .acl_stats import evaluation
 from .acl_style import STYLES, analyze
 from .acl_tables import NAMES, write
 
-METHODS = ("base", "sft", "dpo", "vanilla", "anchor")
+# Saved replies of each row. "run/method" lies outside the 12-21 run. q8 is the untrained 8B patient of that run.
+GROUPS = {
+    "Qwen3-4B": [
+        ("base", "Untrained"),
+        ("sft", "SFT"),
+        ("dpo", "DPO"),
+        ("vanilla", "Vanilla GRPO"),
+        ("anchor", NAMES["anchor"]),
+        ("cross-4b/cross", NAMES["cross-4b/cross"]),
+    ],
+    "Qwen3-8B": [
+        ("q8", "Untrained"),
+        ("cross-8b/vanilla", "Vanilla GRPO"),
+        ("cross-8b/cross", r"\Ours{}"),
+    ],
+}
 
 
 def blocks(name, split="dev"):
     """Texts indexed by (patient, item and side), manner and draw."""
-    folder = path(split, name, "persona")
+    folder = evaluation(split, name, "persona")
     replies = [r for p in sorted(folder.glob("sample-*.json")) for r in read_json(p)["result"]["replies"]]
     if not replies or len(replies) != read_json(folder / "generated.json")["n"]:
         raise ValueError(f"Missing draws for {name}")
@@ -45,37 +60,55 @@ def rates(name):
     return np.array([np.mean(per[p], axis=0) for p in sorted(per)])
 
 
+def finished(method, split="dev"):
+    names = [method] if method in ("base", "q8") else [f"{method}-{s}" for s in SEEDS]
+    return [n for n in names if (evaluation(split, n, "persona") / "generated.json").is_file()]
+
+
+def summarize(names, rng):
+    """Seed-averaged rates in percent with 95% patient intervals, their ratio and the surface classifier."""
+    data = np.array([rates(n) for n in names])
+    cases = data.mean(axis=0)
+    draws = cases[rng.integers(len(cases), size=(10_000, len(cases)))].mean(axis=1)
+    within, between = data.mean(axis=(0, 1))
+    return dict(
+        within=float(100 * within),
+        between=float(100 * between),
+        ratio=float(between / within) if within else None,
+        recall=float(100 * np.mean([analyze("dev", n)["accuracy"] for n in names])),
+        ci=(100 * np.percentile(draws, [2.5, 97.5], axis=0)).T.round(1).tolist(),
+        seeds=(100 * data.mean(axis=1)).round(1).tolist(),
+    )
+
+
+def cells(result):
+    if result is None:
+        return [r"\pending"] * 4
+    ratio = "--" if result["ratio"] is None else f"${result['ratio']:.2f}$"
+    return [f"${result['within']:.1f}$", f"${result['between']:.1f}$", ratio, f"${result['recall']:.1f}$"]
+
+
 def main():
-    rows = []
+    rows, fewer = [], []
     rng = np.random.default_rng(20261228)
-    for method in METHODS:
-        names = [method] if method == "base" else [f"{method}-{s}" for s in SEEDS]
-        data = np.array([rates(n) for n in names])
-        style = np.mean([analyze("dev", n)["accuracy"] for n in names])
-        within, between = data.mean(axis=(0, 1))
-        cases = data.mean(axis=0)
-        draws = cases[rng.integers(len(cases), size=(10_000, len(cases)))].mean(axis=1)
-        low, high = np.percentile(draws, [2.5, 97.5], axis=0) * 100
-        print(
-            method,
-            f"same {within * 100:.1f} [{low[0]:.1f}, {high[0]:.1f}]",
-            f"other {between * 100:.1f} [{low[1]:.1f}, {high[1]:.1f}]",
-            "by seed",
-            np.round(data.mean(axis=1) * 100, 1).tolist(),
-        )
-        label = r"\Paired{}" if method == "anchor" else NAMES[method]
-        cells = [f"${within * 100:.1f}$", f"${between * 100:.1f}$", f"${between / within:.2f}$", f"${style * 100:.1f}$"]
-        rows.append(" & ".join([label, *cells]) + r" \\")
-    rows.insert(1, r"\midrule")
-    rows.append(r"\Ours{} & \pending & \pending & \pending & \pending \\")
+    for size, methods in GROUPS.items():
+        rows += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
+        for method, label in methods:
+            names = finished(method)
+            result = summarize(names, rng) if names else None
+            print(size, method, result or "pending")
+            if names and method not in ("base", "q8") and len(names) < len(SEEDS):
+                fewer.append(f"{label} at {size.removeprefix('Qwen3-')} ({len(names)})")
+            rows.append(" & ".join([r"\quad " + label, *cells(result)]) + r" \\")
+    seeds = "We use 24 development cases and three seeds per trained model"
+    seeds += f", or fewer for {', '.join(fewer)}." if fewer else "."
     write(
         "interchange",
         [
             r"\begin{table}[t]",
-            r"\caption{Are replies tied to a speaker? Share of identical pairs of replies (\%) when both draws use "
-            r"the same assigned manner and when only the manner differs, and the ratio of the two. Manner recall "
-            r"classifies sets of eight replies from surface features (chance 25\%). We use 24 development cases and "
-            r"average trained models over three seeds.}\label{tab:interchange}",
+            r"\caption{Are replies tied to a speaker? Identical pairs of replies (\%) under the same assigned manner "
+            r"and when only the manner differs. Manner recall classifies sets of eight replies from surface "
+            r"features (chance 25\%). " + seeds + r"}\label{tab:interchange}",
             r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}",
             r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
             r"\toprule",
@@ -83,7 +116,6 @@ def main():
             r"\multirow{2}{*}{\shortstack{\textbf{Manner}\\\textbf{recall}$\uparrow$}} \\",
             r"\cmidrule(lr){2-4}",
             r" & Same & Other & Ratio$\downarrow$ & \\",
-            r"\midrule",
             *rows,
             r"\bottomrule",
             r"\end{tabular*}",

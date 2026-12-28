@@ -1,6 +1,7 @@
 """Patient-level evaluation, paired bootstrap, and controlled wording diagnostics."""
 
 from collections import defaultdict
+from pathlib import Path
 from statistics import mean, stdev
 
 import numpy as np
@@ -8,14 +9,25 @@ import numpy as np
 from ocd_bench import metrics
 from ocd_bench.spec import FAMILIES, NULL, direction
 from ocd_bench.store import read_json
-from patientrsi.evaluate import design, path
-from patientrsi.protocol import CONFIG, K
+from patientrsi.evaluate import design
+from patientrsi.protocol import CONFIG, ROOT, K
 
 from .rephrasing import match, scores
 
 
+def locate(name):
+    """Run folder and policy of "policy" or "run/policy". Runs of the same protocol share one bank and layout."""
+    run, _, policy = name.rpartition("/")
+    return (Path(CONFIG["paths"]["runs"]) / run if run else ROOT), policy
+
+
+def evaluation(split, name, part):
+    root, policy = locate(name)
+    return root / "evaluation" / split / policy / part
+
+
 def read_part(split, name, part, protocol, n=None):
-    folder = path(split, name, part) / protocol
+    folder = evaluation(split, name, part) / protocol
     if n is not None:
         folder = folder / f"first{n}"
     meta = read_json(folder / "complete.json")

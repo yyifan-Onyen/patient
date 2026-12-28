@@ -7,8 +7,10 @@ import numpy as np
 
 from ocd_bench.spec import template
 from ocd_bench.store import read_json
-from patientrsi.evaluate import design, path
+from patientrsi.evaluate import design
 from patientrsi.protocol import K
+
+from .acl_stats import evaluation
 
 STYLES = tuple(template()["styles"])
 CUES = (
@@ -65,7 +67,7 @@ def predict(data):
 
 def feature_blocks(split, name):
     """Return feature means in patient, matched line, assigned style and feature order."""
-    folder = path(split, name, "persona")
+    folder = evaluation(split, name, "persona")
     cards, items = design(split, "persona")
     expected = read_json(folder / "generated.json")["n"]
     replies = [r for p in sorted(folder.glob("sample-*.json")) for r in read_json(p)["result"]["replies"]]

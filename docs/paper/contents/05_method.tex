@@ -57,7 +57,7 @@ Let $\pi_0$ be the base model before training. We score the whole reply, includi
     s(y)=\frac{\pi_0(y\mid \Ppat,c_0,h,a)}{\sum_{j=0}^{6}\pi_0(y\mid \Ppat,c_j,h,a)}.
     \label{eq:posterior}
 \end{equation}
-A reply that fits all seven patients equally has $s=1/7$. An empty reply is assigned this value. We compute $s$ by switching off the trained adapter, so no other model is loaded and nothing is trained. Freezing $\pi_0$ prevents the policy from raising $s$ by redefining what each patient sounds like. The alternatives inherit the assigned patient's history, which may itself reveal the case. The base model may also interpret a manner differently from the author of the card. We therefore use $s$ for training only and evaluate with a separate reader.
+A reply that fits all seven patients equally has $s=1/7$. An empty reply is assigned this value. Switching off the trained adapter recovers $\pi_0$, so no other model is loaded. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. The alternatives inherit the assigned patient's history, which may itself reveal the case. The base model may also interpret a manner differently from the author of the card. We therefore use $s$ for training only and evaluate with a separate reader.
 
 % Declared here so that it reaches the page before the main table.
 \input{tables/behavior_figure}
@@ -69,7 +69,7 @@ A reply that fits all seven patients equally has $s=1/7$. An empty reply is assi
     r(y)=f(y)\,t(y)\,\frac{1+s(y)}{2}.
     \label{eq:reward}
 \end{equation}
-Replies that miss the target or fail the case check earn zero whatever their $s$. Two faithful replies that both meet the target differ by $(s_i-s_j)/2$, which normalization preserves up to scale. The rest of the update is that of Vanilla GRPO. Both use the same prompts, targets, case check and groups of $K$, so the factor $(1+s)/2$ is the only difference between them.
+Replies that miss the target or fail the case check earn zero whatever their $s$. Two faithful replies that both meet the target differ by $(s_i-s_j)/2$, which normalization preserves up to scale. Vanilla GRPO uses the same prompts, targets, case check and groups of $K$, so the factor $(1+s)/2$ is the only difference.
 
 \paragraph{What the order guarantees.}
 Take faithful replies and $0<s<1$. Then $r=0$ for $t=0$, $r\in(\frac14,\frac12)$ for $t=\frac12$ and $r\in(\frac12,1)$ for $t=1$. These ranges do not overlap, so a higher target always outranks a lower one and $s$ only orders replies with equal targets. For the four binary behaviors this means that any reply that reacts as intended beats any that does not.

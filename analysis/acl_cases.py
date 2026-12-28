@@ -59,7 +59,7 @@ def display(status, item, records, card):
             r"Patient & $a$ & $a'$ & PS (\%) \\ \midrule",
         ]
     )
-    for method, title in (("base", "4B base"), ("vanilla", "Vanilla GRPO"), ("ours", r"\Ours{}")):
+    for method, title in (("base", "4B base"), ("vanilla", "Vanilla GRPO"), ("ours", r"\Paired{}")):
         row = records[method]
         summary.append(rf"{title} & {sum(row['m_a'])}/8 & {sum(row['m_b'])}/8 & {fmt(row['ps'])} \\")
     summary.extend(
@@ -125,8 +125,8 @@ def main():
         r"\clearpage\raggedbottom",
         r"\section{Two Test Cases}\label{app:cases}",
         "Among disclosure, clarification and correction pairs we take the largest gain and the largest drop in "
-        r"$\PS$ from the base to \Ours{} for the first training seed. We resolve ties by item identifier. "
-        r"The counts give positive readings out of eight replies on each branch. We quote \Ours{}'s first "
+        r"$\PS$ from the base to \Paired{} for the first training seed. We resolve ties by item identifier. "
+        r"The counts give positive readings out of eight replies on each branch. We quote \Paired{}'s first "
         "reply with the most frequent label. For an even split we show the first reply with each label. "
         "These are deliberately extreme examples.",
     ]

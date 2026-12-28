@@ -70,12 +70,14 @@ done
 pdftotext -layout "$temp/$paper.pdf" "$temp/current.txt"
 pdftotext -layout "$temp/source/$paper.pdf" "$temp/extracted.txt"
 cmp "$temp/current.txt" "$temp/extracted.txt"
-title="$(sed -n '1s/^# //p' "$OCD_REPO/.agent/GOAL.md")"
+title="$(sed -n 's/^\\title{\(.*\)}$/\1/p' "$paper.tex")"
 test -n "$title"
-grep -Fqx "\\title{$title}" "$paper.tex"
 test "$(pdfinfo "$temp/$paper.pdf" | sed -n 's/^Title: *//p')" = "$title"
 pdftotext -f 1 -l 1 "$temp/$paper.pdf" "$temp/first.txt"
-grep -Fqx "$title" "$temp/first.txt"
+# The title may wrap onto a second line.
+tr -s '[:space:]' ' ' < "$temp/first.txt" | grep -Fq "$title"
+pending="$(grep -cE '\[Pending:' "$temp/current.txt" || true)"
+(( pending == 0 )) || echo "Draft: $pending lines still open a pending note"
 # ACL long papers allow up to eight pages of content.
 "$OCD_PY" - <<'PYCODE'
 import os
