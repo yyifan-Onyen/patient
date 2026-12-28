@@ -40,18 +40,6 @@ def test_table_accounts_for_all_seven_and_marks_what_is_missing():
     assert row.count(r"\pending") == 5 and "marks readings we do not have" in lines[1]
 
 
-def test_text_on_intervention_three_follows_its_reading(capsys):
-    assert cross_curves.three(invented([cross_curves.FULL])) == [r"\threefalse"]
-    data = invented()
-    data[cross_curves.FULL] = data[cross_curves.FULL] | {"DA": 0.5}
-    lines = cross_curves.three(data)
-    assert lines[0] == r"\threetrue" and r"\newcommand{\threeDA}{50.0}" in lines
-    assert not capsys.readouterr().out
-    data[cross_curves.FULL]["DA"] = 0.99
-    cross_curves.three(data)
-    assert "CHECK THE TEXT" in capsys.readouterr().out
-
-
 def test_differences_use_both_baselines_and_each_seed():
     data = invented()
     assert cross_curves.differences(data | {"staged-20261208": None}) is None

@@ -195,19 +195,6 @@ def table(data):
     ]
 
 
-def three(data):
-    """Macros of the manuscript for intervention 3 at the full budget, next to Vanilla GRPO of the same seed."""
-    ours, base = data[FULL], data[VANILLA[SEEDS[0]][UPDATES[-1]]]
-    if not ours or "manner" not in ours:
-        return [r"\threefalse"]
-    mean = sum(data[by[UPDATES[-1]]]["DA"] for by in VANILLA.values()) / len(VANILLA)
-    if ours["DA"] >= mean - 0.02:
-        print("CHECK THE TEXT: intervention 3 passes the DA part of the rule, so it may not have missed it")
-    values = dict(DA=ours["DA"], Loss=base["DA"] - ours["DA"], Manner=ours["manner"], Joint=ours["joint"])
-    values |= dict(VanillaDA=base["DA"], VanillaManner=base["manner"])
-    return [r"\threetrue", *(rf"\newcommand{{\three{k}}}{{{100 * v:.1f}}}" for k, v in values.items())]
-
-
 MEASURES = (("DA", "DA"), ("joint", "Joint"), ("manner", "Manner"), ("case", "Case"))
 
 
@@ -259,7 +246,6 @@ def main():
         print(f"{name:22}", " ".join(f"{k} {100 * x[k]:.1f}" for k in keys) or "pending")
     draw(data, OUTPUT / "early_stopping.pdf")
     write("interventions", table(data))
-    write("three", three(data))
     if found := differences(data):
         write("difference", difference_table(found))
         for x in found:

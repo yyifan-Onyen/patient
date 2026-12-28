@@ -35,7 +35,7 @@ Let $\pi_0$ be the base model before training and $\ell_j(y)$ the mean log-likel
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},\quad \beta=5.
     \label{eq:posterior}
 \end{equation}
-Every reply counts as five tokens of evidence, so length alone gives no advantage. A reply that fits all seven patients equally has $s=1/7$. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. We use $s$ for training only. It keeps the dialogue and swaps the card, so a swapped manner can clash with the patient's earlier turns. Among training replies on target, it orders 64\% of pairs as Qwen3-14B does (chance 50\%, Appendix~\ref{app:score}).
+Every reply counts as five tokens of evidence, so length alone gives no advantage. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. We use $s$ for training only. It keeps the dialogue and swaps the card, so a swapped manner can clash with the patient's earlier turns. Among training replies on target, it orders 64\% of pairs as Qwen3-14B does (chance 50\%, Appendix~\ref{app:score}).
 
 % Declared here so that it reaches the page before the main table.
 \input{tables/behavior_figure}

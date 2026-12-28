@@ -101,10 +101,15 @@
 \definecolor{PendingRed}{HTML}{A92B29}
 \newcommand{\pending}{\framed{\textcolor{PendingRed}{\textbf{--}}}{--}}
 \newcommand{\pendingnote}[1]{\textcolor{PendingRed}{[Pending: #1]}}
-% Intervention 3 after 125 updates. analysis.cross_curves writes tables/three.tex: its numbers once the reading exists,
-% \threefalse until then. \three{with the result}{without it} picks the wording, so nothing is switched by hand.
+% Intervention 3 after 125 updates. analysis.cross_three writes tables/three.tex: \threefalse until the run is read,
+% then its numbers and whether it met the preset rule. \threecase{rule missed}{rule met}{not finished} and
+% \three{with the result}{without it} pick the wording, so nothing is switched by hand.
 \newif\ifthree
+\newif\ifthreemet
+\newif\ifthreeworse
+\newif\ifthreesecond
 \input{tables/three}
+\newcommand{\threecase}[3]{\ifthree\ifthreemet#2\else#1\fi\else#3\fi}
 \newcommand{\three}[2]{\ifthree#1\else#2\fi}
 \newcommand{\Bench}{OCD-Bench}
 
