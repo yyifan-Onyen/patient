@@ -12,7 +12,8 @@ from .protocol import BASE, BATCH, CKPT, CONFIG, EXP, PAIRS, ROOT, STEPS, TRAIN,
 
 OFFLINE = ("sft", "dpo")
 ONLINE = ("vanilla", "paired", "anchor", "direct", "separate", "absolute", "no_veto", "silent", "replace")
-METHODS = OFFLINE + ONLINE
+CROSS = ("cross", "cross_style", "cross_case", "cross_add", "vanilla_kl")
+METHODS = OFFLINE + ONLINE + CROSS
 
 
 def budget(method, micro):
@@ -137,7 +138,7 @@ def train(method, seed, smoke=False, micro=None, tag=None, checkpointing=False):
             **cfg,
             steps_per_generation=accum,
             num_generations=width,
-            beta=0.0,
+            beta=EXP["kl"] if method == "vanilla_kl" else 0.0,
             epsilon=0.2,
             loss_type="dapo",
             scale_rewards="group",

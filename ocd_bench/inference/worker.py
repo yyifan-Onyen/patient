@@ -1,6 +1,6 @@
 """A single-GPU vLLM worker that serves chat batches over a Unix socket (GOAL §2.5: all inference uses vLLM).
 
-Qwen3 only, thinking mode disabled (GOAL §2.1): every rendered prompt must end with the empty thinking block, and a
+Thinking mode is disabled: a rendered Qwen3 prompt must end with the empty thinking block, and a
 reply that still contains a thinking marker is returned as empty text. A request may restrict the output to a fixed
 set of choices (judge readings, GOAL §2.4). Started by ``scripts/worker.sh`` through ``ocd_bench.inference.client``.
 """
@@ -38,8 +38,10 @@ def build(args: argparse.Namespace) -> tuple[Any, Any]:
 
 def render(tokenizer: Any, messages: list[dict[str, str]]) -> str:
     prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-    if not prompt.endswith(THINK_PREFIX):
+    if "enable_thinking" in (tokenizer.chat_template or "") and not prompt.endswith(THINK_PREFIX):
         raise ValueError("Qwen3 prompt does not end with the empty thinking block")
+    if "<|channel|>" in (tokenizer.chat_template or ""):
+        prompt += "<|channel|>final<|message|>"  # gpt-oss: answer directly, without an analysis channel
     return prompt
 
 
@@ -47,7 +49,8 @@ def generate(tokenizer: Any, engine: Any, job: dict[str, Any]) -> list[dict[str,
     from vllm import SamplingParams
     from vllm.sampling_params import StructuredOutputsParams
 
-    think_ids = {tokenizer.convert_tokens_to_ids(t) for t in THINK_MARKERS}
+    vocab = tokenizer.get_vocab()  # other model families map an unknown marker to a token they do emit
+    think_ids = {vocab[t] for t in THINK_MARKERS if t in vocab}
     extra: dict[str, Any] = {}
     options = list(job.get("option_probs") or [])
     sampling = dict(job["params"])

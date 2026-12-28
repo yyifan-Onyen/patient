@@ -1,5 +1,6 @@
 """Shared v6 protocol and deterministic pair schedules."""
 
+import os
 import random
 from pathlib import Path
 
@@ -8,11 +9,12 @@ from ocd_bench.inference.client import Workers
 from ocd_bench.spec import FAMILIES, NULL
 from ocd_bench.store import read_json
 
-CONFIG = config.load(Path(__file__).resolve().parents[1] / "configs/acl.yaml")
+# PATIENT_CONFIG selects the policy size. Each size has its own run folder, training reader and test lock.
+CONFIG = config.load(Path(__file__).resolve().parents[1] / "configs" / os.environ.get("PATIENT_CONFIG", "acl.yaml"))
 EXP = CONFIG["experiment"]
 ROOT = Path(CONFIG["paths"]["runs"]) / CONFIG["run"]
 CKPT = Path(CONFIG["paths"]["checkpoints"]) / CONFIG["run"]
-BASE = CONFIG["models"]["qwen3_4b"]
+BASE = CONFIG["models"][CONFIG.get("policy", "qwen3_4b")]
 JUDGES = {"judge": CONFIG["judge"], "judge_hi": CONFIG["judge_hi"]}
 K = CONFIG["k"]
 STEPS = EXP["steps"]

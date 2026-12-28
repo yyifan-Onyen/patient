@@ -10,10 +10,15 @@ from ocd_bench.store import write_json
 
 from .judge import annotate
 from .protocol import CONFIG, PAIRS, TRAIN, K, pool
+from .speaker import contexts, lineup, posterior
+
+# Methods that also ask who would have said the reply: name -> which part of the case card the alternatives change.
+SPEAKER = {"cross": "both", "cross_style": "style", "cross_case": "case", "cross_add": "both"}
+SINGLE = ("vanilla", "vanilla_kl", *SPEAKER)
 
 
 def prompt_order(items, method):
-    if method in ("vanilla", "separate"):
+    if method in SINGLE or method == "separate":
         return [it["item_id"] + "/" + s for it in items for s in ("a", "b")], K
     return [it["item_id"] for it in items], 2 * K
 
@@ -37,13 +42,28 @@ def anchored_scores(item, r):
     return values
 
 
-def credit(method, it, r, replies, quality=None):
+def speaker_scores(trainer, tok, items, cards, method, seed, completion):
+    """Posterior of the assigned patient for every reply, read by the frozen base below the adapter."""
+    model = trainer.accelerator.unwrap_model(trainer.model)
+    training = model.training
+    model.eval()
+    out = []
+    with model.disable_adapter():
+        for j, (it, side) in enumerate((it, s) for it in items for s in ("a", "b")):
+            line = lineup(cards[it["patient_id"]], cards, SPEAKER[method], seed)
+            prompts = contexts(tok, it, side, line)
+            out += posterior(model, prompts, completion[j * K : (j + 1) * K], tok.pad_token_id)
+    model.train(training)
+    return out
+
+
+def credit(method, it, r, replies, quality=None, speaker=None):
     vals = r["m_a"] + r["m_b"]
     idx = r["replies_a"] + r["replies_b"]
     null = it["family"] == NULL
     # The revision uses a known target when pairwise comparisons do not
     # distinguish behaviors, including both paraphrases of a common pole.
-    if method == "vanilla" or (method == "direct" and not null) or (method == "anchor" and null):
+    if method in SINGLE or (method == "direct" and not null) or (method == "anchor" and null):
         scores = [target(it, replies[j]["side"], m) for j, m in zip(idx, vals, strict=True)]
     elif null:
         center = median_low(vals)
@@ -54,6 +74,11 @@ def credit(method, it, r, replies, quality=None):
         scores = anchored_scores(it, r)
     else:
         scores = r["u_a"] + r["u_b"]
+    # Any reply that shows the target behavior outranks any that does not. The speaker only orders the former.
+    if method == "cross_add":
+        scores = [(s + speaker[j]) / 2 for j, s in zip(idx, scores, strict=True)]
+    elif method in SPEAKER:
+        scores = [s * (1 + speaker[j]) / 2 for j, s in zip(idx, scores, strict=True)]
     valid = [readings.valid(replies[j]) for j in idx] if method == "no_veto" else r["faithful"]
     return [s if ok else 0.0 for s, ok in zip(scores, valid, strict=True)]
 
@@ -110,7 +135,12 @@ def rollout(cards, items, method, seed, run):
             quality = ratings(
                 CONFIG, workers, {i["item_id"]: i for i in batch}, cards, replies, run / "ratings" / str(step)
             )
-        scores = [s for it, r in zip(batch, records, strict=True) for s in credit(method, it, r, replies, quality)]
+        judged, speaker = time.monotonic(), None
+        if method in SPEAKER:
+            speaker = speaker_scores(trainer, tok, batch, cards, method, seed, completion)
+        scores = [
+            s for it, r in zip(batch, records, strict=True) for s in credit(method, it, r, replies, quality, speaker)
+        ]
         assert len(scores) == len(prompts)
         write_json(
             run / "draws" / f"{step:03}.json",
@@ -119,8 +149,10 @@ def rollout(cards, items, method, seed, run):
                 records=records,
                 reward=scores,
                 generation=generated - start,
-                judging=time.monotonic() - generated,
+                judging=judged - generated,
+                speaking=time.monotonic() - judged,
                 quality=quality,
+                speaker=speaker,
             ),
         )
         return dict(prompt_ids=ids, completion_ids=completion, logprobs=logp, behavior_reward=scores)
