@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Are replies tied to a speaker? Share of identical pairs of replies (\%) when both draws use the same assigned manner and when only the manner differs, and the ratio of the two. Manner recall classifies sets of eight replies from surface features (chance 25\%). We use 24 development cases and average trained models over three seeds.}\label{tab:interchange}
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c}{\textbf{Identical replies}} & \multirow{2}{*}{\shortstack{\textbf{Manner}\\\textbf{recall}$\uparrow$}} \\
+\cmidrule(lr){2-4}
+ & Same & Other & Ratio$\downarrow$ & \\
+\midrule
+4B base & $10.2$ & $3.0$ & $0.29$ & $56.8$ \\
+\midrule
+SFT & $3.8$ & $0.4$ & $0.11$ & $71.2$ \\
+DPO & $41.5$ & $4.3$ & $0.10$ & $50.5$ \\
+Vanilla GRPO & $53.5$ & $43.9$ & $0.82$ & $31.7$ \\
+\Paired{} & $15.0$ & $11.9$ & $0.80$ & $32.6$ \\
+\Ours{} & \pending & \pending & \pending & \pending \\
+\bottomrule
+\end{tabular*}
+\end{table}

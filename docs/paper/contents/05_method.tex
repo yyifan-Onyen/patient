@@ -1,64 +1,78 @@
-\section{Learning Behavioral Responsiveness}
+\section{Keeping Patients Distinct}
 \label{sec:method}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{One \Ours{} update. The patient samples $K$ replies to each therapist line. In the R5 example, a disclosing reply to the normalizing line wins against three replies that withhold and ties with one that discloses. Each reply is scored against the entire opposite set ($K=4$ illustrated, $K=8$ in training). GRPO normalizes the rewards across both sets before the next rollout.}
+    \caption{One \Ours{} update. The policy samples $K$ replies to one prompt. A reader checks the target behavior $t$ and consistency with the case $f$. The frozen base model scores each reply under seven case cards in the same conversation. Letters stand for cases and stripes for manners. The posterior $s$ of the assigned patient scales the reward of replies that react as intended. Bars and scores are illustrative.}
     \label{fig:method}
 \end{figure*}
 
-Each seed draws 2,000 distinct training pairs in random order. We balance 1,600 contrasts across families and add 400 wording controls. We sample $K$ replies to each line from the current policy (Figure~\ref{fig:method}). The judge sees one reply at a time, with the context needed to identify the behavior. Only the scoring function sees the edit label.
+\subsection{Rewarding the Reaction}
+\label{sec:target}
 
-\subsection{Contrastive Scoring}
-\label{sec:contrastive_scoring}
+The edit label tells us which behavior to expect after each clinician line. We turn it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t=m_e(y)$ on the side where we expect the behavior and $1-m_e(y)$ on the other side. Counts of new facts saturate at two, and change talk is rescaled from $\{-1,0,1\}$ (Appendix~\ref{app:training}). On wording controls both paraphrases inherit the target of the original line. Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. \emph{Vanilla GRPO} rewards $f(y)\,t(y)$.
 
-For a contrast in family $f$, the judge reads $m_f$ for every reply. Its win rate against replies to the other line supplies the reward
+GRPO~\citep{shao2024deepseekmath} samples $K$ replies to one prompt and normalizes their rewards $r_i$,
 \begin{equation}
-    \begin{aligned}
-        &u_i=\frac{1}{K}\sum_{j=1}^{K}w\big(m_f(y_i),m_f(y'_j)\big),\\
-        &u'_j=\frac{1}{K}\sum_{i=1}^{K}w\big(m_f(y_i),m_f(y'_j)\big),
-    \end{aligned}
-    \label{eq:win_rate}
-\end{equation}
-where $w(m,m')=\mathds{1}(s_f(m-m')>0)+\frac12\mathds{1}(m=m')$. The \emph{same} comparison credits both replies. A disclosure after normalization paired with nondisclosure after judgment earns a win for each reply. If both disclose, both receive half credit. For a correction, the favorable comparison runs in the opposite direction. Averaging either set of win rates recovers $\PS$.
-
-\paragraph{When do comparisons distinguish replies?} The $K^2$ comparisons reuse the same $2K$ readings. For binary readings, subtracting the group mean $\PS$ before the fidelity veto gives
-\[
-  u_i-\PS=\tfrac{s_f}{2}\big(m_f(y_i)-\bar m_a\big).
-\]
-For $u'_j$ the sign reverses and the mean is $\bar m_{a'}$. Thus the opposite branch sets a baseline that cancels upon centering. Variation within at least one branch is necessary and sufficient for unequal raw scores. With one draw per branch, both replies always earn the same score. For independent draws with event probabilities $p$ and $q$, the probability of a nonconstant binary group is
-\[
-    1 - [p^K+(1-p)^K][q^K+(1-q)^K].
-\]
-A perfectly responsive group and an invariably disclosing group both give zero centered credit. A single-prompt learner rewarding the target event on each branch recovers the same centered values up to a factor of two. Pooling the samples changes the standard deviation used to scale them.
-
-\subsection{Ties and Wording Controls}
-\label{sec:constraints}
-
-\paragraph{Initial rule.}
-We use $u$ on contrasts. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both branches let it pass.
-
-\paragraph{Revision from development errors.}
-We found two sources of credit for inaction. The median can reward the wrong behavior on a control. A patient who never corrects an error also receives half credit for every reply in a contrast. We therefore test an alternative that uses the same single-reply target $t(y)\in[0,1]$ as Vanilla GRPO (Appendix~\ref{app:training}). Let $T(y)$ be the fraction of comparisons that tie. We assign
-\begin{equation}
- r(y)=\begin{cases}
- u(y)-\frac12 T(y)(1-t(y)) & \text{contrast},\\
- t(y) & \text{control}.
- \end{cases}
- \label{eq:reward}
-\end{equation}
-A strict win still earns one. A tie earns $t(y)/2$ for that reply. For a binary reading this simplifies to $t(y)(1+\bar t_{\mathrm{opp}})/2$, where $\bar t_{\mathrm{opp}}$ is the fraction of replies on the other branch exhibiting its target. If no reply corrects either summary, each reply to the accurate summary earns half credit and each reply to the erroneous one earns zero. Even a noncommittal reply can earn credit here. Both paraphrases inherit the same target.
-
-\paragraph{Case check.}
-Under either rule, a reply that contradicts the card, invents a clinical fact, is empty or hits the length limit receives zero. Otherwise its reward $R(y)$ is the assigned score. This check can break the equality of branch means. We keep the original tie rule in the evaluation metric throughout.
-
-\subsection{Policy Optimization}
-\label{sec:policy_optimization}
-
-We use GRPO~\citep{shao2024deepseekmath} with a group $G_p$ containing all $2K$ replies to the same pair. We normalize the rewards together to obtain the advantage
-\begin{equation}
-    A(y)=\frac{R(y)-\operatorname{mean}(\{R(z)\}_{z\in G_p})}{\operatorname{std}(\{R(z)\}_{z\in G_p})}.
+    A_i=\frac{r_i-\operatorname{mean}(r_1,\dots,r_K)}{\operatorname{std}(r_1,\dots,r_K)}
     \label{eq:advantage}
 \end{equation}
-We use the clipped surrogate objective of GRPO with token-level importance ratios and the DAPO token average~\citep{yu2025dapo}, without a KL penalty. Equation~\ref{eq:advantage} omits the numerical stabilizer. A group with constant rewards contributes zero advantage. We draw fresh replies from the updated policy at each generation step.
+up to a numerical stabilizer. We use the clipped GRPO objective with the DAPO token average~\citep{yu2025dapo} and no KL penalty. Only differences within the group matter. Once all $K$ replies meet the target, Vanilla GRPO has no preference between a reply only this patient would give and one that fits every patient.
+
+\subsection{Another Clinician Turn Cannot Help}
+\label{sec:cancel}
+
+It is tempting to score a reply by comparing it with replies to the other turn $a'$. Let $u_i$ be the fraction of these comparisons that reply $i$ wins, with half credit for ties as in Equation~\ref{eq:ps}. \emph{\Paired{}}, an earlier version of our method, uses $u$ or a variant in which a tie earns $t/2$.
+
+\begin{proposition}
+\label{prop:cancel}
+Fix one prompt, its $K$ replies and the replies to the other turn. Let the readings be binary and let $\bar t'$ be the mean target of the replies to the other turn. Then
+\begin{equation}
+    u_i=\tfrac12\big(t_i+\bar t'\big).
+    \label{eq:win_rate}
+\end{equation}
+The variant earns $\frac12 t_i(1+\bar t')$. Normalized over the $K$ replies, both give the same advantages as $t_i$.
+\end{proposition}
+\begin{proof}
+For binary readings a win requires both replies to meet their targets, a loss requires both to miss, and a tie has exactly one that does. Each comparison is thus worth $(t_i+t'_j)/2$. Averaging over $j$ gives Equation~\ref{eq:win_rate}. If a tie earns $t_i/2$, a comparison is worth $t_i(1+t'_j)/2$. In both cases the reward is a linear function of $t_i$ with a positive slope shared by all $K$ replies. Normalization removes the intercept and the slope.
+\end{proof}
+
+The case check preserves this result for the variant, since $f_i t_i$ replaces $t_i$. Normalizing over both turns together, as \Paired{} does, adds an offset between the two turns (Appendix~\ref{app:signal}). It still cannot separate two replies to the same prompt that both meet the target. To prefer the more characteristic one, a reward needs information about the reply beyond $t$ and $f$.
+
+\subsection{Another Patient Can}
+\label{sec:speaker}
+
+We keep the conversation and change the patient. For a patient with card $c_0$ we build a lineup of seven cards (Figure~\ref{fig:method}):
+\begin{itemize}
+    \setlength{\itemsep}{0pt}
+    \item the assigned card $c_0$,
+    \item three cards $c_1,c_2,c_3$ with the same case and the other three manners,
+    \item three cards $c_4,c_5,c_6$ of other training patients with the same manner and the same symptom dimension.
+\end{itemize}
+Each half closes a shortcut. If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would suffice. The other patients are drawn once per patient and training seed.
+
+Let $\pi_0$ be the base model before training. We score the whole reply, including its end-of-turn token, under each card with the same history and clinician line. Under a uniform prior the posterior of the assigned patient is
+\begin{equation}
+    s(y)=\frac{\pi_0(y\mid \Ppat,c_0,h,a)}{\sum_{j=0}^{6}\pi_0(y\mid \Ppat,c_j,h,a)}.
+    \label{eq:posterior}
+\end{equation}
+A reply that fits all seven patients equally has $s=1/7$. An empty reply is assigned this value. We compute $s$ by switching off the trained adapter, so no other model is loaded and nothing is trained. Freezing $\pi_0$ prevents the policy from raising $s$ by redefining what each patient sounds like. The alternatives inherit the assigned patient's history, which may itself reveal the case. The base model may also interpret a manner differently from the author of the card. We therefore use $s$ for training only and evaluate with a separate reader.
+
+% Declared here so that it reaches the page before the main table.
+\input{tables/behavior_figure}
+\subsection{Reward}
+\label{sec:reward}
+
+\Ours{} rewards
+\begin{equation}
+    r(y)=f(y)\,t(y)\,\frac{1+s(y)}{2}.
+    \label{eq:reward}
+\end{equation}
+Replies that miss the target or fail the case check earn zero whatever their $s$. Two faithful replies that both meet the target differ by $(s_i-s_j)/2$, which normalization preserves up to scale. The rest of the update is that of Vanilla GRPO. Both use the same prompts, targets, case check and groups of $K$, so the factor $(1+s)/2$ is the only difference between them.
+
+\paragraph{What the order guarantees.}
+Take faithful replies and $0<s<1$. Then $r=0$ for $t=0$, $r\in(\frac14,\frac12)$ for $t=\frac12$ and $r\in(\frac12,1)$ for $t=1$. These ranges do not overlap, so a higher target always outranks a lower one and $s$ only orders replies with equal targets. For the four binary behaviors this means that any reply that reacts as intended beats any that does not.
+
+\paragraph{What it does not guarantee.}
+The order holds between replies. In expectation a policy can still trade a little $t$ for $s$. A policy that always meets the target with replies that fit everyone ($s=1/7$) earns 0.57. One that meets it 60\% of the time with $s=1$ earns 0.60. Normalization also rescales small differences in $s$ when every reply in the group meets the target. Whether responsiveness suffers is an empirical question, and we set a tolerance before seeing any result (Section~\ref{sec:setup}).

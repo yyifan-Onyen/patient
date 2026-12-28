@@ -1,4 +1,4 @@
-% Draw at manuscript width; both figures have a 450 by 180 PDF-point canvas.
+% Draw at manuscript width; both figures are 450 PDF points wide.
 \usepackage[T1]{fontenc}
 \usepackage{times,amsmath}
 \usetikzlibrary{arrows.meta,calc}
@@ -25,8 +25,9 @@
   fine/.style={draw=softink,line width=.56bp},
   arrow/.style={draw=ink,line width=.76bp,-{Stealth[length=3.6bp,width=3.1bp]}},
 }
-\newcommand{\figurecanvas}{\path[use as bounding box] (0pt,0pt) rectangle (450bp,-180bp);}
+\newcommand{\figurecanvas}[1][180]{\path[use as bounding box] (0pt,0pt) rectangle (450bp,-#1bp);}
 
+\newcommand{\kitmouth}{\draw[fine] (-2,-.8) -- (2,-.8);} % redefine to change the expression
 % Kit, the synthetic patient. The same original line drawing identifies the policy in both figures.
 \newcommand{\kit}[3]{%
   \begin{scope}[shift={(#1,#2)},scale=#3]
@@ -49,7 +50,7 @@
     \path[fine,fill=lightmetal,rounded corners=3bp] (-9,-12) rectangle (10,-4);
     \fill[ink] (-4,-8) ellipse[x radius=1.35bp,y radius=1.8bp];
     \fill[ink] (5,-8) ellipse[x radius=1.35bp,y radius=1.8bp];
-    \draw[fine] (-2,-.8) -- (2,-.8);
+    \kitmouth
     \draw[contour] (0,-19) -- (-2,-22);
     \filldraw[contour,fill=white] (-2.6,-23) circle[radius=1.7bp];
     \path[fine,fill=white,rounded corners=.8bp] (-8.2,11) rectangle (8.2,17.3);

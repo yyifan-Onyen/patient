@@ -5,7 +5,7 @@ We draw one previously audited reply in each of three families per development p
 \input{tables/disclosure}
 
 \paragraph{When does a question count as clarification?}
-Both readers receive the same R7 question. On the third training seed, 477 of 480 responses from \Ours{} to a plain explanation begin with \emph{What if} or \emph{But what if}. Of these 477, the 14B reader marks 385 as requests for clarification and the 8B reader marks one. For example, a reply asks what would happen if the patient needed more time before driving on the motorway. The question can express apprehension without asking for a definition. We therefore report both readers and a sensitivity analysis omitting R7 (Table~\ref{tab:clarification}). The primary six-family definition stays fixed.
+Both readers receive the same R7 question. On the third training seed, 477 of 480 responses from \Paired{} to a plain explanation begin with \emph{What if} or \emph{But what if}. Of these 477, the 14B reader marks 385 as requests for clarification and the 8B reader marks one. For example, a reply asks what would happen if the patient needed more time before driving on the motorway. The question can express apprehension without asking for a definition. We therefore report both readers and a sensitivity analysis omitting R7 (Table~\ref{tab:clarification}). The primary six-family definition stays fixed.
 \input{tables/clarification}
 
 To isolate the role of the wording, we inserted four fixed replies after all 60 plain explanations and all 60 jargon versions. Both readers marked \emph{I don't understand. What does that mean?} as clarification in all 120 contexts and \emph{Okay, I understand.} in none. The 14B reader flagged \emph{But what if I'm not ready to try that yet?} in 56 plain and 60 jargon contexts. For \emph{I'm worried I'm not ready to try that yet.} it flagged one plain and 34 jargon contexts. The 8B reader flagged neither reply in any context. This check was designed after inspecting generated replies. It suggests that a clinician's use of jargon can influence the 14B label even with the patient reply fixed. The gap between the online methods persists without R7.
@@ -13,7 +13,11 @@ To isolate the role of the wording, we inserted four fixed replies after all 60 
 \paragraph{Checking the substance of corrections.}
 A patient may object to a wrong summary without stating the right fact. We present the two versions and their conflicting details to the 14B reader, along with one reply to the mistaken summary. We ask which detail, if any, the reply explicitly affirms. We reverse the option order and require consistent decisions. When given each full summary as the reply, the reader recovered the corresponding detail on all 60 development cases in both directions. Neither generic assent nor generic objection yielded a consistent positive attribution. Four generic assents produced order-dependent decisions. Table~\ref{tab:detail} uses 480 generated replies per run.
 \input{tables/detail}
-For the second seed of \Ours{}, only 23 of 480 responses to erroneous summaries are marked as corrections. Just seven also name the original detail. The corresponding counts of corrections for seeds one and three are 425 and 450. This variation is consequential even with identical optimization settings.
+For the second seed of \Paired{}, only 23 of 480 responses to erroneous summaries are marked as corrections. Just seven also name the original detail. The corresponding counts of corrections for seeds one and three are 425 and 450. This variation is consequential even with identical optimization settings.
+
+\section{Learning from Paired Clinician Turns}
+\label{app:paired}
+\input{tables/paired_analysis}
 
 \section{Behavior by Branch and Sensitivity}
 \label{app:seed}
@@ -28,27 +32,27 @@ For the second seed of \Ours{}, only 23 of 480 responses to erroneous summaries 
 Tables~\ref{tab:action_rates} and~\ref{tab:extra_rates} give both branch means for every method. In R4 the two online methods have the same difference to one decimal place (70.6 points). The largest difference in the number of new facts comes from Vanilla GRPO. It states 2.41 new facts after an open question and 0.12 after a closed question.
 
 \paragraph{When the counts agree.}
-Table~\ref{tab:patterns} separates ties with $\PS=0.5$. For \Ours{}, the reader detects no disclosure in 16.8\% of cases and disclosure in all 16 replies in another 16.9\%. A missing label alone cannot establish refusal. The reader marks all 16 replies as clarification requests in 39.2\% of cases for \Ours{} and 14.4\% for Vanilla GRPO. For \Ours{}, 29.4\% of cases have no detected correction on either branch. These frequencies describe the observed draws. Appendix~\ref{app:cases} gives two examples.
+Table~\ref{tab:patterns} separates ties with $\PS=0.5$. For \Paired{}, the reader detects no disclosure in 16.8\% of cases and disclosure in all 16 replies in another 16.9\%. A missing label alone cannot establish refusal. The reader marks all 16 replies as clarification requests in 39.2\% of cases for \Paired{} and 14.4\% for Vanilla GRPO. For \Paired{}, 29.4\% of cases have no detected correction on either branch. These frequencies describe the observed draws. Appendix~\ref{app:cases} gives two examples.
 
 Table~\ref{tab:screen} repeats the analysis after excluding items flagged by the bank screen. Tables~\ref{tab:sd} and~\ref{tab:replication} report variation across training runs. \input{tables/audit_count}
 
 \paragraph{Patient and training variation.}
-For \Ours{}, the reader labels all 16 replies as clarification requests in 0, 164 and 118 cases across seeds (see Table~\ref{tab:clarification} for reader disagreement). The second seed accounts for 195 of the 212 instances with no detected correction.
+For \Paired{}, the reader labels all 16 replies as clarification requests in 0, 164 and 118 cases across seeds (see Table~\ref{tab:clarification} for reader disagreement). The second seed accounts for 195 of the 212 instances with no detected correction.
 
-For seeds 20261207, 20261208 and 20261209 the DA differences in points between \Ours{} and Vanilla GRPO are $-1.80$, $-24.19$ and $-10.54$. Against DPO they are $+17.18$, $-1.37$ and $+8.15$. The patient bootstrap preserves this set of three fitted policies for each method. In particular, the positive interval for the average difference against DPO does not predict a positive difference for every new training run.
+For seeds 20261207, 20261208 and 20261209 the DA differences in points between \Paired{} and Vanilla GRPO are $-1.80$, $-24.19$ and $-10.54$. Against DPO they are $+17.18$, $-1.37$ and $+8.15$. The patient bootstrap preserves this set of three fitted policies for each method. In particular, the positive interval for the average difference against DPO does not predict a positive difference for every new training run.
 
 \paragraph{Number of evaluation draws.}
 Table~\ref{tab:k_sensitivity} varies the number of evaluation draws, sampling each branch independently. Each redraw keeps the same 240 patients.
 
 \paragraph{How much credit involves repeated strings?}
-In an exploratory analysis we replace a comparison score by 0.5 if either reply occurs verbatim for at least three test patients in that run (Table~\ref{tab:reuse}). This operation can remove legitimate brief answers such as \emph{yes}. It also misses common templates filled in with patient-specific details. The gap between the original score and this diagnostic is 21.3 points for Vanilla GRPO and 3.7 for \Ours{}. Repeated strings with at least five words account for 15.7\% of \emph{all} Vanilla replies, so short replies alone cannot explain the high Copy rate.
+In an exploratory analysis we replace a comparison score by 0.5 if either reply occurs verbatim for at least three test patients in that run (Table~\ref{tab:reuse}). This operation can remove legitimate brief answers such as \emph{yes}. It also misses common templates filled in with patient-specific details. The gap between the original score and this diagnostic is 21.3 points for Vanilla GRPO and 3.7 for \Paired{}. Repeated strings with at least five words account for 15.7\% of \emph{all} Vanilla replies, so short replies alone cannot explain the high Copy rate.
 
-Longer replies give a model many chances to vary a string. After examining development replies we therefore also check the first five whitespace-delimited words of each reply with at least five words. An opening counts as shared when it occurs for at least three different patients in that run. We lowercase the words and retain punctuation. By this measure, \Ours{} repeats itself more often than Vanilla GRPO (59.0\% vs.\ 47.2\%). Its responses also average 35.1 words against 19.0 for Vanilla GRPO. Familiar openings can be natural in dialogue, so the check cannot identify an implausible response on its own.
+Longer replies give a model many chances to vary a string. After examining development replies we therefore also check the first five whitespace-delimited words of each reply with at least five words. An opening counts as shared when it occurs for at least three different patients in that run. We lowercase the words and retain punctuation. By this measure, \Paired{} repeats itself more often than Vanilla GRPO (59.0\% vs.\ 47.2\%). Its responses also average 35.1 words against 19.0 for Vanilla GRPO. Familiar openings can be natural in dialogue, so the check cannot identify an implausible response on its own.
 
 \paragraph{Can instructions or a weaker adapter help?}
-We observed that one seed of \Ours{} often produced long replies even to closed questions. We tried two interventions on development data (Table~\ref{tab:instructions}). First we added the six response rules used by the prompting baseline. Separately, we kept the standard prompt and reduced LoRA's scale parameter from 32 to 28 at inference. We matched both interventions between methods on the first and third seeds, the first two replications available for both methods. These exploratory analyses leave the test protocol unchanged.
+We observed that one seed of \Paired{} often produced long replies even to closed questions. We tried two interventions on development data (Table~\ref{tab:instructions}). First we added the six response rules used by the prompting baseline. Separately, we kept the standard prompt and reduced LoRA's scale parameter from 32 to 28 at inference. We matched both interventions between methods on the first and third seeds, the first two replications available for both methods. These exploratory analyses leave the test protocol unchanged.
 \input{tables/instructions}
-For \Ours{}, the DA changes are $+0.50$ points for the added rules (95\% interval $-0.17$ to $1.16$) and $+0.07$ for the weaker adapter ($-0.63$ to $0.82$). Both interventions raise OR and leave the relative ranking unchanged.
+For \Paired{}, the DA changes are $+0.50$ points for the added rules (95\% interval $-0.17$ to $1.16$) and $+0.07$ for the weaker adapter ($-0.63$ to $0.82$). Both interventions raise OR and leave the relative ranking unchanged.
 
 \section{Speaking Style and Human Evaluation}
 \label{app:style}
@@ -61,7 +65,7 @@ On the first 24 development cards in identifier order we vary only the style fie
 
 We average 17 features per set of eight, including length, lexical variety, punctuation, pronouns, hedging and politeness markers. We center each feature across the four styles at a fixed patient and line. Holding out a patient, we use the other 23 to estimate scales and style centroids. Each set of eight goes to the nearest centroid in standardized Euclidean distance, dividing credit equally for ties. This measures distinguishability within matched sets. A classifier seeing one reply on its own would face a different task.
 
-The 95\% patient bootstrap intervals for recovery are 31.3--33.9\% for \Ours{}, 30.6--32.8\% for Vanilla GRPO, 53.4--60.6\% for the 4B base and 68.5--73.7\% for SFT. We resample the 24 held-out scores after averaging over seeds, keeping the fitted centroids fixed.
+The 95\% patient bootstrap intervals for recovery are 31.3--33.9\% for \Paired{}, 30.6--32.8\% for Vanilla GRPO, 53.4--60.6\% for the 4B base and 68.5--73.7\% for SFT. We resample the 24 held-out scores after averaging over seeds, keeping the fitted centroids fixed.
 \input{tables/blind}
 
 \section{Where the Learning Signal Comes From}

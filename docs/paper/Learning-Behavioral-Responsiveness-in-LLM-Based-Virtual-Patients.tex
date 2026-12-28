@@ -57,6 +57,7 @@
 \mleftright
 \tcbuselibrary{breakable}
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
 
 % Define customized commands.
 \newcommand{\hlfirst}[1]{\begingroup\setlength{\fboxsep}{0.5pt}\colorbox[HTML]{CFE2FF}{#1}\endgroup}
@@ -85,11 +86,16 @@
 \newcommand{\KEEP}{\textsc{keep}}
 \newcommand{\Rnull}{R_{\mathrm{null}}}
 % Method and arm names (one scheme for text, tables and figures).
-\newcommand{\Ours}{\mbox{Paired GRPO}}
+\newcommand{\Ours}{\mbox{Cross-Patient GRPO}}
+\newcommand{\Paired}{\mbox{Paired GRPO}} % the 12-21 method, now a baseline
+% A result that does not exist yet. Never replace it with an expected value.
+\definecolor{PendingRed}{HTML}{A92B29}
+\newcommand{\pending}{\textcolor{PendingRed}{\textbf{--}}}
+\newcommand{\pendingnote}[1]{\textcolor{PendingRed}{[Pending: #1]}}
 \newcommand{\Bench}{OCD-Bench}
 
-\title{Learning Behavioral Responsiveness in LLM-Based Virtual Patients}
-\hypersetup{pdftitle={Learning Behavioral Responsiveness in LLM-Based Virtual Patients}}
+\title{Responsive but Interchangeable: Keeping Simulated Patients Distinct under Reinforcement Learning}
+\hypersetup{pdftitle={Responsive but Interchangeable: Keeping Simulated Patients Distinct under Reinforcement Learning}}
 
 \author{Anonymous submission}
 

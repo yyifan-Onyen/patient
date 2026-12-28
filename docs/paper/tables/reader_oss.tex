@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Training reader of the 8B group. Precision/recall of gpt-oss-20b on 240 constructed replies per set, explaining before it answers. We chose the reading procedure on set A and checked it on set B.}\label{tab:reader_oss}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+\textbf{Reading} & \textbf{Set A} & \textbf{Set B} \\
+\midrule
+R1 New fact & 0.98/0.86 & 1.00/0.96 \\
+R4 Concern & 1.00/0.85 & 1.00/0.85 \\
+R5 Disclosure & 1.00/1.00 & 1.00/1.00 \\
+R6 Change & 1.00/0.90 & 1.00/0.90 \\
+R6 Sustain/discord & 1.00/1.00 & 0.95/0.95 \\
+R7 Clarification & 1.00/1.00 & 1.00/1.00 \\
+R8 Correction & 1.00/0.90 & 1.00/0.95 \\
+Case error & 0.74/0.75 & 0.81/0.81 \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,10 @@
+\paragraph{The reaction improves.}
+On 240 test cases Vanilla GRPO raises DA from 67.2\% to 91.5\% (Table~\ref{tab:main}), with fewer flagged case errors than the base patient (4.8\% against 8.9\%). It widens the gap between the two clinician turns from both ends (Figure~\ref{fig:behavior}). After normalization it discloses the private item in 82.1\% of replies, and after judgment in 8.8\%. It corrects 94.3\% of mistaken summaries.
+
+\paragraph{The patient fades.}
+The same policy repeats 28.7\% of its test replies verbatim across patients. Table~\ref{tab:interchange} isolates the manner of speaking. We hold the case, history and clinician line fixed, assign each of the four manners in turn and compare all pairs of draws. For the base patient, two replies with the same manner are identical in 10.2\% of pairs. The rate falls to 3.0\% when the manner differs. Vanilla GRPO raises the first rate to 53.5\% and the second to 43.9\%. Giving the patient another manner now has little effect on what it says.
+
+Repetition by itself does not cause this. DPO also repeats itself (41.5\%), but it rarely gives two manners the same words (4.3\%). A classifier based on surface features tells the same story. It recovers the assigned manner from eight replies in 56.8\% of cases for the base patient, 50.5\% for DPO and 31.7\% for Vanilla GRPO, where chance is 25\%.
+
+\paragraph{The other clinician turn does not help.}
+\Paired{} repeats itself less, but its ratio of the two rates (0.80) is close to that of Vanilla GRPO (0.82), as is its manner recall (32.6\%). This agrees with Proposition~\ref{prop:cancel}. For binary behaviors the comparison has no means of telling patients apart. \Paired{} also loses 12.2 points of DA to Vanilla GRPO (paired 95\% interval 11.48 to 12.85) and varies more between seeds. Appendix~\ref{app:paired} analyzes it in detail.

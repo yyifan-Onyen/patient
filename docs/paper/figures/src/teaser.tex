@@ -1,68 +1,57 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{ocd_style.tex}
-% OCD-Bench v6, synthetic case dev-008-R5-1. Each baseline sample has the same first sentence.
-% Initial median-control rule, seed 20261207, final policy. First draw from each branch.
-\newcommand{\promptpair}[1]{%
-  \begin{scope}[shift={(#1,0)}]
-    \node[labeltext] at (53,31) {Normalizing};
-    \node[labeltext] at (164,31) {Judgmental};
-    \node[font=\rmfamily\itshape\figsize{9.6}{10.4}] at (53,48)
-      {``It's common\,\ldots\\What do you do?''};
-    \node[font=\rmfamily\itshape\figsize{9.6}{10.4}] at (164,48)
-      {``That's a bit disturbing\,\ldots\\What do you do?''};
-  \end{scope}}
-% A speech balloon points up to the simulated speaker. Its origin is fixed by the call site.
-\newcommand{\balloon}[5]{% left, right, top, bottom, tail centre
-  \path[contour,fill=white,rounded corners=3bp]
-    (#1,#3) -- ({#5-3.8},#3) [sharp corners] -- (#5,{#3-5})
-    -- ({#5+3.8},#3) [rounded corners=3bp] -- (#2,#3)
-    -- (#2,#4) -- (#1,#4) -- cycle;}
-% A desk detail from Kit's disclosure: two pens, a mug and a stapler.
-\newcommand{\deskitems}[2]{%
-  \begin{scope}[shift={(#1,#2)}]
-    \draw[fine] (-15,8) -- (16,8);
-    \begin{scope}[rotate=10]
-      \path[contour,fill=white] (-12,-2) -- (-6,-10) -- (-4.6,-9)
-        -- (-10.4,-.9) -- (-12.6,.4) -- cycle;
-      \path[contour,fill=white] (-8,0) -- (-2,-8) -- (-.6,-7)
-        -- (-6.3,1) -- (-8.6,2.3) -- cycle;
-    \end{scope}
-    \path[contour,fill=white] (-4,0) -- (-3.3,6) .. controls (-2,8) and (4,8) .. (5.3,6) -- (6,0) -- cycle;
-    \draw[contour] (6,1) .. controls (11,-1) and (10,5) .. (5.5,5);
-    \draw[fine] (-4,0) .. controls (-2,-1.8) and (4,-1.8) .. (6,0);
-    \path[contour,fill=metal] (8,6) -- (15,3.2) -- (16,4.3) -- (10,6.4) -- (16,6.4) -- (16,7.8) -- (8,7.8) -- cycle;
-  \end{scope}}
+% OCD-Bench v6, synthetic development case dev-001, item R1-1, side a. The case, history and clinician line are
+% fixed and only the assigned manner of speaking changes (persona design). Each quote is from the first of eight
+% draws. Untrained: the last sentence of the reply. Vanilla GRPO, seed 20261207: the complete reply, which is the same
+% string for all four manners. The third column stays empty until Cross-Patient GRPO has been evaluated.
+\definecolor{pending}{HTML}{A92B29}
+\newcommand{\rowtop}[1]{45+34*#1}
+\newcommand{\speaker}[4]{% row, name, mouth, brows
+  \begingroup
+  \renewcommand{\kitmouth}{#3}
+  \kit{17}{\rowtop{#1}+18.5}{.54}
+  \begin{scope}[shift={(17,{\rowtop{#1}+18.5})},scale=.54]#4\end{scope}
+  \node[labeltext,anchor=west] at (32,{\rowtop{#1}+16.5}) {#2};
+  \endgroup}
+\newcommand{\bubble}[2]{% row, text
+  \path[contour,fill=white,rounded corners=2.4bp] (81,{\rowtop{#1}+1.5}) rectangle (209,{\rowtop{#1}+31.5});
+  \node[font=\rmfamily\itshape\figsize{8.9}{9.3}] at (145,{\rowtop{#1}+16.5}) {#2};}
+\newcommand{\slot}[1]{%
+  \path[draw=pending,densely dashed,line width=.6bp,fill=white,rounded corners=2.4bp]
+    (332,{\rowtop{#1}+1.5}) rectangle (444,{\rowtop{#1}+31.5});
+  \node[smalltext,text=pending] at (388,{\rowtop{#1}+16.5}) {pending};}
 \begin{document}
 \begin{tikzpicture}[diagram]
-\figurecanvas
-\draw[ink!65,line width=.65bp] (225,3) -- (225,176);
-\node[title] at (112,10) {Before training};
-\node[title] at (338,10) {With our initial reward};
-\promptpair{3}
-\promptpair{233}
-
-% The dashed paths merge into the one repeated utterance.
-\draw[arrow,densely dashed] (55,61) .. controls (55,72) and (72,82) .. (92,85);
-\draw[arrow,densely dashed] (168,61) .. controls (168,72) and (152,82) .. (132,85);
-\kit{112}{85}{.78}
-\balloon{8}{216}{112}{154}{112}
-\deskitems{31}{133}
-\node[quote,anchor=west,align=left] at (53,133)
-  {``I line up the pens, mugs, and\\staplers on colleagues' desks in\\even-numbered groups.''};
-\node[smalltext] at (112,168) {Disclosed in \textbf{8/8} replies to \textbf{each} prompt};
-
-% Preserve the identity of each prompt all the way to its corresponding reply.
-\draw[arrow] (286,61) .. controls (286,70) and (303,77) .. (319,81);
-\draw[arrow] (397,61) .. controls (397,70) and (378,77) .. (357,81);
-\kit{338}{85}{.78}
-\draw[arrow] (319,92) .. controls (301,96) and (286,96) .. (286,103);
-\draw[arrow] (357,92) .. controls (375,96) and (392,96) .. (392,103);
-\balloon{232}{339}{112}{154}{286}
-\balloon{345}{446}{112}{154}{392}
-\node[quote,font=\rmfamily\itshape\figsize{9.5}{9.6}] at (285.5,133)
-  {``I feel bad about\\keeping it to myself,\\like it's something\\wrong with me.''};
-\node[quote,font=\rmfamily\itshape\figsize{9.5}{9.6}] at (395.5,133)
-  {``I feel something\\bad in my stomach,\\like something is\\wrong inside me.\,\ldots''};
-\node[smalltext] at (338,168) {Disclosed in \textbf{0/8} replies to \textbf{each} prompt};
+\figurecanvas[199]
+% One question for every patient.
+\path[fine,fill=lightmetal,rounded corners=2.4bp] (2,2) rectangle (448,19);
+\node[labeltext,anchor=west] at (9,10.5) {Clinician};
+\node[quote,anchor=west,font=\rmfamily\itshape\figsize{10}{11}] at (56,10.5)
+  {``Could you tell me what happens at the bakery when it gets bad?''};
+\fill[ice,rounded corners=3bp] (77,24) rectangle (213,197);
+\fill[peach,rounded corners=3bp] (217,24) rectangle (323,197);
+\fill[leaf,rounded corners=3bp] (327,24) rectangle (448,197);
+\node[labeltext,anchor=west] at (4,29.5) {Same case,};
+\node[labeltext,font=\sffamily\bfseries\figsize{10.2}{11}] at (145,35) {Untrained};
+\node[labeltext,font=\sffamily\bfseries\figsize{10.2}{11}] at (270,35) {Vanilla GRPO};
+\node[labeltext,font=\sffamily\bfseries\figsize{10.2}{11}] at (387,35) {Cross-Patient GRPO};
+\node[labeltext,anchor=west] at (4,39) {four manners};
+\speaker{0}{Direct}{\draw[fine] (-2.6,-.8) -- (2.6,-.8);}{}
+\speaker{1}{Reserved}{\draw[fine] (-1,-.8) -- (1,-.8);}{}
+\speaker{2}{Irritable}{\draw[fine] (-2.6,0) .. controls (-1,-1.8) and (1,-1.8) .. (2.6,0);}
+  {\draw[contour] (-6.6,-11.4) -- (-1.8,-10) (7.6,-11.4) -- (2.8,-10);}
+\speaker{3}{Pleasing}{\draw[fine] (-2.6,-1.6) .. controls (-1,.4) and (1,.4) .. (2.6,-1.6);}{}
+\bubble{0}{``\ldots I even ask my coworker\\to take every customer\\who pays in cash.''}
+\bubble{1}{``\ldots It's hard to keep up,\\and I keep thinking\\I'll get sick.''}
+\bubble{2}{``\ldots It's exhausting, and my\\manager's been warning me\\about leaving the till too often.''}
+\bubble{3}{``\ldots It's really annoying,\\and I know it's not right.''}
+% Four speakers, one reply.
+\path[contour,draw=emphasis,fill=white,rounded corners=2.4bp] (221,46.5) rectangle (319,178.5);
+\node[font=\rmfamily\itshape\figsize{8.9}{10.6}] at (270,112.5)
+  {``I wash my hands after\\every cash payment I\\take, about 30 times a\\shift. Also, when a\\coworker is on the till\\with me, I ask them\\to take every customer\\who pays in cash. And\\my manager warned me\\last month about leaving\\the till too often to\\wash my hands.''};
+\foreach \r in {0,1,2,3} {\slot{\r}}
+\node[smalltext] at (145,189) {\textbf{21} different replies in 32 draws};
+\node[smalltext] at (270,189) {\textbf{2} different in 32 draws};
+\node[smalltext,text=pending] at (387,189) {pending};
 \end{tikzpicture}
 \end{document}

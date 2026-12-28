@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{What the lineup contributes. Qwen3-4B on 60 development cases, one training seed (20261207) per row (\%). Man.\ and Case denote recognition (chance 25\%). \pending{} marks results that do not exist yet.}\label{tab:cross_ablations}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{1.9pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Reward}} & \multirow{2}{*}{\textbf{DA$\uparrow$}} & \multicolumn{3}{c}{\textbf{Same patient?}} & \multirow{2}{*}{\textbf{F$\downarrow$}} \\
+\cmidrule(lr){3-5}
+ &  & Man.$\uparrow$ & Case$\uparrow$ & Copy$\downarrow$ & \\
+\midrule
+Vanilla GRPO & $91.8$ & \pending & \pending & $6.6$ & $4.5$ \\
+\quad + KL penalty & \pending & \pending & \pending & \pending & \pending \\
+\midrule
+\Ours{} & \pending & \pending & \pending & \pending & \pending \\
+\quad Other manners only & \pending & \pending & \pending & \pending & \pending \\
+\quad Other cases only & \pending & \pending & \pending & \pending & \pending \\
+\quad Average, $f(t+s)/2$ & \pending & \pending & \pending & \pending & \pending \\
+\bottomrule
+\end{tabular*}
+\end{table}

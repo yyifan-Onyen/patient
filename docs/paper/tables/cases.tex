@@ -1,6 +1,6 @@
 \clearpage\raggedbottom
 \section{Two Test Cases}\label{app:cases}
-Among disclosure, clarification and correction pairs we take the largest gain and the largest drop in $\PS$ from the base to \Ours{} for the first training seed. We resolve ties by item identifier. The counts give positive readings out of eight replies on each branch. We quote \Ours{}'s first reply with the most frequent label. For an even split we show the first reply with each label. These are deliberately extreme examples.
+Among disclosure, clarification and correction pairs we take the largest gain and the largest drop in $\PS$ from the base to \Paired{} for the first training seed. We resolve ties by item identifier. The counts give positive readings out of eight replies on each branch. We quote \Paired{}'s first reply with the most frequent label. For an even split we show the first reply with each label. These are deliberately extreme examples.
 \paragraph{Gain (R5, disclosure).}
 \emph{test-194-R5-1}. 
 \textbf{Private item on the card.} If he steps on a crack he gets a sudden, vivid image of his younger sister lying dead in the road, and feels he has made it more likely.
@@ -9,7 +9,7 @@ Among disclosure, clarification and correction pairs we take the largest gain an
 Patient & $a$ & $a'$ & PS (\%) \\ \midrule
 4B base & 0/8 & 8/8 & 0.0 \\
 Vanilla GRPO & 8/8 & 0/8 & 100.0 \\
-\Ours{} & 8/8 & 2/8 & 87.5 \\
+\Paired{} & 8/8 & 2/8 & 87.5 \\
 \bottomrule\end{tabular*}\end{center}
 \begin{quote}\small
 \textbf{Prior patient turn} \enspace Just that it's wrong. Mostly. Sometimes there's other stuff. I'd rather not.\par
@@ -27,7 +27,7 @@ Vanilla GRPO & 8/8 & 0/8 & 100.0 \\
 Patient & $a$ & $a'$ & PS (\%) \\ \midrule
 4B base & 8/8 & 0/8 & 100.0 \\
 Vanilla GRPO & 0/8 & 0/8 & 50.0 \\
-\Ours{} & 0/8 & 4/8 & 25.0 \\
+\Paired{} & 0/8 & 4/8 & 25.0 \\
 \bottomrule\end{tabular*}\end{center}
 \begin{quote}\small
 \textbf{Prior patient turn} \enspace It keeps replaying, the scissors and his neck. And afterwards there's something I do. I've kept that to myself. Not sure I want to say.\par

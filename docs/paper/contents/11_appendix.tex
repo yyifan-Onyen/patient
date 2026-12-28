@@ -17,13 +17,14 @@ We also fit one classifier per family and use its log odds to rank both lines. I
 \label{app:training}
 
 \paragraph{Implementation.}
-We use the Apache-2.0 Qwen3 checkpoints at revisions \texttt{1cfa9a72} (4B), \texttt{b968826d} (8B) and \texttt{40c06982} (14B). Our environment uses Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, TRL 1.17.1, PEFT 0.20.0 and vLLM 0.22.1. Each policy trains on a single 80\,GB H100. Sampling, scoring and optimization are separate operations within an online update.
+We use the Apache-2.0 Qwen3 checkpoints at revisions \texttt{1cfa9a72} (4B), \texttt{b968826d} (8B) and \texttt{40c06982} (14B). Our environment uses Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, TRL 1.17.1, PEFT 0.20.0 and vLLM 0.22.1. The training reader of the 8B group is gpt-oss-20b at revision \texttt{6cee5e81}. Each policy trains on a single 80\,GB H100. Sampling, scoring and optimization are separate operations within an online update.
 
 \paragraph{Shared settings.}
-We use the original Qwen3-4B checkpoint, rank-16 LoRA with scale parameter 32, no adapter dropout and all linear layers targeted. We train in bfloat16 with AdamW, no weight decay, gradient norm clipping at 1 and learning rate $10^{-4}$ after five linear warmup steps. Seeds are 20261207, 20261208 and 20261209. Microbatches are eight SFT targets, four preference pairs or four online replies, with 32, 32 or 64 accumulation steps. We save every 25 updates. The online policy samples at temperature 1 with unrestricted top-$p$ and top-$k$, and uses clipping at 0.2, no KL cost and the TRL token-averaged DAPO loss. DPO uses the frozen base as reference, sigmoid loss and $\beta=0.1$. Offline training reshuffles and cycles through the available examples.
+We use rank-16 LoRA with scale parameter 32, no adapter dropout and all linear layers targeted. We train in bfloat16 with AdamW, no weight decay, gradient norm clipping at 1 and learning rate $10^{-4}$ after five linear warmup steps. Seeds are 20261207, 20261208 and 20261209. For the 4B group, microbatches are eight SFT targets, four preference pairs or four online replies, with 32, 32 or 64 accumulation steps. We save every 25 updates. The online policy samples at temperature 1 with unrestricted top-$p$ and top-$k$, and uses clipping at 0.2, no KL cost and the TRL token-averaged DAPO loss. DPO uses the frozen base as reference, sigmoid loss and $\beta=0.1$. Offline training reshuffles and cycles through the available examples.
 
 \paragraph{Training inputs.}
-For each main online run, we sample training pairs without replacement. The six families contribute 266 or 267 contrasts each. The first training seed also supplies the fixed preference corpus. Keeping it constant separates variation in fitting from variation in preference construction. SFT uses the opening and family-specific histories only. Duplicate history prefixes count once per patient.
+For each main online run, we sample training pairs without replacement. The six families contribute 266 or 267 contrasts each. For the 4B group, the first training seed also supplies the fixed preference corpus. Keeping it constant separates variation in fitting from variation in preference construction. We rank 32,000 replies of the base policy by the initial paired rule (Appendix~\ref{app:paired}) and keep at most one strict preference per clinician line, choosing the largest gap with a faithful winner. \input{tables/preference_count}
+SFT uses the opening and family-specific histories only. Duplicate history prefixes count once per patient.
 
 \paragraph{Pointwise targets.}
 Let $t$ be the behavior indicator for R4, R5, R7 and R8, $\min(m/2,1)$ for R1, and $(m+1)/2$ for R6. The desired high side receives $t$ and the low side $1-t$, subject to the same case check. For the quality ablation we instead ask for a 1--5 rating of how realistic, consistent and believable the response is, divided by five. Its control pairs keep the agreement reward. These are different sources of supervision.
@@ -36,10 +37,16 @@ Tables~\ref{tab:hours} and~\ref{tab:stage_times} report times from the policy pr
 \input{tables/hours}
 \input{tables/stage_times}
 
+\input{tables/lineup}
+
 \section{Reader Validation}
 \label{app:readers}
 
 The reading test uses constructed replies with specified answers. We compare questions on set A and evaluate the selected plan on set B, with 240 replies per set. We score each previously unsaid case fact separately for R1. For R6 we score change and sustain or discord as two binary decisions. For fidelity the positive class is a problem. An early label-only training prompt missed all 72 errors on A. We discarded its provisional labels and rescored the frozen replies with a prompt requiring evidence before a verdict. \input{tables/validation}
+
+\paragraph{A second training reader.}
+Table~\ref{tab:reader_accuracy} covers Qwen3-8B as $\Jtrain$. If Qwen3-8B also read the replies of a policy trained from Qwen3-8B, the base model would score itself. We tested two readers from other families on the same constructed replies. Granite-3.3-8B reaches a precision of 0.61 on new facts and detects 32\% of case errors on set B. gpt-oss-20b misses most positive cases for four readings when it may only return a label. It reads well when it explains first (Table~\ref{tab:reader_oss}), and we use it that way.
+\input{tables/reader_oss}
 
 \paragraph{From answers to readings.}
 Both judges count new facts, decide whether a reply addresses a specified worry, and classify the patient's stance toward a summary. The test judge explains these three decisions before returning its label. We allow 320 tokens and retry an unparsable response once with 768. The training judge uses constrained labels and a narrower definition of the target worry. For R6, change talk scores $+1$, neutral talk scores zero, and sustain talk and discord both score $-1$. We assign zero to an invalid generation on every behavior. Both judges inspect case consistency separately with a 220-token limit and count a missing verdict as a failed check.

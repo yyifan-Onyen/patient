@@ -1,36 +1,25 @@
-\begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{figures/behavior.pdf}
-\caption{Patient behavior after each clinician turn on 240 test cases. Dark bars mark the turn expected to elicit the higher value. R1 counts new facts (scale 0--2.5). R6 scores change talk from $-1$ to $+1$, with zero at the center. Other rows show percentages (0--100). Trained models are averaged over three seeds.}
-\label{fig:behavior}
-\end{figure*}
+\input{tables/interchange}
 
-\subsection{What Does Paired Learning Add?}
-\label{sec:optimizers}
-\input{tables/comparison}
-
-\input{tables/ablations}
+\subsection{Does Reinforcement Learning Make Patients Interchangeable?}
+\label{sec:interchangeable}
+\input{tables/interchange_result}
 
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{figures/learning_cost.pdf}
-\caption{Development DA for the first training seed (left) and elapsed minutes per run averaged over seeds (right). Every 25 updates use 6,400 replies. Scoring includes waits for the shared judge. The offline methods also require data preparation (Appendix~\ref{app:training}).}
+\caption{4B patients. Development DA for the first training seed (left) and elapsed minutes per run averaged over seeds (right). Every 25 updates use 6,400 replies. Scoring includes waits for the shared reader. The offline methods also require data preparation (Appendix~\ref{app:training}). \pendingnote{add \Ours{}}}
 \label{fig:cost}
 \end{figure*}
 
-\subsection{Which Comparisons Supply Credit?}
+\subsection{Can a Patient React and Stay Distinct?}
+\label{sec:main_result}
+\input{tables/comparison}
+
+\input{tables/cross_ablations}
+\subsection{Which Alternatives Matter?}
 \label{sec:ablations}
-On 60 development cases, the initial rule never yields a correction. The patient discloses after normalization just 4.4\% of the time and after judgment 1.0\%. Low OR can reflect inaction.
+Table~\ref{tab:cross_ablations} removes one half of the lineup at a time. It also replaces the product by the average $f(t+s)/2$, which lets a characteristic reply earn credit without the target behavior. Finally it adds a KL penalty to Vanilla GRPO, since staying close to the base model might preserve differences without any new reward. \pendingnote{all rows below Vanilla GRPO}
 
-Before case checks, only 39.9\% of the 1,600 training contrasts give unequal rewards. Rescoring the same replies with revised tie credit raises this to 74.3\%, partly through differences between prompts (Appendix~\ref{app:signal}). Retraining with both tie and control changes raises DA by 21.4 points for this seed. This joint change drove our choice for replication. We fixed the protocol before test generation.
-
-\input{tables/ablation_result}
-
-\input{tables/wording}
-\subsection{What Changes under Rewording?}
-\label{sec:reword}
-Table~\ref{tab:wording} uses fresh draws at the original lines to separate wording changes from sampling variation. We recombine the two paraphrases of a contrast to estimate DA under new wording. OR instead compares each line with its own paraphrase. Changes on both branches can leave the gap between them intact.
-\input{tables/wording_result}
 
 \subsection{Learning Curves and Cost}
 \label{sec:cost}
-The ordering of the two online methods changes during training (Figure~\ref{fig:cost}). After 100 updates \Ours{} reaches 86.5\% development DA and Vanilla GRPO 85.2\%. Over the final 25 updates they gain 2.4 and 6.6 points, respectively. We use the same final checkpoint rule for all methods.
 \input{tables/cost_result}
