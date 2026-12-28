@@ -298,3 +298,15 @@ def test_soft_gate_follows_how_far_the_lines_are_told_apart():
         assert torch.allclose(got[:K], hits / K * full[:K], atol=1e-6)  # nothing for a policy that never adapts
     null = dict(family="R0", base_family="R5", pole="good")
     assert reward("soft", null, [on["a"]] * 2 * K, ok, s) == [0.0] * 2 * K
+
+
+def test_probe_is_vanilla():
+    from patientrsi.online import OWN_ADVANTAGE
+
+    rng = random.Random(3)
+    item = dict(family="R1", base_family="R1", pole=None)
+    for _ in range(100):
+        m, ok = [rng.randint(0, 3) for _ in range(2 * K)], [rng.random() > 0.1 for _ in range(2 * K)]
+        s = [rng.random() for _ in range(2 * K)]
+        assert reward("probe", item, m, ok, s) == reward("vanilla", item, m, ok, s)
+    assert "probe" not in OWN_ADVANTAGE

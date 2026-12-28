@@ -20,6 +20,7 @@ SPEAKER = {
     "ranked": ("both", PRIORITY, EVIDENCE),
     "gated": ("both", 0.0, EVIDENCE),
     "gated_own": ("both", 0.0, EVIDENCE),
+    "probe": ("both", 0.0, EVIDENCE),  # Vanilla GRPO that also computes the speaker score and ignores it
     "soft": ("both", 0.0, EVIDENCE),
     "balanced": ("both", PRIORITY, EVIDENCE),
     "matched": ("both", PRIORITY, EVIDENCE),

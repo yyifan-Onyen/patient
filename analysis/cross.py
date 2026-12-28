@@ -32,7 +32,17 @@ GROUPS = {
         *((OLD, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "anchor")),
         *(
             (FOUR, m)
-            for m in ("vanilla_kl", "added", "ranked_style", "ranked_case", "ranked_raw", "scaled", *CANDIDATES, OURS)
+            for m in (
+                "vanilla_kl",
+                "added",
+                "ranked_style",
+                "ranked_case",
+                "ranked_raw",
+                "probe",
+                "scaled",
+                *CANDIDATES,
+                OURS,
+            )
         ),
     ],
     "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", *CANDIDATES, OURS)],
