@@ -118,6 +118,18 @@ def contrast(table, size, ours=OURS, other="vanilla"):
     return dict(seeds=seeds, **out)
 
 
+def against_all(table, size, ours, other="vanilla"):
+    """Patient-paired differences to the mean of every seed the other method has. Runs of one seed drift apart within
+    a few updates, so a shared seed is not a pair, and one lucky or unlucky baseline must not decide."""
+    a, b = table.get((size, ours), {}), table.get((size, other), {})
+    out = {}
+    for key in ("per_patient", "joint_by", "manner_by", "case_by"):
+        if a and b and all(x.get(key) for x in (*a.values(), *b.values())):
+            pooled = [{p: mean(x[key][p] for x in t.values()) for p in next(iter(t.values()))[key]} for t in (a, b)]
+            out[key.split("_")[0].replace("per", "DA")] = paired([pooled[0]], [pooled[1]])
+    return dict(seeds=[list(a), list(b)], **out)
+
+
 def lock(method, reason):
     """Record the development evidence and seal recipes, code and weights before any test generation."""
     if not reason.strip():
@@ -156,10 +168,16 @@ def select(table, size="4B"):
     """Among the candidates that meet the rule on the development split, the one with the higher joint measure."""
     results = {}
     for m in CANDIDATES:
-        pair = contrast(table, size, m)
+        pair = against_all(table, size, m)
         if len(pair) == 5:
             stats = {f"{size}/{n}": dict(stats=aggregate(list(table[size, n].values()))) for n in (m, "vanilla")}
             results[m] = gate(stats | {f"{size}/ours-vanilla": pair}, size, method=m)
+            # The rule as first written, against the shared seed only. Reported next to the verdict, never used for it.
+            seeds = {s: {n: r for n, r in table[size, s].items() if n.endswith(str(SEEDS[0]))} for s in (m, "vanilla")}
+            if all(seeds.values()):
+                one = against_all({(size, s): r for s, r in seeds.items()}, size, m)
+                stats = {f"{size}/{s}": dict(stats=aggregate(list(r.values()))) for s, r in seeds.items()}
+                results[m]["same_seed"] = gate(stats | {f"{size}/ours-vanilla": one}, size, method=m)["checks"]
     passed = [m for m, r in results.items() if r["proceed"]]
     best = max(passed, key=lambda m: results[m]["pair"]["joint"]["delta"]) if passed else None
     return dict(selected=best, results=results)

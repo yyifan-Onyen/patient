@@ -235,6 +235,14 @@ def test_selection_takes_the_better_candidate_that_meets_the_rule(monkeypatch):
     out = choose(vanilla=base, gated=policy(0.85, 0.25), gated_own=policy(0.91, 0.20))
     assert out["selected"] == "gated_own" and not out["results"]["gated"]["checks"]["DA"]
     assert choose(vanilla=base, gated=policy(0.85, 0.25))["selected"] is None
+    # Every baseline seed counts: matching the weakest of three is not enough.
+    seeds = {f"vanilla-{x}": policy(da, 0.10) for x, da in zip(cross.SEEDS, (0.85, 0.95, 0.96), strict=True)}
+    table = {("4B", "vanilla"): seeds, ("4B", "gated"): {f"gated-{seed}": policy(0.86, 0.25)}}
+    assert cross.select(table)["selected"] is None
+    result = cross.select(table)["results"]["gated"]
+    assert result["same_seed"]["DA"] and not result["checks"]["DA"]
+    delta = result["pair"]["DA"]["delta"]
+    assert delta == pytest.approx(0.86 - 0.92)
 
 
 def test_identity_counts_only_when_both_lines_are_learned():
