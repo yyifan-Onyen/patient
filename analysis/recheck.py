@@ -103,7 +103,7 @@ def table():
                 s |= dict(manner=sum(r["heard"] == r["style"] for r in rows) / len(rows)) if rows else {}
             cells += [f"${100 * s[k]:.1f}$" if k in s else r"\pending" for k in ("manner", "case")]
         body.append(" & ".join([r"\quad " + label, *cells]) + r" \\")
-    pending = r" \pending{} marks unfinished results." if any(r"\pending" in x for x in body) else ""
+    pending = r" \pending{} marks readings we do not have." if any(r"\pending" in x for x in body) else ""
     lines = [
         r"\begin{table}[t]",
         r"\caption{Recognition of the same stored replies by two readers (Qwen3-4B patients, \%, chance 25\%). "

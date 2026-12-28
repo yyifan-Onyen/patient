@@ -86,7 +86,7 @@
 \newcommand{\KEEP}{\textsc{keep}}
 \newcommand{\Rnull}{R_{\mathrm{null}}}
 % The one switch between the two versions of the paper. The development rule failed on 2026-12-28, so the paper is
-% \negativetrue: seven interventions, none of which met the rule.
+% \negativetrue: seven interventions, reported as they are.
 % \negativefalse is the superseded draft that presents the last one as our method. It is no longer maintained.
 \newif\ifnegative
 \negativetrue
@@ -99,8 +99,13 @@
 \newcommand{\Paired}{\mbox{Paired GRPO}} % the 12-21 method, now a baseline
 % A result that does not exist yet. Never replace it with an expected value.
 \definecolor{PendingRed}{HTML}{A92B29}
-\newcommand{\pending}{\textcolor{PendingRed}{\textbf{--}}}
+\newcommand{\pending}{\framed{\textcolor{PendingRed}{\textbf{--}}}{--}}
 \newcommand{\pendingnote}[1]{\textcolor{PendingRed}{[Pending: #1]}}
+% Intervention 3 after 125 updates. analysis.cross_curves writes tables/three.tex: its numbers once the reading exists,
+% \threefalse until then. \three{with the result}{without it} picks the wording, so nothing is switched by hand.
+\newif\ifthree
+\input{tables/three}
+\newcommand{\three}[2]{\ifthree#1\else#2\fi}
 \newcommand{\Bench}{OCD-Bench}
 
 \ifnegative

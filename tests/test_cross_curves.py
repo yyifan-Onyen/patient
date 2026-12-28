@@ -30,9 +30,26 @@ def test_table_accounts_for_all_seven_and_marks_what_is_missing():
     assert {s.split()[0] for s in body if s[0].isdigit()} == set("3567")
     assert "stopped 1, 2 and 4 on training samples" in lines[1]
     assert not any(r"\pending" in s for s in lines)
-    lines = cross_curves.table(invented(["gated-20261207@75"]))
+    assert "not finished" not in lines[1]
+    lines = cross_curves.table(invented([cross_curves.FULL]))
+    assert not any(s.startswith("3 & 1 & 125") for s in lines) and "not finished" in lines[1]
+    partial = invented()
+    partial["gated-20261207@75"] = {"DA": 0.7}
+    lines = cross_curves.table(partial)
     row = next(s for s in lines if s.startswith("5 & 1 & 75"))
-    assert row.count(r"\pending") == 6 and "marks unfinished results" in lines[1]
+    assert row.count(r"\pending") == 5 and "marks readings we do not have" in lines[1]
+
+
+def test_text_on_intervention_three_follows_its_reading(capsys):
+    assert cross_curves.three(invented([cross_curves.FULL])) == [r"\threefalse"]
+    data = invented()
+    data[cross_curves.FULL] = data[cross_curves.FULL] | {"DA": 0.5}
+    lines = cross_curves.three(data)
+    assert lines[0] == r"\threetrue" and r"\newcommand{\threeDA}{50.0}" in lines
+    assert not capsys.readouterr().out
+    data[cross_curves.FULL]["DA"] = 0.99
+    cross_curves.three(data)
+    assert "CHECK THE TEXT" in capsys.readouterr().out
 
 
 def test_differences_use_both_baselines_and_each_seed():
@@ -51,7 +68,10 @@ def test_differences_use_both_baselines_and_each_seed():
 
 def test_negative_framing_drops_untested_rows():
     report = {"4B/vanilla": dict(seeds=["a"], stats={"DA": dict(mean=0.9)})}
-    assert "not finished" in main_table(report, tested_only=True)[1] and "not finished" not in main_table(report)[1]
+    assert (
+        "SFT and DPO were not finished" in main_table(report, tested_only=True)[1]
+        and "not finished" not in main_table(report)[1]
+    )
     default, negative = main_table(report), main_table(report, tested_only=True)
     assert any(r"\Ours" in s for s in default) and not any(r"\Ours" in s for s in negative)
     assert any("Vanilla GRPO &" in s for s in negative)

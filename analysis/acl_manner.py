@@ -221,7 +221,7 @@ def voices_table():
 
 
 def late(rows):
-    return r" \pending{} marks unfinished results." if any(PENDING in r for r in rows) else ""
+    return r" \pending{} marks readings we do not have." if any(PENDING in r for r in rows) else ""
 
 
 def recognition(policies, split, reader, wording, without=None):
@@ -360,7 +360,7 @@ def cut_table():
         lines += [r"\midrule"] if label.startswith("Not shorter") else []
         lines.append(f"{label} & {len(answers) // 2:,} & ".replace(",", "{,}") + " & ".join(cells) + r" \\")
     rows = lines
-    note = r" \pending{} marks unfinished results." if any(PENDING in x for x in rows) else ""
+    note = r" \pending{} marks readings we do not have." if any(PENDING in x for x in rows) else ""
     return [
         r"\begin{table*}[t]",
         r"\caption{Recognition by Qwen3-14B for the untrained patient and Vanilla GRPO with length controlled (4B, 240 "

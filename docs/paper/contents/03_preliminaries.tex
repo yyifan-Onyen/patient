@@ -4,7 +4,7 @@
 \subsection{Patient Policy}
 \label{sec:patient_policy}
 
-Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy samples a reply $y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a)$, where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}). The policy sees one clinician line and one case card. The history shows the manner as well. From the patient's earlier turns alone, a simple classifier (Section~\ref{sec:interchangeable}) finds it with 92\% accuracy.
+Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy samples a reply $y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a)$, where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}). The history shows the manner as well. From the patient's earlier turns alone, a simple classifier (Section~\ref{sec:interchangeable}) finds it with 92\% accuracy.
 
 \subsection{Counterfactual Clinician Turns}
 \label{sec:practices}
@@ -40,4 +40,3 @@ We ask whether a reader can tell from one audited reply who is speaking. Chance 
     \item \textbf{Copy} is the share of replies that a model gives verbatim for at least three patients. It mostly follows length (Appendix~\ref{app:length}), so we do not read it as identity.
     \item \textbf{Joint}, our second primary measure, is the share of audited replies that react as intended, agree with the case, and are recognized in both manner and case. A partial reaction counts half. Families and clinician lines have equal weight. Guessing caps Joint at 1/16.
 \end{itemize}
-One good reply per clinician line can pass every test in Section~\ref{sec:metrics}. It would fail these.

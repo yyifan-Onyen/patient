@@ -94,6 +94,10 @@ def section(name):
 conclusion = section("Conclusion")
 limitations = section("Limitations")
 assert conclusion <= 8 and conclusion <= limitations <= 9, (conclusion, limitations)
+if limitations == 9:
+    # The heading alone does not show that the text ends on page eight. Nothing may stand above Limitations on page nine.
+    first = next(line for line in pages[8].splitlines() if re.search(r"[A-Za-z]", line))
+    assert re.match(r"\s*\d*\s*Limitations\b", first), f"The conclusion runs onto page nine: {first.strip()}"
 # A deferred two-column float can otherwise land on page nine after Limitations.
 for kind, count in (("Table", 3), ("Figure", 4)):
     for idx in range(1, count + 1):

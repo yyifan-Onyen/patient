@@ -50,9 +50,7 @@ ABLATIONS = [
     ("vanilla_kl", "Vanilla + KL"),
     ("added", r"Sum, $f(t+s)/2$"),
 ]
-# 8B rows without a result yet that will get one. DPO will not.
-COMING = ("8B/psi", "8B/rules", "8B/sft", "8B/vanilla")
-UNFINISHED = " DPO was not finished for Qwen3-8B."
+TRAINED = {"sft": "SFT", "dpo": "DPO"}
 ONE = r"1\rlap{$^\dagger$}"
 
 
@@ -109,7 +107,7 @@ def notes(lines):
     if ONE in text:
         out += r" $\dagger$ marks a single seed."
     if PENDING in text:
-        out += rf" {PENDING}{{}} marks unfinished results."
+        out += rf" {PENDING}{{}} marks readings we do not have."
     return out
 
 
@@ -119,14 +117,17 @@ def framed(default, negative):
 
 
 def main_table(report, tested_only=False):
-    """The negative framing keeps only rows that have test results or will get them."""
+    """The negative framing keeps only rows that have test results and names the baselines that are missing."""
+    missing = [label for m, label in TRAINED.items() if f"8B/{m}" not in report]
+    verb = "was" if len(missing) == 1 else "were"
+    unfinished = f" {' and '.join(missing)} {verb} not finished for Qwen3-8B." if missing and tested_only else ""
     prompted = {m for m, _ in PROMPTS}
     body = {}
     for size, methods in GROUPS.items():
         tested = [c for c in CONTROLS if f"{size}/{c[0]}" in report]
         shown_rows = [*methods[:-1], *tested, methods[-1]]
         if tested_only:
-            shown_rows = [r for r in shown_rows if r is None or f"{size}/{r[0]}" in (*report, *COMING)]
+            shown_rows = [r for r in shown_rows if r is None or f"{size}/{r[0]}" in report]
         body[size] = rows(
             [r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted) for r in shown_rows], COLUMNS
         )
@@ -140,7 +141,7 @@ def main_table(report, tested_only=False):
         r"at most 6.25\% on Joint. Trained rows average over the seeds in "
         r"the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group "
         r"and gpt-oss-20b for the 8B group, so rows are comparable only within a group."
-        + (UNFINISHED if tested_only and "8B/dpo" not in report else "")
+        + unfinished
         + notes([*body["4B"], *body["8B"]])
         + r"}\label{tab:main}",
         r"\centering\renewcommand{\arraystretch}{1.08}",

@@ -33,4 +33,4 @@ def test_bins_need_enough_reference_replies():
 def test_missing_readings_stay_pending(monkeypatch):
     monkeypatch.setattr(cross_change, "replies", lambda name, split, reader="J14": None)
     assert cross_change.row("x", ["a/b"], ["a/base"], "dev").count(r"\pending") == 10
-    assert "marks unfinished results" in "".join(cross_change.table(cross_change.rows()))
+    assert "marks readings we do not have" in "".join(cross_change.table(cross_change.rows()))

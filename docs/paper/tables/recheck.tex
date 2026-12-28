@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Recognition of the same stored replies by two readers (Qwen3-4B patients, \%, chance 25\%). gpt-oss-20b answered the two questions in separate passes. \pending{} marks unfinished results.}\label{tab:recheck}
+\caption{Recognition of the same stored replies by two readers (Qwen3-4B patients, \%, chance 25\%). gpt-oss-20b answered the two questions in separate passes.}\label{tab:recheck}
 \centering\renewcommand{\arraystretch}{1.0}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
@@ -15,14 +15,14 @@
 \quad Vanilla GRPO, seed 3 & $26.8$ & $48.8$ & $27.3$ & $49.8$ \\
 \midrule
 \multicolumn{5}{@{}l}{\textit{60 development cases}} \\
-\quad Untrained & $41.9$ & $86.9$ & $34.2$ & \pending \\
-\quad Vanilla GRPO, seed 1 & $29.9$ & $67.5$ & $28.7$ & \pending \\
-\quad Vanilla GRPO, seed 2 & $26.5$ & $63.8$ & $27.0$ & \pending \\
-\quad Vanilla GRPO, seed 3 & $26.8$ & $51.0$ & $28.1$ & \pending \\
-\quad DPO, seed 1 & $44.2$ & $85.2$ & $35.1$ & \pending \\
-\quad \Version{} 3, update 50 & $63.1$ & $84.9$ & $51.0$ & \pending \\
-\quad \Ours{}, seed 1 & $40.7$ & $63.7$ & $34.4$ & \pending \\
-\quad \Ours{}, seed 2 & $29.4$ & $66.4$ & $26.3$ & \pending \\
+\quad Untrained & $41.9$ & $86.9$ & $34.2$ & $81.8$ \\
+\quad Vanilla GRPO, seed 1 & $29.9$ & $67.5$ & $28.7$ & $64.6$ \\
+\quad Vanilla GRPO, seed 2 & $26.5$ & $63.8$ & $27.0$ & $64.8$ \\
+\quad Vanilla GRPO, seed 3 & $26.8$ & $51.0$ & $28.1$ & $50.4$ \\
+\quad DPO, seed 1 & $44.2$ & $85.2$ & $35.1$ & $81.3$ \\
+\quad \Version{} 3, update 50 & $63.1$ & $84.9$ & $51.0$ & $81.7$ \\
+\quad \Ours{}, seed 1 & $40.7$ & $63.7$ & $34.4$ & $60.8$ \\
+\quad \Ours{}, seed 2 & $29.4$ & $66.4$ & $26.3$ & $66.7$ \\
 \bottomrule
 \end{tabular*}
 \end{table}

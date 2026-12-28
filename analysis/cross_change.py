@@ -175,7 +175,7 @@ def rows():
         *out,
         r"\midrule",
         heading(r"Qwen3-4B, 60 development cases, \version{} (number, update) minus reference, seed in parentheses"),
-        *(row(*x[:3], "dev", *x[4:]) for x in dev),
+        *(row(*x[:3], "dev", *x[4:]) for x in dev if replies(x[1][0], "dev")),
     ]
 
 
@@ -186,7 +186,7 @@ def heading(text):
 def table(body):
     head = " & ".join(rf"\multicolumn{{2}}{{c}}{{\textbf{{{x}}}}}" for x in ("Manner", "Case", "Joint", "Reaction"))
     rules = "".join(rf"\cmidrule({'l' if i == 10 else 'lr'}){{{i}-{i + 1}}}" for i in (4, 6, 8, 10))
-    pending = r" \pending{} marks unfinished results." if any(r"\pending" in x for x in body) else ""
+    pending = r" \pending{} marks readings we do not have." if any(r"\pending" in x for x in body) else ""
     return [
         r"\begin{table*}[t]",
         r"\caption{Differences between patients as measured (Raw) and at equal reply length (Equal), in percentage "

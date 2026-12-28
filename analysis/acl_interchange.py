@@ -88,21 +88,30 @@ def cells(result):
 
 
 def main():
-    rows, fewer = [], []
+    rows, fewer, absent = [], [], []
     rng = np.random.default_rng(20261228)
     for size, methods in GROUPS.items():
-        rows += [r"\midrule", rf"\multicolumn{{4}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
+        body, trained = [], False
         for method, label in methods:
             names = finished(method)
             result = summarize(names, rng) if names else None
             print(size, method, result or "pending")
-            if names and method not in ("base", "q8") and len(names) < len(SEEDS):
-                fewer.append(f"{label} at {size.removeprefix('Qwen3-')} ({len(names)})")
+            if names and method not in ("base", "q8"):
+                trained = True
+                if len(names) < len(SEEDS):
+                    fewer.append(f"{label} at {size.removeprefix('Qwen3-')}: {len(names)}")
             row = " & ".join([r"\quad " + label, *cells(result)]) + r" \\"
             # The negative framing of the paper lists only what was read.
-            rows.append(row if result else rf"\ifnegative\else {row} \fi")
+            body.append(row if result else rf"\ifnegative\else {row} \fi")
+        body = [r"\midrule", rf"\multicolumn{{4}}{{@{{}}l}}{{\textit{{{size}}}}} \\", *body]
+        if not trained:
+            # Without a trained policy the untrained row has nothing to be compared with.
+            absent.append(size)
+            body = [r"\ifnegative\else", *body, r"\fi"]
+        rows += body
     seeds = "We use 24 development cases and three seeds per trained model"
-    seeds += f", or fewer for {', '.join(fewer)}." if fewer else "."
+    seeds += f" ({', '.join(fewer)})." if fewer else "."
+    seeds += rf"\framed{{}}{{ We did not measure this for {' and '.join(absent)}.}}" if absent else ""
     write(
         "interchange",
         [

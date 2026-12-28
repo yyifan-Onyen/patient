@@ -35,6 +35,7 @@ IDENTITY = [
     ("7", SEEDS[0], {125: f"staged-{SEEDS[0]}"}),
     ("7", SEEDS[1], {125: f"staged-{SEEDS[1]}"}),
 ]
+FULL = IDENTITY[0][2][UPDATES[-1]]
 
 
 def readings():
@@ -91,8 +92,8 @@ def place(ax, points, labels, lines, reach=(8.5, 11, 14, 18, 23)):
 
 
 def draw(data, target):
-    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.2))
-    fig.subplots_adjust(left=0.062, right=0.995, bottom=0.175, top=0.8, wspace=0.27)
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 1.92))
+    fig.subplots_adjust(left=0.062, right=0.995, bottom=0.175, top=0.79, wspace=0.27)
     for ax, (key, label, chance) in zip(axes, PANELS, strict=True):
         point = {n: (100 * x["DA"], 100 * x[key]) for n, x in data.items() if x and key in x}
 
@@ -140,8 +141,8 @@ def draw(data, target):
             place(ax, point, labels, lines)
         else:
             ax.set(xlim=(55, 97), ylim=(0, 100))
-        if missing := len(data) - len(point):
-            ax.set_title(f"{missing} pending", fontsize=9, color="#A92B29", loc="right", pad=4)
+        if missing := sorted(set(data) - set(point)):
+            print("Not in the panel", key, *missing)
     keys = [(label, color, marker) for label, (color, marker, _) in REFERENCES.items()]
     keys += [("Vanilla GRPO", GREEN, "D"), ("With an identity reward", RED, "v")]
     handles = [
@@ -172,12 +173,13 @@ def table(data):
     out += [row("Vanilla", s, u, data[VANILLA[s][u]]) for s, u in shown]
     out.append(r"\midrule")
     for number, seed, by in IDENTITY:
-        out += [row(number, seed, u, data[n]) for u, n in by.items()]
-    pending = r" \pending{} marks unfinished results." if any(r"\pending" in s for s in out) else ""
+        out += [row(number, seed, u, data[n]) for u, n in by.items() if data[n]]
+    pending = r" \pending{} marks readings we do not have." if any(r"\pending" in s for s in out) else ""
     return [
         r"\begin{table}[t]",
         r"\caption{4B \version{}s (by number) on 60 development cases (\%). Upd.\ counts updates. Man.\ and Case are "
-        r"recognition (chance 25\%). We stopped 1, 2 and 4 on training samples and have no development reading."
+        r"recognition (chance 25\%). We stopped 1, 2 and 4 on training samples."
+        + ("" if data[FULL] else " The resumed run of 3 was not finished.")
         + pending
         + r"}\label{tab:interventions}",
         r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
@@ -191,6 +193,19 @@ def table(data):
         r"\end{tabular*}",
         r"\end{table}",
     ]
+
+
+def three(data):
+    """Macros of the manuscript for intervention 3 at the full budget, next to Vanilla GRPO of the same seed."""
+    ours, base = data[FULL], data[VANILLA[SEEDS[0]][UPDATES[-1]]]
+    if not ours or "manner" not in ours:
+        return [r"\threefalse"]
+    mean = sum(data[by[UPDATES[-1]]]["DA"] for by in VANILLA.values()) / len(VANILLA)
+    if ours["DA"] >= mean - 0.02:
+        print("CHECK THE TEXT: intervention 3 passes the DA part of the rule, so it may not have missed it")
+    values = dict(DA=ours["DA"], Loss=base["DA"] - ours["DA"], Manner=ours["manner"], Joint=ours["joint"])
+    values |= dict(VanillaDA=base["DA"], VanillaManner=base["manner"])
+    return [r"\threetrue", *(rf"\newcommand{{\three{k}}}{{{100 * v:.1f}}}" for k, v in values.items())]
 
 
 MEASURES = (("DA", "DA"), ("joint", "Joint"), ("manner", "Manner"), ("case", "Case"))
@@ -244,6 +259,7 @@ def main():
         print(f"{name:22}", " ".join(f"{k} {100 * x[k]:.1f}" for k in keys) or "pending")
     draw(data, OUTPUT / "early_stopping.pdf")
     write("interventions", table(data))
+    write("three", three(data))
     if found := differences(data):
         write("difference", difference_table(found))
         for x in found:

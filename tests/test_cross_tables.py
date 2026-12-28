@@ -43,7 +43,7 @@ def test_missing_rows_and_metrics_stay_pending():
     assert find(lines, r"\Ours{} (ours)").count(PENDING) == 9
     assert find(lines, "SFT", "Qwen3-8B").count(PENDING) == 9
     assert find(lines, "Rules prompt", "Qwen3-8B").endswith(r"& n/a \\")
-    assert "marks unfinished results" in lines[1]
+    assert "marks readings we do not have" in lines[1]
     assert not any(r"\hlfirst" in s for s in lines)
 
 

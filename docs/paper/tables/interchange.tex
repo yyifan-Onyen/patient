@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Are replies tied to a speaker? Identical pairs of replies (\%) for the same manner and when only the manner differs. We use 24 development cases and three seeds per trained model.}\label{tab:interchange}
+\caption{Are replies tied to a speaker? Identical pairs of replies (\%) for the same manner and when only the manner differs. We use 24 development cases and three seeds per trained model (Vanilla GRPO at 8B: 1).}\label{tab:interchange}
 \centering\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
 \toprule
@@ -17,7 +17,7 @@
 \midrule
 \multicolumn{4}{@{}l}{\textit{Qwen3-8B}} \\
 \quad Untrained & $11.3$ & $4.3$ & $0.38$ \\
-\ifnegative\else \quad Vanilla GRPO & \pending & \pending & \pending \\ \fi
+\quad Vanilla GRPO & $31.4$ & $26.8$ & $0.85$ \\
 \ifnegative\else \quad \Ours{} & \pending & \pending & \pending \\ \fi
 \bottomrule
 \end{tabular*}
