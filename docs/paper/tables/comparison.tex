@@ -1,12 +1,10 @@
 \ifnegative
 \input{tables/interventions}
-Table~\ref{tab:interventions} lists every intervention. Three of them never reached a development result.
+\paragraph{A strong reward restores the voice, at a cost.}
+Intervention 3 lets $s$ order every fully correct group, at half strength and without a gate. We stopped it at update 61 because its reaction lagged on training samples. At update 50 both readers recognize its manner more often than before training, by 21.2 points (15.4 to 27.0) and 16.8 points (12.0 to 21.5). The gain is real, but part of it is caricature. Of its replies with the pleasing manner, 90\% contain the word \emph{sorry}, against 27\% before training. Without these patients about half of the gain is left (Table~\ref{tab:voices_dev}). Its DA is 71.8\%, 20 points below Vanilla GRPO, which breaks the rule. This is one seed, picked from about twenty checkpoints, and no interval accounts for that choice. We resumed it from update 50 only after this reading. \pendingnote{DA and manner recognition by both readers after 125 updates}
 
-\paragraph{The last intervention missed the rule.}
-Against the mean of the three Vanilla seeds, intervention 7 raises Joint by 4.3 points (95\% interval 1.9 to 6.7), manner recognition by 7.3 and case recognition by 4.3. It lowers DA by 5.3 points (3.9 to 6.7), where we had allowed two. Against Vanilla GRPO of the same two seeds, Joint rises by 3.0 (0.4 to 5.7), DA falls by 6.3 and case recognition does not improve ($-0.6$). OR rises from 13.3\% to 20.0\% with both seeds. We did not run it on the test set, since it missed the rule.
-
-\paragraph{The gain comes mainly from one seed.}
-Joint rises by 5.4 points (1.0 to 9.6) with the first seed and by 0.6 ($-1.9$ to 3.2) with the second. The second may have started too late. In its first ten updates after leaving Vanilla GRPO, its replies fitted the assigned patient no better than the six alternatives on average (mean $s$ of 0.14, where 1/7 means no difference). The first run started from 0.23.
+\paragraph{A gate and a cap remove most of both.}
+Against the mean of the three Vanilla seeds, intervention 7 lowers DA by 5.3 points (3.9 to 6.7), where we had allowed two (Table~\ref{tab:difference}). Joint is 4.3 higher as measured, but not at equal length ($-0.5$, $-3.9$ to 2.8). The two seeds disagree on the voice. With gpt-oss-20b the first equals the untrained patient ($+0.2$, $-2.9$ to 3.5), and the second is as low as Vanilla GRPO ($-7.9$, $-11.0$ to $-4.6$). It does not reliably preserve the voice.
 \else
 Table~\ref{tab:main} compares all methods within each model size. \pendingnote{outcome of the development rule, then test results of \Ours{} and the trained 8B baselines, and Joint, manner and case recognition for every row}
 

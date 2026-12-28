@@ -1,8 +1,6 @@
 import json
 from types import SimpleNamespace
 
-import pytest
-
 from analysis import recheck
 
 
@@ -41,12 +39,14 @@ def test_questions_match_the_main_reading_and_ask_for_an_explanation(tmp_path, m
 
 
 def test_table_keeps_missing_readings_pending(tmp_path, monkeypatch):
-    monkeypatch.setattr(recheck, "folder", lambda run, split, name: tmp_path / run / name)
-    done = tmp_path / "cross-8b/vanilla-20261207"
+    monkeypatch.setattr(recheck, "folder", lambda run, split, name: tmp_path / split / run / name)
+    done = tmp_path / "test/acl21/vanilla-20261207"
     done.mkdir(parents=True)
-    (done / "traits-O20-summary.json").write_text(json.dumps(dict(manner=0.412, case=0.8, n=1)))
-    text = recheck.fill(recheck.TABLE.read_text())
-    assert r"Vanilla GRPO, 8B & \pending & \pending & 41.2 & 80.0 \\" in text
-    assert text.count(r"\pending &") + text.count(r"\pending \\") == 14
-    with pytest.raises(ValueError):
-        recheck.fill("no rows")
+    (done / "traits-O20-summary.json").write_text(json.dumps(dict(manner=0.9, case=0.8, n=1)))
+    picked = [dict(style="direct", heard="direct")] * 2 + [dict(style="direct", heard="pleasing")] * 3
+    (done / "voices-O20-plain.json").write_text(json.dumps(dict(result=picked)))
+    text = recheck.table()
+    row = r"\quad Vanilla GRPO, seed 1 & \pending & \pending & $40.0$ & $80.0$ \\"
+    # Manner comes from the pass that stored the pick. The same policy on the development cases stays pending.
+    assert text.count(row) == 1 and text.index(row) < text.index("60 development cases")
+    assert text.count(r"\pending &") + text.count(r"\pending \\") == 46 and "marks unfinished results" in text

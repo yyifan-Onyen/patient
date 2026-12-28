@@ -2,7 +2,13 @@
 For each card in the lineup we render the same history and clinician line with the standard patient prompt and that card. We average the log-probabilities of the reply tokens, including the end-of-turn token, multiply by $\beta=5$ and take a softmax over the seven cards. An empty reply is assigned $s=1/7$. The adapter is disabled for these passes. The three other patients are sampled without replacement from the training cards with the same manner and symptom dimension, using the patient identifier and the training seed.
 
 \paragraph{Why the gate needs both lines.}
-We prove Proposition~\ref{prop:gate}.
+\ifnegative
+\begin{proposition}[Gate]
+\label{prop:gate}
+Fix a contrast item. If some value of the reading occurs on both lines, the item earns no identity credit. If the $2K$ readings are independent draws from one distribution, the same for both lines, it earns credit with probability at most $4^{-K}$.
+\end{proposition}
+The result covers one item and takes the readings as given. It does not stop wording learned on one item from spreading to others.
+\else We prove Proposition~\ref{prop:gate}.\fi
 \begin{proof}
 For the same reading, the targets of the two lines sum to one, so they cannot both be 1. For the second claim, let $p$ and $p'$ be the probabilities of meeting each target. Then $p+p'\le1$ and $(pp')^K\le4^{-K}$. The case check can only lower this.
 \end{proof}
@@ -23,6 +29,20 @@ We also computed the raw posterior on saved development replies of 12 patients (
 \paragraph{Recognition by the reader.}
 The recognition questions use the audited draw of each clinician line, one reply at a time. For manner, the reader sees the four descriptions in random order, the clinician's line and the reply. For case, it sees four summaries with everyday life, facts, private item and concern, in random order, and the reply alone. The three other patients share the symptom dimension. The random choices depend only on the item, so every policy answers the same questions. We also ask whether a reply outside R5 gives away the private item. \framed{\pendingnote{recognition by family and private item leakage}}{On development cases this happens in 2.2\%, 1.5\% and 2.9\% of the audited replies for the three seeds of Vanilla GRPO, and in 1.4\% and 1.2\% for the two seeds of \version{} 7. Manner recognition lies between 26.4\% and 30.0\% in every family for Vanilla GRPO and between 30.8\% and 40.0\% for \version{} 7. Case recognition varies more. It runs from 34.7\% (R7) to 81.9\% (R4), and from 52.1\% (R5) to 82.5\% (R4).}
 
-\paragraph{A second recognition reader.}
-Qwen3-14B helped us choose the score and shares a model family with the scorer. As a robustness check we ask gpt-oss-20b the same manner and case questions about the same stored replies (Table~\ref{tab:recheck}).
+\paragraph{Differences at equal length.}
+\label{app:readings}
+Let $w_b$ be the share of a policy's replies in length bin $b$. The difference at equal length is $\sum_b w_b(\bar y_b-\bar x_b)$, where $\bar y_b$ and $\bar x_b$ are the means of the policy and the reference in that bin. The bins start at 0, 5, 9, 13, 18, 24, 31 and 41 words. We drop bins with fewer than 20 replies of the reference and rescale the other $w_b$ to sum to one. Table~\ref{tab:change} gives every comparison. Seeds that write less lose more replies to this rule: it keeps 96\%, 63\% and 43\% of the test replies for the three seeds of Vanilla GRPO. At equal length the first seed, which writes as much as the base patient, still loses 2.4 points of Joint (0.3 to 4.5). The other two do not. The test replies of these baselines existed before the measure. We read recognition on them after fixing its questions.
+
+The comparison above drops short replies that have no counterpart. As a second control we cut both replies to a line to the length of the shorter one and ask Qwen3-14B again (Table~\ref{tab:cut}). The loss in manner recognition is then 5.7 points instead of 11.7. It remains in every seed and length band. The mutual information falls from 0.101 to 0.010 bits over the three seeds together. Cutting works in opposite directions. It makes the untrained replies harder to recognize where they were longer, by 7.2 points (4.4 to 9.9), and the replies of Vanilla GRPO easier where those were longer, by 2.9 points (0.7 to 5.0). Cut sentences can also sound unnatural. We therefore also compare whole replies on the lines where the reply of Vanilla GRPO is not shorter. The loss there is 10.6 points. These lines are selected by the two lengths and are not a random sample. The untrained patient is brief there, and the first seed supplies more than half of them. We added this split after the results were known. The difference in case recognition changes its sign between seeds when replies are cut.
+\input{tables/cut}
+\input{tables/change}
+
+\paragraph{Classifier.}
+For each policy we take all 26,880 test replies and count words, punctuation and pairs of neighboring tokens. We keep tokens that occur in at least five training replies, weight them by inverse frequency and fit a multinomial logistic regression with an L2 penalty. The five folds split patients, with the same number of every manner in each. No reader model is involved, so no answer is favored and no question can be misread. SFT scores above the untrained patient, which shows that high accuracy is not a mark of quality. If we train on the untrained patient's replies only, the classifier still finds the manner in 61\% to 63\% of the replies of DPO and 54\% to 56\% of SFT, but only in 30\% to 36\% for Vanilla GRPO. DPO and SFT still speak much as the untrained patient does. The last block of Table~\ref{tab:classifier} classifies what the patient is given. The patient's earlier turns carry the manner, and so do the clinician's turns and the text of the worry in part. Life background and facts do not. An answer that follows the content alone may therefore score somewhat above 25\%.
+\input{tables/classifier}
+
+\paragraph{A second reader and a second wording.}
+Qwen3-14B helped us choose the score and shares a model family with the scorer. We therefore ask gpt-oss-20b the same questions about the same stored replies (Tables~\ref{tab:voices} and~\ref{tab:recheck}). It explains before it answers. A favored answer cannot raise the mutual information, but lowers the most it can reach, the entropy of the picks. With Qwen3-14B this entropy falls from 1.83 bits to between 1.28 and 1.56 for the seeds of Vanilla GRPO, far less than the information. We also ask Qwen3-14B again with descriptions that use no word of the patient prompt. The untrained patient is then recognized in 31.8\% of replies and Vanilla GRPO in 25.9\%, so the gap shrinks from 12 to 6 points. Either the reader partly matched words of the prompt, or the new wording is harder. We cannot tell which. Table~\ref{tab:voices_dev} repeats the comparison for the interventions on development cases.
+\input{tables/voices}
+\input{tables/voices_dev}
 \input{tables/recheck}

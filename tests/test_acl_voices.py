@@ -21,3 +21,9 @@ def test_summary_resamples_patients_within_manner():
     table = np.eye(4)[style] * 12
     s = av.summarize(table, style, rounds=50)
     assert s["recognized"] == 100 and s["recognized_ci"] == [100, 100] and s["patients"] == 40 and s["replies"] == 480
+
+
+def test_seeds_are_reported_as_a_range_and_a_favored_answer_lowers_the_ceiling():
+    assert av.bits(dict(information=0.174, seeds=[0.174])) == "0.174 bit"
+    assert av.bits(dict(information=0.007, seeds=[0.0203, 0.003, 0.005])) == "0.003 to 0.020 bit"
+    assert av.entropy(np.ones((4, 4))) == 2 and av.entropy(np.tile([97, 1, 1, 1], (4, 1))) < 0.25

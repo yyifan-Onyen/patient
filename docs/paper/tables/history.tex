@@ -10,7 +10,7 @@
 \midrule
 1 & $\varepsilon=1$, raw posterior & 8B & 19 & Of the fully correct replies in groups that also had weaker ones, 10.0\% (135 of 1,356) got a negative advantage. Replies grew from 32 to 45 tokens, and 43\% of the scores exceeded 0.95. Stopped. \\
 2 & $\varepsilon=1/15$, score per token with $\beta=5$ & 8B & 60 & Silent groups held 33\% of the squared advantages. PS was 13.9 points below Vanilla GRPO in updates 51 to 60. Stopped. \\
-3 & As 2, silent groups at half strength & 4B & 61 & PS was 6.6 points below the lowest seed in updates 51 to 60. Stopped. \\
+3 & As 2, silent groups at half strength & 4B & 61 & PS was 6.6 points below the lowest seed in updates 51 to 60. Stopped, then resumed from update 50 after its development reading. \\
 4 & As 2, silent groups use $(s-\text{mean})/0.4$ & 4B & 25 & PS was 2.6 points below the lowest seed in updates 11 to 20. Stopped early, so failure is not established. \\
 5 & No $\varepsilon$. Score only behind the gate on both lines & 4B & 90 & PS was 7.2 and 6.7 points below the lowest seed in updates 71 to 80 and 81 to 90. Stopped by a rule set in advance (after update 60, two windows in a row more than 3 points below the lowest seed). \\
 6 & As 5, with $(s-\text{mean})/0.4$ & 4B & 64 & PS was 6.2 points below the lowest seed in updates 51 to 60. Stopped to free a GPU. \\
@@ -18,14 +18,31 @@
 \bottomrule
 \end{tabularx}
 \end{table*}
-Table~\ref{tab:history} lists every \version{}. Two short runs are not in it. A second seed of \version{} 5 ran for 7 updates and made way for \version{} 7. \Version{} 7 first ran for 4 updates without the cap. We added the cap after computing how much weight open gates would hold (Section~\ref{sec:reward}) and restarted from update 75. We had not looked at how that run reacted.
+Table~\ref{tab:history} lists every \version{}. Two short runs are not in it. A second seed of \version{} 5 ran for 7 updates and made way for \version{} 7. \Version{} 7 first ran for 4 updates without the cap. We added the cap after computing how much weight open gates would hold (Equation~\ref{eq:cap}) and restarted from update 75. We had not looked at how that run reacted.
 
 \paragraph{Why \version{} 7 waits.}
 \Version{}s 2 to 6 trailed Vanilla GRPO on training samples, \version{} 4 over few updates. In \version{}s 1 to 4, 74\% to 86\% of the fully correct contrast groups belonged to an item whose other line was not yet fully correct (Table~\ref{tab:groups}). The score rewarded such replies for sounding like the patient, although the patient did not yet react. This motivated the gate. The gate alone did not close the gap, which motivated the wait. In \version{} 5 the mean score fell from 0.40 in the first ten updates to 0.28 in updates 81 to 90, so replies fitted their patients less and less by this score. Vanilla GRPO itself had reached a PS of 78.6, 90.1 and 85.2 on training samples in updates 71 to 80 with its three seeds. We chose 75 from these curves. The cap follows the largest share that \version{} 5 reached in its first 80 updates (4\% to 16\% per window).
 
 \ifnegative
-\paragraph{The cap of \version{} 7.}
-Normalization gives identity groups as much weight as the others. On the replies Vanilla GRPO drew in updates 76 to 125, they would hold 33\% to 55\% of the squared advantages. In each update we scale all identity groups by one factor
+\ifnegative
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/method.pdf}
+    \caption{\framed{\Ours{}}{\Ours{}, the last one}. (1) Vanilla GRPO teaches the reaction. Bars are the normalized advantages of eight replies. (2) From update 76 we check the replies to both versions of a clinician line. Filled dots are faithful replies on target. Identity counts only if all 16 are. (3) The frozen base model then compares the assigned patient with six alternatives. Letters stand for cases and stripes for manners. Values are illustrative.}
+    \label{fig:method}
+\end{figure*}
+\fi
+\paragraph{The rule of \version{} 7.}
+Updates 76 to 125 continue from the checkpoint, optimizer state and prompt order of Vanilla GRPO at update 75. Let $b_i=f(y_i)\,t(y_i)$ and let $z(\cdot)$ denote the normalization in Equation~\ref{eq:advantage}. Reply $i$ in a group of $K$ gets
+\begin{equation}
+    A_i=\begin{cases}
+        z(b)_i & \text{if the $b_j$ differ,}\\
+        \lambda\,z(s)_i & \text{if the gate is open,}\\
+        0 & \text{otherwise.}
+    \end{cases}
+    \label{eq:reward}
+\end{equation}
+Wording controls (R0) never open the gate, since both of their lines have the same target. Normalization gives identity groups as much weight as the others. On the replies Vanilla GRPO drew in updates 76 to 125, they would hold 33\% to 55\% of the squared advantages. In each update we scale all identity groups by one factor
 \begin{equation}
     \lambda=\min\left\{1,\sqrt{\frac{\rho M}{(1-\rho)S}}\right\},\quad\rho=0.15,
     \label{eq:cap}
@@ -35,7 +52,7 @@ where $M$ and $S$ sum the squared advantages of the behavior groups and of the u
 
 \paragraph{What \version{} 7 did.}
 \input{tables/difference}
-Table~\ref{tab:difference} gives the comparisons behind the development rule. In updates 76 to 125 the gate opened for 24\% and 29\% of the contrast items with the two seeds. Identity groups held 14\% of the squared advantages on average, and the cap was reached in 44 and 45 of the 50 updates. Of the six families, disclosure lost most. Its PS on development cases is 67.6 and 68.0, against 84.3 and 92.3 for Vanilla GRPO of the same seeds.
+Table~\ref{tab:difference} gives the comparisons behind the development rule. In updates 76 to 125 the gate opened for 24\% and 29\% of the contrast items with the two seeds. Identity groups held 14\% of the squared advantages on average, and the cap was reached in 44 and 45 of the 50 updates. The two runs started from different states. In the first ten updates after the branch the mean score was 0.23 with the first seed and 0.14 with the second, where 1/7 means that a reply fits all seven patients equally. The second may have started too late. Of the six families, disclosure lost most. Its PS on development cases is 67.6 and 68.0, against 84.3 and 92.3 for Vanilla GRPO of the same seeds.
 
 \paragraph{Was it the pipeline?}
 The new runs use a microbatch of two at 4B where the earlier Vanilla runs used four, and they compute the score. We passed the first Vanilla batch through both settings and compared the gradients before the first optimizer step. Computing the score without using it changed nothing. The microbatch changed the gradient by 1.1\% (cosine 0.9999). This covers the first update only.

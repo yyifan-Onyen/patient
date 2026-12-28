@@ -13,7 +13,7 @@ from ocd_bench.store import read_json
 from patientrsi.protocol import SEEDS, K
 
 from .acl_stats import evaluation
-from .acl_style import STYLES, analyze
+from .acl_style import STYLES
 from .acl_tables import NAMES, OURS, write
 
 # Saved replies of each row. "run/method" lies outside the 12-21 run. q8 is the untrained 8B patient of that run.
@@ -66,7 +66,7 @@ def finished(method, split="dev"):
 
 
 def summarize(names, rng):
-    """Seed-averaged rates in percent with 95% patient intervals, their ratio and the surface classifier."""
+    """Seed-averaged rates in percent with 95% patient intervals, and their ratio."""
     data = np.array([rates(n) for n in names])
     cases = data.mean(axis=0)
     draws = cases[rng.integers(len(cases), size=(10_000, len(cases)))].mean(axis=1)
@@ -75,7 +75,6 @@ def summarize(names, rng):
         within=float(100 * within),
         between=float(100 * between),
         ratio=float(between / within) if within else None,
-        recall=float(100 * np.mean([analyze("dev", n)["accuracy"] for n in names])),
         ci=(100 * np.percentile(draws, [2.5, 97.5], axis=0)).T.round(1).tolist(),
         seeds=(100 * data.mean(axis=1)).round(1).tolist(),
     )
@@ -83,16 +82,16 @@ def summarize(names, rng):
 
 def cells(result):
     if result is None:
-        return [r"\pending"] * 4
+        return [r"\pending"] * 3
     ratio = "--" if result["ratio"] is None else f"${result['ratio']:.2f}$"
-    return [f"${result['within']:.1f}$", f"${result['between']:.1f}$", ratio, f"${result['recall']:.1f}$"]
+    return [f"${result['within']:.1f}$", f"${result['between']:.1f}$", ratio]
 
 
 def main():
     rows, fewer = [], []
     rng = np.random.default_rng(20261228)
     for size, methods in GROUPS.items():
-        rows += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
+        rows += [r"\midrule", rf"\multicolumn{{4}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
         for method, label in methods:
             names = finished(method)
             result = summarize(names, rng) if names else None
@@ -109,15 +108,13 @@ def main():
         [
             r"\begin{table}[t]",
             r"\caption{Are replies tied to a speaker? Identical pairs of replies (\%) for the same manner "
-            r"and when only the manner differs. Manner recall classifies sets of eight replies from surface "
-            r"features (chance 25\%). " + seeds + r"}\label{tab:interchange}",
+            r"and when only the manner differs. " + seeds + r"}\label{tab:interchange}",
             r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}",
-            r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
+            r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}",
             r"\toprule",
-            r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c}{\textbf{Identical replies}} & "
-            r"\multirow{2}{*}{\shortstack{\textbf{Manner}\\\textbf{recall}$\uparrow$}} \\",
-            r"\cmidrule(lr){2-4}",
-            r" & Same & Other & Ratio$\downarrow$ & \\",
+            r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{3}{c}{\textbf{Identical replies}} \\",
+            r"\cmidrule(l){2-4}",
+            r" & Same & Other & Ratio$\downarrow$ \\",
             *rows,
             r"\bottomrule",
             r"\end{tabular*}",

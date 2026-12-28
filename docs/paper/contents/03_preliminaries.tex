@@ -4,7 +4,7 @@
 \subsection{Patient Policy}
 \label{sec:patient_policy}
 
-Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy samples a reply $y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a)$, where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}). The policy sees one clinician line and one case card.
+Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy samples a reply $y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a)$, where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}). The policy sees one clinician line and one case card. The history shows the manner as well. From the patient's earlier turns alone, a simple classifier (Section~\ref{sec:interchangeable}) finds it with 92\% accuracy.
 
 \subsection{Counterfactual Clinician Turns}
 \label{sec:practices}

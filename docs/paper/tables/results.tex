@@ -1,3 +1,4 @@
+\ifnegative\input{tables/voices_figure}\fi
 \input{tables/interchange}
 
 \subsection{Does Reinforcement Learning Make Patients Interchangeable?}
@@ -10,9 +11,14 @@
 \label{sec:main_result}
 \input{tables/comparison}
 
-\subsection{Is It Only Early Stopping?}
+\ifnegative\else\subsection{Is It Only Early Stopping?}\fi
 \label{sec:early}
-Stopping Vanilla GRPO sooner is a simple alternative to an identity reward. The reward helps only if its points in Figure~\ref{fig:early} lie above those of Vanilla GRPO at the same DA. We planned this comparison before its readings existed. \pendingnote{readings of the earlier updates, and where the points lie}
+\ifnegative
+\paragraph{Stopping early may do as well.}
+Vanilla GRPO stopped at update 100 is a simpler choice (Figure~\ref{fig:early}). The first seed of intervention 7 matches its DA ($+1.0$, $-1.4$ to 3.3) with better manner recognition ($+13.1$ at equal length). The second has a DA 4.9 points lower (2.3 to 7.4) and similar manner recognition. This does not establish an advantage over early stopping.
+\else
+Stopping Vanilla GRPO sooner is a simple alternative to an identity reward. \pendingnote{where the points lie}
+\fi
 
 \ifnegative\else
 \input{tables/cross_ablations}

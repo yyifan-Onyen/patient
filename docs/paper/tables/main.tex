@@ -1,61 +1,65 @@
 \ifnegative
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Guessing earns 25\% on Manner and Case and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. SFT and DPO were not finished for Qwen3-8B. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns. \pending{} marks results that do not exist yet.}\label{tab:main}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. DPO was not finished for Qwen3-8B. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns. $\dagger$ marks a single seed. \pending{} marks unfinished results.}\label{tab:main}
 \centering\renewcommand{\arraystretch}{1.08}
 \small\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
-\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \textbf{Both?} & \multicolumn{2}{c}{\textbf{Same patient?}} & \textbf{Reuse} & \multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}
- & DA$\uparrow$ & Joint$\uparrow$ & Manner$\uparrow$ & Case$\uparrow$ & Copy$\downarrow$ & F$\downarrow$ & OR$\downarrow$ & \\
+\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \multicolumn{3}{c}{\textbf{Same patient?}} & \textbf{Both?} & \textbf{Reuse} & \multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-9}
+ & DA$\uparrow$ & Classifier & Manner$\uparrow$ & Case$\uparrow$ & Joint$\uparrow$ & Copy$\downarrow$ & F$\downarrow$ & OR$\downarrow$ & \\
 \midrule
-\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\
-\quad Standard prompt & $67.2$ & \pending & \pending & \pending & $0.0$ & $8.9$ & $22.5$ & n/a \\
-\quad Profile prompt & $67.1$ & \pending & \pending & \pending & $0.0$ & $8.8$ & $25.8$ & n/a \\
-\quad Rules prompt & $68.1$ & \pending & \pending & \pending & $0.1$ & $10.0$ & $24.2$ & n/a \\
+\multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
+\quad Standard prompt & $67.2$ & $69.6$ & $39.1$ & $82.2$ & $18.9$ & $0.0$ & $8.9$ & $22.5$ & n/a \\
+\quad Profile prompt & $67.1$ & $66.2$ & $38.0$ & $78.7$ & $17.6$ & $0.0$ & $8.8$ & $25.8$ & n/a \\
+\quad Rules prompt & $68.1$ & $66.6$ & $36.3$ & $82.4$ & $18.3$ & $0.1$ & $10.0$ & $24.2$ & n/a \\
 \addlinespace[2pt]
-\quad SFT & $60.1_{\pm 0.7}$ & \pending & \pending & \pending & $2.9$ & $8.5$ & $19.7$ & 3 \\
-\quad DPO & $71.4_{\pm 0.1}$ & \pending & \pending & \pending & $0.2$ & \hlsecond{$6.9$} & $25.8$ & 3 \\
-\quad Vanilla GRPO & \hlfirst{$91.5_{\pm 2.3}$} & \pending & \pending & \pending & $28.7$ & \hlfirst{$4.8$} & \hlfirst{$13.1$} & 3 \\
-\quad \Paired{} & \hlsecond{$79.4_{\pm 9.3}$} & \pending & \pending & \pending & $6.7$ & $8.8$ & \hlsecond{$15.7$} & 3 \\
+\quad SFT & $60.1_{\pm 0.7}$ & $76.2$ & $42.8$ & $67.0$ & $16.1$ & $2.9$ & $8.5$ & $19.7$ & 3 \\
+\quad DPO & $71.4_{\pm 0.1}$ & $66.0$ & $42.3$ & $81.3$ & $22.4$ & $0.2$ & \hlsecond{$6.9$} & $25.8$ & 3 \\
+\quad Vanilla GRPO & \hlfirst{$91.5_{\pm 2.3}$} & $39.4$ & $27.4$ & $58.4$ & $14.3$ & $28.7$ & \hlfirst{$4.8$} & \hlfirst{$13.1$} & 3 \\
+\quad \Paired{} & \hlsecond{$79.4_{\pm 9.3}$} & $38.4$ & \pending & \pending & \pending & $6.7$ & $8.8$ & \hlsecond{$15.7$} & 3 \\
 \midrule
-\multicolumn{9}{@{}l}{\textit{Qwen3-8B}} \\
-\quad Standard prompt & $65.5$ & \pending & \pending & \pending & $0.5$ & $6.6$ & $22.1$ & n/a \\
+\multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
+\quad Standard prompt & $65.5$ & $67.3$ & \pending & \pending & \pending & $0.5$ & $6.6$ & $22.1$ & n/a \\
+\quad Profile prompt & \pending & $67.1$ & \pending & \pending & \pending & \pending & \pending & \pending & n/a \\
+\quad Rules prompt & \pending & $61.8$ & \pending & \pending & \pending & \pending & \pending & \pending & n/a \\
 \addlinespace[2pt]
+\quad SFT & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad Vanilla GRPO & \pending & $45.3$ & \pending & \pending & \pending & \pending & \pending & \pending & 1\rlap{$^\dagger$} \\
 \bottomrule
 \end{tabular*}
 \end{table*}
 \else
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Guessing earns 25\% on Manner and Case and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. \pending{} marks results that do not exist yet.}\label{tab:main}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. $\dagger$ marks a single seed. \pending{} marks unfinished results.}\label{tab:main}
 \centering\renewcommand{\arraystretch}{1.08}
 \small\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
-\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \textbf{Both?} & \multicolumn{2}{c}{\textbf{Same patient?}} & \textbf{Reuse} & \multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}
- & DA$\uparrow$ & Joint$\uparrow$ & Manner$\uparrow$ & Case$\uparrow$ & Copy$\downarrow$ & F$\downarrow$ & OR$\downarrow$ & \\
+\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \multicolumn{3}{c}{\textbf{Same patient?}} & \textbf{Both?} & \textbf{Reuse} & \multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-9}
+ & DA$\uparrow$ & Classifier & Manner$\uparrow$ & Case$\uparrow$ & Joint$\uparrow$ & Copy$\downarrow$ & F$\downarrow$ & OR$\downarrow$ & \\
 \midrule
-\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\
-\quad Standard prompt & $67.2$ & \pending & \pending & \pending & $0.0$ & $8.9$ & $22.5$ & n/a \\
-\quad Profile prompt & $67.1$ & \pending & \pending & \pending & $0.0$ & $8.8$ & $25.8$ & n/a \\
-\quad Rules prompt & $68.1$ & \pending & \pending & \pending & $0.1$ & $10.0$ & $24.2$ & n/a \\
+\multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
+\quad Standard prompt & $67.2$ & $69.6$ & $39.1$ & $82.2$ & $18.9$ & $0.0$ & $8.9$ & $22.5$ & n/a \\
+\quad Profile prompt & $67.1$ & $66.2$ & $38.0$ & $78.7$ & $17.6$ & $0.0$ & $8.8$ & $25.8$ & n/a \\
+\quad Rules prompt & $68.1$ & $66.6$ & $36.3$ & $82.4$ & $18.3$ & $0.1$ & $10.0$ & $24.2$ & n/a \\
 \addlinespace[2pt]
-\quad SFT & $60.1_{\pm 0.7}$ & \pending & \pending & \pending & $2.9$ & $8.5$ & $19.7$ & 3 \\
-\quad DPO & $71.4_{\pm 0.1}$ & \pending & \pending & \pending & $0.2$ & $6.9$ & $25.8$ & 3 \\
-\quad Vanilla GRPO & $91.5_{\pm 2.3}$ & \pending & \pending & \pending & $28.7$ & $4.8$ & $13.1$ & 3 \\
-\quad \Paired{} & $79.4_{\pm 9.3}$ & \pending & \pending & \pending & $6.7$ & $8.8$ & $15.7$ & 3 \\
-\quad \Ours{} (ours) & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad SFT & $60.1_{\pm 0.7}$ & $76.2$ & $42.8$ & $67.0$ & $16.1$ & $2.9$ & $8.5$ & $19.7$ & 3 \\
+\quad DPO & $71.4_{\pm 0.1}$ & $66.0$ & $42.3$ & $81.3$ & $22.4$ & $0.2$ & $6.9$ & $25.8$ & 3 \\
+\quad Vanilla GRPO & $91.5_{\pm 2.3}$ & $39.4$ & $27.4$ & $58.4$ & $14.3$ & $28.7$ & $4.8$ & $13.1$ & 3 \\
+\quad \Paired{} & $79.4_{\pm 9.3}$ & $38.4$ & \pending & \pending & \pending & $6.7$ & $8.8$ & $15.7$ & 3 \\
+\quad \Ours{} (ours) & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
 \midrule
-\multicolumn{9}{@{}l}{\textit{Qwen3-8B}} \\
-\quad Standard prompt & $65.5$ & \pending & \pending & \pending & $0.5$ & $6.6$ & $22.1$ & n/a \\
-\quad Profile prompt & \pending & \pending & \pending & \pending & \pending & \pending & \pending & n/a \\
-\quad Rules prompt & \pending & \pending & \pending & \pending & \pending & \pending & \pending & n/a \\
+\multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
+\quad Standard prompt & $65.5$ & $67.3$ & \pending & \pending & \pending & $0.5$ & $6.6$ & $22.1$ & n/a \\
+\quad Profile prompt & \pending & $67.1$ & \pending & \pending & \pending & \pending & \pending & \pending & n/a \\
+\quad Rules prompt & \pending & $61.8$ & \pending & \pending & \pending & \pending & \pending & \pending & n/a \\
 \addlinespace[2pt]
-\quad SFT & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
-\quad DPO & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
-\quad Vanilla GRPO & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
-\quad \Ours{} (ours) & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad SFT & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad DPO & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad Vanilla GRPO & \pending & $45.3$ & \pending & \pending & \pending & \pending & \pending & \pending & 1\rlap{$^\dagger$} \\
+\quad \Ours{} (ours) & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
 \bottomrule
 \end{tabular*}
 \end{table*}

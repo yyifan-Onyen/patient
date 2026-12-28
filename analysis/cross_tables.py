@@ -8,18 +8,21 @@ import argparse
 
 from patientrsi.protocol import SEEDS
 
+from .acl_manner import add_accuracy
 from .acl_stats import aggregate
 from .acl_tables import OURS, write
 from .cross import FOUR, OLD, against_all, collect, load
 
 METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
-# Metric, heading and whether higher is better. Copy mostly follows reply length, so it gets no rank.
+# Metric, heading and whether higher is better. Copy mostly follows reply length, and the classifier only says that the
+# manners differ. Neither gets a rank.
 COLUMNS = [
     ("DA", r"DA$\uparrow$", True),
-    ("joint", r"Joint$\uparrow$", True),
+    ("accuracy", "Classifier", None),
     ("manner", r"Manner$\uparrow$", True),
     ("case", r"Case$\uparrow$", True),
+    ("joint", r"Joint$\uparrow$", True),
     ("copy", r"Copy$\downarrow$", None),
     ("F", r"F$\downarrow$", False),
     ("OR", r"OR$\downarrow$", False),
@@ -47,7 +50,9 @@ ABLATIONS = [
     ("vanilla_kl", "Vanilla + KL"),
     ("added", r"Sum, $f(t+s)/2$"),
 ]
-UNFINISHED = " SFT and DPO were not finished for Qwen3-8B."
+# 8B rows without a result yet that will get one. DPO will not.
+COMING = ("8B/psi", "8B/rules", "8B/sft", "8B/vanilla")
+UNFINISHED = " DPO was not finished for Qwen3-8B."
 ONE = r"1\rlap{$^\dagger$}"
 
 
@@ -100,11 +105,11 @@ def notes(lines):
     out = ""
     if r"\hlfirst" in text:
         out += r" Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns"
-        out += ", whatever the number of seeds." if ONE in text else "."
+        out += "."
     if ONE in text:
-        out += r" $\dagger$ marks a single seed, which says nothing about variation between runs."
+        out += r" $\dagger$ marks a single seed."
     if PENDING in text:
-        out += rf" {PENDING}{{}} marks results that do not exist yet."
+        out += rf" {PENDING}{{}} marks unfinished results."
     return out
 
 
@@ -114,14 +119,14 @@ def framed(default, negative):
 
 
 def main_table(report, tested_only=False):
-    """The negative framing keeps only rows with test results."""
+    """The negative framing keeps only rows that have test results or will get them."""
     prompted = {m for m, _ in PROMPTS}
     body = {}
     for size, methods in GROUPS.items():
         tested = [c for c in CONTROLS if f"{size}/{c[0]}" in report]
         shown_rows = [*methods[:-1], *tested, methods[-1]]
         if tested_only:
-            shown_rows = [r for r in shown_rows if r is None or f"{size}/{r[0]}" in report]
+            shown_rows = [r for r in shown_rows if r is None or f"{size}/{r[0]}" in (*report, *COMING)]
         body[size] = rows(
             [r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted) for r in shown_rows], COLUMNS
         )
@@ -129,26 +134,29 @@ def main_table(report, tested_only=False):
     return [
         r"\begin{table*}[t]",
         r"\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. "
-        r"Guessing earns 25\% on Manner and Case and at most 6.25\% on Joint. Trained rows average over the seeds in "
+        r"Recognition and Joint also depend on reply length (Table~\ref{tab:change}). "
+        r"Classifier is the accuracy of a text classifier for the manner "
+        r"(Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and "
+        r"at most 6.25\% on Joint. Trained rows average over the seeds in "
         r"the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group "
         r"and gpt-oss-20b for the 8B group, so rows are comparable only within a group."
-        + (UNFINISHED if tested_only and not {"8B/sft", "8B/dpo"} & report.keys() else "")
+        + (UNFINISHED if tested_only and "8B/dpo" not in report else "")
         + notes([*body["4B"], *body["8B"]])
         + r"}\label{tab:main}",
         r"\centering\renewcommand{\arraystretch}{1.08}",
         r"\small\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
-        r"\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \textbf{Both?} & "
-        r"\multicolumn{2}{c}{\textbf{Same patient?}} & \textbf{Reuse} & "
+        r"\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & "
+        r"\multicolumn{3}{c}{\textbf{Same patient?}} & \textbf{Both?} & \textbf{Reuse} & "
         r"\multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\",
-        r"\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}",
+        r"\cmidrule(lr){2-2}\cmidrule(lr){3-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-9}",
         " & " + " & ".join(names) + r" & \\",
         r"\midrule",
-        r"\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\",
+        r"\multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\",
         *body["4B"],
         r"\midrule",
-        r"\multicolumn{9}{@{}l}{\textit{Qwen3-8B}} \\",
+        r"\multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\",
         *body["8B"],
         r"\bottomrule",
         r"\end{tabular*}",
@@ -160,7 +168,8 @@ def ablation_table(report):
     """Every row must come from the same single training seed."""
     if any(len(e["seeds"]) != 1 for e in report.values()):
         raise ValueError("Ablations compare one seed per row")
-    columns = COLUMNS[:6]
+    wanted = ("DA", "joint", "manner", "case", "copy", "F")
+    columns = sorted((c for c in COLUMNS if c[0] in wanted), key=lambda c: wanted.index(c[0]))
     body = rows([r and (r[1], report.get(f"4B/{r[0]}"), False) for r in ABLATIONS], columns, seeds=False)
     body = [r"\midrule" if s.startswith(r"\addlinespace") else s for s in body]
     names = [name.replace("Manner", "Man.") for _, name, _ in columns]
@@ -283,6 +292,7 @@ def main():
     # The 12-21 run already evaluated the untrained 8B patient with the same prompt, cases and reader.
     if "8B/base" not in report and (old := load(OLD, "q8", "test")):
         report["8B/base"] = dict(seeds=["q8"], stats=aggregate([old]))
+    add_accuracy(report, GROUPS)
     write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:

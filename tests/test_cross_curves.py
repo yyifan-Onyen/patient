@@ -24,14 +24,15 @@ def test_figure_takes_complete_partial_and_empty_readings(tmp_path):
         assert (tmp_path / f"{i}.pdf").stat().st_size > 5000
 
 
-def test_table_lists_all_seven_and_marks_what_is_missing():
+def test_table_accounts_for_all_seven_and_marks_what_is_missing():
     lines = cross_curves.table(invented())
     body = lines[lines.index(r"\midrule") + 1 : lines.index(r"\bottomrule")]
-    assert {s.split()[0] for s in body if s[0].isdigit()} == set("1234567")
+    assert {s.split()[0] for s in body if s[0].isdigit()} == set("3567")
+    assert "stopped 1, 2 and 4 on training samples" in lines[1]
     assert not any(r"\pending" in s for s in lines)
     lines = cross_curves.table(invented(["gated-20261207@75"]))
     row = next(s for s in lines if s.startswith("5 & 1 & 75"))
-    assert row.count(r"\pending") == 6 and "do not exist yet" in lines[1]
+    assert row.count(r"\pending") == 6 and "marks unfinished results" in lines[1]
 
 
 def test_differences_use_both_baselines_and_each_seed():

@@ -19,7 +19,7 @@ from .acl_tables import write
 from .cross import FOUR, OLD, against_all, contrast, load
 
 UPDATES = (50, 75, 100, 125)
-PANELS = (("joint", "Joint (%)", 6.25), ("manner", "Manner (%)", 25), ("case", "Case (%)", 25))
+PANELS = (("manner", "Manner (%)", 25), ("joint", "Joint (%)", 6.25), ("case", "Case (%)", 25))
 REFERENCES = {
     "Untrained": (INK, "o", ["base"]),
     "SFT": (VIOLET, "^", [f"sft-{s}" for s in SEEDS]),
@@ -29,7 +29,7 @@ REFERENCES = {
 VANILLA = {s: {u: f"vanilla-{s}" + (f"@{u}" if u < UPDATES[-1] else "") for u in UPDATES} for s in SEEDS}
 # Numbers follow the design history of the paper: (number, seed, {update: name}).
 IDENTITY = [
-    ("3", SEEDS[0], {50: f"balanced-{SEEDS[0]}@50"}),
+    ("3", SEEDS[0], {50: f"balanced-{SEEDS[0]}@50", 125: f"balanced-{SEEDS[0]}"}),
     ("5", SEEDS[0], {50: f"gated-{SEEDS[0]}@50", 75: f"gated-{SEEDS[0]}@75"}),
     ("6", SEEDS[0], {50: f"gated_own-{SEEDS[0]}@50"}),
     ("7", SEEDS[0], {125: f"staged-{SEEDS[0]}"}),
@@ -168,19 +168,16 @@ def table(data):
 
     # The rule averages all three Vanilla seeds, so the third one is shown at its end.
     shown = [(SEEDS[0], 50), (SEEDS[0], 75), (SEEDS[0], 125), (SEEDS[1], 75), (SEEDS[1], 125), (SEEDS[2], 125)]
-    out = [row("Vanilla", s, u, data[VANILLA[s][u]]) for s, u in shown]
+    out = [" & ".join(["Untrained", "--", "0", *cells(data["base"])]) + r" \\"]
+    out += [row("Vanilla", s, u, data[VANILLA[s][u]]) for s, u in shown]
     out.append(r"\midrule")
-    stopped = r" & 1 & {} & \multicolumn{{6}}{{c}}{{stopped on training samples}} \\"
-    out += ["1 (8B)" + stopped.format(19), "2 (8B)" + stopped.format(60)]
     for number, seed, by in IDENTITY:
-        if number == "5":
-            out.append("4" + stopped.format(25))
         out += [row(number, seed, u, data[n]) for u, n in by.items()]
-    pending = r" \pending{} marks results that do not exist yet." if any(r"\pending" in s for s in out) else ""
+    pending = r" \pending{} marks unfinished results." if any(r"\pending" in s for s in out) else ""
     return [
         r"\begin{table}[t]",
-        r"\caption{Every \version{} with an identity reward, on 60 development cases (\%). Qwen3-4B unless marked. "
-        r"Upd.\ counts updates. Man.\ and Case are recognition (chance 25\%)."
+        r"\caption{4B \version{}s (by number) on 60 development cases (\%). Upd.\ counts updates. Man.\ and Case are "
+        r"recognition (chance 25\%). We stopped 1, 2 and 4 on training samples and have no development reading."
         + pending
         + r"}\label{tab:interventions}",
         r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",

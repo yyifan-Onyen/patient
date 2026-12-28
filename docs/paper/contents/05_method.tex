@@ -1,12 +1,14 @@
 \section{\framed{Behavior First, Then Identity}{Rewards for Reaction and Identity}}
 \label{sec:method}
 
+\ifnegative\else
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
     \caption{\framed{\Ours{}}{\Ours{}, the last one}. (1) Vanilla GRPO teaches the reaction. Bars are the normalized advantages of eight replies. (2) From update 76 we check the replies to both versions of a clinician line. Filled dots are faithful replies on target. Identity counts only if all 16 are. (3) The frozen base model then compares the assigned patient with six alternatives. Letters stand for cases and stripes for manners. Values are illustrative.}
     \label{fig:method}
 \end{figure*}
+\fi
 
 \subsection{Rewarding the Reaction}
 \label{sec:target}
@@ -25,15 +27,15 @@ up to a numerical stabilizer. We use the clipped GRPO objective with the DAPO to
 \subsection{Who Else Would Have Said This?}
 \label{sec:speaker}
 
-We keep the conversation and change the patient. For a patient with card $c_0$ we build a lineup of seven cards (Figure~\ref{fig:method}). It holds the assigned card, three cards $c_1,c_2,c_3$ with the same case and the other three manners, and three cards $c_4,c_5,c_6$ of other training patients with the same manner and symptom dimension.
-If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would.
+We keep the conversation and change the patient. For a patient with card $c_0$ we build a lineup of seven cards\framed{ (Figure~\ref{fig:method})}{}. It holds the assigned card, three cards $c_1,c_2,c_3$ with the same case and the other three manners, and three cards $c_4,c_5,c_6$ of other training patients with the same manner and symptom dimension.
+\framed{If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would.}{}
 
 Let $\pi_0$ be the base model before training and $\ell_j(y)$ the mean log-likelihood per token of the reply, including its end-of-turn token, under card $c_j$ with the same history and clinician line. The score is a tempered posterior of the assigned patient under a uniform prior,
 \begin{equation}
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},\quad \beta=5.
     \label{eq:posterior}
 \end{equation}
-Every reply counts as five tokens of evidence, so length alone gives no advantage. A reply that fits all seven patients equally has $s=1/7$. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. We use $s$ for training only. Its agreement with a reader is moderate. Among training replies on target, it orders 64\% of pairs as Qwen3-14B does (chance 50\%, Appendix~\ref{app:score}).
+Every reply counts as five tokens of evidence, so length alone gives no advantage. A reply that fits all seven patients equally has $s=1/7$. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. We use $s$ for training only. It keeps the dialogue and swaps the card, so a swapped manner can clash with the patient's earlier turns. Its agreement with a reader is moderate. Among training replies on target, it orders 64\% of pairs as Qwen3-14B does (chance 50\%, Appendix~\ref{app:score}).
 
 % Declared here so that it reaches the page before the main table.
 \input{tables/behavior_figure}
@@ -41,9 +43,10 @@ Every reply counts as five tokens of evidence, so length alone gives no advantag
 \label{sec:reward}
 
 \ifnegative
-All interventions combine $f$, $t$ and $s$ within 125 updates (Table~\ref{tab:history}). Interventions 1 to 4 multiply the behavior reward by a factor that grows with $s$, so $s$ orders every fully correct group. Interventions 5 to 7 use $s$ only behind a gate. The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $f\,t=1$. Interventions 5 and 6 apply it from the first update. The last one works as follows.
-\fi
+All interventions combine $f$, $t$ and $s$ within 125 updates (Table~\ref{tab:history}). Interventions 1 to 4 multiply the behavior reward by a factor that grows with $s$, so $s$ orders every fully correct group. Interventions 5 to 7 use $s$ only behind a gate. The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $f\,t=1$. A patient that reacts the same way to both lines almost never opens it (Proposition~\ref{prop:gate}). Interventions 5 and 6 apply it from the first update.
 
+Intervention 7 is Vanilla GRPO for 75 updates and continues from that checkpoint for the last 50. Groups whose behavior rewards differ keep the advantages of Vanilla GRPO. If the gate is open, $s$ orders the replies within each line, and one factor bounds these groups to 15\% of the squared advantages in each update. All other groups get no signal (Figure~\ref{fig:method}, Appendix~\ref{app:history}).
+\else
 \paragraph{Part one: behavior.}
 Updates 1 to 75 are Vanilla GRPO. By then its 4B runs have learned most reactions. We tried no other length.
 
@@ -58,20 +61,21 @@ Updates 76 to 125 continue from the same checkpoint, optimizer state and prompt 
     \label{eq:reward}
 \end{equation}
 The first case is exactly Vanilla GRPO. \framed{The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $b=1$. }{}The score then orders the replies within each line. Wording controls (R0) never open the gate, since both of their lines have the same target.
+\fi
 
+\ifnegative\else
 \paragraph{Why the gate looks at both lines.}
-A patient that always reacts the same way is fully on target for one line and fails the other. Rewarding identity on the first line \framed{would}{can} reinforce the habit.\framed{}{ Any such reward should meet this constraint.}
+A patient that always reacts the same way is fully on target for one line and fails the other. Rewarding identity on the first line would reinforce the habit.
 
 \begin{proposition}[Gate]
 \label{prop:gate}
 Fix a contrast item. If some value of the reading occurs on both lines, the item earns no identity credit. If the $2K$ readings are independent draws from one distribution, the same for both lines, it earns credit with probability at most $4^{-K}$.
 \end{proposition}
 The proof is in Appendix~\ref{app:training}. The result covers one item and takes the readings as given. It does not stop wording learned on one item from spreading to others.
+\fi
 
+\ifnegative\else
 \paragraph{A bounded weight.}
-\ifnegative
-In each update one factor $\lambda$ scales down all identity groups, so that they never hold more than 15\% of the squared advantages (Appendix~\ref{app:history}). This value is a judgment. We tested no other.
-\else
 \paragraph{A bounded weight.}
 Normalization gives identity groups as much weight as the others. On the replies Vanilla GRPO drew in updates 76 to 125, they would hold 33\% to 55\% of the squared advantages. In each update we scale all identity groups by one factor
 \begin{equation}

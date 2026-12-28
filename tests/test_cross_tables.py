@@ -16,7 +16,7 @@ from analysis.cross_tables import (
     verdict,
 )
 
-KEYS = ("DA", "joint", "manner", "case", "copy", "F", "OR")
+KEYS = ("DA", "accuracy", "joint", "manner", "case", "copy", "F", "OR")
 
 
 def entry(names, sd=None, **values):
@@ -37,12 +37,13 @@ def test_missing_rows_and_metrics_stay_pending():
     report = {"4B/vanilla": entry(["a", "b", "c"], 0.023, DA=0.915, copy=0.287, F=0.048, OR=0.131)}
     lines = main_table(report)
     assert find(lines, "Vanilla GRPO") == (
-        rf"\quad Vanilla GRPO & $91.5_{{\pm 2.3}}$ & {PENDING} & {PENDING} & {PENDING} & $28.7$ & $4.8$ & $13.1$ & 3 \\"
+        rf"\quad Vanilla GRPO & $91.5_{{\pm 2.3}}$ & {PENDING} & {PENDING} & {PENDING} & {PENDING} & $28.7$ & $4.8$ & "
+        r"$13.1$ & 3 \\"
     )
-    assert find(lines, r"\Ours{} (ours)").count(PENDING) == 8
-    assert find(lines, "SFT", "Qwen3-8B").count(PENDING) == 8
+    assert find(lines, r"\Ours{} (ours)").count(PENDING) == 9
+    assert find(lines, "SFT", "Qwen3-8B").count(PENDING) == 9
     assert find(lines, "Rules prompt", "Qwen3-8B").endswith(r"& n/a \\")
-    assert "do not exist yet" in lines[1]
+    assert "marks unfinished results" in lines[1]
     assert not any(r"\hlfirst" in s for s in lines)
 
 
@@ -53,7 +54,7 @@ def test_one_seed_shows_its_count_without_a_deviation_and_complete_groups_get_ra
     ours = find(lines, r"\Ours{} (ours)", "Qwen3-8B")
     assert r"\hlfirst{$66.0$}" in ours and r"\pm" not in ours and ours.endswith(rf"& {ONE} \\")
     assert r"\hlsecond{$65.0$}" in find(lines, "Vanilla GRPO", "Qwen3-8B")
-    assert "whatever the number of seeds" in lines[1]
+    assert "marks a single seed" in lines[1]
     # One missing method removes the ranks of its own group only.
     report |= {f"4B/{m}": full(0.7) for m in (*methods, "anchor")}
     del report["8B/dpo"]
@@ -73,9 +74,7 @@ def test_ablations_refuse_to_mix_seed_counts():
 def test_figures_and_tables_read_the_same_policies():
     assert f"{cross.FOUR}/{METHOD}" == OURS and METHOD in cross.CANDIDATES
     assert f"{cross.EIGHT}/{METHOD}" in [m for m, _ in acl_interchange.GROUPS["Qwen3-8B"]]
-    assert {full.rsplit("-", 1)[0] for label, full in recheck.ROWS if "Ours" in label} == {
-        f"{run}/{METHOD}" for run in (cross.FOUR, cross.EIGHT)
-    }
+    assert {full.rsplit("-", 1)[0] for _, label, full in recheck.ROWS if "Ours" in label} == {OURS}
 
 
 def test_controls_join_the_main_table_only_with_test_results():

@@ -45,6 +45,9 @@ if [[ "$phase" != variants ]]; then
     "$OCD_PY" -m analysis.acl_length
     "$OCD_PY" -m analysis.cross_tables
     "$OCD_PY" -m analysis.cross_curves
+    "$OCD_PY" -m analysis.cross_change
+    "$OCD_PY" -m analysis.acl_manner
+    PATIENT_CONFIG=four.yaml "$OCD_PY" -m analysis.acl_voices
     if [[ "$phase" == primary ]]; then "$OCD_PY" -m analysis.acl_evidence; fi
 fi
 if [[ "$phase" != primary ]]; then

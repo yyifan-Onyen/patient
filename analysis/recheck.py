@@ -18,11 +18,16 @@ from patientrsi.readout import audit_indices
 from patientrsi.traits import LETTERS, case, folder, manner
 
 READER = "O20"
+SEEDS = (20261207, 20261208, 20261209)
+# Split, label and stored replies of every row, in the order of the table.
 ROWS = (
-    (r"Vanilla GRPO, 4B", "acl21/vanilla-20261207"),
-    (r"\Ours{}, 4B", "cross-4b/staged-20261207"),
-    (r"Vanilla GRPO, 8B", "cross-8b/vanilla-20261207"),
-    (r"\Ours{}, 8B", "cross-8b/staged-20261207"),
+    ("test", "Untrained", "acl21/base"),
+    *(("test", f"Vanilla GRPO, seed {i}", f"acl21/vanilla-{s}") for i, s in enumerate(SEEDS, 1)),
+    ("dev", "Untrained", "acl21/base"),
+    *(("dev", f"Vanilla GRPO, seed {i}", f"acl21/vanilla-{s}") for i, s in enumerate(SEEDS, 1)),
+    ("dev", "DPO, seed 1", f"acl21/dpo-{SEEDS[0]}"),
+    ("dev", r"\Version{} 3, update 50", f"cross-4b/balanced-{SEEDS[0]}@50"),
+    *(("dev", rf"\Ours{{}}, seed {i}", f"cross-4b/staged-{s}") for i, s in enumerate(SEEDS[:2], 1)),
 )
 TABLE = Path(__file__).parents[1] / "docs/paper/tables/recheck.tex"
 
@@ -77,20 +82,45 @@ def read(workers, run, split, name):
     print(split, run, name, {k: round(100 * v, 1) for k, v in stats.items()}, flush=True)
 
 
-def fill(text, split="test"):
-    """Replace the four result rows of the table. A missing reading stays marked as pending."""
-    lines = text.splitlines()
-    for label, full in ROWS:
+def table():
+    """The LaTeX table of both readers. A missing reading stays marked as pending."""
+    body, last = [], None
+    for split, label, full in ROWS:
         run, _, name = full.partition("/")
+        if split != last:
+            title = {"dev": "60 development cases", "test": "240 test cases"}[split]
+            body += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{{title}}}}} \\"]
+            last = split
         cells = []
         for reader in ("J14", READER):
             f = folder(run, split, name) / f"traits-{reader}-summary.json"
-            s = read_json(f) if f.exists() else None
-            cells += [rf"{100 * s[k]:.1f}" if s else r"\pending" for k in ("manner", "case")]
-        at = [i for i, x in enumerate(lines) if x.startswith(label + " &")]
-        if len(at) != 1:
-            raise ValueError(f"Unexpected table layout: {label}")
-        lines[at[0]] = " & ".join([label, *cells]) + r" \\"
+            s = read_json(f) if f.exists() else {}
+            if reader == READER:
+                # Its manner comes from one pass for all rows, the one that stored the picked manner.
+                picked = f.with_name(f"voices-{reader}-plain.json")
+                rows = read_json(picked)["result"] if picked.exists() else []
+                s = {k: v for k, v in s.items() if k != "manner"}
+                s |= dict(manner=sum(r["heard"] == r["style"] for r in rows) / len(rows)) if rows else {}
+            cells += [f"${100 * s[k]:.1f}$" if k in s else r"\pending" for k in ("manner", "case")]
+        body.append(" & ".join([r"\quad " + label, *cells]) + r" \\")
+    pending = r" \pending{} marks unfinished results." if any(r"\pending" in x for x in body) else ""
+    lines = [
+        r"\begin{table}[t]",
+        r"\caption{Recognition of the same stored replies by two readers (Qwen3-4B patients, \%, chance 25\%). "
+        r"gpt-oss-20b answered the two questions in separate passes." + pending + r"}\label{tab:recheck}",
+        r"\centering\renewcommand{\arraystretch}{1.0}",
+        r"\footnotesize\setlength{\tabcolsep}{3pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
+        r"\toprule",
+        r"\multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c}{\textbf{Qwen3-14B}} & "
+        r"\multicolumn{2}{c}{\textbf{gpt-oss-20b}} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
+        r" & Man. & Case & Man. & Case \\",
+        *body,
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table}",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -115,7 +145,7 @@ def main():
         finally:
             workers.stop_all()
     if args.table:
-        TABLE.write_text(fill(TABLE.read_text()))
+        TABLE.write_text(table())
 
 
 if __name__ == "__main__":

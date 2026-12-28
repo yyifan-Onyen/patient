@@ -1,8 +1,9 @@
 """Do the four manners of speaking still sound different to a reader?
 
 Rows are the assigned manner, columns the manner the reader picked. ``information`` is the mutual information between
-the two, in bits: 2 if every manner is always heard, 0 if the pick does not depend on the assignment. Unlike the share
-of correct picks it gains nothing when a reader favors one answer. Small samples bias it upward by about
+the two, in bits: 2 if every manner is always heard, 0 if the pick does not depend on the assignment. A favored answer
+cannot raise it, but it lowers the most it can reach, the ``entropy`` of the picks. Training seeds are never pooled for
+it, since one matrix over several seeds hides what each of them still tells apart. Small samples bias it upward by about
 (rows - 1)(columns - 1) / (2 n ln 2), which is subtracted.
 """
 
@@ -40,8 +41,11 @@ def source(policy, full, split, reader, wording):
 
 
 def counts(policy, split, reader="J14", wording="plain"):
-    """Replies of every patient by picked manner: patients x picks, with each patient's assigned manner."""
-    paths = [source(policy, full, split, reader, wording) for full in POLICIES[policy]]
+    """Replies of every patient by picked manner: patients x picks, with each patient's assigned manner.
+
+    ``policy`` is a key of POLICIES or one RUN/NAME.
+    """
+    paths = [source(policy, full, split, reader, wording) for full in POLICIES.get(policy, [policy])]
     if None in paths:
         return None
     seen, style = {}, {}
@@ -66,6 +70,12 @@ def information(m):
     some = p > 0
     raw = float((p[some] * np.log2(p[some] / expected[some])).sum())
     return raw - (m.shape[0] - 1) * (m.shape[1] - 1) / (2 * m.sum() * np.log(2))
+
+
+def entropy(m):
+    """Entropy of the picks in bits, the ceiling of the information."""
+    p = (m / m.sum(1, keepdims=True)).mean(0)
+    return float(-(p[p > 0] * np.log2(p[p > 0])).sum())
 
 
 def recognized(m):
@@ -100,8 +110,18 @@ def collect(split):
             for policy in POLICIES:
                 got = counts(policy, split, reader, wording)
                 if got:
-                    found[f"{policy}/{reader}/{wording}"] = summarize(*got)
+                    s = found[f"{policy}/{reader}/{wording}"] = summarize(*got)
+                    if policy != "cut":
+                        each = [matrix(*counts(full, split, reader, wording)) for full in POLICIES[policy]]
+                        s |= dict(seeds=[information(m) for m in each], entropy=[entropy(m) for m in each])
     return found
+
+
+def bits(s):
+    """The information of one run, or the range over training seeds."""
+    seeds = s.get("seeds") or [s["information"]]
+    low, high = (f"{f(seeds):.3f}" for f in (min, max))
+    return f"{low} bit" if len(seeds) == 1 else f"{low} to {high} bit"
 
 
 def draw(found, target, policies=("untrained", "vanilla", "dpo"), reader="J14"):
@@ -127,7 +147,7 @@ def draw(found, target, policies=("untrained", "vanilla", "dpo"), reader="J14"):
         for side in ax.spines.values():
             side.set_visible(False)
         ax.set_title(TITLES[policy], size=8.4, pad=3)
-        ax.set_xlabel(f"{s['information']:.3f} bit", size=7.4, labelpad=2)
+        ax.set_xlabel(bits(s), size=7.4, labelpad=2)
     fig.subplots_adjust(left=0.155, right=0.995, top=0.88, bottom=0.2, wspace=0.07)
     save(fig, target)
 
@@ -143,7 +163,8 @@ def main():
         low, high = s["information_ci"]
         print(
             f"{k:28s} information {s['information']:.3f} [{low:.3f}, {high:.3f}]  recognized {s['recognized']:.1f} "
-            f"[{s['recognized_ci'][0]:.1f}, {s['recognized_ci'][1]:.1f}]"
+            f"[{s['recognized_ci'][0]:.1f}, {s['recognized_ci'][1]:.1f}]  by seed "
+            + ", ".join(f"{i:.3f} of {h:.2f}" for i, h in zip(s.get("seeds", []), s.get("entropy", []), strict=True))
         )
     args.data.write_text(json.dumps(dict(split=args.split, manners=ORDER, readings=found), indent=1) + "\n")
     draw(found, args.output)
