@@ -30,3 +30,20 @@ def test_folds_hold_every_manner_equally_and_keep_patients_whole():
 
 def test_tokens_keep_the_first_words_with_punctuation():
     assert c.tokens("I'm fine. Really fine!", 2) == ["i'm", "fine", ".", "i'm fine", "fine ."]
+
+
+def test_a_source_policy_trains_the_classifier_without_held_out_patients(monkeypatch):
+    marked, plain = replies(True), replies(False)
+    assert np.mean(list(c.score(marked, STYLE, source=marked).values())) > 0.98
+    assert abs(np.mean(list(c.score(plain, STYLE, source=marked).values())) - 0.25) < 0.07
+    given = []
+    monkeypatch.setattr(c, "predict", lambda train, labels, test: given.append(len(train)) or np.zeros(len(test), int))
+    c.score(plain, STYLE, source=marked)
+    assert given == [640] * c.FOLDS  # 32 of 40 patients in every fold
+
+
+def test_inputs_leave_out_the_description_of_the_manner():
+    parts, style = c.inputs("dev")
+    assert set(style.values()) == set(c.ORDER) and all(parts.values())
+    told = " ".join(r["text"] for rows in parts.values() for r in rows)
+    assert not any(v in told for v in c.STYLES.values())

@@ -4,7 +4,10 @@ A reader model may favor one answer and depends on the wording of its question. 
 each policy, a multinomial logistic regression on words and word pairs is trained on that policy's replies and tested
 on held-out patients (five folds, four manners in every fold, chance 25%). ``--words`` keeps only the first words of
 every reply, which removes length. A high score means that the manners differ, not that they sound like real patients.
-It was added after the reader results were known.
+``--source`` trains on another policy's replies instead: do the manners still sound the way they did there?
+``--inputs`` classifies what the patient is given, not what it says. The case text already hints at the manner, so 25%
+is guessing but not the score of a patient that ignores the manner. All of this was added after the reader results were
+known.
 """
 
 import argparse
@@ -83,18 +86,42 @@ def predict(train, labels, test, penalty=1.0):
         return (torch.sparse.mm(matrix(test, vocabulary, weight), w) + b).argmax(1).numpy()
 
 
-def score(replies, style, words=None):
-    """Share of held-out replies assigned to the right manner, per patient."""
-    fold, hit = folds(style), {}
-    docs = [tokens(r["text"], words) for r in replies]
-    label = np.array([ORDER.index(style[r["patient"]]) for r in replies])
-    group = np.array([fold[r["patient"]] for r in replies])
+def score(replies, style, words=None, source=None):
+    """Share of held-out replies assigned to the right manner, per patient. ``source`` gives other training replies."""
+    fold, hit, source = folds(style), {}, source or replies
+
+    def prepare(rows):
+        docs = [tokens(r["text"], words) for r in rows]
+        label = np.array([ORDER.index(style[r["patient"]]) for r in rows])
+        return docs, label, np.array([fold[r["patient"]] for r in rows])
+
+    docs, label, group = prepare(replies)
+    given, known, part = prepare(source)
     for f in range(FOLDS):
-        inside, outside = np.flatnonzero(group != f), np.flatnonzero(group == f)
-        guess = predict([docs[i] for i in inside], label[inside], [docs[i] for i in outside])
+        inside, outside = np.flatnonzero(part != f), np.flatnonzero(group == f)
+        guess = predict([given[i] for i in inside], known[inside], [docs[i] for i in outside])
         for i, g in zip(outside, guess, strict=True):
             hit.setdefault(replies[i]["patient"], []).append(g == label[i])
     return {p: float(np.mean(v)) for p, v in hit.items()}
+
+
+def inputs(split):
+    """What the prompt tells the patient, without the description of the manner."""
+    cards, items = design(split, "core")
+    parts = {k: [] for k in ("patient_history", "clinician_history", "clinician_line", "facts")}
+    seen = set()
+    for it in items:
+        p, card = it["patient_id"], cards[it["patient_id"]]
+        for speaker, k in (("patient", "patient_history"), ("therapist", "clinician_history")):
+            text = " ".join(t["text"] for t in it["prefix"] if t["speaker"] == speaker)
+            if text and (k, p, text) not in seen:
+                seen.add((k, p, text))
+                parts[k].append(dict(patient=p, text=text))
+        parts["clinician_line"] += [dict(patient=p, text=it[k]) for k in ("line_a", "line_b")]
+        if p not in seen:
+            seen.add(p)
+            parts["facts"].append(dict(patient=p, text=" ".join(f["text"] for f in card["facts"])))
+    return parts, {p: cards[p]["style"] for p in {it["patient_id"] for it in items}}
 
 
 def interval(values, rounds=5000, seed=21):
@@ -119,20 +146,31 @@ def load(full, split):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("names", nargs="+", metavar="RUN/NAME")
+    p.add_argument("names", nargs="*", metavar="RUN/NAME")
+    p.add_argument("--source", metavar="RUN/NAME")
+    p.add_argument("--inputs", action="store_true")
     p.add_argument("--split", choices=["dev", "test"], default="test")
     p.add_argument("--words", type=int)
     args = p.parse_args()
     torch.set_num_threads(4)
     out = ROOT / "classifier"
     out.mkdir(exist_ok=True)
-    for full in args.names:
-        replies, style = load(full, args.split)
-        by = score(replies, style, args.words)
+
+    def report(tag, replies, style, source=None):
+        by = score(replies, style, args.words, source)
         s = interval(list(by.values()))
-        tag = f"{args.split}-{full.replace('/', '-')}-{args.words or 'all'}"
         (out / f"{tag}.json").write_text(json.dumps(s | dict(by=by, replies=len(replies))))
-        print(f"{tag:46s} {s['mean']:.1f} [{s['ci'][0]:.1f}, {s['ci'][1]:.1f}]", flush=True)
+        print(f"{tag:58s} {s['mean']:.1f} [{s['ci'][0]:.1f}, {s['ci'][1]:.1f}]", flush=True)
+
+    size = args.words or "all"
+    if args.inputs:
+        parts, style = inputs(args.split)
+        for k, rows in parts.items():
+            report(f"{args.split}-inputs-{k}-{size}", rows, style)
+    source = load(args.source, args.split)[0] if args.source else None
+    trained = f"-from-{args.source.replace('/', '-')}" if args.source else ""
+    for full in args.names:
+        report(f"{args.split}-{full.replace('/', '-')}-{size}{trained}", *load(full, args.split), source)
 
 
 if __name__ == "__main__":
