@@ -22,6 +22,10 @@ def main(argv=None):
     p.add_argument("--parts", nargs="+", choices=["core", "slots", "persona"], default=["core", "slots"])
     p.add_argument("--fraction", type=float, default=0.35)
     commands.add_parser("prepare")
+    p = commands.add_parser("traits")
+    p.add_argument("names", nargs="+", help="run/name, e.g. acl21/base")
+    p.add_argument("--split", choices=["dev", "test"], default="dev")
+    p.add_argument("--fraction", type=float, default=0.50)
     p = commands.add_parser("score")
     p.add_argument("names", nargs="+")
     p.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -44,6 +48,12 @@ def main(argv=None):
         from .evaluate import sample_many
 
         sample_many(**args)
+    elif stage == "traits":
+        import os
+
+        from .traits import read_many
+
+        read_many(int(os.environ["CUDA_VISIBLE_DEVICES"]), **args)
     elif stage == "score":
         import os
 

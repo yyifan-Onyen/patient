@@ -1,0 +1,105 @@
+"""One table for both policy sizes: reaction to the clinician, recognition of the patient, and errors.
+
+Runs live in several folders. The 12-21 folder keeps the 4B baselines, ``cross-4b`` and ``cross-8b`` the new runs.
+The over-reaction threshold stays the one calibrated on the untrained 4B patient.
+"""
+
+import argparse
+import json
+from pathlib import Path
+from statistics import mean
+
+from ocd_bench.store import read_json, write_json
+from patientrsi.protocol import CONFIG, SEEDS
+
+from .acl_review import review
+from .acl_stats import aggregate, paired
+
+RUNS = Path(CONFIG["paths"]["runs"])
+OLD, FOUR, EIGHT = "acl21", "cross-4b", "cross-8b"
+READER = "J14-standard-sample"
+TRAITS = ("manner", "case", "leak")
+KEYS = ("DA", "manner", "case", "copy", "F", "OR", "leak", "distinct", "words")
+GROUPS = {
+    "4B": [
+        *((OLD, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "anchor")),
+        *((FOUR, m) for m in ("vanilla_kl", "cross_style", "cross_case", "cross_add", "cross")),
+    ],
+    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "cross")],
+}
+SINGLE = ("base", "psi", "rules")
+
+
+def load(run, name, split):
+    """Behavior summary and trait reading of one policy, or None if either is missing."""
+    behavior = RUNS / run / "summary" / split / READER / "core" / f"{name}.json"
+    traits = RUNS / run / "evaluation" / split / name / "core" / "traits-J14.json"
+    if not behavior.exists():
+        return None
+    out = read_json(behavior)
+    if traits.exists():
+        rows = read_json(traits)["result"]
+        for key in TRAITS:
+            part = [r for r in rows if key != "leak" or r["family"] != "R5"]
+            out[key] = mean(r[key] for r in part)
+            by = {}
+            for r in part:
+                by.setdefault(r["patient"], []).append(r[key])
+            out[key + "_by"] = {p: mean(v) for p, v in by.items()}
+    return out
+
+
+def collect(split):
+    table = {}
+    for size, methods in GROUPS.items():
+        for run, method in methods:
+            names = [method] if method in SINGLE else [f"{method}-{s}" for s in SEEDS]
+            found = {n: x for n in names if (x := load(run, n, split))}
+            if found:
+                table[size, method] = found
+    return table
+
+
+def contrast(table, size, ours="cross", other="vanilla"):
+    """Patient-paired differences over the training seeds both methods have."""
+    a, b = table.get((size, ours), {}), table.get((size, other), {})
+    seeds = [s for s in SEEDS if f"{ours}-{s}" in a and f"{other}-{s}" in b]
+    out = {}
+    for key in ("per_patient", "manner_by", "case_by"):
+        pairs = [(a[f"{ours}-{s}"].get(key), b[f"{other}-{s}"].get(key)) for s in seeds]
+        if pairs and all(x and y for x, y in pairs):
+            out[key.split("_")[0].replace("per", "DA")] = paired(*map(list, zip(*pairs, strict=True)))
+    return dict(seeds=seeds, **out)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--split", choices=["dev", "test"], default="dev")
+    p.add_argument("--review", nargs="+", metavar="NAME", help="first summarize these policies of PATIENT_CONFIG's run")
+    args = p.parse_args()
+    if args.review:
+        value = read_json(RUNS / OLD / "summary/dev" / READER / "core/base.json")["threshold"]
+        for name in args.review:
+            review(args.split, name, READER, value=value)
+    table = collect(args.split)
+    print("size method seeds", *KEYS)
+    report = {}
+    for (size, method), runs in table.items():
+        stats = aggregate(list(runs.values()))
+        report[f"{size}/{method}"] = dict(seeds=list(runs), stats=stats)
+        cells = [
+            "--" if k not in stats else f"{stats[k]['mean'] * (1 if k in ('distinct', 'words') else 100):.1f}"
+            for k in KEYS
+        ]
+        print(size, method, len(runs), *cells)
+    for size in GROUPS:
+        for other in ("vanilla", "dpo", "anchor"):
+            c = contrast(table, size, other=other)
+            if len(c) > 1:
+                report[f"{size}/cross-{other}"] = c
+                print(size, "cross -", other, json.dumps(c, default=lambda x: round(x, 4)))
+    write_json(RUNS / FOUR / f"table-{args.split}.json", report)
+
+
+if __name__ == "__main__":
+    main()

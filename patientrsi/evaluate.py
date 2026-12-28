@@ -13,7 +13,7 @@ from ocd_bench.store import cached, digest, file_digest, read_json, write_json
 
 from .protocol import BASE, CKPT, CONFIG, EVAL, EXP, JUDGES, ROOT, SEEDS, STEPS, K
 
-REFERENCES = ("base", "psi", "rules", "q8")
+REFERENCES = tuple(CONFIG.get("references") or ("base", "psi", "rules", "q8"))
 CHUNK = 48
 EVAL_SEED = 71103
 DEV_PROMPT = "rules+"
@@ -94,14 +94,14 @@ def implementation():
     return {n: file_digest(Path(__file__).with_name(n)) for n in files}
 
 
-def freeze(method, baselines=("sft", "dpo", "vanilla")):
+def freeze(method, baselines=("sft", "dpo", "vanilla"), seeds=None):
     """Lock all recipes before any test generation, including in-flight replications.
 
     In-flight replications must already have a training manifest. Only the last
     checkpoint can be sealed. A new seed, checkpoint, recipe or reward cannot
     enter the comparison once the lock exists.
     """
-    names = [*REFERENCES, *(f"{m}-{s}" for m in (*baselines, method) for s in SEEDS)]
+    names = [*REFERENCES, *(f"{m}-{s}" for m in (*baselines, method) for s in seeds or SEEDS)]
     selection = read_json(ROOT / "selection.json")
     if selection["method"] != method or not selection["dev_evidence"]:
         raise ValueError("Missing development decision")

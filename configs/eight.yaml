@@ -2,6 +2,7 @@
 extends: acl.yaml
 run: cross-8b
 policy: qwen3_8b
+references: [base, psi, rules]
 models:
   oss_20b: ${raid}/models/gpt-oss-20b-6cee5e81
 judge: ${models.oss_20b}

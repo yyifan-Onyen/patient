@@ -1,0 +1,8 @@
+# New Qwen3-4B runs of 2026-12-28. Data, budget and the Qwen3-8B training reader match acl.yaml, whose runs they join.
+extends: acl.yaml
+run: cross-4b
+references: [base]
+workers:
+  judge: [{gpu: 7, fraction: 0.37}]
+experiment:
+  kl: 0.05
