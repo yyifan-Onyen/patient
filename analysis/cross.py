@@ -10,7 +10,8 @@ from pathlib import Path
 from statistics import mean
 
 from ocd_bench.store import read_json, write_json
-from patientrsi.protocol import CONFIG, SEEDS
+from patientrsi.evaluate import freeze
+from patientrsi.protocol import CONFIG, ROOT, SEEDS
 
 from .acl_review import review
 from .acl_stats import aggregate, paired
@@ -72,11 +73,36 @@ def contrast(table, size, ours="cross", other="vanilla"):
     return dict(seeds=seeds, **out)
 
 
+def lock(method, reason):
+    """Record the development evidence and seal recipes, code and weights before any test generation."""
+    if not reason.strip():
+        raise ValueError("Give the reason for the choice")
+    table = collect("dev")
+    size = {FOUR: "4B", EIGHT: "8B"}[CONFIG["run"]]
+    evidence = {
+        n: {k: x[k] for k in KEYS if k in x}
+        for (s, m), runs in table.items()
+        if s == size and (m in SINGLE or m in (method, "vanilla"))
+        for n, x in runs.items()
+    }
+    if not any(n.startswith(method + "-") for n in evidence):
+        raise ValueError("The method has no development result")
+    file = ROOT / "selection.json"
+    if not file.exists():
+        write_json(file, dict(method=method, dev_evidence=evidence, reason=reason))
+    trained = [m for m in ("sft", "dpo", "vanilla") if any((ROOT / f"{m}-{s}" / "spec.json").exists() for s in SEEDS)]
+    return freeze(method, tuple(trained))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--split", choices=["dev", "test"], default="dev")
     p.add_argument("--review", nargs="+", metavar="NAME", help="first summarize these policies of PATIENT_CONFIG's run")
+    p.add_argument("--lock", nargs=2, metavar=("METHOD", "REASON"), help="seal PATIENT_CONFIG's run for the test set")
     args = p.parse_args()
+    if args.lock:
+        print("Sealed", list(lock(*args.lock)["models"]))
+        return
     if args.review:
         value = read_json(RUNS / OLD / "summary/dev" / READER / "core/base.json")["threshold"]
         for name in args.review:

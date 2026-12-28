@@ -13,7 +13,7 @@ from ocd_bench.store import cached, digest, file_digest, read_json, write_json
 
 from .protocol import BASE, CKPT, CONFIG, EVAL, EXP, JUDGES, ROOT, SEEDS, STEPS, K
 
-REFERENCES = tuple(CONFIG.get("references") or ("base", "psi", "rules", "q8"))
+REFERENCES = ("base", "psi", "rules", *(("q8",) if CONFIG["run"] == "acl21" else ()))
 CHUNK = 48
 EVAL_SEED = 71103
 DEV_PROMPT = "rules+"
@@ -81,6 +81,15 @@ def training_spec(name):
     return record
 
 
+def planned_spec(name):
+    """The recorded recipe, or for a seed that has not started the recipe of the seed that has."""
+    if (ROOT / name / "spec.json").exists() or CONFIG["run"] == "acl21":
+        return training_spec(name)
+    method, seed = name.rsplit("-", 1)
+    first = next(s for s in SEEDS if (ROOT / f"{method}-{s}" / "spec.json").exists())
+    return training_spec(f"{method}-{first}") | dict(seed=int(seed))
+
+
 def implementation():
     files = (
         "protocol.py",
@@ -90,6 +99,7 @@ def implementation():
         "faith.py",
         "evaluate.py",
         "readout.py",
+        *(() if CONFIG["run"] == "acl21" else ("speaker.py", "traits.py")),
     )
     return {n: file_digest(Path(__file__).with_name(n)) for n in files}
 
@@ -105,7 +115,7 @@ def freeze(method, baselines=("sft", "dpo", "vanilla"), seeds=None):
     selection = read_json(ROOT / "selection.json")
     if selection["method"] != method or not selection["dev_evidence"]:
         raise ValueError("Missing development decision")
-    specs = {n: training_spec(n) for n in names if n not in REFERENCES}
+    specs = {n: planned_spec(n) for n in names if n not in REFERENCES}
     settings = dict(
         specs=specs, step=STEPS, eval=EVAL, k=K, seed=EVAL_SEED, config=CONFIG["_hash"], code=implementation()
     )
