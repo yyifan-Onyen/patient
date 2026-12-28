@@ -16,7 +16,7 @@ PAPER = Path(__file__).resolve().parents[1] / "docs/paper"
 TABLES = PAPER / "tables"
 PRIMARY = "J14-standard-sample"
 SECONDARY = "J8-standard-sample"
-OURS = "cross-4b/ranked"  # run and method of the 4B policies trained with the cross-patient reward
+OURS = "cross-4b/staged"  # run and method of our 4B policies: Vanilla GRPO first, identity in the last updates
 NAMES = {
     "base": "4B base",
     "q8": "8B base",

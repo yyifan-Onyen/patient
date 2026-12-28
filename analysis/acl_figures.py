@@ -12,11 +12,12 @@ import numpy as np
 from ocd_bench import metrics
 from ocd_bench.spec import FAMILIES, direction
 from ocd_bench.store import write_json
+from patientrsi.online import FIRST
 from patientrsi.protocol import ROOT, SEEDS, STEPS
 
-from .acl_diagnostics import compare_inputs, policy_times
+from .acl_diagnostics import compare_inputs, continued_times, policy_times
 from .acl_latex import method_name
-from .acl_stats import locate, read_part
+from .acl_stats import evaluation, locate, read_part
 from .acl_tables import OURS, PAPER, PRIMARY, load_runs
 
 INK = "#253246"
@@ -129,10 +130,15 @@ def draw_behavior(runs, target):
     save(fig, target)
 
 
+def checkpoint(method, seed, step):
+    """The saved policy of a method at an update. Ours is Vanilla GRPO itself up to the branch."""
+    return f"{'vanilla' if method == OURS and step <= FIRST else method}-{seed}@{step}"
+
+
 def collect_curve(method, seed, protocol):
     values = [load_runs("dev", "base")[0]["DA"]]
     for step in range(25, STEPS, 25):
-        rows = read_part("dev", f"{method}-{seed}@{step}", "core", protocol)
+        rows = read_part("dev", checkpoint(method, seed, step), "core", protocol)
         values.append(metrics.da(rows))
     values.append(load_runs("dev", method, seeds=[seed])[0]["DA"])
     return values
@@ -147,8 +153,7 @@ def available(split, method):
 
 def has_curve(method, seed, protocol):
     """All four intermediate checkpoints and the final one have development readings."""
-    root, policy = locate(method)
-    steps = [root / "evaluation/dev" / f"{policy}-{seed}@{s}" / "core" / protocol for s in range(25, STEPS, 25)]
+    steps = [evaluation("dev", checkpoint(method, seed, s), "core") / protocol for s in range(25, STEPS, 25)]
     return seed in available("dev", method) and all((f / "complete.json").is_file() for f in steps)
 
 
@@ -250,10 +255,13 @@ def main():
     if has_curve(OURS, SEEDS[0], args.curve_protocol):
         seeds[OURS] = available("dev", OURS)
     print("learning_cost.pdf", LABELS[OURS], "seeds:", seeds.get(OURS, "pending"))
-    costs = {m: [policy_times(f"{m}-{s}") for s in seeds[m]] for m in seeds}
+    costs = {
+        m: [continued_times(f"{m}-{s}", f"vanilla-{s}") if m == OURS else policy_times(f"{m}-{s}") for s in seeds[m]]
+        for m in seeds
+    }
     for m in {args.method, OURS} & seeds.keys():
         for s in seeds[m]:
-            compare_inputs(s, m)
+            compare_inputs(s, m, FIRST if m == OURS else 0)
     curves = {m: collect_curve(m, SEEDS[0], args.curve_protocol) for m in seeds}
     write_json(ROOT / "summary" / "timing.json", costs)
     write_json(ROOT / "summary" / "curves.json", curves)

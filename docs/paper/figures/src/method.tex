@@ -1,8 +1,7 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{ocd_style.tex}
-% Cross-Patient GRPO. Posterior bars and speaker scores are illustrative values, not measurements. The advantages in
-% panel 3 follow from the reward with epsilon = 1/15 and K = 8 for the scores s = .75 .35 .50 .60 .20 .70 .85 .40.
-% In the mixed group, replies 3 and 6 miss the target. The same scores are used in both groups.
+% Cross-Patient GRPO in two parts. Everything drawn is illustrative, not measured. In panel 1 the bars are the normalized
+% advantages of eight replies of which the third and sixth miss the target (+0.54 and -1.62).
 \definecolor{mA}{HTML}{4D7391} \definecolor{mB}{HTML}{C98A2B} \definecolor{mC}{HTML}{4C7052} \definecolor{mD}{HTML}{8A6FA8}
 % A case card: the letter is the case, the stripe is the manner of speaking.
 \newcommand{\card}[5][ink]{% frame, x, y, case, manner colour
@@ -14,72 +13,79 @@
     \end{scope}
     \node[font=\sffamily\bfseries\figsize{9.4}{10}] at (0,-2.4) {#4};
   \end{scope}}
-\newcommand{\bars}[4]{% x, y baseline, width, height
-  \path[draw=none,fill=#4] (#1,#2) rectangle +(4.6,-#3);}
+\newcommand{\hit}[2]{\fill[greenline] (#1,#2) circle[radius=3.1bp];}
+\newcommand{\miss}[2]{\draw[draw=metal!55!ink,line width=.8bp,fill=white] (#1,#2) circle[radius=2.8bp];}
 \begin{document}
 \begin{tikzpicture}[diagram]
-\figurecanvas[190]
-\fill[peach,rounded corners=3bp] (2,2) rectangle (102,188);
-\fill[ice,rounded corners=3bp] (107,2) rectangle (302,188);
-\fill[leaf,rounded corners=3bp] (307,2) rectangle (448,188);
-\node[stage] at (8,14) {1\enspace Sample};
-\node[stage] at (114,14) {2\enspace Read each reply};
-\node[stage] at (314,14) {3\enspace Reward the group};
+\figurecanvas[202]
+% The two parts of one training run.
+\fill[peach!55!metal,rounded corners=2.5bp] (2,2) rectangle (134,19);
+\fill[blueline!28,rounded corners=2.5bp] (139,2) rectangle (448,19);
+\node[labeltext] at (68,10.5) {Updates 1--75: behavior only};
+\node[labeltext] at (293.5,10.5) {Updates 76--125: same checkpoint, identity joins};
+\fill[peach,rounded corners=3bp] (2,23) rectangle (134,200);
+\fill[ice,rounded corners=3bp] (139,23) rectangle (272,200);
+\fill[leaf,rounded corners=3bp] (277,23) rectangle (448,200);
+\node[stage] at (8,35) {1\enspace Learn to react};
+\node[stage] at (145,35) {2\enspace Check both lines};
+\node[stage] at (283,35) {3\enspace Who would have said it?};
 
-\begin{scope}[xshift=-3bp]
-% 1. One patient, one conversation, K replies.
-\card{21}{41}{A}{mA}
-\node[smalltext,anchor=west,align=left] at (34,41) {Case A with an\\assigned manner};
-\path[fine,fill=white,rounded corners=1.8bp] (9,60) rectangle (101,86);
-\node[font=\rmfamily\itshape\figsize{8.8}{9.6}] at (55,73) {``\ldots What happens when\\it gets bad?''};
-\draw[arrow] (55,88) -- (55,97);
-\kit{55}{122}{.72}
-\draw[arrow] (55,139) -- (55,149);
-\foreach \d in {3,1.5,0} {\draw[contour,fill=white,rounded corners=1bp] (20+\d,155-\d) rectangle (88+\d,170-\d);}
-\node[smalltext] at (54,162.5) {$K$ replies $y$};
+% 1. Vanilla GRPO: one patient, two clinician lines, K replies to each line.
+\kit{27}{68}{.72}
+\node[smalltext,anchor=west,align=left] at (47,62) {Two versions of the\\clinician's line,\\8 replies to each};
+\path[fine,draw=mB!75,fill=white,rounded corners=2bp] (8,88) rectangle (128,142);
+\node[labeltext,anchor=west] at (14,97) {Replies differ};
+\foreach \x/\a in {1/.54,2/.54,3/-1.62,4/.54,5/.54,6/-1.62,7/.54,8/.54} {
+  \pgfmathsetmacro{\up}{\a>0 ? 1 : 0}
+  \ifdim\up pt>0pt \path[draw=none,fill=greenline] (17+10.8*\x,113) rectangle +(7,-9*\a);
+  \else \path[draw=none,fill=metal!70!ink] (17+10.8*\x,113) rectangle +(7,-9*\a);\fi}
+\draw[fine] (24,113) -- (114,113);
+\node[smalltext] at (68,135) {Those on target gain};
+\path[fine,draw=mB!75,fill=white,rounded corners=2bp] (8,147) rectangle (128,194);
+\node[labeltext,anchor=west] at (14,156) {All on target};
+\draw[fine] (24,170) -- (114,170);
+\foreach \x in {1,...,8} {\fill[greenline] (17+10.8*\x,169.2) rectangle +(7,1.6);}
+\node[smalltext] at (68,186) {No signal is left};
+
+% 2. The gate looks at the replies to both lines of an item.
+\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (145,46) rectangle (266,117);
+\node[labeltext,anchor=west] at (151,55.5) {One line is missed};
+\node[smalltext,anchor=west] at (151,71) {Line $a$}; \node[smalltext,anchor=west] at (151,85) {Line $b$};
+\foreach \x in {1,...,8} {\hit{178+9.6*\x}{71}}
+\foreach \x in {1,4,6} {\hit{178+9.6*\x}{85}} \foreach \x in {2,3,5,7,8} {\miss{178+9.6*\x}{85}}
+\draw[fine,draw=blueline!35] (151,96) -- (260,96);
+\node[smalltext] at (205.5,106.5) {Behavior signal only};
+\path[draw=emphasis,line width=.8bp,fill=white,rounded corners=2bp] (145,123) rectangle (266,194);
+\node[labeltext,anchor=west] at (151,132.5) {Both lines are learned};
+\node[smalltext,anchor=west] at (151,148) {Line $a$}; \node[smalltext,anchor=west] at (151,162) {Line $b$};
+\foreach \x in {1,...,8} {\hit{178+9.6*\x}{148} \hit{178+9.6*\x}{162}}
+\draw[fine,draw=blueline!35] (151,173) -- (260,173);
+\node[smalltext,text=emphasis] at (205.5,183.5) {Identity orders the replies};
+\draw[arrow,draw=emphasis] (267,158) -- (274.5,158) -- (274.5,98) -- (282,98);
+
+% 3. The frozen base compares seven patients, and a cap bounds the result.
+\path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (283,46) rectangle (442,145);
+\begin{scope}[xshift=157bp,yshift=22bp]
+\card[emphasis]{138}{82}{A}{mA}
+\node[smalltext,anchor=west] at (183,82) {Assigned patient};
+\card{138}{106}{A}{mB} \card{155}{106}{A}{mC} \card{172}{106}{A}{mD}
+\node[smalltext,anchor=west,align=left] at (183,106) {Same case,\\other manner};
+\card{138}{130}{B}{mA} \card{155}{130}{C}{mA} \card{172}{130}{D}{mA}
+\node[smalltext,anchor=west,align=left] at (183,130) {Same manner,\\other case};
+\begin{scope}[shift={(244.5,139)}]
+  \draw[fine] (-1,0) -- (38,0);
+  \foreach \x/\h/\c in {0/40/emphasis,5.6/9/metal!70!ink,11.2/5/metal!70!ink,16.8/12/metal!70!ink,22.4/4/metal!70!ink,28/7/metal!70!ink,33.6/3/metal!70!ink} {
+    \path[draw=none,fill=\c] (\x,0) rectangle +(4,-\h);}
+  \node[labeltext,text=emphasis] at (12,-34) {$s$};
 \end{scope}
-
-\begin{scope}[xshift=-8bp]
-% 2a. The reader gives the behavior target and the case check.
-\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (120,24) rectangle (305,52);
-\node[labeltext,anchor=west] at (126,33) {Right reaction to the clinician?};
-\node[smalltext,anchor=west] at (126,44.5) {Reader: target $t$, consistent with the case $f$};
-
-% 2b. The frozen base compares seven patients in the same conversation.
-\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (120,57) rectangle (305,175);
-\node[labeltext,anchor=west] at (126,66.5) {Who would have said this?};
-\card[emphasis]{136}{86}{A}{mA}
-\node[smalltext,anchor=west] at (184,86) {Assigned patient};
-\card{136}{111}{A}{mB} \card{153}{111}{A}{mC} \card{170}{111}{A}{mD}
-\node[smalltext,anchor=west,align=left] at (184,111) {Same case,\\other manner};
-\card{136}{136}{B}{mA} \card{153}{136}{C}{mA} \card{170}{136}{D}{mA}
-\node[smalltext,anchor=west,align=left] at (184,136) {Same manner,\\other case};
-\draw[arrow] (242,111) -- (250,111);
-\begin{scope}[shift={(254,131)}]
-  \draw[fine] (-1,0) -- (47,0);
-  \bars{0}{0}{42}{emphasis} \bars{8}{0}{9}{metal!70!ink} \bars{14}{0}{5}{metal!70!ink} \bars{20}{0}{12}{metal!70!ink}
-  \bars{28}{0}{4}{metal!70!ink} \bars{34}{0}{7}{metal!70!ink} \bars{40}{0}{3}{metal!70!ink}
-  \node[labeltext,text=emphasis] at (2.3,-48) {$s$};
-  \node[smalltext] at (23,8) {posterior};
 \end{scope}
-\draw[fine,draw=blueline!35] (126,151) -- (299,151);
-\node[smalltext,align=center] at (212,163) {Frozen base model, same conversation,\\only the case card changes};
-\end{scope}
-
-% 3. The same speaker scores in two groups of replies to one prompt.
-\node[font=\figsize{10.4}{11}] at (377,32) {$r=f\,t\,(1+\varepsilon s)/(1+\varepsilon)$};
-\newcommand{\group}[4]{% y of the mean, title, caption, list of reply/advantage/colour
-  \path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (313,#1-33) rectangle (442,#1+29);
-  \node[labeltext,anchor=west] at (318,#1-24) {#2};
-  \foreach \x/\a/\c in {#4} {\path[draw=none,fill=\c] (318+10.2*\x,#1) rectangle +(7,-9.2*\a);}
-  \draw[fine] (324,#1) -- (411,#1);
-  \node[smalltext,anchor=west] at (411.5,#1) {mean};
-  \node[smalltext] at (377,#1+22.5) {#3};}
-\group{77}{Some replies miss}{Every reply on target gains}
-  {1/.57/greenline,2/.52/greenline,3/-1.62/metal!70!ink,4/.55/greenline,5/.49/greenline,6/-1.62/metal!70!ink,7/.59/greenline,8/.52/greenline}
-\group{143}{All on target}{$s$ decides who gains}
-  {1/.93/emphasis,2/-.88/emphasis!45,3/-.20/emphasis!45,4/.25/emphasis,5/-1.55/emphasis!45,6/.71/emphasis,7/1.39/emphasis,8/-.65/emphasis!45}
-\draw[arrow,draw=greenline,rounded corners=2bp] (377,173.5) -- (377,181.5) -- (104.5,181.5) -- (104.5,122) -- (69,122);
-\node[smalltext,anchor=west] at (383,180) {GRPO update};
+\node[smalltext] at (362.5,135.5) {Frozen base model, same conversation};
+\path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (283,151) rectangle (442,194);
+\node[labeltext,anchor=west] at (289,160.5) {Bounded weight};
+\fill[greenline] (289,168) rectangle (412,179);
+\fill[emphasis] (412,168) rectangle (436,179);
+\node[smalltext,text=white] at (351,173.5) {behavior};
+\node[smalltext,text=white] at (424,173.5) {15\%};
+\node[smalltext] at (362.5,187) {Identity holds at most this share};
 \end{tikzpicture}
 \end{document}

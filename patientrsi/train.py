@@ -14,7 +14,7 @@ from .protocol import BASE, BATCH, CKPT, CONFIG, EXP, PAIRS, ROOT, STEPS, TRAIN,
 
 OFFLINE = ("sft", "dpo")
 ONLINE = ("vanilla", "paired", "anchor", "direct", "separate", "absolute", "no_veto", "silent", "replace")
-CROSS = (*SPEAKER, "vanilla_kl")
+CROSS = (*SPEAKER, "vanilla_kl", "vanilla_branch")
 METHODS = OFFLINE + ONLINE + CROSS
 
 

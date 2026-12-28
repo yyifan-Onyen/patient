@@ -20,9 +20,9 @@ from patientrsi.traits import LETTERS, case, folder, manner
 READER = "O20"
 ROWS = (
     (r"Vanilla GRPO, 4B", "acl21/vanilla-20261207"),
-    (r"\Ours{}, 4B", "cross-4b/ranked-20261207"),
+    (r"\Ours{}, 4B", "cross-4b/staged-20261207"),
     (r"Vanilla GRPO, 8B", "cross-8b/vanilla-20261207"),
-    (r"\Ours{}, 8B", "cross-8b/ranked-20261207"),
+    (r"\Ours{}, 8B", "cross-8b/staged-20261207"),
 )
 TABLE = Path(__file__).parents[1] / "docs/paper/tables/recheck.tex"
 

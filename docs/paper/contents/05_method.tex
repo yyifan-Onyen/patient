@@ -1,10 +1,10 @@
-\section{Keeping Patients Distinct}
+\section{Behavior First, Then Identity}
 \label{sec:method}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{One \Ours{} update. A reader checks the target behavior $t$ and consistency with the case $f$. The frozen base model scores each reply under seven case cards in the same conversation. Letters stand for cases and stripes for manners. Right: advantages of eight replies with the same scores $s$ in two groups. If two replies miss the target, all others stay above the mean. If none does, $s$ decides. Posterior bars and scores are illustrative.}
+    \caption{\Ours{}. (1) Vanilla GRPO teaches the reaction. Bars are the normalized advantages of eight replies. (2) From update 76 we check the replies to both versions of a clinician line. Filled dots are faithful replies on target. Identity counts only if all 16 are. (3) The frozen base model then compares the assigned patient with six alternatives. Letters stand for cases and stripes for manners. Values are illustrative.}
     \label{fig:method}
 \end{figure*}
 
@@ -18,56 +18,60 @@ GRPO~\citep{shao2024deepseekmath} samples $K$ replies to one prompt and normaliz
     A_i=\frac{r_i-\operatorname{mean}(r_1,\dots,r_K)}{\operatorname{std}(r_1,\dots,r_K)}
     \label{eq:advantage}
 \end{equation}
-up to a numerical stabilizer. We use the clipped GRPO objective with the DAPO token average~\citep{yu2025dapo} and no KL penalty. Only differences within the group matter. Once all $K$ replies meet the target, Vanilla GRPO has no gradient. It cannot prefer a reply only this patient would give to one that fits everyone.
+up to a numerical stabilizer. We use the clipped GRPO objective with the DAPO token average~\citep{yu2025dapo} and no KL penalty. Only differences within the group matter. If all $K$ replies earn the same reward, the group is \emph{silent}. It has no gradient, even if every reply is correct and would fit any patient.
 
-\subsection{Another Clinician Turn Cannot Help}
-\label{sec:cancel}
+Comparing a reply with replies to the other clinician line does not help. \emph{\Paired{}}, an earlier method of ours, does this. For binary behaviors the comparison only shifts or scales the rewards of a whole group, so normalization removes it (Proposition~\ref{prop:cancel}, Appendix~\ref{app:paired}). To separate replies in a silent group, a reward needs information beyond $t$ and $f$.
 
-It is tempting to score a reply by comparing it with replies to the other turn $a'$. Let $u_i$ be the fraction of these comparisons that reply $i$ wins, with half credit for ties as in Equation~\ref{eq:ps}. \emph{\Paired{}}, an earlier version of our method, uses $u$ or a variant in which a tie earns $t/2$.
-
-\begin{proposition}
-\label{prop:cancel}
-Fix one prompt, its $K$ replies and the replies to the other turn. Let the readings be binary and let $\bar t'$ be the mean target of the replies to the other turn. Then $u_i=\frac12(t_i+\bar t')$. The variant earns $\frac12 t_i(1+\bar t')$. Normalized over the $K$ replies, both give the same advantages as $t_i$.
-\end{proposition}
-
-The proof is in Appendix~\ref{app:paired}. With the case check the result holds for the variant, since $f_i t_i$ replaces $t_i$. Normalizing over both turns together, as \Paired{} does, adds an offset between the turns (Appendix~\ref{app:signal}). Two replies to the same prompt that both meet the target stay tied. To separate them, a reward needs information about the reply beyond $t$ and $f$.
-
-\subsection{Another Patient Can}
+\subsection{Who Else Would Have Said This?}
 \label{sec:speaker}
 
 We keep the conversation and change the patient. For a patient with card $c_0$ we build a lineup of seven cards (Figure~\ref{fig:method}). It holds the assigned card, three cards $c_1,c_2,c_3$ with the same case and the other three manners, and three cards $c_4,c_5,c_6$ of other training patients with the same manner and symptom dimension.
-Each half closes a shortcut. If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would suffice. The other patients are drawn once per patient and training seed.
+Each half closes a shortcut. If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would suffice.
 
 Let $\pi_0$ be the base model before training and $\ell_j(y)$ the mean log-likelihood per token of the reply, including its end-of-turn token, under card $c_j$ with the same history and clinician line. The score is a tempered posterior of the assigned patient under a uniform prior,
 \begin{equation}
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},\quad \beta=5.
     \label{eq:posterior}
 \end{equation}
-Every reply counts as five tokens of evidence, so length alone gives no advantage. A reply that fits all seven patients equally has $s=1/7$, as does an empty reply by definition. Switching off the trained adapter recovers $\pi_0$, so no other model is loaded. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. Agreement with a reader is moderate. On training replies that react as intended, $s$ orders 64\% of pairs as Qwen3-14B does, where chance is 50\% (Appendix~\ref{app:score}). We use $s$ for training only.
+Every reply counts as five tokens of evidence, so length alone gives no advantage. A reply that fits all seven patients equally has $s=1/7$. Switching off the trained adapter recovers $\pi_0$, so no other model is loaded. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. We use $s$ for training only, since its agreement with a reader is moderate. On training replies that react as intended it orders 64\% of pairs as Qwen3-14B does, where chance is 50\% (Appendix~\ref{app:score}).
 
 % Declared here so that it reaches the page before the main table.
 \input{tables/behavior_figure}
-\subsection{Reward}
+\subsection{Training in Two Parts}
 \label{sec:reward}
 
-\Ours{} rewards
+\paragraph{Part one: behavior.}
+Updates 1 to 75 are Vanilla GRPO. By then its 4B runs have learned most reactions. We set this length from their training curves and tried no other value.
+
+\paragraph{Part two: behavior and identity.}
+Updates 76 to 125 continue from the same checkpoint, optimizer state and prompt order, within the same total budget. Let $b_i=f(y_i)\,t(y_i)$ and let $z(\cdot)$ denote the normalization in Equation~\ref{eq:advantage}. Reply $i$ in a group of $K$ gets
 \begin{equation}
-    r(y)=f(y)\,t(y)\,\frac{1+\varepsilon s(y)}{1+\varepsilon}
+    A_i=\begin{cases}
+        z(b)_i & \text{if the $b_j$ differ,}\\
+        \lambda\,z(s)_i & \text{if the gate is open,}\\
+        0 & \text{otherwise.}
+    \end{cases}
     \label{eq:reward}
 \end{equation}
-with $\varepsilon=1/(2K-1)$, which is $1/15$ for $K=8$. Vanilla GRPO is the case $\varepsilon=0$, with the same prompts, targets, case check and groups.
+The first case is exactly Vanilla GRPO. The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $b=1$. The score then orders the replies within each line. Wording controls (R0) never open the gate, since both of their lines have the same target.
 
-\begin{proposition}[Behavior first]
-\label{prop:priority}
-Let $q>0$ be the highest value of $f\,t$ among the $K$ replies to one prompt. If some reply has $f\,t<q$, every reply with $f\,t=q$ has a positive advantage, for any scores $s\in[0,1]$.
+\paragraph{Why the gate looks at both lines.}
+A patient that always reacts the same way is fully on target for one line and fails the other. Rewarding identity on the first line would reinforce the habit.
+
+\begin{proposition}[Gate]
+\label{prop:gate}
+Fix a contrast item. If some value of the reading occurs on both lines, the item earns no identity credit. If the $2K$ readings are independent draws from one distribution, the same for both lines, it earns credit with probability at most $4^{-K}$.
 \end{proposition}
 \begin{proof}
-Divide all rewards by $q/(1+\varepsilon)$. A reply at the top earns $1+\varepsilon s\ge1$. Since $t\in\{0,\frac12,1\}$, any other reply earns at most $(1+\varepsilon)/2$. The mean is therefore at most $(1+\varepsilon)(K-\frac12)/K=1$. It equals 1 only if every reply at the top has $s=1$ and earns $1+\varepsilon$.
+For the same reading, the targets of the two lines sum to one, so they cannot both be 1. For the second claim, let $p$ and $p'$ be the probabilities of meeting each target. Then $p+p'\le1$ and $(pp')^K\le4^{-K}$. The case check can only lower this.
 \end{proof}
 
-This weight is sufficient. The exact limit up to which no such reply can fall below the mean is $1/(2K-3)$, here $1/13$ (Appendix~\ref{app:score}), so ours leaves a small margin.
+The result covers one item and takes the readings as given. It does not stop wording learned on one item from spreading to others.
 
-If all replies have the same $f\,t>0$, normalization cancels $\varepsilon$ and $A_i$ becomes the standardized value of $s_i$. The score then acts at full strength, however small $\varepsilon$ is. Vanilla GRPO learns nothing from these groups.
-
-\paragraph{What this does not cover.}
-The proposition concerns one group and takes the readings as given. In groups where no reply fully meets the target, it protects only the best partial ones. In expectation a policy can still trade a little $t$ for $s$. Always meeting the target with replies that fit everyone ($s=1/7$) earns 0.946. A policy with $s=1$ throughout has to meet the target in at least 94.6\% of its replies to earn as much. With $\varepsilon=1$, 57\% would do.
+\paragraph{A bounded weight.}
+Normalization gives identity groups as much weight as the others. On the replies Vanilla GRPO drew in updates 76 to 125, they would hold 33\% to 55\% of the squared advantages. In each update we scale all identity groups by one factor
+\begin{equation}
+    \lambda=\min\left\{1,\sqrt{\frac{\rho M}{(1-\rho)S}}\right\},\quad\rho=0.15,
+    \label{eq:cap}
+\end{equation}
+where $M$ and $S$ sum the squared advantages of the behavior groups and of the unscaled identity groups. Identity never holds more than 15\%. This value is a judgment from an earlier version (Appendix~\ref{app:history}). We did not test others.

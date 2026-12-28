@@ -20,7 +20,7 @@ from .acl_stats import aggregate, paired
 
 RUNS = Path(CONFIG["paths"]["runs"])
 OLD, FOUR, EIGHT = "acl21", "cross-4b", "cross-8b"
-OURS = "ranked"
+OURS = "staged"
 CANDIDATES = ("gated", "staged")  # written down before either had a development result
 # Compared on the test set next to our method. Runs that have not started are sealed by recipe.
 PLANNED = {FOUR: ("vanilla_kl", "added"), EIGHT: ("sft", "dpo", "vanilla")}
@@ -35,9 +35,11 @@ GROUPS = {
             for m in (
                 "vanilla_kl",
                 "added",
-                "ranked_style",
-                "ranked_case",
-                "ranked_raw",
+                "staged_open",
+                "staged_style",
+                "staged_case",
+                "staged_raw",
+                "vanilla_branch",
                 "probe",
                 "scaled",
                 *CANDIDATES,

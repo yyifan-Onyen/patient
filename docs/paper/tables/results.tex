@@ -17,7 +17,7 @@
 \input{tables/cross_ablations}
 \subsection{Which Parts Matter?}
 \label{sec:ablations}
-Table~\ref{tab:cross_ablations} removes one half of the lineup at a time, replaces the length-free score by the raw posterior, and raises the weight to $\varepsilon=1$, where Proposition~\ref{prop:priority} no longer holds. \pendingnote{all rows below Vanilla GRPO}
+Table~\ref{tab:cross_ablations} lists the planned runs. \emph{No gate} uses the score in every fully correct group of a contrast item after update 75, even if the other line is not learned. \emph{Vanilla, continued} restarts Vanilla GRPO from update 75 and measures the randomness after the branch. The last two rows are simple alternatives, a KL penalty toward the base model and the direct sum of $t$ and $s$. \pendingnote{all rows below Vanilla GRPO}
 
 \subsection{Learning Curves and Cost}
 \label{sec:cost}

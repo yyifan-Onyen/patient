@@ -21,6 +21,10 @@ SPEAKER = {
     "gated": ("both", 0.0, EVIDENCE),
     "gated_own": ("both", 0.0, EVIDENCE),
     "staged": ("both", 0.0, EVIDENCE),
+    "staged_open": ("both", 0.0, EVIDENCE),
+    "staged_style": ("style", 0.0, EVIDENCE),
+    "staged_case": ("case", 0.0, EVIDENCE),
+    "staged_raw": ("both", 0.0, None),
     "probe": ("both", 0.0, EVIDENCE),  # Vanilla GRPO that also computes the speaker score and ignores it
     "soft": ("both", 0.0, EVIDENCE),
     "balanced": ("both", PRIORITY, EVIDENCE),
@@ -42,10 +46,14 @@ SPEAKER = {
 # "soft" is a fallback that has not been run: where one line is fully on target, the normalized score is weighted by
 # how much the two lines are told apart, max(0, q_a + q_b - 1) with q the mean f * t of a line. A policy that reacts
 # alike to both lines has q_a + q_b = 1 on average.
-GATED = ("gated", "gated_own", "staged", "soft")
+GATED = ("gated", "gated_own", "staged", "staged_open", "staged_style", "staged_case", "staged_raw", "soft")
 # "staged" is Vanilla GRPO for the first FIRST updates and "gated" afterwards: behavior is learned before identity
 # counts. It continues Vanilla's own checkpoint of that update, so both share their first part and their total budget.
 FIRST = 75
+# Its ablations drop the gate (one fully learned line is enough), read only one kind of other patient, or use the raw
+# posterior. "vanilla_branch" continues Vanilla itself from the same checkpoint and measures the noise after the branch.
+STAGED = ("staged", "staged_open", "staged_style", "staged_case", "staged_raw")
+CONTINUED = (*STAGED, "vanilla_branch")
 # Late in training up to half of all groups are fully on target, so identity could outweigh behavior. "staged" scales
 # the identity advantages of a batch so that they hold at most SHARE of its squared advantages, about the most that
 # "gated" reached in its first 80 updates (4-16%).
@@ -53,7 +61,7 @@ SHARE = 0.15
 OWN_ADVANTAGE = (*GATED, "balanced", "matched")
 TIED = 0.5
 SPREAD = 0.4
-SINGLE = ("vanilla", "vanilla_kl", *SPEAKER)
+SINGLE = ("vanilla", "vanilla_kl", "vanilla_branch", *SPEAKER)
 
 
 def prompt_order(items, method):
@@ -111,7 +119,7 @@ def capped(advantage, behavior):
 
 def origin(method, seed):
     """Where a run continues from: the recipe names the Vanilla run of its own size and seed, and the update."""
-    if method != "staged":
+    if method not in CONTINUED:
         return {}
     run = {"cross-4b": "acl21"}.get(CONFIG["run"], CONFIG["run"])  # the 4B Vanilla runs are older than this folder
     return dict(origin=dict(run=run, name=f"vanilla-{seed}", step=FIRST))
@@ -127,9 +135,9 @@ def advantages(method, rewards, behavior, speaker, contrast=True):
         tied = len(set(b)) == 1
         if tied and method == "soft" and b[0] == 1:
             out += [apart * (x - mean(s)) / (stdev(s) + 1e-4) for x in s]
-        elif tied and method in GATED and not learned:
+        elif tied and method in GATED and not (learned or (method == "staged_open" and contrast and b[0] == 1)):
             out += [0.0] * K
-        elif tied and method in ("gated", "staged"):
+        elif tied and method in ("gated", *STAGED):
             out += [(x - mean(s)) / (stdev(s) + 1e-4) for x in s]
         elif tied and method in ("matched", "gated_own"):
             out += [b[0] * (x - mean(s)) / SPREAD for x in s]
@@ -184,7 +192,7 @@ def rollout(cards, items, method, seed, run):
         start = time.monotonic()
         step = trainer.state.global_step
         batch = items[step * PAIRS : (step + 1) * PAIRS]
-        if method == "staged" and step < FIRST:
+        if method in CONTINUED and step < FIRST:
             raise ValueError("The first part belongs to Vanilla GRPO")
         order, width = prompt_order(batch, method)
         if prompts != [x for x in order for _ in range(width)]:
@@ -229,7 +237,7 @@ def rollout(cards, items, method, seed, run):
         scores = [
             s for it, r in zip(batch, records, strict=True) for s in credit(method, it, r, replies, quality, speaker)
         ]
-        if method == "staged":
+        if method in STAGED:
             plain = [s for it, r in zip(batch, records, strict=True) for s in credit("vanilla", it, r, replies)]
             scores = capped(scores, plain)
         assert len(scores) == len(prompts)

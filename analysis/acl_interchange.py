@@ -29,7 +29,7 @@ GROUPS = {
     "Qwen3-8B": [
         ("q8", "Untrained"),
         ("cross-8b/vanilla", "Vanilla GRPO"),
-        ("cross-8b/ranked", NAMES[OURS]),
+        ("cross-8b/staged", NAMES[OURS]),
     ],
 }
 

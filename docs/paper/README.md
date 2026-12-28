@@ -10,7 +10,14 @@
 
 **问题**　强化学习让模拟患者会回应医生，却让不同患者说同样的话。
 
-**方法**　Cross-Patient GRPO 固定对话，只换病例卡，用冻结的基座模型比较这句回复更像 7 位候选患者中的哪一位。本人的后验 s 按 token 归一，长回复不占便宜。奖励为 f·t·(1+εs)/(1+ε)，ε = 1/15。组里只要还有回复没做对，完全做对的回复就一定得到正优势。全部做对时由 s 决定。1/15 是充分条件，保证不出现负优势的上限是 1/13。
+**方法**　Cross-Patient GRPO 分两段，总预算不变。
+
+- 第 1–75 步就是 Vanilla GRPO，先学会对医生的话作出反应。
+- 第 76–125 步从同一检查点接着训。组内行为有差别时与 Vanilla 完全相同。只有一道题两种医生说法下的 16 条回复全部做对，才按本人后验 s 在每侧内部排序。
+- 每批里身份分最多占优势平方和的 15%。
+- 后验 s 由冻结的基座模型在 7 张病例卡之间算出，按 token 归一。
+
+这是第七个版本，前六版见附录 B.2 的表。方法在代码里叫 `staged`。
 
 **主指标**　DA 看反应方向是否正确。Joint 看一条回复能否同时做出预期反应、不违背病例，并让读者认出说话方式和病例。
 
@@ -20,7 +27,7 @@
 - 24 个开发病例上，同一说话方式的两条回复有 53.5% 完全相同，换一种说话方式仍有 43.9%。训练前分别是 10.2% 和 3.0%。
 - 旧方法 Paired GRPO 为 79.4%，现作为基线，详细分析在附录 D。
 
-**待补**　本方法在 4B 和 8B 上的全部结果，8B 的 SFT、DPO 和 Vanilla GRPO，所有模型的 Joint、说话方式与病例识别率，4B 上的两个更强对照（加 KL、直接平均）和四项消融，gpt-oss-20b 对识别结果的复核，8B Vanilla 完整训练中没有梯度的组占比，图 1、图 3、图 4 中本方法的部分。8B 与 4B 使用不同的训练评委，只在组内比较。
+**待补**　开发集规则的判定，本方法在 4B 和 8B 上的全部结果，8B 的 SFT、DPO 和 Vanilla GRPO，所有模型的 Joint、说话方式与病例识别率，7 行消融与对照，gpt-oss-20b 对识别结果的复核，图 1、图 3、图 4 中本方法的部分。8B 与 4B 使用不同的训练评委，只在组内比较。
 
 目前没有人工评分，自动判读不能说明患者的真实反应或临床效益。基线的测试结果在设计本方法之前已经看过。投稿前仍需[作者核查](submission-checks.md)。
 
@@ -32,10 +39,11 @@
 
 主稿的 `\Ours` 是 Cross-Patient GRPO，`\Paired` 是 Paired GRPO。脚本从这两个宏读取图例名称。
 
-- analysis.cross 汇总两个尺寸的行为与识别结果。analysis.cross_tables 据此写表 1（主表）和表 3（消融），并按目标文件第 4 节打印每条判断标准是否满足。消融表只用种子 20261207。
+- analysis.cross_tables 直接读各次运行的汇总和识别读数，写表 1（主表）和表 3（消融），并按目标文件第 4 节打印判断结果。规则同时对 Vanilla 全部种子和同种子两种基准计算，不依赖 analysis.cross 的 `--ours` 参数。消融表只用种子 20261207。`staged_open`、`staged_style`、`staged_case`、`staged_raw`、`vanilla_branch` 是尚未开训的占位名。
+- analysis.recheck --table 填附录的 gpt-oss-20b 复核表。
 - analysis.acl_interchange 从开发集的换说话方式回复生成表 2。
-- analysis.acl_silent 统计训练中八条回复奖励全相同、因而没有梯度的组，例如 `$OCD_PY -m analysis.acl_silent cross-8b/vanilla-20261207`。正文的 64.0% 是三个 4B 种子的平均。
-- 附录的打分方式比较表（tables/validity.tex）和复核表（tables/recheck.tex）是手写的，前者的数字来自[本轮实验记录](../experiment/2026-12-28_cross.md)，后者还没有结果。
+- analysis.acl_silent 统计训练中八条回复奖励全相同、因而没有梯度的组，例如 `$OCD_PY -m analysis.acl_silent cross-8b/vanilla-20261207`。正文的 64.0% 是三个 4B 种子的平均，63.2% 来自 8B。
+- 附录的打分方式比较表（tables/validity.tex）和版本历史表（tables/history.tex）是手写的，数字来自[本轮实验记录](../experiment/2026-12-28_cross.md)。
 - analysis.acl_review 从逐条判读生成逐病例分数并复算共同阈值。
 - analysis.acl_tables 生成附录 D 的分行为测试表、种子间标准差、病例筛查、行为分侧数据和配对差值。
 - analysis.acl_latex 统一数值表的分组表头、行距与配色。按各列指标方向标出前两名，相同显示值并列，缺值列不排名。

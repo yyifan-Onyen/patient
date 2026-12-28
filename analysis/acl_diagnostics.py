@@ -144,9 +144,37 @@ def policy_times(name):
     return out
 
 
-def compare_inputs(seed, method="paired"):
+def continued_times(name, parent):
+    """Times of a run that continues ``parent``: its own clock plus the parent's updates before the branch.
+
+    The parent has no clock per update, so its optimization time is split in proportion to the number of updates.
+    """
+    (root, policy), (old, first_policy) = locate(name), locate(parent)
+    done = read_json(root / policy / "done.json")
+    first = done["origin"]["step"]
+    if done["origin"]["name"] != first_policy or done["steps"] != STEPS:
+        raise ValueError(f"{name} does not continue {parent}")
+    before = policy_times(parent)
+    early = [read_json(old / first_policy / "draws" / f"{i:03}.json") for i in range(first)]
+    late = [read_json(root / policy / "draws" / f"{i:03}.json") for i in range(first, STEPS)]
+    assert sum(len(x["replies"]) for x in early + late) == STEPS * BATCH
+    startup = done["ready"] - done["start"]
+    generation = sum(x["generation"] for x in late)
+    judging = sum(x["judging"] + x.get("speaking", 0.0) for x in late)
+    training = done["total_seconds"] - startup - generation - judging
+    return dict(
+        method=done["method"],
+        seed=done["seed"],
+        startup=startup + before["startup"],
+        generation=generation + sum(x["generation"] for x in early),
+        judging=judging + sum(x["judging"] for x in early),
+        other_training=training + before["other_training"] * first / STEPS,
+    )
+
+
+def compare_inputs(seed, method="paired", first=0):
     runs = [root / policy for root, policy in (locate(f"{m}-{seed}") for m in (method, "vanilla"))]
-    for i in range(STEPS):
+    for i in range(first, STEPS):
         a, b = [read_json(run / "draws" / f"{i:03}.json") for run in runs]
         assert [(r["item_id"], r["side"], r["seed"], r["k"]) for r in a["replies"]] == [
             (r["item_id"], r["side"], r["seed"], r["k"]) for r in b["replies"]

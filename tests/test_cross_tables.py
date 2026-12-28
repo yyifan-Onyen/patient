@@ -2,9 +2,19 @@
 
 import pytest
 
-from analysis import cross
+from analysis import acl_interchange, cross, recheck
 from analysis.acl_tables import OURS
-from analysis.cross_tables import PENDING, SUPPORT, ablation_table, criteria, main_table, verdict
+from analysis.cross_tables import (
+    METHOD,
+    ONE,
+    PENDING,
+    SUPPORT,
+    ablation_table,
+    build,
+    criteria,
+    main_table,
+    verdict,
+)
 
 KEYS = ("DA", "joint", "manner", "case", "copy", "F", "OR")
 
@@ -37,15 +47,15 @@ def test_missing_rows_and_metrics_stay_pending():
 
 
 def test_one_seed_shows_its_count_without_a_deviation_and_complete_groups_get_ranks():
-    methods = ("base", "psi", "rules", "sft", "dpo", "vanilla", cross.OURS)
+    methods = ("base", "psi", "rules", "sft", "dpo", "vanilla", METHOD)
     report = {f"8B/{m}": full(0.60 + i / 100, 1) for i, m in enumerate(methods)}
     lines = main_table(report)
     ours = find(lines, r"\Ours{} (ours)", "Qwen3-8B")
-    assert r"\hlfirst{$66.0$}" in ours and r"\pm" not in ours and ours.endswith(r"& 1 \\")
+    assert r"\hlfirst{$66.0$}" in ours and r"\pm" not in ours and ours.endswith(rf"& {ONE} \\")
     assert r"\hlsecond{$65.0$}" in find(lines, "Vanilla GRPO", "Qwen3-8B")
     assert "whatever the number of seeds" in lines[1]
     # One missing method removes the ranks of its own group only.
-    report |= {f"4B/{m}": full(0.7) for m in (*methods, "anchor", "vanilla_kl", "added")}
+    report |= {f"4B/{m}": full(0.7) for m in (*methods, "anchor")}
     del report["8B/dpo"]
     lines = main_table(report)
     assert r"\hlfirst{$70.0_{\pm 2.0}$}" in find(lines, r"\Paired{}")
@@ -54,40 +64,62 @@ def test_one_seed_shows_its_count_without_a_deviation_and_complete_groups_get_ra
 
 def test_ablations_refuse_to_mix_seed_counts():
     lines = ablation_table({"4B/vanilla": full(0.918, 1)})
-    assert sum(s.count(PENDING) for s in lines[2:]) == 30
-    assert lines.count(r"\midrule") == 2
+    assert sum(s.count(PENDING) for s in lines[2:]) == 48
+    assert lines.count(r"\midrule") == 3
     with pytest.raises(ValueError):
         ablation_table({"4B/vanilla": full(0.918, 3)})
 
 
 def test_figures_and_tables_read_the_same_policies():
-    assert f"{cross.FOUR}/{cross.OURS}" == OURS
+    assert f"{cross.FOUR}/{METHOD}" == OURS and METHOD in cross.CANDIDATES
+    assert f"{cross.EIGHT}/{METHOD}" in [m for m, _ in acl_interchange.GROUPS["Qwen3-8B"]]
+    assert {full.rsplit("-", 1)[0] for label, full in recheck.ROWS if "Ours" in label} == {
+        f"{run}/{METHOD}" for run in (cross.FOUR, cross.EIGHT)
+    }
 
 
-def pair(delta, half=0.01):
-    return dict(delta=delta, ci=[delta - half, delta + half])
+def test_controls_join_the_main_table_only_with_test_results():
+    assert not any("KL" in s for s in main_table({}))
+    assert find(main_table({"4B/vanilla_kl": full(0.9, 1)}), "Vanilla GRPO + KL").endswith(rf"& {ONE} \\")
 
 
-def decided(**changes):
-    """An invented report in which every condition holds, with some paired differences replaced."""
-    good = dict(DA=pair(0.001), joint=pair(0.1), manner=pair(0.2), case=pair(0.1)) | changes
-    report = {f"4B/{m}": full(0.9) for m in ("vanilla", "vanilla_kl", "added", cross.OURS)}
-    report[f"4B/{cross.OURS}"]["stats"]["copy"] = dict(mean=0.01, sd=None)
-    report["4B/ours-vanilla"] = dict(seeds=[1], **good)
-    report["4B/ours-vanilla_kl"] = report["4B/ours-added"] = dict(seeds=[1], joint=pair(0.03))
-    return criteria(report, "4B")
+def runs(name, seeds, **level):
+    """Invented policies: every patient has the same value per measure."""
+    values = dict(DA=0.9, joint=0.2, manner=0.4, case=0.6, F=0.05, copy=0.1) | level
+    by = {
+        k + "_by" if k != "DA" else "per_patient": {f"p{i}": values[k] for i in range(4)}
+        for k in ("DA", "joint", "manner", "case")
+    }
+    return {f"{name}-{s}": values | by for s in seeds}
+
+
+def decided(ours=(), vanilla=(), lucky=()):
+    """Ours has two seeds, Vanilla three. ``lucky`` changes only the Vanilla seeds that ours shares."""
+    good = dict(joint=0.3, manner=0.6, case=0.7, copy=0.02) | dict(ours)
+    base = runs("vanilla", (20261207, 20261208), **dict(vanilla) | dict(lucky))
+    table = {
+        ("4B", METHOD): runs(METHOD, (20261207, 20261208), **good),
+        ("4B", "vanilla"): base | runs("vanilla", (20261209,), **dict(vanilla)),
+        ("4B", "vanilla_kl"): runs("vanilla_kl", (20261207,)),
+    }
+    return criteria(build(table), "4B")
 
 
 def test_decision_rule():
     assert verdict(criteria({}, "4B")) == "pending"
     result = decided()
-    assert verdict(result) == "supported" and all(x[2] for x in result.values())
+    assert verdict(result) == "supported" and result["Best on DA too"][2] and result["Joint above KL"][2]
+    assert result["Joint above sum"] is None
     # Two points of DA are tolerated for the main claim, but then ours may not be called best on DA.
-    result = decided(DA=pair(-0.02))
+    result = decided(ours=dict(DA=0.88))
     assert verdict(result) == "supported" and not result["Best on DA too"][2]
-    assert verdict(decided(DA=pair(-0.021))) == "NOT supported"
-    # Joint has to be higher beyond the patient sampling interval.
-    assert verdict(decided(joint=pair(0.005))) == "NOT supported"
-    for key in ("manner", "case"):
-        assert verdict(decided(**{key: pair(0.0)})) == "NOT supported"
+    assert verdict(decided(ours=dict(DA=0.879))) == "NOT supported"
+    for change in (dict(joint=0.2), dict(manner=0.4), dict(case=0.6), dict(copy=0.1), dict(F=0.071)):
+        assert verdict(decided(ours=change)) == "NOT supported"
     assert "Joint above KL" not in criteria({}, "8B") and set(SUPPORT) <= criteria({}, "8B").keys()
+
+
+def test_both_baselines_have_to_be_met():
+    # Copy is below the mean of all three Vanilla seeds here, but not below the two seeds that ours shares.
+    assert verdict(decided(ours=dict(copy=0.05), vanilla=dict(copy=0.3), lucky=dict(copy=0.04))) == "NOT supported"
+    assert verdict(decided(ours=dict(copy=0.05), vanilla=dict(copy=0.3))) == "supported"

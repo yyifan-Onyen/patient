@@ -1,0 +1,31 @@
+\subsection{All Versions of the Method}
+\label{app:history}
+\begin{table*}[t]
+\caption{Every version we trained, in order. All values come from training samples. PS is averaged over the six families and compared with Vanilla GRPO in the same updates, at 4B with the lowest of its three seeds. Versions 1 to 6 used seed 20261207. $\varepsilon$ is the weight of $s$ in $r=f\,t\,(1+\varepsilon s)/(1+\varepsilon)$, used by versions 1 to 4. \pending{} marks results that do not exist yet.}\label{tab:history}
+\centering\renewcommand{\arraystretch}{1.12}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\hsize=.86\hsize\raggedright\arraybackslash}Xcc>{\hsize=1.14\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{What changed} & \textbf{Size} & \textbf{Updates} & \textbf{What we saw and why it ended} \\
+\midrule
+1 & $\varepsilon=1$, raw posterior & 8B & 19 & Of the fully correct replies in groups that also had weaker ones, 10.0\% (135 of 1,356) got a negative advantage. Replies grew from 32 to 45 tokens, and 43\% of the scores exceeded 0.95. Stopped. \\
+2 & $\varepsilon=1/15$, score per token with $\beta=5$ & 8B & 60 & Silent groups held 33\% of the squared advantages. PS was 13.9 points below Vanilla GRPO in updates 51 to 60. Stopped. \\
+3 & As 2, silent groups at half strength & 4B & 61 & PS was 6.6 points below the lowest seed in updates 51 to 60. Stopped. \\
+4 & As 2, silent groups use $(s-\text{mean})/0.4$ & 4B & 25 & PS was 2.6 points below the lowest seed in updates 11 to 20. Stopped early, so failure is not established. \\
+5 & No $\varepsilon$. Score only behind the gate on both lines & 4B & 90 & PS was 7.2 and 6.7 points below the lowest seed in updates 71 to 80 and 81 to 90. Stopped by a rule set in advance (after update 60, two windows in a row more than 3 points below the lowest seed). \\
+6 & As 5, with $(s-\text{mean})/0.4$ & 4B & 64 & PS was 6.2 points below the lowest seed in updates 51 to 60. Copying was close to Vanilla GRPO. Stopped to free a GPU. \\
+7 & Vanilla GRPO for 75 updates, then as 5 with the cap $\rho=0.15$ (\Ours{}) & Both & \pending & \pendingnote{all results} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+Table~\ref{tab:history} lists every version. Two short runs are not in it. A second seed of version 5 ran for 7 updates and made way for version 7. Version 7 first ran for 4 updates without the cap. We added the cap after computing how much weight open gates would hold (Section~\ref{sec:reward}) and restarted from update 75. We had not looked at how that run reacted.
+
+\paragraph{Why version 7 waits.}
+Versions 2 to 6 trailed Vanilla GRPO on training samples, version 4 over few updates. In versions 2 and 3 about two thirds of the fully correct groups belonged to items whose other line was not learned. The score rewarded such replies for sounding like the patient, although the patient did not yet react. This motivated the gate. The gate alone did not close the gap, which motivated the wait. In version 5 the mean score fell from 0.40 in the first ten updates to 0.28 in updates 81 to 90. At best it slowed convergence. Vanilla GRPO itself had reached a PS of 78.6, 90.1 and 85.2 on training samples in updates 71 to 80 with its three seeds. We chose 75 from these curves. The cap follows the largest share that version 5 reached in its first 80 updates (4\% to 16\% per window).
+
+\paragraph{Was it the pipeline?}
+The new runs use a microbatch of two at 4B where the earlier Vanilla runs used four, and they compute the score. We passed the first Vanilla batch through both settings and compared the gradients before the first optimizer step. Computing the score without using it changed nothing. The microbatch changed the gradient by 1.1\% (cosine 0.9999). This covers the first update only.
+
+\paragraph{Continuing a run.}
+When \Ours{} resumes seed 20261207 at 4B, 67.6\% of the replies in its first update are identical to those of the original Vanilla run. We attribute the rest to rounding when the adapter is merged for sampling, but did not verify this. The runs then drift apart. A shared first part is therefore not a perfect pairing. Within a run the state also moves. For seed 20261207 the share of replies that another patient gave word for word was 29.4\% in updates 41 to 60 and 2.1\% in updates 66 to 85, without any identity signal.
+

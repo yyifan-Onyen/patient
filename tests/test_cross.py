@@ -170,7 +170,7 @@ def test_gate_follows_the_goal():
         pair = {k: dict(delta=v, ci=[v - 0.08, v + 0.08]) for k, v in dict(DA=da, manner=0.1, case=0.1).items()}
         pair["joint"] = dict(delta=joint, ci=[low, 0.2])
         stats = [{k: dict(mean=v) for k, v in dict(F=0.05 + x, copy=y).items()} for x, y in ((f, copy), (0, 0.3))]
-        return {"4B/ranked": dict(stats=stats[0]), "4B/vanilla": dict(stats=stats[1]), "4B/ours-vanilla": pair}
+        return {"4B/staged": dict(stats=stats[0]), "4B/vanilla": dict(stats=stats[1]), "4B/ours-vanilla": pair}
 
     assert gate(report(), "4B")["proceed"] and gate(report(), "4B")["significant"]
     assert gate(report(low=-0.01), "4B")["proceed"] and not gate(report(low=-0.01), "4B")["significant"]
@@ -347,6 +347,27 @@ def test_probe_is_vanilla():
         s = [rng.random() for _ in range(2 * K)]
         assert reward("probe", item, m, ok, s) == reward("vanilla", item, m, ok, s)
     assert "probe" not in OWN_ADVANTAGE
+
+
+def test_ablations_of_staged_change_one_thing():
+    from patientrsi.online import CONTINUED, STAGED, origin
+    from patientrsi.train import METHODS
+
+    rng = random.Random(5)
+    item = dict(family="R5", base_family="R5", pole=None)
+    null = dict(family="R0", base_family="R5", pole="a")
+    on = {side: next(m for m in (0, 1) if target(item, side, m) == 1) for side in "ab"}
+    ok, s = [True] * 2 * K, [rng.random() for _ in range(2 * K)]
+    learned, one = [on["a"]] * K + [on["b"]] * K, [on["a"]] * 2 * K  # both lines on target, or only line a
+    for method in STAGED:
+        assert reward(method, item, learned, ok, s) == reward("gated", item, learned, ok, s)
+        got = reward(method, item, one, ok, s)
+        assert got[K:] == [0.0] * K and any(got[:K]) == (method == "staged_open")
+        assert not any(reward(method, null, [on["a"]] * 2 * K, ok, s))
+    m = [rng.randint(0, 1) for _ in range(2 * K)]
+    assert reward("vanilla_branch", item, m, ok, s) == reward("vanilla", item, m, ok, s)
+    assert SPEAKER["staged"][0] == "both" and SPEAKER["staged_style"][0] == "style" and SPEAKER["staged_raw"][2] is None
+    assert set(CONTINUED) <= set(METHODS) and all(origin(x, 7) == origin("staged", 7) for x in CONTINUED)
 
 
 def test_identity_never_outweighs_behavior_in_a_batch():

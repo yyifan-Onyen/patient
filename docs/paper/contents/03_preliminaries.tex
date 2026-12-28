@@ -16,9 +16,9 @@ We expect more new facts after an open question (R1)~\citep{heritage2006structur
 \subsection{Does the Patient React?}
 \label{sec:metrics}
 
-We draw $K$ replies $y_i$ to $a$ and $K$ replies $y'_j$ to $a'$. With $\Delta_{ij}=\delta_e(m_e(y_i)-m_e(y'_j))$ we estimate the probability of superiority
+We draw $K$ replies $y_i$ to $a$ and $K$ replies $y'_j$ to $a'$. With $\Delta_{ij}=\delta_e(m_e(y_i)-m_e(y'_j))$, the probability of superiority over the $K^2$ pairs is
 \begin{equation}
-    \PS=\tfrac{1}{K^2}\textstyle\sum_{i,j}\big[\mathds{1}(\Delta_{ij}>0)+\tfrac12\mathds{1}(\Delta_{ij}=0)\big].
+    \PS=\Pr(\Delta_{ij}>0)+\tfrac12\Pr(\Delta_{ij}=0).
     \label{eq:ps}
 \end{equation}
 A score of 0.5 means no net direction, and 1 means that every comparison follows the prediction. We report three measures.

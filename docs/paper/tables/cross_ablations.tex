@@ -4,17 +4,21 @@
 \footnotesize\setlength{\tabcolsep}{1.2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
 \toprule
-\multirow{2}{*}{\textbf{Reward}} & \multirow{2}{*}{\textbf{DA$\uparrow$}} & \multirow{2}{*}{\textbf{Joint$\uparrow$}} & \multicolumn{3}{c}{\textbf{Same patient?}} & \multirow{2}{*}{\textbf{F$\downarrow$}} \\
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{DA$\uparrow$}} & \multirow{2}{*}{\textbf{Joint$\uparrow$}} & \multicolumn{3}{c}{\textbf{Same patient?}} & \multirow{2}{*}{\textbf{F$\downarrow$}} \\
 \cmidrule(lr){4-6}
  &  &  & Man.$\uparrow$ & Case$\uparrow$ & Copy$\downarrow$ & \\
 \midrule
 Vanilla GRPO & $91.8$ & \pending & \pending & \pending & $6.6$ & $4.5$ \\
 \midrule
 \Ours{} & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad No gate & \pending & \pending & \pending & \pending & \pending & \pending \\
 \quad Other manners only & \pending & \pending & \pending & \pending & \pending & \pending \\
 \quad Other cases only & \pending & \pending & \pending & \pending & \pending & \pending \\
 \quad Raw posterior & \pending & \pending & \pending & \pending & \pending & \pending \\
-\quad $\varepsilon=1$ & \pending & \pending & \pending & \pending & \pending & \pending \\
+\midrule
+Vanilla, continued & \pending & \pending & \pending & \pending & \pending & \pending \\
+Vanilla + KL & \pending & \pending & \pending & \pending & \pending & \pending \\
+Sum, $f(t+s)/2$ & \pending & \pending & \pending & \pending & \pending & \pending \\
 \bottomrule
 \end{tabular*}
 \end{table}

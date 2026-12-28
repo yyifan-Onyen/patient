@@ -1,20 +1,18 @@
-"""Write the main test table and the lineup ablation from the reports of ``analysis.cross``.
+"""Write the main test table and the development ablations from the stored summaries and trait readings.
 
 A policy or metric without a result prints a red dash. Nothing is estimated or carried over from another table.
-Run ``analysis.cross --split test`` first, then this module. It also prints the decision rule of GOAL.md, section 4.
+Also prints the rule of GOAL.md, section 4, against the mean of all Vanilla seeds and against the seeds of our runs.
 """
 
 import argparse
-from pathlib import Path
 
-from ocd_bench.store import read_json
-from patientrsi.protocol import CONFIG, SEEDS
+from patientrsi.protocol import SEEDS
 
 from .acl_stats import aggregate
-from .acl_tables import write
-from .cross import FOUR, OLD, OURS, load
+from .acl_tables import OURS, write
+from .cross import FOUR, OLD, against_all, collect, load
 
-REPORTS = Path(CONFIG["paths"]["runs"]) / FOUR
+METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
 # Metric, heading and whether higher is better.
 COLUMNS = [
@@ -28,21 +26,28 @@ COLUMNS = [
 ]
 PROMPTS = [("base", "Standard prompt"), ("psi", "Profile prompt"), ("rules", "Rules prompt")]
 BASELINES = [("sft", "SFT"), ("dpo", "DPO"), ("vanilla", "Vanilla GRPO")]
-CONTROLS = [("vanilla_kl", "Vanilla GRPO + KL"), ("added", r"Average, $f(t+s)/2$")]
-LAST = (OURS, r"\Ours{} (ours)")
+# Shown in the main table once they have test results, and always among the ablations.
+CONTROLS = [("vanilla_kl", "Vanilla GRPO + KL"), ("added", r"Direct sum, $f(t+s)/2$")]
+LAST = (METHOD, r"\Ours{} (ours)")
 GROUPS = {
-    "4B": [*PROMPTS, None, *BASELINES, ("anchor", r"\Paired{}"), *CONTROLS, LAST],
+    "4B": [*PROMPTS, None, *BASELINES, ("anchor", r"\Paired{}"), LAST],
     "8B": [*PROMPTS, None, *BASELINES, LAST],
 }
+# Rows of the development table. The names of runs that have not been started are placeholders.
 ABLATIONS = [
     ("vanilla", "Vanilla GRPO"),
     None,
-    (OURS, r"\Ours{}"),
-    ("ranked_style", r"\quad Other manners only"),
-    ("ranked_case", r"\quad Other cases only"),
-    ("ranked_raw", r"\quad Raw posterior"),
-    ("scaled", r"\quad $\varepsilon=1$"),
+    (METHOD, r"\Ours{}"),
+    ("staged_open", r"\quad No gate"),
+    ("staged_style", r"\quad Other manners only"),
+    ("staged_case", r"\quad Other cases only"),
+    ("staged_raw", r"\quad Raw posterior"),
+    None,
+    ("vanilla_branch", "Vanilla, continued"),
+    ("vanilla_kl", "Vanilla + KL"),
+    ("added", r"Sum, $f(t+s)/2$"),
 ]
+ONE = r"1\rlap{$^\dagger$}"
 
 
 def shown(entry, key):
@@ -81,7 +86,8 @@ def rows(entries, columns, seeds=True):
             cell = f"${value}$"
             cells.append(rf"\{marks[key][i]}{{{cell}}}" if i in marks[key] else cell)
         if seeds:
-            cells.append("n/a" if prompted else str(len(entry["seeds"])) if entry else PENDING)
+            n = len(entry["seeds"]) if entry else 0
+            cells.append("n/a" if prompted else ONE if n == 1 else str(n) if n else PENDING)
         lines.append(" & ".join(cells) + r" \\")
         i += 1
     return lines
@@ -93,7 +99,9 @@ def notes(lines):
     out = ""
     if r"\hlfirst" in text:
         out += r" Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns"
-        out += ", whatever the number of seeds." if any(s.endswith(r"& 1 \\") for s in lines) else "."
+        out += ", whatever the number of seeds." if ONE in text else "."
+    if ONE in text:
+        out += r" $\dagger$ marks a single seed, which says nothing about variation between runs."
     if PENDING in text:
         out += rf" {PENDING}{{}} marks results that do not exist yet."
     return out
@@ -101,10 +109,13 @@ def notes(lines):
 
 def main_table(report):
     prompted = {m for m, _ in PROMPTS}
-    body = {
-        size: rows([r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted) for r in methods], COLUMNS)
-        for size, methods in GROUPS.items()
-    }
+    body = {}
+    for size, methods in GROUPS.items():
+        tested = [c for c in CONTROLS if f"{size}/{c[0]}" in report]
+        shown_rows = [*methods[:-1], *tested, methods[-1]]
+        body[size] = rows(
+            [r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted) for r in shown_rows], COLUMNS
+        )
     names = [name for _, name, _ in COLUMNS]
     return [
         r"\begin{table*}[t]",
@@ -153,7 +164,7 @@ def ablation_table(report):
         r"\footnotesize\setlength{\tabcolsep}{1.2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",
         r"\toprule",
-        rf"\multirow{{2}}{{*}}{{\textbf{{Reward}}}} & \multirow{{2}}{{*}}{{\textbf{{{names[0]}}}}} & "
+        rf"\multirow{{2}}{{*}}{{\textbf{{Method}}}} & \multirow{{2}}{{*}}{{\textbf{{{names[0]}}}}} & "
         rf"\multirow{{2}}{{*}}{{\textbf{{{names[1]}}}}} & \multicolumn{{3}}{{c}}{{\textbf{{Same patient?}}}} & "
         rf"\multirow{{2}}{{*}}{{\textbf{{{names[5]}}}}} \\",
         r"\cmidrule(lr){4-6}",
@@ -167,7 +178,7 @@ def ablation_table(report):
 
 
 def first_seed(split="dev"):
-    """Reports of the first training seed only. ``table-dev.json`` averages over every seed a method has."""
+    """Reports of the first training seed only."""
     out = {}
     for method, _ in filter(None, ABLATIONS):
         name = f"{method}-{SEEDS[0]}"
@@ -177,38 +188,64 @@ def first_seed(split="dev"):
     return out
 
 
-def difference(report, size, key, other="vanilla"):
-    """Ours minus another method as (delta, interval). Paired over patients and shared seeds where available."""
-    pair = report.get(f"{size}/ours-{other}", {}).get(key)
-    if pair:
-        return pair["delta"], pair["ci"]
-    ours, base = (report.get(f"{size}/{m}", {}).get("stats", {}) for m in (OURS, other))
-    if key not in ours or key not in base:
+def compared(table, size, other, runs):
+    """Ours against a set of runs: patient-paired differences where the module has them, and plain ones for errors."""
+    ours = table.get((size, METHOD), {})
+    if not ours or not runs:
         return None
-    return ours[key]["mean"] - base[key]["mean"], None
+    pair = against_all({(size, METHOD): ours, (size, other): runs}, size, METHOD, other)
+    a, b = (aggregate(list(x.values())) for x in (ours, runs))
+    return pair | {k: dict(delta=a[k]["mean"] - b[k]["mean"], ci=None) for k in ("F", "copy") if k in a and k in b}
+
+
+def build(table):
+    """Means per method, then ours against all Vanilla seeds, against the seeds our runs share, and the controls."""
+    report = {
+        f"{size}/{m}": dict(seeds=list(runs), stats=aggregate(list(runs.values()))) for (size, m), runs in table.items()
+    }
+    for size in GROUPS:
+        vanilla = table.get((size, "vanilla"), {})
+        seeds = {n[-8:] for n in table.get((size, METHOD), {})}
+        sets = {
+            "vanilla": ("vanilla", vanilla),
+            "vanilla-own": ("vanilla", {n: x for n, x in vanilla.items() if n[-8:] in seeds}),
+            **{m: (m, table.get((size, m), {})) for m, _ in CONTROLS},
+        }
+        for name, (other, runs) in sets.items():
+            if found := compared(table, size, other, runs):
+                report[f"{size}/ours-{name}"] = found
+    return report
+
+
+BASES = ("vanilla", "vanilla-own")
 
 
 def criteria(report, size):
-    """Decision rule of GOAL.md, section 4: name -> (delta, interval, met). None means that a result is missing."""
+    """Rule of GOAL.md, section 4: name -> (delta, interval, met) of the less favorable baseline, None if missing."""
     rules = {
-        "Joint above Vanilla": ("joint", "vanilla", lambda d, ci: ci is not None and ci[0] > 0),
-        "DA within 2 points": ("DA", "vanilla", lambda d, ci: d >= -0.02),
-        "F within 2 points": ("F", "vanilla", lambda d, ci: d <= 0.02),
-        "Manner higher": ("manner", "vanilla", lambda d, ci: d > 0),
-        "Case higher": ("case", "vanilla", lambda d, ci: d > 0),
-        "Copy lower": ("copy", "vanilla", lambda d, ci: d < 0),
-        "Best on DA too": ("DA", "vanilla", lambda d, ci: d >= 0),
+        "Joint above Vanilla": ("joint", BASES, lambda d, ci: ci[0] > 0),
+        "DA within 2 points": ("DA", BASES, lambda d, ci: d >= -0.02),
+        "F within 2 points": ("F", BASES, lambda d, ci: d <= 0.02),
+        "Manner higher": ("manner", BASES, lambda d, ci: d > 0),
+        "Case higher": ("case", BASES, lambda d, ci: d > 0),
+        "Copy lower": ("copy", BASES, lambda d, ci: d < 0),
+        "Best on DA too": ("DA", BASES, lambda d, ci: d >= 0),
     }
     if size == "4B":
         rules |= {
-            "Joint above KL": ("joint", "vanilla_kl", lambda d, ci: d > 0),
-            "Joint above average": ("joint", "added", lambda d, ci: d > 0),
+            "Joint above KL": ("joint", ("vanilla_kl",), lambda d, ci: d > 0),
+            "Joint above sum": ("joint", ("added",), lambda d, ci: d > 0),
         }
     out = {}
-    for name, (key, other, met) in rules.items():
-        found = difference(report, size, key, other)
+    for name, (key, bases, met) in rules.items():
+        found = [report.get(f"{size}/ours-{b}", {}).get(key) for b in bases]
+        if None in found:
+            out[name] = None
+            continue
+        # Lower is better for errors and copies, so the largest difference is the least favorable one there.
+        worst = (max if key in ("F", "copy") else min)(found, key=lambda x: x["delta"])
         # Binary rounding must not decide a comparison at the tolerance itself.
-        out[name] = found and (*found, met(round(found[0], 12), found[1]))
+        out[name] = worst["delta"], worst["ci"], all(met(round(x["delta"], 12), x["ci"]) for x in found)
     return out
 
 
@@ -231,8 +268,7 @@ def verdict(result):
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
-    path = REPORTS / "table-test.json"
-    report = read_json(path) if path.exists() else {}
+    report = build(collect("test"))
     # The 12-21 run already evaluated the untrained 8B patient with the same prompt, cases and reader.
     if "8B/base" not in report and (old := load(OLD, "q8", "test")):
         report["8B/base"] = dict(seeds=["q8"], stats=aggregate([old]))

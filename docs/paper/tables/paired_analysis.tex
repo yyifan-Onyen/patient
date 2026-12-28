@@ -1,10 +1,19 @@
 This section concerns Qwen3-4B. We trained \Paired{} first, with the same prompts, budget and training reader as the other 4B methods.
 
-\paragraph{Proof of Proposition~\ref{prop:cancel}.}
+\paragraph{Why the other clinician line cancels.}
+Let $u_i$ be the fraction of comparisons with replies to the other line $a'$ that reply $i$ wins, with half credit for ties as in Equation~\ref{eq:ps}. \Paired{} uses $u$ or a variant in which a tie earns $t/2$.
+
+\begin{proposition}
+\label{prop:cancel}
+Fix one prompt, its $K$ replies and the replies to the other turn. Let the readings be binary and let $\bar t'$ be the mean target of the replies to the other turn. Then $u_i=\frac12(t_i+\bar t')$. The variant earns $\frac12 t_i(1+\bar t')$. Normalized over the $K$ replies, both give the same advantages as $t_i$.
+\end{proposition}
+\begin{proof}
 For binary readings a win requires both replies to meet their targets, a loss requires both to miss, and a tie has exactly one that does. Each comparison is thus worth $(t_i+t'_j)/2$. Averaging over $j$ gives $u_i=\frac12(t_i+\bar t')$. If a tie earns $t_i/2$, a comparison is worth $t_i(1+t'_j)/2$. In both cases the reward is a linear function of $t_i$ with a positive slope shared by all $K$ replies. Normalization removes the intercept and the slope.
+\end{proof}
+With the case check the result holds for the variant, since $f_i t_i$ replaces $t_i$. Normalizing over both lines together, as \Paired{} does, adds an offset between them (Appendix~\ref{app:signal}).
 
 \paragraph{Initial rule.}
-On contrasts we use the win rate $u$ of Section~\ref{sec:cancel}. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both sides let it pass. A patient who never corrects an error also receives half credit for every reply in a contrast.
+On contrasts we use the win rate $u$. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both sides let it pass. A patient who never corrects an error also receives half credit for every reply in a contrast.
 
 \paragraph{Revised rule.}
 The variant called \Paired{} in the main text uses the target $t$ on controls. On contrasts let $T(y)$ be the fraction of comparisons that tie. The reply earns $u(y)-\frac12 T(y)(1-t(y))$, so a strict win still earns one and a tie earns $t(y)/2$. Under both rules a reply that fails the case check earns zero, and rewards are normalized over all $2K$ replies to a pair.
