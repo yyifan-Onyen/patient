@@ -1,6 +1,6 @@
 \ifnegative
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. SFT and DPO were not finished for Qwen3-8B. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns. $\dagger$ marks a single seed.}\label{tab:main}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. DPO was not finished for Qwen3-8B. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns. $\dagger$ marks a single seed.}\label{tab:main}
 \centering\renewcommand{\arraystretch}{1.08}
 \small\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
@@ -24,6 +24,7 @@
 \quad Profile prompt & $67.0$ & $67.1$ & \hlsecond{$41.1$} & $74.4$ & $17.9$ & $0.7$ & \hlsecond{$5.1$} & $20.8$ & n/a \\
 \quad Rules prompt & \hlsecond{$69.3$} & $61.8$ & $36.5$ & \hlfirst{$80.3$} & \hlsecond{$18.5$} & $0.4$ & $6.0$ & $20.8$ & n/a \\
 \addlinespace[2pt]
+\quad SFT & $61.1$ & $77.0$ & \hlsecond{$41.1$} & $67.9$ & $16.1$ & $2.4$ & $7.7$ & $18.3$ & 1\rlap{$^\dagger$} \\
 \quad Vanilla GRPO & \hlfirst{$96.5$} & $45.3$ & $28.2$ & $68.2$ & $17.9$ & $21.7$ & \hlfirst{$3.7$} & \hlfirst{$10.4$} & 1\rlap{$^\dagger$} \\
 \bottomrule
 \end{tabular*}
@@ -55,7 +56,7 @@
 \quad Profile prompt & $67.0$ & $67.1$ & $41.1$ & $74.4$ & $17.9$ & $0.7$ & $5.1$ & $20.8$ & n/a \\
 \quad Rules prompt & $69.3$ & $61.8$ & $36.5$ & $80.3$ & $18.5$ & $0.4$ & $6.0$ & $20.8$ & n/a \\
 \addlinespace[2pt]
-\quad SFT & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad SFT & $61.1$ & $77.0$ & $41.1$ & $67.9$ & $16.1$ & $2.4$ & $7.7$ & $18.3$ & 1\rlap{$^\dagger$} \\
 \quad DPO & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
 \quad Vanilla GRPO & $96.5$ & $45.3$ & $28.2$ & $68.2$ & $17.9$ & $21.7$ & $3.7$ & $10.4$ & 1\rlap{$^\dagger$} \\
 \quad \Ours{} (ours) & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
