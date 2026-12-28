@@ -1,5 +1,6 @@
 """Shared v6 protocol and deterministic pair schedules."""
 
+import json
 import os
 import random
 from pathlib import Path
@@ -26,7 +27,9 @@ EVAL = dict(CONFIG["decoding"]["eval"], max_tokens=EXP["max_tokens"])
 
 
 def pool():
-    return Workers(CONFIG, ROOT)
+    # Placement is not part of an experiment: PATIENT_WORKERS (JSON) moves workers without changing the config hash.
+    places = CONFIG["workers"] | json.loads(os.environ.get("PATIENT_WORKERS", "{}"))
+    return Workers(CONFIG | {"workers": places}, ROOT)
 
 
 def schedule(seed, replace=False):
