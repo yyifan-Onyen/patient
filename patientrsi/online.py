@@ -1,7 +1,7 @@
 """Sampling and credit assignment only. TRL computes advantages and the entire objective."""
 
 import time
-from statistics import median_low
+from statistics import mean, median_low, stdev
 
 from ocd_bench import readings, sampling
 from ocd_bench.inference.worker import THINK_MARKERS, render
@@ -18,6 +18,7 @@ PRIORITY = 1 / (2 * K - 1)
 # Methods that also ask who would have said the reply: name -> (what the alternatives change, weight, evidence).
 SPEAKER = {
     "ranked": ("both", PRIORITY, EVIDENCE),
+    "balanced": ("both", PRIORITY, EVIDENCE),
     "ranked_style": ("style", PRIORITY, EVIDENCE),
     "ranked_case": ("case", PRIORITY, EVIDENCE),
     "ranked_raw": ("both", PRIORITY, None),
@@ -25,6 +26,10 @@ SPEAKER = {
     "scaled": ("both", 1.0, EVIDENCE),
     "added": ("both", 1.0, EVIDENCE),
 }
+# Group normalization gives a group that only the speaker score separates the same strength as a group that behavior
+# separates. "balanced" passes finished advantages to the trainer and halves the former. Fixed beforehand, not tuned.
+OWN_ADVANTAGE = ("balanced",)
+TIED = 0.5
 SINGLE = ("vanilla", "vanilla_kl", *SPEAKER)
 
 
@@ -69,6 +74,16 @@ def speaker_scores(trainer, tok, items, cards, method, seed, completion):
     return out
 
 
+def advantages(rewards, behavior):
+    """The trainer's group-normalized advantages, with TIED strength where all replies behave equally well."""
+    out = []
+    for i in range(0, len(rewards), K):
+        r, b = rewards[i : i + K], behavior[i : i + K]
+        center, scale = mean(r), TIED if len(set(b)) == 1 else 1.0
+        out += [scale * (x - center) / (stdev(r) + 1e-4) for x in r]
+    return out
+
+
 def credit(method, it, r, replies, quality=None, speaker=None):
     vals = r["m_a"] + r["m_b"]
     idx = r["replies_a"] + r["replies_b"]
@@ -86,13 +101,17 @@ def credit(method, it, r, replies, quality=None, speaker=None):
         scores = anchored_scores(it, r)
     else:
         scores = r["u_a"] + r["u_b"]
+    behavior = scores
     if method == "added":
         scores = [(s + speaker[j]) / 2 for j, s in zip(idx, scores, strict=True)]
     elif method in SPEAKER:
         weight = SPEAKER[method][1]
         scores = [s * (1 + weight * speaker[j]) / (1 + weight) for j, s in zip(idx, scores, strict=True)]
     valid = [readings.valid(replies[j]) for j in idx] if method == "no_veto" else r["faithful"]
-    return [s if ok else 0.0 for s, ok in zip(scores, valid, strict=True)]
+    out = [s if ok else 0.0 for s, ok in zip(scores, valid, strict=True)]
+    if method in OWN_ADVANTAGE:
+        return advantages(out, [s if ok else 0.0 for s, ok in zip(behavior, valid, strict=True)])
+    return out
 
 
 def reward(completions, behavior_reward, **kwargs):

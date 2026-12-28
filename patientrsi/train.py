@@ -129,7 +129,7 @@ def train(method, seed, smoke=False, micro=None, tag=None, checkpointing=False):
         else:
             trainer = DPOTrainer(**kwargs, args=DPOConfig(**cfg, max_length=3072, beta=0.1))
     else:
-        from .online import prompt_order, reward, rollout
+        from .online import OWN_ADVANTAGE, prompt_order, reward, rollout
 
         cards, pairs = schedule(seed, replace=method == "replace")
         pairs = pairs[: steps * PAIRS]
@@ -142,7 +142,7 @@ def train(method, seed, smoke=False, micro=None, tag=None, checkpointing=False):
             beta=EXP["kl"] if method == "vanilla_kl" else 0.0,
             epsilon=0.2,
             loss_type="dapo",
-            scale_rewards="group",
+            scale_rewards="none" if method in OWN_ADVANTAGE else "group",
             temperature=TRAIN["temperature"],
             top_p=TRAIN["top_p"],
             max_completion_length=TRAIN["max_tokens"],

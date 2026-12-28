@@ -29,9 +29,12 @@ KEYS = ("DA", "joint", "manner", "case", "copy", "F", "OR", "leak", "distinct", 
 GROUPS = {
     "4B": [
         *((OLD, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "anchor")),
-        *((FOUR, m) for m in ("vanilla_kl", "added", "ranked_style", "ranked_case", "ranked_raw", "scaled", OURS)),
+        *(
+            (FOUR, m)
+            for m in ("vanilla_kl", "added", "ranked_style", "ranked_case", "ranked_raw", "scaled", "balanced", OURS)
+        ),
     ],
-    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", OURS)],
+    "8B": [(EIGHT, m) for m in ("base", "psi", "rules", "sft", "dpo", "vanilla", "balanced", OURS)],
 }
 SINGLE = ("base", "psi", "rules")
 
@@ -121,9 +124,9 @@ def lock(method, reason):
     return freeze(method, PLANNED[CONFIG["run"]])
 
 
-def gate(report, size, margin=0.02):
+def gate(report, size, margin=0.02, method=OURS):
     """The rule fixed in GOAL.md. ``proceed`` needs a higher joint measure, ``significant`` also its interval."""
-    ours, other = (report[f"{size}/{m}"]["stats"] for m in (OURS, "vanilla"))
+    ours, other = (report[f"{size}/{m}"]["stats"] for m in (method, "vanilla"))
     pair = report[f"{size}/ours-vanilla"]
     checks = dict(
         joint=pair["joint"]["delta"] > 0,
@@ -142,6 +145,7 @@ def main():
     p.add_argument("--review", nargs="+", metavar="NAME", help="first summarize these policies of PATIENT_CONFIG's run")
     p.add_argument("--lock", nargs=2, metavar=("METHOD", "REASON"), help="seal PATIENT_CONFIG's run for the test set")
     p.add_argument("--gate", choices=list(GROUPS), help="exit with 3 unless this size meets the rule on the split")
+    p.add_argument("--ours", default=OURS, help="the method that the contrasts and the rule look at")
     args = p.parse_args()
     if args.lock:
         print("Sealed", list(lock(*args.lock)["models"]))
@@ -163,13 +167,13 @@ def main():
         print(size, method, len(runs), *cells)
     for size in GROUPS:
         for other in ("vanilla", "dpo", "anchor", "vanilla_kl", "added"):
-            c = contrast(table, size, other=other)
+            c = contrast(table, size, args.ours, other)
             if len(c) > 1:
                 report[f"{size}/ours-{other}"] = c
                 print(size, "ours -", other, json.dumps(c, default=lambda x: round(x, 4)))
     write_json(RUNS / FOUR / f"table-{args.split}.json", report)
     if args.gate:
-        result = gate(report, args.gate)
+        result = gate(report, args.gate, method=args.ours)
         write_json(RUNS / FOUR / f"gate-{args.gate}-{args.split}.json", result)
         print(json.dumps(result, default=lambda x: round(x, 4)))
         raise SystemExit(0 if result["proceed"] else 3)

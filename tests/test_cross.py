@@ -187,3 +187,24 @@ def test_recipes_of_runs_that_have_not_started(tmp_path, monkeypatch):
     assert evaluate.planned_spec("added-20261208") == dict(
         method="added", seed=20261208, steps=evaluate.STEPS, config=CONFIG["_hash"], micro=2, checkpointing=False
     )
+
+
+def test_balanced_halves_only_groups_that_behavior_does_not_separate():
+    from trl.trainer.utils import nanstd
+
+    from patientrsi.online import TIED
+
+    item = dict(family="R5", base_family="R5", pole=None)
+    s = [0.1 + 0.05 * i for i in range(2 * K)]
+    full = next(m for m in (0, 1) if target(item, "a", m) == 1)
+    m_a = [full] * (K - 2) + [1 - full] * 2  # line a: two replies miss the target
+    m_b = [1 - full] * K  # line b: all meet it, only s differs
+    for faithful in ([True] * 2 * K, [False] + [True] * (2 * K - 1)):
+        plain = torch.tensor(reward("ranked", item, m_a + m_b, faithful, s)).view(2, K)
+        trl = (plain - plain.mean(1, keepdim=True)) / (nanstd(plain, dim=1).unsqueeze(1) + 1e-4)
+        got = torch.tensor(reward("balanced", item, m_a + m_b, faithful, s)).view(2, K)
+        assert torch.allclose(got[0], trl[0], atol=1e-5)
+        assert torch.allclose(got[1], TIED * trl[1], atol=1e-5)
+        assert got.mean(1).abs().max() < 1e-6  # the trainer subtracts the group mean again without effect
+    nothing = reward("balanced", item, [1 - full] * K + [full] * K, [True] * 2 * K, s)
+    assert nothing == [0.0] * 2 * K
