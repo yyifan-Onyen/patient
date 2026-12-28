@@ -1,0 +1,15 @@
+\subsection{Copying, Length and the Other Line}
+\label{app:length}
+\input{tables/length}
+\input{tables/groups}
+\paragraph{Copying follows length.}
+We took the replies of Vanilla GRPO at 4B in updates 41 to 85 and asked whether another patient gave the same words within the same five updates. This holds for 65.0\% of replies with up to 7 tokens, 18.6\% with 8 to 14, 2.2\% with 15 to 24 and 0.4\% with 25 or more. Within one run, copying therefore rises and falls with length. For the first seed, 29.4\% of the replies in updates 41 to 60 were also given by another patient in that window, at 15 tokens on average. In updates 66 to 85 it was 2.1\%, at 38 tokens. No identity signal was involved.
+
+\paragraph{The loss of identity does not.}
+Table~\ref{tab:length} repeats the comparison of Table~\ref{tab:interchange} by seed and on lines with long replies. The policies differ in which lines these are. If we keep only lines where both the trained and the untrained patient average at least 20 words, the ratios are 0.69, 0.78 and 0.80 for the three seeds of Vanilla GRPO, against 0.41, 0.46 and 0.48 for the untrained patient on the same lines.
+
+\paragraph{The other line.}
+A fully correct group does not show that the patient reacts. Table~\ref{tab:groups} counts how often the other line of the item was not fully correct. For Vanilla GRPO at 4B this falls from 75\% to 85\% in the first 25 updates to 38\% or 39\% in the last 25. On the replies Vanilla GRPO drew in updates 76 to 125, the gate of Section~\ref{sec:reward} would open for 36\% of the contrast items at 4B and 43\% at 8B.
+
+\paragraph{Length within groups.}
+In Vanilla GRPO and in \version{}s 1 to 6, the replies favored by the behavior target were on average shorter than the others in their group, by 0.3 to 2.0 tokens. The replies favored by the identity score were longer, by 0.2 to 1.2 tokens (Table~\ref{tab:groups}). These are descriptions of the training samples. They do not show that either signal changed the length of replies.

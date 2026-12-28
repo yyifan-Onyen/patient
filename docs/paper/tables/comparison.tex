@@ -1,6 +1,15 @@
+\ifnegative
+\input{tables/interventions}
+Table~\ref{tab:interventions} lists every intervention with its development results. Interventions 1, 2 and 4 were stopped on training samples and have none. \pendingnote{each condition of Section~\ref{sec:setup} for interventions 5 and 7 against both baselines}
+
+Table~\ref{tab:main} holds the policies we tested. \pendingnote{Joint, manner and case recognition of the baselines, and the 8B results}
+
+We tried these rewards at one training budget. Other schedules, weights or scores may do better.
+\else
 Table~\ref{tab:main} compares all methods within each model size. \pendingnote{outcome of the development rule, then test results of \Ours{} and the trained 8B baselines, and Joint, manner and case recognition for every row}
 
 \pendingnote{each condition of Section~\ref{sec:setup} against both baselines, with intervals over patients and the number of seeds}
 
-\paragraph{The seeds reach the branch in different states.}
-In updates 66 to 85 of Vanilla GRPO, 2.1\%, 30.5\% and 36.8\% of the 4B replies were also given word for word by another patient (seeds 20261207, 20261208 and 20261209), and 11.9\% at 8B. The first seed tests whether \Ours{} can prevent convergence, the other two whether it can undo it. We report them separately. \pendingnote{DA, Joint and Copy by seed}
+\paragraph{Seeds are reported separately.}
+\pendingnote{DA, Joint, manner and case recognition by seed, next to Vanilla GRPO at update 75, where the two part}
+\fi

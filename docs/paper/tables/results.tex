@@ -3,22 +3,20 @@
 \subsection{Does Reinforcement Learning Make Patients Interchangeable?}
 \label{sec:interchangeable}
 % Declared before the text that surrounds it so that it reaches page eight.
-\begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{figures/learning_cost.pdf}
-\caption{4B patients. Development DA for the first training seed (left) and elapsed minutes per run averaged over seeds (right). Every 25 updates use 6,400 replies. Scoring includes waits for the shared reader. The offline methods also require data preparation (Appendix~\ref{app:training}). \pendingnote{add \Ours{}}}
-\label{fig:cost}
-\end{figure*}
+\input{tables/early_stopping}
 \input{tables/interchange_result}
 
-\subsection{Can a Patient React and Stay Distinct?}
+\subsection{\framed{Can a Patient React and Stay Distinct?}{Did an Identity Reward Help?}}
 \label{sec:main_result}
 \input{tables/comparison}
 
+\subsection{Is It Only Early Stopping?}
+\label{sec:early}
+Stopping Vanilla GRPO sooner is a simple alternative to an identity reward. The reward helps only if its points in Figure~\ref{fig:early} lie above those of Vanilla GRPO at the same DA. We planned this comparison before its readings existed, and it selects nothing. \pendingnote{where the points lie}
+
+\ifnegative\else
 \input{tables/cross_ablations}
 \subsection{Which Parts Matter?}
 \label{sec:ablations}
-Table~\ref{tab:cross_ablations} lists the planned runs. \emph{No gate} uses the score in every fully correct group of a contrast item after update 75, even if the other line is not learned. \emph{Vanilla, continued} restarts Vanilla GRPO from update 75 and measures the randomness after the branch. The last two rows are simple alternatives, a KL penalty toward the base model and the direct sum of $t$ and $s$. \pendingnote{all rows below Vanilla GRPO}
-
-\subsection{Learning Curves and Cost}
-\label{sec:cost}
-\input{tables/cost_result}
+Table~\ref{tab:cross_ablations} lists the planned runs. \emph{No gate} uses the score in every fully correct group of a contrast item after update 75, even if the other line is not learned. \emph{Vanilla, continued} restarts Vanilla GRPO from update 75. The last two rows are simple alternatives. \pendingnote{all rows below Vanilla GRPO}
+\fi

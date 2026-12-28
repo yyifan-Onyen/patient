@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Are replies tied to a speaker? Identical pairs of replies (\%) under the same assigned manner and when only the manner differs. Manner recall classifies sets of eight replies from surface features (chance 25\%). We use 24 development cases and three seeds per trained model.}\label{tab:interchange}
+\caption{Are replies tied to a speaker? Identical pairs of replies (\%) for the same manner and when only the manner differs. Manner recall classifies sets of eight replies from surface features (chance 25\%). We use 24 development cases and three seeds per trained model.}\label{tab:interchange}
 \centering\footnotesize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
@@ -13,12 +13,12 @@
 \quad DPO & $41.5$ & $4.3$ & $0.10$ & $50.5$ \\
 \quad Vanilla GRPO & $53.5$ & $43.9$ & $0.82$ & $31.7$ \\
 \quad \Paired{} & $15.0$ & $11.9$ & $0.80$ & $32.6$ \\
-\quad \Ours{} & \pending & \pending & \pending & \pending \\
+\ifnegative\else \quad \Ours{} & \pending & \pending & \pending & \pending \\ \fi
 \midrule
 \multicolumn{5}{@{}l}{\textit{Qwen3-8B}} \\
 \quad Untrained & $11.3$ & $4.3$ & $0.38$ & $54.9$ \\
-\quad Vanilla GRPO & \pending & \pending & \pending & \pending \\
-\quad \Ours{} & \pending & \pending & \pending & \pending \\
+\ifnegative\else \quad Vanilla GRPO & \pending & \pending & \pending & \pending \\ \fi
+\ifnegative\else \quad \Ours{} & \pending & \pending & \pending & \pending \\ \fi
 \bottomrule
 \end{tabular*}
 \end{table}

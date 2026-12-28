@@ -42,7 +42,9 @@ if [[ "$phase" != variants ]]; then
     "$OCD_PY" -m analysis.acl_reuse --method "$method"
     "$OCD_PY" -m analysis.acl_appendix --method "$method" --judges dev "$@"
     "$OCD_PY" -m analysis.acl_interchange
+    "$OCD_PY" -m analysis.acl_length
     "$OCD_PY" -m analysis.cross_tables
+    "$OCD_PY" -m analysis.cross_curves
     if [[ "$phase" == primary ]]; then "$OCD_PY" -m analysis.acl_evidence; fi
 fi
 if [[ "$phase" != primary ]]; then

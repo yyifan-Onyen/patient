@@ -14,13 +14,13 @@ from .cross import FOUR, OLD, against_all, collect, load
 
 METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
-# Metric, heading and whether higher is better.
+# Metric, heading and whether higher is better. Copy mostly follows reply length, so it gets no rank.
 COLUMNS = [
     ("DA", r"DA$\uparrow$", True),
     ("joint", r"Joint$\uparrow$", True),
     ("manner", r"Manner$\uparrow$", True),
     ("case", r"Case$\uparrow$", True),
-    ("copy", r"Copy$\downarrow$", False),
+    ("copy", r"Copy$\downarrow$", None),
     ("F", r"F$\downarrow$", False),
     ("OR", r"OR$\downarrow$", False),
 ]
@@ -39,8 +39,8 @@ ABLATIONS = [
     None,
     (METHOD, r"\Ours{}"),
     ("staged_open", r"\quad No gate"),
-    ("staged_style", r"\quad Other manners only"),
-    ("staged_case", r"\quad Other cases only"),
+    ("staged_style", r"\quad Manners only"),
+    ("staged_case", r"\quad Cases only"),
     ("staged_raw", r"\quad Raw posterior"),
     None,
     ("vanilla_branch", "Vanilla, continued"),
@@ -58,7 +58,7 @@ def shown(entry, key):
 
 def ranks(values, higher):
     """Best and second-best printed values. An incomplete column has no ranks."""
-    if None in values:
+    if higher is None or None in values or len(values) < 2:
         return {}
     best = sorted(set(map(float, values)), reverse=higher)[:2]
     return {i: ("hlfirst", "hlsecond")[best.index(float(v))] for i, v in enumerate(values) if float(v) in best}
@@ -107,22 +107,30 @@ def notes(lines):
     return out
 
 
-def main_table(report):
+def framed(default, negative):
+    """Both versions of a table behind the switch of the manuscript, or one if they agree."""
+    return default if default == negative else [r"\ifnegative", *negative, r"\else", *default, r"\fi"]
+
+
+def main_table(report, tested_only=False):
+    """The negative framing keeps only rows with test results."""
     prompted = {m for m, _ in PROMPTS}
     body = {}
     for size, methods in GROUPS.items():
         tested = [c for c in CONTROLS if f"{size}/{c[0]}" in report]
         shown_rows = [*methods[:-1], *tested, methods[-1]]
+        if tested_only:
+            shown_rows = [r for r in shown_rows if r is None or f"{size}/{r[0]}" in report]
         body[size] = rows(
             [r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted) for r in shown_rows], COLUMNS
         )
     names = [name for _, name, _ in COLUMNS]
     return [
         r"\begin{table*}[t]",
-        r"\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Guessing "
-        r"is right 25\% of the time for manner and for case, so it earns at most 6.25\% on Joint. Trained rows average "
-        r"over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B "
-        r"for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group."
+        r"\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. "
+        r"Guessing earns 25\% on Manner and Case and at most 6.25\% on Joint. Trained rows average over the seeds in "
+        r"the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group "
+        r"and gpt-oss-20b for the 8B group, so rows are comparable only within a group."
         + notes([*body["4B"], *body["8B"]])
         + r"}\label{tab:main}",
         r"\centering\renewcommand{\arraystretch}{1.08}",
@@ -130,9 +138,9 @@ def main_table(report):
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}",
         r"\toprule",
         r"\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \textbf{Both?} & "
-        r"\multicolumn{3}{c}{\textbf{Same patient?}} & "
+        r"\multicolumn{2}{c}{\textbf{Same patient?}} & \textbf{Reuse} & "
         r"\multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\",
-        r"\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
+        r"\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}",
         " & " + " & ".join(names) + r" & \\",
         r"\midrule",
         r"\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\",
@@ -161,14 +169,15 @@ def ablation_table(report):
         + notes(body).replace(" of a group", "")
         + r"}\label{tab:cross_ablations}",
         r"\centering\renewcommand{\arraystretch}{1.0}",
-        r"\footnotesize\setlength{\tabcolsep}{1.2pt}",
+        r"\footnotesize\setlength{\tabcolsep}{1.1pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",
         r"\toprule",
         rf"\multirow{{2}}{{*}}{{\textbf{{Method}}}} & \multirow{{2}}{{*}}{{\textbf{{{names[0]}}}}} & "
-        rf"\multirow{{2}}{{*}}{{\textbf{{{names[1]}}}}} & \multicolumn{{3}}{{c}}{{\textbf{{Same patient?}}}} & "
+        rf"\multirow{{2}}{{*}}{{\textbf{{{names[1]}}}}} & \multicolumn{{2}}{{c}}{{\textbf{{Same patient?}}}} & "
+        rf"\multirow{{2}}{{*}}{{\textbf{{{names[4]}}}}} & "
         rf"\multirow{{2}}{{*}}{{\textbf{{{names[5]}}}}} \\",
-        r"\cmidrule(lr){4-6}",
-        " &  &  & " + " & ".join(names[2:5]) + r" & \\",
+        r"\cmidrule(lr){4-5}",
+        " &  &  & " + " & ".join(names[2:4]) + r" & & \\",
         r"\midrule",
         *body,
         r"\bottomrule",
@@ -272,7 +281,7 @@ def main():
     # The 12-21 run already evaluated the untrained 8B patient with the same prompt, cases and reader.
     if "8B/base" not in report and (old := load(OLD, "q8", "test")):
         report["8B/base"] = dict(seeds=["q8"], stats=aggregate([old]))
-    write("main", main_table(report))
+    write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:
         result = criteria(report, size)

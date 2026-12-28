@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .PHONY: all figures analysis verify
 
 all: figures verify
-figures: figures/teaser.pdf figures/method.pdf
+figures: figures/teaser.pdf figures/teaser_two.pdf figures/method.pdf
 figures/%.pdf: figures/src/%.tex figures/src/ocd_style.tex
 	cd ../.. && source scripts/env.sh && cd docs/paper/figures/src && tectonic -X compile -C --outdir .. $*.tex
 

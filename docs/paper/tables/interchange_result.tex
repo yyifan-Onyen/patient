@@ -2,12 +2,12 @@
 On 240 test cases Vanilla GRPO raises DA from 67.2\% to 91.5\% (Table~\ref{tab:main}), with fewer flagged case errors than the base patient (4.8\% against 8.9\%). After normalization it discloses the private item in 82.1\% of replies, and after judgment in 8.8\% (Figure~\ref{fig:behavior}).
 
 \paragraph{The patient fades.}
-The same policy repeats 28.7\% of its test replies verbatim across patients. Table~\ref{tab:interchange} isolates the manner of speaking. We hold the rest fixed, assign each of the four manners in turn and compare all pairs of draws. For the base patient, two replies with the same manner are identical in 10.2\% of pairs. The rate falls to 3.0\% when the manner differs. Vanilla GRPO raises the first rate to 53.5\% and the second to 43.9\%.
+We hold the case, history and clinician line fixed, assign each of the four manners in turn and compare all pairs of draws (Table~\ref{tab:interchange}). For the base patient, two replies are identical in 10.2\% of pairs with the same manner and in 3.0\% with different manners, a ratio of 0.29. The first seed of Vanilla GRPO writes replies of the same mean length (27.5 and 27.1 words). Yet its rates are 34.1\% and 22.7\%, a ratio of 0.67. The other seeds write shorter replies. On lines where a policy averages at least 20 words, the ratios of the three seeds are 0.68, 0.78 and 0.82, against 0.34 for the base patient (Appendix~\ref{app:length}).
 
-Repetition by itself does not cause this. Direct preference optimization (DPO) also repeats itself (41.5\%), but it rarely gives two manners the same words (4.3\%). A classifier based on surface features recovers the assigned manner in 56.8\% of cases for the base patient, 50.5\% for DPO and 31.7\% for Vanilla GRPO (chance 25\%).
+Repetition by itself is not the cause. Direct preference optimization (DPO) also repeats itself (41.5\%), but it rarely gives two manners the same words (4.3\%). A classifier based on surface features recovers the manner in 56.8\% of cases for the base patient, 50.5\% for DPO and 31.7\% for Vanilla GRPO (chance 25\%). \Paired{} does little better than Vanilla GRPO in ratio (0.80 against 0.82) or recall (32.6\%), in line with Proposition~\ref{prop:cancel}.
+
+\paragraph{Counting copies misleads.}
+Copy on the test set is 11.4\%, 26.3\% and 48.4\% for the three seeds of Vanilla GRPO, which write 27, 17 and 13 words. The first seed of \Paired{} writes 55 words and hardly copies (0.8\%), yet its ratio is 0.78.
 
 \paragraph{Most groups are silent.}
-All eight rewards are equal in 64.0\% of the prompt groups over the three 4B runs of Vanilla GRPO and in 63.2\% over its 8B run. In 48.9\% and 52.9\% every reply is fully correct. On the replies of updates 76 to 125, our gate would open for 36\% of the contrast items at 4B and 43\% at 8B.
-
-\paragraph{The other clinician turn does not help.}
-\Paired{} repeats itself less, but its ratio of the two rates (0.80) is close to that of Vanilla GRPO (0.82), as is its manner recall (32.6\%). This agrees with Proposition~\ref{prop:cancel}.
+Over the three 4B runs of Vanilla GRPO, all eight replies are fully correct in 48.9\% of the prompt groups, fully wrong in 13.5\% and tied at partial credit in 1.7\%. At 8B the shares are 52.9\%, 8.9\% and 1.5\%. Of the fully correct contrast groups, 53\% at 4B and 49\% at 8B belong to an item whose other line still has a reply that is not (Table~\ref{tab:groups}).

@@ -37,6 +37,7 @@ We count an exact string after stripping outer whitespace as a distinct reply. D
 
 \paragraph{Time and data.}
 Tables~\ref{tab:hours} and~\ref{tab:stage_times} report times from the policy processes on H100 GPUs. One shared 8B worker also serves the online methods. We include waiting time for this worker in scoring. Its service overlaps policy updates on other devices. Preparing the fixed preference corpus once required 94.6 seconds of sampling and 712.2 seconds of scoring, summed over batches. These quantities exclude pilot runs and reader calibration.
+\input{tables/cost_result}
 \input{tables/hours}
 \input{tables/stage_times}
 

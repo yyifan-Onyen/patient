@@ -99,14 +99,16 @@ def main():
             print(size, method, result or "pending")
             if names and method not in ("base", "q8") and len(names) < len(SEEDS):
                 fewer.append(f"{label} at {size.removeprefix('Qwen3-')} ({len(names)})")
-            rows.append(" & ".join([r"\quad " + label, *cells(result)]) + r" \\")
+            row = " & ".join([r"\quad " + label, *cells(result)]) + r" \\"
+            # The negative framing of the paper lists only what was read.
+            rows.append(row if result else rf"\ifnegative\else {row} \fi")
     seeds = "We use 24 development cases and three seeds per trained model"
     seeds += f", or fewer for {', '.join(fewer)}." if fewer else "."
     write(
         "interchange",
         [
             r"\begin{table}[t]",
-            r"\caption{Are replies tied to a speaker? Identical pairs of replies (\%) under the same assigned manner "
+            r"\caption{Are replies tied to a speaker? Identical pairs of replies (\%) for the same manner "
             r"and when only the manner differs. Manner recall classifies sets of eight replies from surface "
             r"features (chance 25\%). " + seeds + r"}\label{tab:interchange}",
             r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}",

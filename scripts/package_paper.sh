@@ -70,7 +70,11 @@ done
 pdftotext -layout "$temp/$paper.pdf" "$temp/current.txt"
 pdftotext -layout "$temp/source/$paper.pdf" "$temp/extracted.txt"
 cmp "$temp/current.txt" "$temp/extracted.txt"
-title="$(sed -n 's/^\\title{\(.*\)}$/\1/p' "$paper.tex")"
+# The manuscript holds two titles behind its switch: the negative framing first, then the default.
+framing=default
+if grep -q '^\\negativetrue' "$paper.tex"; then framing=negative; fi
+title="$(sed -n 's/^\\title{\(.*\)}$/\1/p' "$paper.tex" | sed -n "$([[ "$framing" == negative ]] && echo 1 || echo 2)p")"
+echo "Framing: $framing"
 test -n "$title"
 test "$(pdfinfo "$temp/$paper.pdf" | sed -n 's/^Title: *//p')" = "$title"
 pdftotext -f 1 -l 1 "$temp/$paper.pdf" "$temp/first.txt"

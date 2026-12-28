@@ -3,7 +3,7 @@
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/teaser.pdf}
+  \ifnegative\includegraphics[width=\textwidth]{figures/teaser_two.pdf}\else\includegraphics[width=\textwidth]{figures/teaser.pdf}\fi
   \caption{\protect\input{tables/teaser_caption}}
   \label{fig:teaser}
 \end{figure*}
@@ -16,13 +16,23 @@ The training did what it was asked to do. Clinicians who tested LLM patients rep
 \input{tables/intro_result}
 
 \paragraph{Where the training signal stops.}
-Group relative policy optimization (GRPO) learns from differences among replies to one prompt~\citep{shao2024deepseekmath}. Once all of them react as intended, no difference is left, even if every patient would give the same reply. All rewards are equal in 64\% of the prompt groups over our 4B runs and in 63\% over our 8B run.
+Group relative policy optimization (GRPO) learns from differences among replies to one prompt~\citep{shao2024deepseekmath}. Once all of them react as intended, no difference is left, even if every patient would give the same reply. In our 4B runs every reply is fully correct in 49\% of the prompt groups and fully wrong in 13\%. Another 2\% tie at partial credit. For our 8B run these shares are 53\%, 9\% and 1.5\%.
 
-\paragraph{Using the silent groups.}
-A good reply passes two tests. Change the clinician, and it should change. Change the patient, and it should change too. A behavior target covers only the first. Silent groups have room for the second. We ask a frozen copy of the base model who else would have said each reply. It compares the assigned patient with three who share the case and differ in manner, and three who share the manner and differ in case.
+\ifnegative
+A fully correct group is also a risky place for a new reward. A patient that always reacts in the same way is fully correct for one version of a clinician's line and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version was not correct. Rewarding identity there can entrench replies that ignore the clinician.
+
+\paragraph{Seven interventions.}
+We asked a frozen copy of the base model who else would have said each reply. It compares the assigned patient with three who share the case and differ in manner, and three who share the manner and differ in case. We tried seven ways to add this score to the behavior target, all at one training budget. We fixed a rule for success before the last two candidates had a development result. None met it. Most ran with a single seed and were stopped on training samples, so they do not show that such a reward cannot work.
+
+\paragraph{Contributions.}
+(1) We show that GRPO on a behavior target improves a simulated patient's reactions while eroding its identity. This holds at equal reply length, where counting verbatim copies misleads. We measure it by how often replies coincide across and within manners, by recognition, and by both together with the reaction. (2) We show where the training signal stops, and why rewarding identity on a line whose counterpart is not learned can entrench replies that ignore the clinician. (3) We report all seven interventions, with a rule fixed in advance that none of them met. (4) We provide \Bench{} and an evaluation of reaction and identity in one reply.
+\else
+\paragraph{Using the correct groups.}
+A good reply passes two tests. Change the clinician, and it should change. Change the patient, and it should change too. A behavior target covers only the first. Fully correct groups have room for the second. We ask a frozen copy of the base model who else would have said each reply. It compares the assigned patient with three who share the case and differ in manner, and three who share the manner and differ in case.
 
 \paragraph{Behavior first, then identity.}
 Rewarding identity too early may compete with learning to react. In single-seed pilot runs, versions that used the score from the first update fell behind Vanilla GRPO, which uses the behavior target alone. \Ours{} therefore starts as Vanilla GRPO. For the last 50 of 125 updates it lets identity order replies, but only where the patient already reacts correctly to both versions of the clinician's line. A cap bounds its weight.
 
 \paragraph{Contributions.}
-(1) We show that GRPO on a behavior target improves a simulated patient's reactions while eroding its identity, and that most of its prompt groups carry no signal. (2) We propose a way to use these groups for identity. We prove that a patient who gives the same reaction to both versions of a line earns no identity credit on that item. (3) We introduce a joint measure of reaction and identity, test the method at two model sizes under one sampling budget, and report every version we tried. \pendingnote{one-sentence outcome}
+(1) We show that GRPO on a behavior target improves a simulated patient's reactions while eroding its identity, also at equal reply length, and that its signal ends once a group is fully correct. (2) We propose a way to use these groups for identity. We prove that a patient who gives the same reaction to both versions of a line earns no identity credit on that item. (3) We introduce a joint measure of reaction and identity, test the method at two model sizes under one sampling budget, and report every version we tried. \pendingnote{one-sentence outcome}
+\fi

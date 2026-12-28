@@ -37,7 +37,7 @@ We ask whether a reader can tell from one audited reply who is speaking. Chance 
     \setlength{\itemsep}{0pt}
     \item \textbf{Manner recognition.} The reader sees the clinician's line and the reply. It picks one of the four descriptions of manner.
     \item \textbf{Case recognition.} The reader sees only the reply, since the clinician's line can give the case away. It picks the speaker from four patients with the same symptom dimension.
-    \item \textbf{Copy} is the share of replies that a model gives verbatim for at least three patients.
+    \item \textbf{Copy} is the share of replies that a model gives verbatim for at least three patients. It mostly follows length (Appendix~\ref{app:length}), so we do not read it as identity.
     \item \textbf{Joint}, our second primary measure, is the share of audited replies that react as intended, agree with the case, and are recognized in both manner and case. A partial reaction counts half. Families and clinician lines have equal weight. Guessing caps Joint at 1/16.
 \end{itemize}
 One good reply per clinician line can pass every test in Section~\ref{sec:metrics}. It would fail these.

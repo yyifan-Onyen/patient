@@ -85,8 +85,17 @@
 \newcommand{\OR}{\mathrm{OR}}
 \newcommand{\KEEP}{\textsc{keep}}
 \newcommand{\Rnull}{R_{\mathrm{null}}}
+% The one switch between the two versions of the paper.
+% \negativefalse: the last version is our method and its results are pending.
+% \negativetrue: seven interventions, none of which met the development rule.
+\newif\ifnegative
+\negativefalse
+\newcommand{\framed}[2]{\ifnegative#2\else#1\fi}
 % Method and arm names (one scheme for text, tables and figures).
 \newcommand{\Ours}{\mbox{Cross-Patient GRPO}}
+\ifnegative\renewcommand{\Ours}{\mbox{Intervention 7}}\fi
+\newcommand{\version}{\framed{version}{intervention}}
+\newcommand{\Version}{\framed{Version}{Intervention}}
 \newcommand{\Paired}{\mbox{Paired GRPO}} % the 12-21 method, now a baseline
 % A result that does not exist yet. Never replace it with an expected value.
 \definecolor{PendingRed}{HTML}{A92B29}
@@ -94,8 +103,13 @@
 \newcommand{\pendingnote}[1]{\textcolor{PendingRed}{[Pending: #1]}}
 \newcommand{\Bench}{OCD-Bench}
 
+\ifnegative
+\title{Responsive but Interchangeable: Reinforcement Learning Erodes Identity in Simulated Patients}
+\hypersetup{pdftitle={Responsive but Interchangeable: Reinforcement Learning Erodes Identity in Simulated Patients}}
+\else
 \title{Responsive but Interchangeable: Keeping Simulated Patients Distinct under Reinforcement Learning}
 \hypersetup{pdftitle={Responsive but Interchangeable: Keeping Simulated Patients Distinct under Reinforcement Learning}}
+\fi
 
 \author{Anonymous submission}
 
