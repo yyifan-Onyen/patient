@@ -229,8 +229,57 @@ def test_selection_takes_the_better_candidate_that_meets_the_rule(monkeypatch):
         return cross.select({("4B", m): {f"{m}-{seed}": x} for m, x in policies.items()})
 
     base = policy(0.90, 0.10)
-    out = choose(vanilla=base, balanced=policy(0.90, 0.25), matched=policy(0.91, 0.20))
-    assert out["selected"] == "balanced"
-    out = choose(vanilla=base, balanced=policy(0.85, 0.25), matched=policy(0.91, 0.20))
-    assert out["selected"] == "matched" and not out["results"]["balanced"]["checks"]["DA"]
-    assert choose(vanilla=base, balanced=policy(0.85, 0.25))["selected"] is None
+    out = choose(vanilla=base, gated=policy(0.90, 0.25), gated_own=policy(0.91, 0.20))
+    assert out["selected"] == "gated"
+    out = choose(vanilla=base, gated=policy(0.85, 0.25), gated_own=policy(0.91, 0.20))
+    assert out["selected"] == "gated_own" and not out["results"]["gated"]["checks"]["DA"]
+    assert choose(vanilla=base, gated=policy(0.85, 0.25))["selected"] is None
+
+
+def test_identity_counts_only_when_both_lines_are_learned():
+    from ocd_bench.spec import FAMILIES
+    from patientrsi.online import GATED, SPREAD
+
+    rng = random.Random(1)
+    s = [rng.random() for _ in range(2 * K)]
+    for f in FAMILIES:
+        item = dict(family=f, base_family=f, pole=None)
+        best = {side: next(m for m in range(-1, 3) if target(item, side, m) == 1) for side in "ab"}
+        ok = [True] * 2 * K
+        learned = [best["a"]] * K + [best["b"]] * K
+        for method in GATED:
+            # No single way of behaving is right for both lines, so it never earns an identity advantage.
+            for m in range(-1, 3):
+                if 0 <= target(item, "a", m) <= 1:
+                    assert reward(method, item, [m] * 2 * K, ok, s) == [0.0] * 2 * K
+            # One reply off target on one line closes the gate on the other line.
+            other = next(m for m in range(-1, 3) if target(item, "b", m) == 0)
+            out = reward(method, item, [*learned[:-1], other], ok, s)
+            assert out[:K] == [0.0] * K and out[-1] < 0 < out[K]
+            assert reward(method, item, learned, [False] + [True] * (2 * K - 1), s)[K:] == [0.0] * K
+        full = torch.tensor(reward("gated", item, learned, ok, s)).view(2, K)
+        own = torch.tensor(reward("gated_own", item, learned, ok, s)).view(2, K)
+        z = torch.tensor(s).view(2, K)
+        assert torch.allclose(full, (z - z.mean(1, keepdim=True)) / (z.std(1, keepdim=True) + 1e-4), atol=1e-4)
+        assert torch.allclose(own, (z - z.mean(1, keepdim=True)) / SPREAD, atol=1e-5)
+    null = dict(family="R0", base_family="R5", pole="good")
+    m = next(m for m in (0, 1) if target(null, "a", m) == 1)
+    assert reward("gated", null, [m] * 2 * K, [True] * 2 * K, s) == [0.0] * 2 * K
+
+
+def test_gated_is_vanilla_wherever_behavior_differs():
+    from trl.trainer.utils import nanstd
+
+    rng = random.Random(2)
+    item = dict(family="R5", base_family="R5", pole=None)
+    for _ in range(300):
+        m = [rng.randint(0, 1) for _ in range(2 * K)]
+        ok = [rng.random() > 0.1 for _ in range(2 * K)]
+        s = [rng.random() for _ in range(2 * K)]
+        plain = torch.tensor(reward("vanilla", item, m, ok, s)).view(2, K)
+        trl = (plain - plain.mean(1, keepdim=True)) / (nanstd(plain, dim=1).unsqueeze(1) + 1e-4)
+        for method in ("gated", "gated_own"):
+            got = torch.tensor(reward(method, item, m, ok, s)).view(2, K)
+            for i in range(2):
+                if plain[i].min() != plain[i].max():
+                    assert torch.allclose(got[i], trl[i], atol=1e-5)
