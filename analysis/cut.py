@@ -1,9 +1,9 @@
-"""Is recognition lower only because replies got shorter?
+"""Is the manner of speaking harder to hear only because replies got shorter?
 
-Every audited reply of the untrained patient is cut to the number of words of the trained policy's reply to the same
-clinician line, and Qwen3-14B answers the two recognition questions again. If length were the whole reason, the cut
-replies would be recognized as rarely as the trained ones. A cut sentence can sound unnatural, and the longer reply
-may have opened with less telling words, so this is a control and not a measure of any policy.
+For every clinician line, the untrained reply and the trained reply are cut to the shorter of their two lengths, and
+Qwen3-14B answers the recognition questions about both. The two sides then have the same number of words on every
+line. Very short pieces may be too little to judge by, so results are read by length, not only in total. A cut
+sentence can sound unnatural. This is a control and not a measure of any policy.
 """
 
 import argparse
@@ -13,7 +13,11 @@ from ocd_bench.store import cached, read_json
 from patientrsi.evaluate import design
 from patientrsi.protocol import JUDGES, K
 from patientrsi.readout import audit_indices, test_pool
-from patientrsi.traits import LETTERS, ask, case, folder, manner
+from patientrsi.traits import LETTERS, ask, case, folder
+
+from .voices import question
+
+BANDS = ((1, 7), (8, 14), (15, 24), (25, 10_000))
 
 
 def audited(run, split, name, n):
@@ -34,15 +38,16 @@ def rows(cards, items, reference, trained):
     for it in items:
         card = cards[it["patient_id"]]
         for side in ("a", "b"):
-            key = it["item_id"], side
-            words = len(trained[key].split())
-            text = shortened(reference[key], max(words, 1))
-            name = f"{it['item_id']}:{side}"
-            out.append(
-                dict(item=it["item_id"], side=side, patient=it["patient_id"], family=it["family"], style=card["style"])
-                | dict(words=len(text.split()), target=words, whole=text == reference[key])
-                | dict(manner=manner(card, it[sampling.SIDES[side]], text, name), case=case(card, cards, text, name))
-            )
+            key, name = (it["item_id"], side), f"{it['item_id']}:{side}"
+            words = max(1, min(len(reference[key].split()), len(trained[key].split())))
+            for policy, full in (("reference", reference[key]), ("trained", trained[key])):
+                text = shortened(full, words)
+                asked, options = question(card["style"], it[sampling.SIDES[side]], text, name, "plain")
+                out.append(
+                    dict(item=it["item_id"], side=side, patient=it["patient_id"], family=it["family"])
+                    | dict(policy=policy, style=card["style"], words=words, whole=text == full, options=options)
+                    | dict(manner=asked, case=case(card, cards, text, name))
+                )
     return out
 
 
@@ -55,13 +60,24 @@ def read(workers, reference, trained, split):
     asked = rows(cards, items, *texts)
 
     def compute():
-        got = ask(workers, [r[k][0] for k in ("manner", "case") for r in asked], LETTERS)
-        n = len(asked)
-        return [r | dict(manner=got[i] == r["manner"][1], case=got[n + i] == r["case"][1]) for i, r in enumerate(asked)]
+        got = ask(workers, [r["manner"] for r in asked] + [r["case"][0] for r in asked], LETTERS)
+        out = []
+        for r, voice, who in zip(asked, got[: len(asked)], got[len(asked) :], strict=True):
+            heard = r["options"][LETTERS.index(voice)]
+            out.append(r | dict(heard=heard, manner=heard == r["style"], case=who == r["case"][1]))
+        return out
 
-    out = cached(folder(run, split, name) / "cut-J14.json", ["J14", JUDGES["judge_hi"], reference, asked], compute)
-    share = {k: round(100 * sum(r[k] for r in out) / len(out), 1) for k in ("manner", "case", "whole")}
-    print(split, reference, "cut to", trained, share, flush=True)
+    where = folder(run, split, name) / "cut-J14.json"
+    out = cached(where, ["J14", JUDGES["judge_hi"], reference, asked], compute)
+    for low, high in ((1, 10_000), *BANDS):
+        part = [r for r in out if low <= r["words"] <= high]
+        share = {
+            f"{policy} {k}": round(100 * sum(r[k] for r in side) / max(1, len(side)), 1)
+            for k in ("manner", "case")
+            for policy in ("reference", "trained")
+            if (side := [r for r in part if r["policy"] == policy])
+        }
+        print(split, trained, f"{low}-{high} words, {len(part) // 2} lines", share, flush=True)
     return out
 
 
