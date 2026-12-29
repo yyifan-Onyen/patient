@@ -1,0 +1,68 @@
+"""Which layers of the trained update carry the reaction, and which the loss of the voice?
+
+``analysis.inside`` finds the manner in the first layers of the trained policy as before training and hardly any of it
+in the last ones. That describes states. Here we intervene. A copy of each Vanilla GRPO adapter drops the update of one
+third of the layers, and the other two thirds stay as trained. Nothing is trained. The later layers were trained behind
+the earlier ones, so a copy is a policy that no training has seen. Parts, seeds and expectations were fixed before any
+reply was sampled (docs/experiment/2026-12-28_cross.md).
+
+    PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.depth skiplow skipmid skiphigh
+"""
+
+import argparse
+import re
+import shutil
+
+import torch
+from safetensors.torch import load_file, save_file
+
+from ocd_bench.store import write_json
+from patientrsi.protocol import CKPT, CONFIG, ROOT, SEEDS, STEPS
+
+from .cross import OLD
+
+LAYERS = 36
+SKIPPED = {"skiplow": range(0, 12), "skipmid": range(12, 24), "skiphigh": range(24, 36)}
+
+
+def drop(adapter, layers):
+    """The adapter without the update of these layers. The shapes stay, so every engine setting still fits."""
+    out, seen = {}, set()
+    for key, x in adapter.items():
+        layer = int(re.search(r"\.layers\.(\d+)\.", key).group(1))
+        seen.add(layer)
+        out[key] = torch.zeros_like(x) if layer in layers and ".lora_B." in key else x
+    if seen != set(range(len(seen))) or not set(layers) <= seen:
+        raise ValueError(f"The adapter covers other layers: {sorted(seen)}")
+    return out
+
+
+def make(kind, seed):
+    source = CKPT.with_name(OLD) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+    name = f"{kind}-{seed}"
+    dest = CKPT / name / f"checkpoint-{STEPS}"
+    dest.mkdir(parents=True, exist_ok=True)
+    adapter = load_file(source / "adapter_model.safetensors")
+    save_file(drop(adapter, SKIPPED[kind]), dest / "adapter_model.safetensors", metadata={"format": "pt"})
+    for file in ("adapter_config.json", "trainer_state.json"):
+        shutil.copyfile(source / file, dest / file)
+    skipped = [SKIPPED[kind].start + 1, SKIPPED[kind].stop]
+    write_json(ROOT / name / "done.json", dict(source=str(source), skipped_layers=skipped, steps=STEPS))
+    print(name, "without the update of layers", *skipped)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("kinds", nargs="+", choices=SKIPPED)
+    args = p.parse_args()
+    if CONFIG["run"] != "cross-4b":
+        raise SystemExit("Set PATIENT_CONFIG=four.yaml")
+    for kind in args.kinds:
+        for seed in SEEDS:
+            if (ROOT / f"{kind}-{seed}" / "done.json").exists():
+                raise SystemExit(f"{kind}-{seed} exists, and its replies may be stored already")
+            make(kind, seed)
+
+
+if __name__ == "__main__":
+    main()

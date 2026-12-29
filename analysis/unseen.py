@@ -26,6 +26,7 @@ from .acl_stats import evaluation, paired
 from .acl_tables import write
 from .classifier import interval, predict, tokens
 from .cross import EIGHT, FOUR, OLD, RUNS
+from .depth import SKIPPED
 from .new_seeds import NEW as LATER
 from .soup import RANK, WEIGHTS
 
@@ -55,6 +56,7 @@ POLICIES = {
             "staged",
             "soft50",
             "soft75",
+            *SKIPPED,
             *WEIGHTS,
             "pair",
             "withdpo",
@@ -139,6 +141,7 @@ KINDS = {
     "staged": "Intervention 7",
     "soft50": r"Adapter $\times 0.50$",
     "soft75": r"Adapter $\times 0.75$",
+    **{k: f"Without layers {v.start + 1}--{v.stop}" for k, v in SKIPPED.items()},
     **{k: rf"Sum, ${a:g}+{b:g}$" for k, (a, b) in WEIGHTS.items()},
     "pair": r"Vanilla $+$ Vanilla",
     "withdpo": r"Vanilla $+$ DPO",
