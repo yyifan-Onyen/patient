@@ -151,7 +151,7 @@ def sensitivity(methods):
         ["Patient", "1", "2", "4", "8", r"$s_1$", r"$s_2$", r"$s_4$"],
         lines,
         star=True,
-        pos="p",
+        pos="t",
     )
     return data
 

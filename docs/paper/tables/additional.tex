@@ -21,15 +21,14 @@ For the second seed of \Paired{}, only 23 of 480 responses to erroneous summarie
 
 \section{Behavior by Branch and Sensitivity}
 \label{app:seed}
+\input{tables/screen}
 \input{tables/action_rates}
 \input{tables/extra_rates}
-\input{tables/screen}
-\input{tables/sd}
 \input{tables/replication}
 \input{tables/k_sensitivity}
 Tables~\ref{tab:action_rates} and~\ref{tab:extra_rates} give both branch means for every method. In R4 the two online methods have the same difference to one decimal place (70.6 points). The largest difference in the number of new facts comes from Vanilla GRPO. It states 2.41 new facts after an open question and 0.12 after a closed question.
 
-Table~\ref{tab:screen} repeats the analysis after excluding items flagged by the bank screen. Tables~\ref{tab:sd} and~\ref{tab:replication} report variation across training runs. \input{tables/audit_count}
+Table~\ref{tab:screen} repeats the analysis after excluding items flagged by the bank screen. Table~\ref{tab:replication} reports every training run. \input{tables/audit_count}
 
 \paragraph{Patient and training variation.}
 For \Paired{}, the reader labels all 16 replies as clarification requests in 0, 164 and 118 cases across seeds (see Table~\ref{tab:clarification} for reader disagreement). The second seed accounts for 195 of the 212 instances with no detected correction.
@@ -38,16 +37,3 @@ For seeds 20261207, 20261208 and 20261209 the DA differences in points between \
 
 \paragraph{Number of evaluation draws.}
 Table~\ref{tab:k_sensitivity} varies the number of evaluation draws, sampling each branch independently. Each redraw keeps the same 240 patients.
-
-\section{Speaking Style and Human Evaluation}
-\label{app:style}
-\begin{table}[t]
-\input{tables/style}
-\end{table}
-\paragraph{Speaking style.}
-On the first 24 development cards in identifier order we vary only the style field. The four instructions request direct, reserved, irritable or pleasing speech. We match the case facts, conversation, clinician line and generation seeds. For each of twelve lines per patient and each style we draw eight replies, yielding 9,216 replies per policy.
-
-We average 17 features per set of eight, including length, lexical variety, punctuation, pronouns, hedging and politeness markers. We center each feature across the four styles at a fixed patient and line. Holding out a patient, we use the other 23 to estimate scales and style centroids. Each set of eight goes to the nearest centroid in standardized Euclidean distance, dividing credit equally for ties. This measures distinguishability within matched sets. A classifier seeing one reply on its own would face a different task.
-
-The 95\% patient bootstrap intervals for recovery are 31.3--33.9\% for \Paired{}, 30.6--32.8\% for Vanilla GRPO, 53.4--60.6\% for the 4B base and 68.5--73.7\% for SFT. We resample the 24 held-out scores after averaging over seeds, keeping the fitted centroids fixed.
-\input{tables/blind}
