@@ -99,7 +99,7 @@ if limitations == 9:
     first = next(line for line in pages[8].splitlines() if re.search(r"[A-Za-z]", line))
     assert re.match(r"\s*\d*\s*Limitations\b", first), f"The conclusion runs onto page nine: {first.strip()}"
 # A deferred two-column float can otherwise land on page nine after Limitations.
-for kind, count in (("Table", 3), ("Figure", 4)):
+for kind, count in (("Table", 2), ("Figure", 5)):
     for idx in range(1, count + 1):
         found = [i for i, text in enumerate(pages, 1) if re.search(rf"\b{kind}\s+{idx}:", text)]
         assert len(found) == 1 and found[0] <= 8, (kind, idx, found)

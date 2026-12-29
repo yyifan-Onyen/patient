@@ -82,6 +82,8 @@ def trained(name):
         name = "q8" if name == "base" else f"{EIGHT}/{name}"
     folder = evaluation("dev", name, "persona")
     draws = [r for f in sorted(folder.glob("sample-*.json")) for r in read_json(f)["result"]["replies"]]
+    if not draws:
+        raise SystemExit(f"No replies of {name} under the trained manners yet. The new ones are stored.")
     return [dict(case=case(r["item_id"]), manner=r["item_id"].rsplit("_", 1)[1], text=r["text"]) for r in draws]
 
 
@@ -108,12 +110,12 @@ def table(got):
         return head + [rf"{x} & {cells(size, x, 'trained')} & {cells(size, x, 'new')} \\" for x in labels]
 
     return [
-        r"\begin{table}[t]",
+        r"\begin{table*}[t]",
         r"\caption{Do manners that no policy saw in training disappear too? Accuracy of a classifier (\%, chance 25\%) "
         r"when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and "
         r"joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Trained models "
         r"average three seeds.}\label{tab:unseen}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{4pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
         r"\toprule",
         r" & \multicolumn{2}{c}{\textbf{Trained manners}} & \multicolumn{2}{c}{\textbf{New manners}} \\",
@@ -122,7 +124,7 @@ def table(got):
         *(line for size in got for line in block(size)),
         r"\bottomrule",
         r"\end{tabular*}",
-        r"\end{table}",
+        r"\end{table*}",
     ]
 
 
@@ -141,6 +143,10 @@ def main():
             made.append(evaluate.Generator(args.fraction))
         return made[0]
 
+    # Sample everything first, since the replies under the trained manners may come later from another queue.
+    for names in POLICIES[CONFIG["run"]].values():
+        for name in names:
+            unseen(engine, name)
     out, start = {}, {}
     for label, names in POLICIES[CONFIG["run"]].items():
         for kind, order, get in (

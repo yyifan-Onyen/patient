@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\caption{Do manners that no policy saw in training disappear too? Accuracy of a classifier (\%, chance 25\%) when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Trained models average three seeds.}\label{tab:unseen}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Trained manners}} & \multicolumn{2}{c}{\textbf{New manners}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Method} & Acc. & Diff. & Acc. & Diff. \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Qwen3-4B}} \\
+Untrained & $39.9$ &  & $57.0$ &  \\
+SFT & $62.2$ & $+22.3$\,$[+20.0,+24.8]$ & $53.4$ & $-3.7$\,$[-6.2,-1.1]$ \\
+DPO & $38.7$ & $-1.2$\,$[-3.0,+0.5]$ & $51.3$ & $-5.7$\,$[-7.3,-4.0]$ \\
+Vanilla GRPO & $27.8$ & $-12.1$\,$[-13.6,-10.5]$ & $30.1$ & $-27.0$\,$[-28.7,-25.1]$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}
