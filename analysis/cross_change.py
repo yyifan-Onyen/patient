@@ -23,6 +23,7 @@ from patientrsi.readout import audit_indices
 
 from .acl_tables import write
 from .cross import EIGHT, FOUR, OLD, READER, RUNS
+from .soup import READ
 
 # Upper bins start at these numbers of words.
 EDGES = (5, 9, 13, 18, 24, 31, 41)
@@ -35,6 +36,8 @@ STAGED = [f"{FOUR}/staged-{s}" for s in SEEDS[:2]]
 EARLY = f"{FOUR}/balanced-{SEEDS[0]}@50"
 FULL = f"{FOUR}/balanced-{SEEDS[0]}"
 METHODS = (("vanilla", "Vanilla GRPO"), ("dpo", "DPO"), ("sft", "SFT"), ("anchor", r"\Paired{}"))
+TESTED = {OLD: READ[FOUR], EIGHT: READ[EIGHT]}  # where intervention 3 and the sum of a size are read on the test set
+KEPT = (("balanced", "Intervention 3"), ("sum50_75", "Sum of two updates"))
 
 
 @cache
@@ -152,8 +155,14 @@ def rows():
                 continue
             title = label if len(seeds) > 1 else f"{label}, seed {next(iter(seeds))}"
             body.append(row(title, list(seeds.values()), [base], "test"))
-            if len(seeds) > 1:
+            if len(seeds) > 1 and name == "vanilla":
                 body += [row(rf"\quad seed {i}", [n], [base], "test") for i, n in seeds.items()]
+        for name, label in KEPT:
+            names = [f"{TESTED[run]}/{name}-{s}" for s in SEEDS]
+            if all(replies(n, "test") for n in (*names, base)):
+                body.append(row(label, names, [base], "test"))
+                if name != "balanced":
+                    body += [row(rf"\quad seed {i}", [n], [base], "test") for i, n in enumerate(names, 1)]
         if body:
             out += [r"\midrule", heading(f"{size}, 240 test cases, minus the untrained patient"), *body]
     second = [("Vanilla GRPO", VANILLA, OLD), *((rf"\quad seed {i}", [n], OLD) for i, n in enumerate(VANILLA, 1))]
