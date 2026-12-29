@@ -47,7 +47,19 @@ POLICIES = {
     FOUR: {"Untrained": ["base"]}
     | {
         f"{kind}-{s}": [f"{kind}-{s}"]
-        for kind in ("vanilla", "vanilla_branch", "balanced", "staged", "kl05", "kl25", "shuffled", "rubric", "generic")
+        for kind in (
+            "vanilla",
+            "vanilla_branch",
+            "balanced",
+            "staged",
+            "soft50",
+            "soft75",
+            "kl05",
+            "kl25",
+            "shuffled",
+            "rubric",
+            "generic",
+        )
         for s in (*SEEDS, *LATER)
     },
 }
@@ -119,6 +131,8 @@ KINDS = {
     "vanilla_branch": "Repeated",
     "balanced": "Intervention 3",
     "staged": "Intervention 7",
+    "soft50": r"Adapter $\times 0.50$",
+    "soft75": r"Adapter $\times 0.75$",
     "kl05": r"KL, $\beta=0.05$",
     "kl25": r"KL, $\beta=0.25$",
     "shuffled": "Shuffled reward",

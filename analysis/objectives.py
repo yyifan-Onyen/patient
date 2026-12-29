@@ -19,6 +19,8 @@ from .verdict import UNTRAINED, classifier, read
 
 ROWS = {
     "Target (Vanilla GRPO)": [*((OLD, f"vanilla-{s}") for s in SEEDS), *((FOUR, f"vanilla-{s}") for s in NEW)],
+    r"Target, adapter $\times 0.75$": [(FOUR, f"soft75-{s}") for s in (*SEEDS, *NEW)],
+    r"Target, adapter $\times 0.50$": [(FOUR, f"soft50-{s}") for s in (*SEEDS, *NEW)],
     r"Target, KL $0.05$": [(FOUR, f"kl05-{s}") for s in (*SEEDS, *NEW)],
     r"Target, KL $0.25$": [(FOUR, f"kl25-{s}") for s in (*SEEDS, *NEW)],
     "Target, shuffled": [(FOUR, f"shuffled-{s}") for s in SEEDS],
@@ -55,9 +57,10 @@ def main():
         [
             r"\begin{table*}[t]",
             r"\caption{What the objective does to the reaction and the voice. 4B runs on 60 development cases (\%). "
-            r"All rows share the prompts, the budget and the training reader. Diff.\ is manner recognition minus "
-            r"the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the criterion "
-            r"of Table~\ref{tab:runs}.}\label{tab:objectives}",
+            r"All rows share the prompts, the budget and the training reader. Adapter rows reuse the trained "
+            r"models of the first row and add only a share of the adapter at inference. Diff.\ is manner recognition "
+            r"minus the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the "
+            r"criterion of Table~\ref{tab:runs}.}\label{tab:objectives}",
             r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
             r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}",
             r"\toprule",
