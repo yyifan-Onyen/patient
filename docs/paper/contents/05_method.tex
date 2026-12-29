@@ -13,7 +13,7 @@
 \subsection{Rewarding the Reaction}
 \label{sec:target}
 
-The edit label tells us which behavior to expect after each clinician line. We turn it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t=m_e(y)$ on the side where we expect the behavior and $1-m_e(y)$ on the other side. Counts of new facts saturate at two, and change talk is rescaled from $\{-1,0,1\}$ (Appendix~\ref{app:training}). On wording controls both paraphrases inherit the target of the original line. Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. \emph{Vanilla GRPO} rewards $f(y)\,t(y)$.
+The edit label tells us which behavior to expect after each clinician line. We turn it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t=m_e(y)$ on the side where we expect the behavior and $1-m_e(y)$ on the other side. Counts of new facts saturate at two, and change talk is rescaled from $\{-1,0,1\}$ (Appendix~\ref{app:training}). On wording controls both paraphrases inherit the target of the original line. Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. \emph{Vanilla GRPO} rewards $f(y)\,t(y)$. The reward uses our target $t$, and DA measures the same reaction, so it optimizes our first primary measure directly.
 
 GRPO~\citep{shao2024deepseekmath} samples $K$ replies to one prompt and normalizes their rewards $r_i$,
 \begin{equation}

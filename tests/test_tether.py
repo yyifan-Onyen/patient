@@ -23,6 +23,17 @@ def test_the_trainer_reads_the_strength_from_the_same_object():
     assert tether.EXP is tether.train.EXP
 
 
+def test_the_confirmation_seeds_are_those_of_the_new_vanilla_runs(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(tether, "EXP", {})
+    monkeypatch.setattr(tether, "ROOT", tmp_path)
+    monkeypatch.setattr(tether, "CONFIG", {"run": "cross-4b"})
+    monkeypatch.setattr(tether.train, "train", lambda method, seed, **k: calls.append(seed))
+    for seed in tether.NEW:
+        tether.main(["kl05", "--seed", str(seed)])
+    assert calls == [20261210, 20261211, 20261212]
+
+
 def test_other_folders_are_refused(monkeypatch):
     monkeypatch.setattr(tether, "CONFIG", {"run": "acl21"})
     with pytest.raises(SystemExit):
