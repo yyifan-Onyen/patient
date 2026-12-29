@@ -1,5 +1,5 @@
 from analysis.cross import FOUR, OLD
-from analysis.tradeoff import accuracies, draw, group
+from analysis.tradeoff import accuracies, draw, group, lines
 
 
 def test_every_run_gets_its_own_accuracy():
@@ -17,3 +17,17 @@ def test_strengths_share_one_mark(tmp_path):
     assert group("vanilla_branch-20261207") == "vanilla_branch" and group("base") == "base"
     draw([("base", 65, 57), ("vanilla-20261207", 92, 30), ("soft50-20261207", 80, 45)], tmp_path / "x.pdf")
     assert (tmp_path / "x.pdf").stat().st_size > 1000
+
+
+def test_lines_join_a_seed_from_the_untrained_patient_to_both_policies():
+    at = {
+        "base": (65, 57),
+        "soft50-1": (85, 43),
+        "vanilla-1": (92, 33),
+        "sum50_50-1": (89, 47),
+        "sum100_25-1": (92, 35),
+    }
+    at |= {"balanced-1": (78, 81), "vanilla-2": (94, 30)}
+    share, joined = lines([(n, *xy) for n, xy in at.items()])
+    assert share == [[(65, 57), (85, 43), (92, 33)]]
+    assert joined == [[(92, 33), (92, 35), (89, 47), (78, 81)]]

@@ -15,21 +15,32 @@ from patientrsi.protocol import SEEDS
 
 from .acl_figures import BLUE, GOLD, GREEN, INK, OUTPUT, RED, VIOLET, save
 from .cross import FOUR, OLD, RUNS, load
+from .soup import WEIGHTS
 
 GUESS = 25
-# kind -> label, color, marker, filled
+# kind -> color, marker, filled, size
 STYLE = {
-    "base": ("Untrained", INK, "o", True),
-    "sft": ("SFT", VIOLET, "^", True),
-    "dpo": ("DPO", BLUE, "s", True),
-    "vanilla": ("Vanilla GRPO", GREEN, "D", True),
-    "vanilla_branch": ("Repeated", GREEN, "D", False),
-    "balanced": ("Int. 3", RED, "v", True),
-    "staged": ("Int. 7", RED, "v", False),
-    "soft": ("Adapter share", GREEN, ".", True),
-    "sum": ("Sum of two", RED, "*", True),
-    "kl": ("With KL", GOLD, "P", True),
+    "base": (INK, "o", True, 6.5),
+    "sft": (VIOLET, "^", True, 6),
+    "dpo": (BLUE, "s", True, 5.5),
+    "vanilla": (GREEN, "D", True, 5.5),
+    "vanilla_branch": (GREEN, "D", False, 5),
+    "balanced": (RED, "v", True, 6.5),
+    "staged": (RED, "v", False, 5.5),
+    "soft": (GREEN, "o", True, 3),
+    "sum": (RED, "o", True, 3),
+    "chosen": (RED, "*", True, 10),
+    "kl": (GOLD, "P", True, 6.5),
 }
+NAMED = {"base": "Untrained", "sft": "SFT", "dpo": "DPO", "balanced": "Intervention 3"}  # written beside their marks
+LEGEND = {
+    "vanilla": "Vanilla GRPO",
+    "vanilla_branch": "Repeated",
+    "staged": "Intervention 7",
+    "chosen": "Sum",
+    "kl": "KL",
+}
+CHOSEN = "sum50_50"
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
 
 
@@ -48,40 +59,60 @@ def accuracies(main, single):
 
 
 def group(name):
-    """soft50 and soft75 are one kind. So are both strengths of the KL term, and all sums of two adapters."""
+    """Both shares are one kind. So are both strengths of the KL term, and all sums but the chosen one."""
     kind = name.rsplit("-", 1)[0]
+    if kind == CHOSEN:
+        return "chosen"
     return next((k for k in ("soft", "sum", "kl") if kind.startswith(k)), kind)
+
+
+def lines(points):
+    """Per seed, from the untrained patient over shares of the update to Vanilla GRPO, and on to intervention 3."""
+    at = {n: (x, y) for n, x, y in points}
+    share, joined = [], []
+    for seed in {n.rsplit("-", 1)[1] for n in at if "-" in n}:
+        full = at.get(f"vanilla-{seed}")
+        parts = [at[n] for k in ("soft50", "soft75") if (n := f"{k}-{seed}") in at]
+        if full and parts:
+            share.append([at["base"], *parts, full])
+        sums = sorted((w[1] / w[0], at[n]) for k, w in WEIGHTS.items() if (n := f"{k}-{seed}") in at)
+        if full and sums and f"balanced-{seed}" in at:
+            joined.append([full, *(xy for _, xy in sums), at[f"balanced-{seed}"]])
+    return share, joined
 
 
 def draw(points, target):
     """``points``: (name, DA, accuracy), both in percent."""
-    fig, ax = plt.subplots(figsize=(3.15, 2.15))
-    fig.subplots_adjust(left=0.125, right=0.99, bottom=0.165, top=0.8)
-    shares = {}
+    fig, ax = plt.subplots(figsize=(3.15, 2.1))
+    fig.subplots_adjust(left=0.125, right=0.99, bottom=0.165, top=0.885)
+    for group_lines, color in zip(lines(points), (GREEN, RED), strict=True):
+        for line in group_lines:
+            ax.plot(*zip(*line, strict=True), color=color, lw=0.9, alpha=0.45, zorder=3)
     for name, x, y in points:
-        kind = group(name)
-        _, color, marker, filled = STYLE[kind]
-        face = color if filled else "white"
-        size = 6.5 if marker == "." else 6
-        ax.plot(x, y, marker, color=color, mfc=face, mec="white" if filled else color, mew=0.7, ms=size, zorder=5)
-        if kind in ("soft", "vanilla"):
-            shares.setdefault(name.rsplit("-", 1)[1], []).append((x, y, kind))
-    start = next((x, y) for n, x, y in points if n == "base")
-    for run in shares.values():
-        if any(k == "soft" for *_, k in run):
-            ax.plot(*zip(start, *sorted((x, y) for x, y, _ in run), strict=True), color=GREEN, lw=0.9, alpha=0.5)
+        color, marker, filled, size = STYLE[group(name)]
+        face, edge = (color, "white") if filled else ("white", color)
+        width = 0.7 if size > 3 else 0
+        ax.plot(x, y, marker, color=color, mfc=face, mec=edge, mew=width, ms=size, zorder=5 + (size > 3))
+    for kind, label in NAMED.items():
+        own = [(x, y) for n, x, y in points if group(n) == kind]
+        if own:
+            x, y = sum(a for a, _ in own) / len(own), max(b for _, b in own)
+            ax.annotate(label, (x, y), (0, 5), textcoords="offset points", ha="center", fontsize=8, color=INK)
     ax.axhline(GUESS, color="#748298", lw=0.8, ls=(0, (4, 3)), zorder=2)
-    ax.set(xlabel="DA (%)", ylabel="New manners recognized (%)", ylim=(20, 90), yticks=(25, 50, 75))
+    ax.set(xlabel="DA (%)", ylabel="New manners (%)", xlim=(57, 97), ylim=(21, 92), yticks=(25, 50, 75))
     ax.grid()
     ax.set_axisbelow(True)
-    seen = [k for k in STYLE if any(group(n) == k for n, *_ in points)]
-    handles = []
-    for label, color, marker, filled in (STYLE[k] for k in seen):
-        face = color if filled else "white"
-        handles.append(Line2D([], [], color=color, marker=marker, mfc=face, mec=color, ms=5, lw=0, label=label))
+    seen, handles = {group(n) for n, *_ in points}, []
+    for kind, label in LEGEND.items():
+        if kind in seen:
+            color, marker, filled, size = STYLE[kind]
+            face = color if filled else "white"
+            handles.append(
+                Line2D([], [], color=color, marker=marker, mfc=face, mec=color, mew=0.7, ms=size, lw=0, label=label)
+            )
     fig.legend(
-        handles=handles, loc="upper center", bbox_to_anchor=(0.55, 1.02), ncol=4, fontsize=7.5, columnspacing=0.8,
-        handletextpad=0.1, frameon=False,
+        handles=handles, loc="upper center", bbox_to_anchor=(0.55, 1.02), ncol=5, fontsize=7.5, columnspacing=0.7,
+        handletextpad=0.05, frameon=False,
     )  # fmt: skip
     save(fig, target)
 
