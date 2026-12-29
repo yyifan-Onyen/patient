@@ -27,6 +27,7 @@ STYLE = {
     "balanced": ("Int. 3", RED, "v", True),
     "staged": ("Int. 7", RED, "v", False),
     "soft": ("Adapter share", GREEN, ".", True),
+    "sum": ("Sum of two", RED, "*", True),
     "kl": ("With KL", GOLD, "P", True),
 }
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
@@ -47,9 +48,9 @@ def accuracies(main, single):
 
 
 def group(name):
-    """soft50 and soft75 are one kind, and so are both strengths of the KL term."""
+    """soft50 and soft75 are one kind. So are both strengths of the KL term, and all sums of two adapters."""
     kind = name.rsplit("-", 1)[0]
-    return next((k for k in ("soft", "kl") if kind.startswith(k)), kind)
+    return next((k for k in ("soft", "sum", "kl") if kind.startswith(k)), kind)
 
 
 def draw(points, target):

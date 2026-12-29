@@ -20,13 +20,14 @@ import numpy as np
 from ocd_bench.spec import template
 from ocd_bench.store import cached, read_json
 from patientrsi import evaluate
-from patientrsi.protocol import BASE, CONFIG, EVAL, ROOT, SEEDS
+from patientrsi.protocol import BASE, CONFIG, EVAL, EXP, ROOT, SEEDS
 
 from .acl_stats import evaluation, paired
 from .acl_tables import write
 from .classifier import interval, predict, tokens
 from .cross import EIGHT, FOUR, OLD, RUNS
 from .new_seeds import NEW as LATER
+from .soup import RANK, WEIGHTS
 
 # Fixed on 2026-12-28 before any reply was sampled. Same form as the four trained descriptions.
 NEW = {
@@ -54,6 +55,7 @@ POLICIES = {
             "staged",
             "soft50",
             "soft75",
+            *WEIGHTS,
             "kl05",
             "kl25",
             "shuffled",
@@ -133,6 +135,7 @@ KINDS = {
     "staged": "Intervention 7",
     "soft50": r"Adapter $\times 0.50$",
     "soft75": r"Adapter $\times 0.75$",
+    **{k: rf"Sum, ${a:g}$ and ${b:g}$" for k, (a, b) in WEIGHTS.items()},
     "kl05": r"KL, $\beta=0.05$",
     "kl25": r"KL, $\beta=0.25$",
     "shuffled": "Shuffled reward",
@@ -241,6 +244,7 @@ def main():
 
     def engine():
         if not made:
+            EXP["rank"] = RANK  # a sum of two adapters has twice the rank, and smaller adapters fit as well
             made.append(evaluate.Generator(args.fraction))
         return made[0]
 
