@@ -50,6 +50,8 @@ PROBE = {"early50_75": ("ranked", 50, (0.5, 0.75))}
 FRESH = {"fresh08": SEEDS[1], "fresh09": SEEDS[2]}
 RANK = 32
 READ = {FOUR: f"{FOUR}-sum", EIGHT: f"{EIGHT}-sum"}  # where policies are made and judged -> where they are read on test
+TETHERED = {run: f"{run}-kl" for run in READ}  # the same for the runs with a KL penalty (analysis.tether)
+SEALED = {read: run for part in (READ, TETHERED) for run, read in part.items()}
 
 
 def add(one, two, weights):
@@ -101,8 +103,8 @@ def make(name):
 
 def adopt(name):
     """Copy a finished policy into the folder of the test reading. The file must stay the same."""
-    made = next(run for run, read in READ.items() if read == CKPT.name)
-    source, dest = (CKPT.with_name(run) / name / f"checkpoint-{STEPS}" for run in (made, READ[made]))
+    made = SEALED[CKPT.name]
+    source, dest = (CKPT.with_name(run) / name / f"checkpoint-{STEPS}" for run in (made, CKPT.name))
     if not (ROOT.with_name(made) / name / "done.json").exists():
         raise SystemExit(f"{name} is not finished")
     dest.mkdir(parents=True)
@@ -138,9 +140,9 @@ def main():
     p.add_argument("--reason", help="what on the development set justifies the test reading")
     args = p.parse_args()
     sealed = args.stage in ("adopt", "lock") or args.split == "test"
-    if CONFIG["run"] not in (READ.values() if sealed else READ):
+    if CONFIG["run"] not in (SEALED if sealed else READ):
         raise SystemExit(
-            "Set PATIENT_CONFIG to four or eight, or to foursum or eightsum for adopt, lock and the test set"
+            "Set PATIENT_CONFIG to four or eight, or to a folder with a test lock for adopt, lock and test"
         )
     if args.stage == "adopt":
         for name in args.names:

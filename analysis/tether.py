@@ -19,7 +19,7 @@ from patientrsi.protocol import CONFIG, EXP, ROOT, SEEDS
 from .new_seeds import NEW
 
 BETA = {"kl01": 0.01, "kl02": 0.02, "kl05": 0.05}
-MICRO = 4  # as in the 4B runs of Vanilla GRPO
+MICRO = {"cross-4b": 4, "cross-8b": 1}  # as in the runs of Vanilla GRPO of that size
 
 
 def main(argv=None):
@@ -27,13 +27,13 @@ def main(argv=None):
     p.add_argument("strength", choices=BETA)
     p.add_argument("--seed", type=int, choices=(*SEEDS, *NEW), default=SEEDS[0])
     args = p.parse_args(argv)
-    if CONFIG["run"] != "cross-4b":
-        raise SystemExit("Set PATIENT_CONFIG=four.yaml")
+    if CONFIG["run"] not in MICRO:
+        raise SystemExit("Set PATIENT_CONFIG to four.yaml or eight.yaml")
     name = f"{args.strength}-{args.seed}"
     recipe = dict(reward="Vanilla GRPO", kl=BETA[args.strength])  # the run's spec does not hold the strength
     cached(ROOT / name / "recipe.json", recipe, lambda: recipe)
     EXP["kl"] = BETA[args.strength]
-    train.train("vanilla_kl", args.seed, micro=MICRO, tag=name)
+    train.train("vanilla_kl", args.seed, micro=MICRO[CONFIG["run"]], tag=name)
 
 
 if __name__ == "__main__":

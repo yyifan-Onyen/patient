@@ -38,3 +38,14 @@ def test_other_folders_are_refused(monkeypatch):
     monkeypatch.setattr(tether, "CONFIG", {"run": "acl21"})
     with pytest.raises(SystemExit):
         tether.main(["kl05"])
+
+
+@pytest.mark.parametrize(("run", "micro"), [("cross-4b", 4), ("cross-8b", 1)])
+def test_batches_match_the_vanilla_runs_of_that_size(monkeypatch, tmp_path, run, micro):
+    calls = []
+    monkeypatch.setattr(tether, "EXP", {})
+    monkeypatch.setattr(tether, "ROOT", tmp_path)
+    monkeypatch.setattr(tether, "CONFIG", {"run": run})
+    monkeypatch.setattr(tether.train, "train", lambda *a, **k: calls.append(k["micro"]))
+    tether.main(["kl01"])
+    assert calls == [micro]

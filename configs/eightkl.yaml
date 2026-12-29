@@ -1,0 +1,3 @@
+# As fourkl.yaml, for the runs of cross-8b.
+extends: eight.yaml
+run: cross-8b-kl

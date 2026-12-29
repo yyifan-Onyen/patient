@@ -1,0 +1,3 @@
+# Runs of cross-4b with a KL penalty that met the development rule (analysis.soup adopt). A folder with its own test lock.
+extends: four.yaml
+run: cross-4b-kl
