@@ -113,6 +113,20 @@ def case(item):
     return "-".join(item.split("-")[:2])
 
 
+# How the table calls the runs that are reported one by one.
+KINDS = {
+    "vanilla": "Vanilla GRPO",
+    "vanilla_branch": "Repeated",
+    "balanced": "Intervention 3",
+    "staged": "Intervention 7",
+    "kl05": r"KL, $\beta=0.05$",
+    "kl25": r"KL, $\beta=0.25$",
+    "shuffled": "Shuffled reward",
+    "rubric": "Rubric reward",
+    "generic": "Generic reward",
+}
+
+
 def policies():
     """Label -> names. Runs of the 4B folder count once they are trained."""
     found = POLICIES[CONFIG["run"]]
@@ -151,8 +165,14 @@ def unseen(engine, name):
     return [reply(r, r["manner"], t) for r, t in zip(rows, texts, strict=True)]
 
 
+def shown(label):
+    """ "vanilla-20261210" is seed 4, since the main runs are seeds 1 to 3."""
+    kind, _, seed = label.rpartition("-")
+    return f"{KINDS[kind]}, seed {[*SEEDS, *LATER].index(int(seed)) + 1}" if kind in KINDS else label
+
+
 def table(got):
-    """``got``: size -> "policy, kind" -> entry of the summary."""
+    """``got``: size -> "policy, kind" -> entry of the summary. The size may also name single runs of that size."""
 
     def cells(size, label, kind):
         x = got[size][f"{label}, {kind}"]
@@ -163,22 +183,28 @@ def table(got):
 
     def block(size):
         labels = dict.fromkeys(k.rsplit(", ", 1)[0] for k in got[size])
-        head = [r"\midrule", rf"\multicolumn{{9}}{{@{{}}l}}{{\textit{{Qwen3-{size}}}}} \\"]
-        return head + [rf"{x} & {cells(size, x, 'trained')} & {cells(size, x, 'new')} \\" for x in labels]
+        if single := "," in size:
+            del labels["Untrained"]
+        head = [r"\midrule", rf"\multicolumn{{10}}{{@{{}}l}}{{\textit{{Qwen3-{size}}}}} \\"]
+        return head + [
+            rf"{shown(x) if single else x} & {cells(size, x, 'trained')} & {cells(size, x, 'new')} "
+            rf"& ${got[size][f'{x}, new']['words']:.0f}$ \\"
+            for x in labels
+        ]
 
     return [
         r"\begin{table*}[t]",
         r"\caption{Do manners that no policy saw in training disappear too? Accuracy of a classifier (\%, chance 25\%) "
         r"when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and "
         r"joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Same and Other "
-        r"are the shares of identical pairs of replies (\%) within one manner and across two. Trained models average "
-        r"three seeds.}\label{tab:unseen}",
+        r"are the shares of identical pairs of replies (\%) within one manner and across two. Words is the mean length "
+        r"of a reply. Trained models average three seeds in the first blocks.}\label{tab:unseen}",
         r"\centering\footnotesize\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
-        r" & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\",
-        r"\cmidrule(lr){2-5}\cmidrule(l){6-9}",
-        r"\textbf{Method} & Acc. & Diff. & Same & Other & Acc. & Diff. & Same & Other \\",
+        r" & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{5}{c}{\textbf{New manners}} \\",
+        r"\cmidrule(lr){2-5}\cmidrule(l){6-10}",
+        r"\textbf{Method} & Acc. & Diff. & Same & Other & Acc. & Diff. & Same & Other & Words \\",
         *(line for size in got for line in block(size)),
         r"\bottomrule",
         r"\end{tabular*}",
@@ -192,7 +218,10 @@ def main():
     p.add_argument("--table", action="store_true", help="only write the table from the stored summary")
     args = p.parse_args()
     if args.table:
-        paths = {size: RUNS / run / "unseen" / "summary.json" for size, run in (("4B", OLD), ("8B", EIGHT))}
+        paths = {
+            size: RUNS / run / "unseen" / "summary.json"
+            for size, run in (("4B", OLD), ("8B", EIGHT), ("4B, single runs", FOUR))
+        }
         return write("unseen", table({k: json.loads(v.read_text()) for k, v in paths.items() if v.is_file()}))
     made = []
 

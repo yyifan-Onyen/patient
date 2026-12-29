@@ -3,6 +3,8 @@ import pytest
 from analysis.unseen import NEW, POLICIES, case, identical, recognized, swap, table
 from ocd_bench.spec import template
 
+KIND = ("trained", "new")
+
 
 def test_only_the_description_of_the_manner_changes():
     styles = template()["styles"]
@@ -28,9 +30,11 @@ def test_recognition_is_scored_per_case_and_finds_a_marked_manner():
 
 
 def test_the_untrained_row_has_no_difference_to_itself():
-    entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0], identical=[(10.0, 1.0), (20.0, 2.0)])
-    rows = table({"4B": {f"{p}, {kind}": entry for p in POLICIES["acl21"] for kind in ("trained", "new")}})
-    assert r"Untrained & $40.0$ &  & $15.0$ & $1.5$ & $40.0$ &  & $15.0$ & $1.5$ \\" in rows
+    entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0], identical=[(10.0, 1.0), (20.0, 2.0)], words=24.4)
+    rows = table({"4B": {f"{p}, {kind}": entry for p in POLICIES["acl21"] for kind in KIND}})
+    assert r"Untrained & $40.0$ &  & $15.0$ & $1.5$ & $40.0$ &  & $15.0$ & $1.5$ & $24$ \\" in rows
+    single = table({"4B, single runs": {f"{p}, {k}": entry for p in ("Untrained", "vanilla-20261210") for k in KIND}})
+    assert [r.split(" & ")[0] for r in single if r.endswith(r"$24$ \\")] == ["Vanilla GRPO, seed 4"]
     assert any(r.startswith(r"DPO & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ & $15.0$ & $1.5$ & $40.0$") for r in rows)
 
 
