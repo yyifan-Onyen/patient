@@ -87,7 +87,7 @@ def main():
             *out,
             r"\caption{Four 4B patients who share a case and differ only in their manner, before training, after "
             r"Vanilla GRPO and with the sum of two updates. For each seed we show the clinician line with the median "
-            r"share of identical replies after Vanilla GRPO, so the examples are neither its best nor its worst "
+            r"share of identical replies after Vanilla GRPO, so the examples are neither the best nor the worst "
             r"ones. Each cell holds the most frequent of eight replies, verbatim, with its count. All cases are "
             r"synthetic.}\label{fig:examples}",
             r"\end{figure*}",
