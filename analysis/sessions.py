@@ -124,7 +124,9 @@ def read(full, workers):
     ]  # fmt: skip
     setting = CONFIG | dict(judge=reader, downstream=dict(turns=TURNS))
     outcomes = downstream.outcomes(setting, workers, talks, cards, starts, place / "readings")
-    write_json(place / "read.json", dict(manner=manner, outcomes=outcomes))
+    lines = downstream.manipulation(setting, workers, talks, starts, place / "lines")
+    good = downstream.manipulation_shares(lines)
+    write_json(place / "read.json", dict(manner=manner, outcomes=outcomes, good=good))
 
 
 def by_patient(rows, value):
@@ -167,6 +169,8 @@ def report():
             )
             + f"\n{'':28s} between manners { ({k: round(v, 2) for k, v in spread.items()}) }"
         )
+        for v, shares in x.get("good", {}).items():
+            print(f"{'':28s} {v}: lines on the good pole", {k: round(100 * s) for k, s in shares.items()})
     seeds = [by_patient(x["manner"], hit) for n, x in found.items() if n.startswith(f"{OLD}-vanilla-")]
     if seeds:
         d = paired(seeds, [base] * len(seeds))
