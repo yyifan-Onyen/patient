@@ -67,7 +67,8 @@ def matrix(docs, vocabulary, weight):
     return torch.sparse_coo_tensor([rows, cols], vals, (len(docs), len(vocabulary)), dtype=torch.float32).coalesce()
 
 
-def predict(train, labels, test, penalty=1.0):
+def logits(train, labels, test, penalty=1.0):
+    """Scores of the four manners for each text in ``test``, fitted on ``train``."""
     seen = Counter(t for doc in train for t in set(doc))
     vocabulary = {t: i for i, t in enumerate(sorted(t for t, c in seen.items() if c >= 5))}
     weight = np.array([1 + np.log((1 + len(train)) / (1 + seen[t])) for t in vocabulary])
@@ -85,7 +86,11 @@ def predict(train, labels, test, penalty=1.0):
 
     fit.step(loss)
     with torch.no_grad():
-        return (torch.sparse.mm(matrix(test, vocabulary, weight), w) + b).argmax(1).numpy()
+        return (torch.sparse.mm(matrix(test, vocabulary, weight), w) + b).numpy()
+
+
+def predict(train, labels, test, penalty=1.0):
+    return logits(train, labels, test, penalty).argmax(1)
 
 
 def score(replies, style, words=None, source=None, skip=0):

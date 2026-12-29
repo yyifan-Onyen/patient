@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from analysis.listener import COUNTS, arrange, heard, interval, needed
+from analysis.listener import COUNTS, arrange, heard, interval, needed, scored
 
 MANNERS = ("a", "b", "c", "d")
 
@@ -40,3 +40,19 @@ def test_interval_covers_the_mean():
     runs = [{str(i): np.full(12, i / 10) for i in range(10)} for _ in range(3)]
     low, high = interval(runs)
     assert (low < 0.45).all() and (high > 0.45).all()
+
+
+def test_the_classifier_is_tested_on_cases_that_it_never_saw():
+    words = dict(a="well yes of course", b="no not really", c="oh sorry sorry", d="whatever fine then")
+    replies = [
+        dict(case=f"p{c}", line=(f"p{c}-{n}", "a"), manner=m, text=f"{words[m]} case{c}")
+        for c in range(12)
+        for n in range(3)
+        for m in MANNERS
+        for _ in range(2)
+    ]
+    cases = scored(replies)
+    assert len(cases) == 12 and cases["p0"][0].shape == (3, 2, 4)
+    assert np.allclose(np.exp(cases["p0"][0]).sum(-1), 1)
+    right = [(x.argmax(-1) == m).mean() for by in cases.values() for m, x in by.items()]
+    assert np.mean(right) == 1
