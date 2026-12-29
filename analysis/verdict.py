@@ -42,7 +42,7 @@ SHARES = ("soft50", "soft75")  # part of the trained adapter, judged like the KL
 PARTS = tuple(SKIPPED)  # the update of some layers left out (analysis.depth, 12-29)
 QUALITY = ("generic", "rubric")
 DIRECT = ("manner",)  # the manner is in the reward (23:48)
-PROMPT = ("remind", "near")  # the manner is repeated in the prompt, at test or also in training (12-29)
+PROMPT = ("remind", "near", "remindsum")  # the manner is repeated in the prompt, at test or also in training (12-29)
 MAX_DA, MAX_MANNER = 0.05, 0.03
 
 

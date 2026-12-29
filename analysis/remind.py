@@ -1,8 +1,9 @@
 """Does the voice come back if the prompt repeats the manner of speaking right before the reply? No training.
 
 ``remind-SEED`` is Vanilla GRPO of that seed, and ``remindzero-SEED`` the untrained patient (an adapter of zeros, so
-that both go through the same engine). The only change is a last paragraph in the final clinician turn. The readers see
-the clinician line without it. One wording, fixed before sampling (docs/experiment/2026-12-28_cross.md).
+that both go through the same engine). ``remindsum-SEED`` is the sum of two updates (``analysis.soup``). The only
+change is a last paragraph in the final clinician turn. The readers see the clinician line without it. One wording,
+fixed before sampling (docs/experiment/2026-12-28_cross.md).
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.remind make remind-20261207 remindzero-20261207
     PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.remind generate remind-20261207 --fraction 0.13
@@ -17,14 +18,14 @@ from safetensors.torch import load_file, save_file
 from ocd_bench.spec import template
 from ocd_bench.store import write_json
 from patientrsi import evaluate
-from patientrsi.protocol import CKPT, CONFIG, ROOT, STEPS
+from patientrsi.protocol import CKPT, CONFIG, EXP, ROOT, STEPS
 
 from . import unseen
 from .cross import EIGHT, FOUR, OLD
-from .soup import lock
+from .soup import RANK, lock
 
 NOTE = "(Stay in your conversation style: {})"
-KINDS = ("remind", "remindzero")
+KINDS = {"remind": "vanilla", "remindzero": "vanilla", "remindsum": "sum50_75"}  # name -> where its adapter comes from
 TRAINED = ("near",)  # trained with the note (analysis.near), so there is no adapter to copy
 STANDARD = evaluate.prompts
 # Where the adapters come from. The test set is read in folders of their own, each with one lock.
@@ -57,7 +58,8 @@ def prompts(cards, items, name, part):
 def make(name, zero=None, **record):
     kind, seed = name.rsplit("-", 1)
     zero, record = kind == "remindzero" if zero is None else zero, record or dict(note=NOTE)
-    source = CKPT.with_name(SOURCE[CONFIG["run"]]) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+    run = CKPT if kind == "remindsum" else CKPT.with_name(SOURCE[CONFIG["run"]])
+    source = run / f"{KINDS.get(kind, 'vanilla')}-{seed}" / f"checkpoint-{STEPS}"
     dest = CKPT / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True)
     weights = load_file(source / "adapter_model.safetensors")
@@ -87,10 +89,11 @@ def main():
     p.add_argument("--split", choices=("dev", "test"), default="dev")
     p.add_argument("--reason", help="why these policies are read on the test set, for the lock")
     args = p.parse_args()
-    allowed = KINDS + TRAINED if args.stage == "generate" else KINDS
+    allowed = (*KINDS, *TRAINED) if args.stage == "generate" else KINDS
     if CONFIG["run"] not in SOURCE or any(n.rsplit("-", 1)[0] not in allowed for n in args.names):
         raise SystemExit(
-            "Set PATIENT_CONFIG to four, eight, fournote or eightnote.yaml and name remind-SEED or remindzero-SEED"
+            "Set PATIENT_CONFIG to four, eight, fournote or eightnote.yaml and name one of "
+            + ", ".join(f"{k}-SEED" for k in KINDS)
         )
     if args.stage == "make":
         return [make(n) for n in args.names]
@@ -100,6 +103,8 @@ def main():
         if not args.reason or CONFIG["run"] not in NOTED.values():
             raise SystemExit("State a reason, and use fournote.yaml or eightnote.yaml")
         return print("Sealed", *lock(args.names, args.reason)["models"])
+    if any(n.startswith("remindsum") for n in args.names):
+        EXP["rank"] = RANK
     evaluate.prompts = prompts
     engine = evaluate.Generator(args.fraction)
     replies = {}
