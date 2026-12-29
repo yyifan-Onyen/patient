@@ -21,7 +21,8 @@ from patientrsi.protocol import BASE, CONFIG, EVAL, ROOT, SEEDS
 from .acl_stats import evaluation, paired
 from .acl_tables import write
 from .classifier import interval, predict, tokens
-from .cross import EIGHT, OLD, RUNS
+from .cross import EIGHT, FOUR, OLD, RUNS
+from .new_seeds import NEW as LATER
 
 # Fixed on 2026-12-28 before any reply was sampled. Same form as the four trained descriptions.
 NEW = {
@@ -38,6 +39,13 @@ POLICIES = {
         "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS],
     },
     EIGHT: {"Untrained": ["base"], "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS]},
+    # Runs of this folder are reported one by one, as soon as they are finished.
+    FOUR: {"Untrained": ["base"]}
+    | {
+        f"{kind}-{s}": [f"{kind}-{s}"]
+        for kind in ("vanilla", "vanilla_branch", "balanced", "staged", "kl05", "kl25", "shuffled", "rubric", "generic")
+        for s in (*SEEDS, *LATER)
+    },
 }
 FOLDS = 6
 
@@ -76,8 +84,31 @@ def case(item):
     return "-".join(item.split("-")[:2])
 
 
-def trained(name):
-    """Stored replies of the same design under the four trained manners."""
+def policies():
+    """Label -> names. Runs of the 4B folder count once they are trained."""
+    found = POLICIES[CONFIG["run"]]
+    if CONFIG["run"] != FOUR:
+        return found
+    return {k: v for k, v in found.items() if k == "Untrained" or (ROOT / v[0] / "done.json").is_file()}
+
+
+def sample(engine, name, rows, tag=""):
+    path = ROOT / "unseen" / f"{name}{tag}.json"
+    return cached(path, [BASE, EVAL, name, rows], lambda: [o["text"] for o in engine().generate(rows, name)])
+
+
+def trained(engine, name):
+    """Replies of the same design under the four trained manners. Those of the main runs are stored already."""
+    if CONFIG["run"] == FOUR and name != "base":
+        cards, bank = evaluate.design("dev", "persona")
+        rows = evaluate.prompts(cards, bank, "base", "persona")
+        texts = sample(engine, name, rows, "-trained")
+        return [
+            dict(case=case(r["item_id"]), manner=r["item_id"].rsplit("_", 1)[1], text=t)
+            for r, t in zip(rows, texts, strict=True)
+        ]
+    if CONFIG["run"] == FOUR:
+        name = f"{OLD}/base"
     if CONFIG["run"] == EIGHT:
         name = "q8" if name == "base" else f"{EIGHT}/{name}"
     folder = evaluation("dev", name, "persona")
@@ -90,8 +121,7 @@ def trained(name):
 def unseen(engine, name):
     cards, bank = evaluate.design("dev", "persona")
     rows = swap(evaluate.prompts(cards, bank, "base", "persona"))
-    path = ROOT / "unseen" / f"{name}.json"
-    texts = cached(path, [BASE, EVAL, name, rows], lambda: [o["text"] for o in engine().generate(rows, name)])
+    texts = sample(engine, name, rows)
     return [dict(case=case(r["item_id"]), manner=r["manner"], text=t) for r, t in zip(rows, texts, strict=True)]
 
 
@@ -144,13 +174,13 @@ def main():
         return made[0]
 
     # Sample everything first, since the replies under the trained manners may come later from another queue.
-    for names in POLICIES[CONFIG["run"]].values():
+    for names in policies().values():
         for name in names:
             unseen(engine, name)
     out, start = {}, {}
-    for label, names in POLICIES[CONFIG["run"]].items():
+    for label, names in policies().items():
         for kind, order, get in (
-            ("trained", list(template()["styles"]), trained),
+            ("trained", list(template()["styles"]), lambda n: trained(engine, n)),
             ("new", list(NEW), lambda n: unseen(engine, n)),
         ):
             replies = [get(n) for n in names]
