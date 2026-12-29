@@ -14,16 +14,12 @@ from patientrsi.protocol import SEEDS, K
 
 from .acl_tables import PAPER
 from .cross import EIGHT, FOUR, OLD, RUNS, load
-from .stage import EMPHASIS, spoken
+from .stage import unspoken
 
 RUN = {"4B": (OLD, FOUR), "8B": (EIGHT, EIGHT)}  # folder of Vanilla GRPO, folder of intervention 3
 WINDOW = 10
 SPOKEN = {FOUR: f"{FOUR}-spoken", EIGHT: f"{EIGHT}-spoken"}
 SUM = {FOUR: f"{FOUR}-sum", EIGHT: f"{EIGHT}-sum"}
-
-
-def marked(text):
-    return spoken(text) != " ".join(EMPHASIS.sub(r"\1", text).split())
 
 
 def trace(run, name):
@@ -34,7 +30,7 @@ def trace(run, name):
     for f in sorted((RUNS / run / name / "draws").glob("*.json")):
         d = read_json(f)
         ps = [r["ps"] for r in d["records"] if r["family"] != NULL]
-        out.append((mean(marked(r["text"]) for r in d["replies"]), mean(ps)))
+        out.append((mean(unspoken(r["text"]) for r in d["replies"]), mean(ps)))
     return np.array(out)
 
 
@@ -43,7 +39,7 @@ def favored(run, name, rounds=5000, seed=1):
     rows = []
     for f in sorted((RUNS / run / name / "draws").glob("*.json")):
         d = read_json(f)
-        mark = np.array([marked(r["text"]) for r in d["replies"]]).reshape(-1, K)
+        mark = np.array([unspoken(r["text"]) for r in d["replies"]]).reshape(-1, K)
         for m, *values in zip(mark, *(np.reshape(d[k], (-1, K)) for k in ("speaker", "reward")), strict=True):
             if 0 < m.sum() < K:
                 rows.append([v[m].mean() - v[~m].mean() for v in values])
@@ -76,7 +72,7 @@ def draw(traces, target):
         axes[0][j].set_title(f"Qwen3-{size}", fontsize=9.5, pad=3)
     axes[0][0].set(ylim=(-4, 104), yticks=(0, 50, 100), xlim=(0, 125), xticks=(0, 50, 100))
     axes[1][0].set(ylim=(55, 100), yticks=(60, 80, 100))
-    axes[0][0].set_ylabel("Stage dir. (%)", fontsize=8.5)
+    axes[0][0].set_ylabel("Not spoken (%)", fontsize=8.5)
     axes[1][0].set_ylabel("PS", fontsize=8.5)
     for ax in axes.flat:
         ax.grid(axis="y")
@@ -113,9 +109,10 @@ def table(rows, split, seeds):
     return "\n".join(
         [
             r"\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}",
-            rf"\caption{{Replies with and without stage directions, 8B, {text}, {runs} (\%). Marked is the share of "
-            r"replies with a stage direction. For each measure, the left value is for the replies as sampled and the "
-            r"right one for the spoken words alone. DA and Manner are read by Qwen3-14B.}\label{tab:spoken}",
+            rf"\caption{{Replies as sampled and their spoken words alone, 8B, {text}, {runs} (\%). "
+            r"Marked is the share of replies with a stage direction or a note. For each measure, the left value is for "
+            r"the replies as sampled and the right one for the spoken words alone. DA and Manner are read by "
+            r"Qwen3-14B.}\label{tab:spoken}",
             r"\resizebox{\linewidth}{!}{\begin{tabular}{@{}l" + "c" * 7 + r"@{}}\toprule",
             rf" & \textbf{{Marked}} & {head} \\\midrule",
             *(f"{label} & " + " & ".join(f"${v}$" for v in values) + r" \\" for label, values in rows.items()),

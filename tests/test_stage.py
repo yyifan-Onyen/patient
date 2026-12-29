@@ -22,6 +22,14 @@ from patientrsi.protocol import K
         ("The therapist told me to wait.", "The therapist told me to wait."),
         ("No, I check three times (once each).", "No, I check three times ."),
         ("(Eyes down.)", ""),
+        ("*sighs* I told you. *pauses* Twice.", "I told you. Twice."),
+        ("You think *my* child, *really*, is safe?", "You think my child, really, is safe?"),
+        (
+            "```\nHell no. It'll burn.\n```\n\n---\n\n**Note:** The response reflects impatience.",
+            "Hell no. It'll burn.",
+        ),
+        ("Yes, on Fridays.\n\n**Note:** This fits the reserved style.", "Yes, on Fridays."),
+        ("I made a note: check the hob twice.", "I made a note: check the hob twice."),
     ],
 )
 def test_spoken(text, said):
