@@ -18,11 +18,10 @@ from .remind import NOTED
 
 METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
-# Metric, heading and whether higher is better. Copy mostly follows reply length, and the classifier only says that the
-# manners differ. Neither gets a rank.
+# Metric, heading and whether higher is better. Copy mostly follows reply length and gets no rank.
 COLUMNS = [
     ("DA", r"DA$\uparrow$", True),
-    ("accuracy", "Classifier", None),
+    ("accuracy", r"Classifier$\uparrow$", True),
     ("manner", r"Manner$\uparrow$", True),
     ("case", r"Case$\uparrow$", True),
     ("joint", r"Joint$\uparrow$", True),
@@ -109,8 +108,8 @@ def notes(lines):
     text = "\n".join(lines)
     out = ""
     if r"\hlfirst" in text:
-        out += r" Shading marks the \hlfirst{best} and \hlsecond{second-best} values of a group in complete columns"
-        out += "."
+        out += r" Shading marks the \hlfirst{best} and \hlsecond{second-best} values of each group, except for Copy, "
+        out += "which follows reply length."
     if ONE in text:
         out += r" $\dagger$ marks a single seed."
     if PENDING in text:

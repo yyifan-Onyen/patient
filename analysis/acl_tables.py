@@ -148,8 +148,9 @@ def main_table(runs, name="main_results", label=r"Test results under $\Jtest$", 
         cap = label + ". Units follow Table~" + r"\ref{tab:main_results}."
     else:
         cap = (
-            label
-            + r" on 240 patients. All values are percentages except Distinct/8. "
+            label + r" on 240 patients. All values are percentages except Distinct/8. "
+            r"8B base is an earlier sample from the untrained 8B patient than the one in Table~\ref{tab:main}, "
+            r"which explains small differences. "
             + capextra
             + r" Shading marks the \hlfirst{best} and \hlsecond{second-best} values in each column."
         )
