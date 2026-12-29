@@ -21,7 +21,6 @@ from statistics import mean
 
 from patientrsi.protocol import SEEDS
 
-from .acl_figures import OUTPUT
 from .acl_tables import write
 from .cross import FOUR, OLD, load
 from .information import measures, summary
@@ -72,34 +71,6 @@ def listen(replies, scores):
     return dict(heard=100 * mean(right), sure=100 * mean(sure), picks={m: picks[m] / len(replies) for m in manners})
 
 
-def confusion(replies, scores, order):
-    """Share (%) of the replies of each assigned manner (rows) that sound most like each manner (columns)."""
-    seen = {m: Counter() for m in order}
-    for r, s in zip(replies, scores, strict=True):
-        seen[r["manner"]][max(order, key=lambda m: s[f"{m}|{r['side']}"])] += 1
-    return [[100 * seen[a][b] / seen[a].total() for b in order] for a in order]
-
-
-def draw(target, seeds, rows):
-    """What a listener who knows only the untrained patient hears, before training and after Vanilla GRPO."""
-    import matplotlib.pyplot as plt
-    import numpy as np
-
-    from .acl_figures import save
-    from .acl_voices import ORDER, heat
-
-    shown = {"Untrained": START, **{f"GRPO, seed {i}": f"{OLD}/vanilla-{SEEDS[i - 1]}" for i in seeds}}
-    height = 0.1 + 1.325 * rows
-    fig, axes = plt.subplots(rows, len(shown) // rows, figsize=(219 / 72, height), sharex=True, sharey=True)
-    for ax, (title, full) in zip(axes.flat, shown.items(), strict=True):
-        scores = stored(START, KIND, "scores") if full == START else crossed(full, START)
-        heat(ax, np.array(confusion(stored(full, KIND, "replies"), scores, ORDER)))
-        ax.set_title(title, size=8.8, pad=3)
-    left = 0.2 if rows > 1 else 0.175
-    fig.subplots_adjust(left=left, right=0.995, top=1 - 0.19 / height, bottom=0.165 / height, wspace=0.07, hspace=0.2)
-    save(fig, target)
-
-
 def crossed(speaker, judge):
     path = FOLDER / f"{stem(speaker)}--by--{stem(judge)}-{KIND}.json"
     return json.loads(path.read_text())["result"] if path.exists() else None
@@ -145,8 +116,8 @@ def table(got):
         r"\caption{Distance from the untrained patient and what is left of the manner (4B, trained manners, $n$ runs). "
         r"Out is $\mathrm{KL}(\pi\,\|\,\pi_0)$ on replies of the policy, which the penalty holds down, and Back is "
         r"$\mathrm{KL}(\pi_0\,\|\,\pi)$ on untrained replies, both in nats per reply on 24 development cases. Bits is "
-        r"the information about the manner (Table~\ref{tab:information}), and Slope the share of the margin between "
-        r"manners that is kept (\%, Figure~\ref{fig:same-replies}). Heard is how often a listener who knows only the "
+        r"the information about the manner (Table~\ref{tab:information}), and Slope the sensitivity to the "
+        r"manner (\%, Figure~\ref{fig:same-replies}). Heard is how often a listener who knows only the "
         r"untrained patient names the assigned manner (\%). DA and Man.\ (recognition by Qwen3-14B) are read on 60 "
         r"development cases (\%).}\label{tab:distance}",
         r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
@@ -169,8 +140,6 @@ def main():
             print(f"{label:28s}", {k: round(v, 2) for k, v in x.items() if k != "picks"})
             print(" " * 28, {m: round(v, 2) for m, v in x["picks"].items()})
     write("distance", table(got))
-    draw(OUTPUT / "shared_voice.pdf", (1, 3), 1)
-    draw(OUTPUT / "shared_voice_seeds.pdf", (1, 2, 3), 2)
 
 
 if __name__ == "__main__":

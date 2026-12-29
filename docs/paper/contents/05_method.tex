@@ -11,7 +11,7 @@
 \subsection{Rewarding the Reaction}
 \label{sec:target}
 
-The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=m_e(y)$ on the side where the behavior is expected and $1-m_e(y)$ on the other side. Appendix~\ref{app:training} covers the other two. Let $f(y)\in\{0,1\}$ mark a complete reply that is consistent with the case. The reward is
+The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=g_e(y)$ on the side where the behavior is expected and $1-g_e(y)$ on the other side. Appendix~\ref{app:training} covers the other two. Let $f(y)\in\{0,1\}$ mark a complete reply that is consistent with the case. The reward is
 \begin{equation}
     r(y)=f(y)\,t(y).
     \label{eq:reaction_reward}
@@ -26,7 +26,7 @@ This reward ignores the manner, so it neither asks for the loss of the voice nor
     \pi^*(y\mid m)\propto\pi_0(y\mid m)\,e^{r(y)/\lambda}.
     \label{eq:kl}
 \end{equation}
-This policy only reweights the replies of the untrained patient, by the same factor for every manner. If a reply fits one manner better than another before training, it still does so at the optimum, by the same margin in log likelihood up to a constant (Proposition~\ref{prop:voice}). A finite run need not reach this optimum, so we measure in Section~\ref{sec:interchangeable} how much of the margin remains.
+This policy only reweights the replies of the untrained patient, by the same factor for every manner. How much better one reply than another fits a manner, in log likelihood and compared with a second manner, thus stays the same at the optimum (Proposition~\ref{prop:voice}). A finite run need not reach this optimum, so we measure in Section~\ref{sec:interchangeable} how much of these differences remains.
 
 \subsection{Rewarding Identity}
 \label{sec:silent}
@@ -47,7 +47,7 @@ We multiply the reaction reward by $(1+\varepsilon s(y))/(1+\varepsilon)$ and ha
 
 Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and the identity reward add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate their sum
 \begin{equation}
-    \theta=\theta_0+a\,\Delta_{\mathrm{react}}+b\,\Delta_{\mathrm{id}}.
+    \theta=\theta_0+w_1\,\Delta_{\mathrm{react}}+w_2\,\Delta_{\mathrm{id}}.
     \label{eq:sum}
 \end{equation}
-We choose $a=0.5$ and $b=0.75$ on development cases with one seed and keep them for all others (Appendix~\ref{app:sum}).
+We choose $w_1=0.5$ and $w_2=0.75$ on development cases with one seed and keep them for all others (Appendix~\ref{app:sum}).

@@ -189,7 +189,7 @@ def draw(out, target):
             ax.plot(got["ci"], [at, at], color=color, lw=1.1, zorder=3)
             ax.plot(got["slope"], at, marker, color=color, ms=4.4, mec="white", mew=0.5, zorder=4)
     ax.axvline(1, color=style.INK, lw=0.8, ls=(0, (3, 2)), zorder=1)
-    ax.set(xlim=(0, 2.8), ylim=(len(order) - 0.45, -0.55), xlabel="Margin between manners kept")
+    ax.set(xlim=(0, 2.8), ylim=(len(order) - 0.45, -0.55), xlabel="Sensitivity to the manner")
     ax.set_yticks(range(len(order)), [LOOKS[m][0] for m in order])
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x")

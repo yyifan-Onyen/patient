@@ -36,7 +36,7 @@ BASELINES = [("sft", "SFT"), ("dpo", "DPO"), ("vanilla", "Vanilla GRPO")]
 CONTROLS = [("vanilla_kl", "Vanilla GRPO + KL"), ("added", r"Direct sum, $f(t+s)/2$")]
 LAST = (METHOD, r"\Ours{} (ours)")
 GROUPS = {
-    "4B": [*PROMPTS, None, *BASELINES, ("anchor", r"\Paired{}"), LAST],
+    "4B": [*PROMPTS, None, *BASELINES, LAST],
     "8B": [*PROMPTS, None, *BASELINES, LAST],
 }
 # The same policy with its manner repeated before the reply (analysis.remind), shown under the row it extends. The four

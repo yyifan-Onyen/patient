@@ -56,10 +56,10 @@ def test_one_seed_shows_its_count_without_a_deviation_and_complete_groups_get_ra
     assert r"\hlsecond{$65.0$}" in find(lines, "Vanilla GRPO", "Qwen3-8B")
     assert "marks a single seed" in lines[1]
     # One missing method removes the ranks of its own group only.
-    report |= {f"4B/{m}": full(0.7) for m in (*methods, "anchor")}
+    report |= {f"4B/{m}": full(0.7) for m in methods}
     del report["8B/dpo"]
     lines = main_table(report)
-    assert r"\hlfirst{$70.0_{\pm 2.0}$}" in find(lines, r"\Paired{}")
+    assert r"\hlfirst{$70.0_{\pm 2.0}$}" in find(lines, "Vanilla GRPO")
     assert r"\hlfirst" not in find(lines, r"\Ours{} (ours)", "Qwen3-8B")
 
 

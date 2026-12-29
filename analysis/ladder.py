@@ -60,7 +60,7 @@ def draw(found, target):
     labels = [k for k, v in found.items() if v]
     fig, axes = plt.subplots(1, 3, figsize=(3.3, 1.55))
     fig.subplots_adjust(left=0.085, right=0.995, bottom=0.27, top=0.86, wspace=0.36)
-    panels = (("Reaction", RED, (60, 97)), ("Voice", BLUE, (20, 50)), ("Margin kept", GREEN, (0, 122)))
+    panels = (("Reaction", RED, (60, 97)), ("Voice", BLUE, (20, 50)), ("Sensitivity", GREEN, (0, 122)))
     for i, (ax, (title, color, limits)) in enumerate(zip(axes, panels, strict=True)):
         ax.plot(range(len(labels)), [found[k][0][i] for k in labels], color=color, lw=1.4, zorder=3)
         for x, k in enumerate(labels):

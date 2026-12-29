@@ -32,8 +32,8 @@ MARKS = {
     "dpo": (OLD, SEEDS, "DPO", BLUE, "s", 5.8, (0, 6, "center")),
     "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (-6, -22, "center")),
     "soft50": (FOUR, SEEDS, "Half update", GREEN, "o", 5.5, (-7, -9, "right")),
-    "remind": (FOUR, SEEDS, "Manner\nrepeated", GOLD, "*", 10, (14, -13, "left")),
-    "kl05": (FOUR, SEEDS, "KL penalty, 0.05", VIOLET, "o", 5.5, (-2, -13, "right")),
+    "remind": (FOUR, SEEDS, "Manner\nrepeated", GOLD, "*", 10, (9, -14, "left")),
+    "kl05": (FOUR, SEEDS, "KL penalty,\n0.05", VIOLET, "o", 5.5, (-4, -17, "right")),
     "kl02": (FOUR, SEEDS, "0.02", VIOLET, "o", 5.5, (-6, -4, "right")),
     "kl01": (FOUR, SEEDS, "0.01", VIOLET, "o", 5.5, (-6, -6, "right")),
     "manner": (FOUR, SEEDS, "Manner in reward", RED, "p", 7, (6, -3, "left")),
@@ -127,7 +127,7 @@ def draw(points, curve, target):
     for kind, values in points.items():
         _, _, label, color, marker, size, (dx, dy, align) = MARKS[kind]
         if len(values) > 1:
-            ax.plot(*zip(*values, strict=True), marker, color=color, ms=0.5 * size, alpha=0.4, zorder=4, mew=0)
+            ax.plot(*zip(*values, strict=True), marker, color=color, ms=0.55 * size, alpha=0.6, zorder=4, mew=0)
         x, y = (mean(v[i] for v in values) for i in (0, 1))
         few = kind in PENALTY and len(values) < len(SEEDS)
         hollow = dict(mfc="white", mec=color, mew=1.3) if few else dict(mec="white", mew=0.7)
