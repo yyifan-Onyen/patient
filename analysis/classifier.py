@@ -32,15 +32,17 @@ POLICIES = {
 }
 
 
-def tokens(text, words=None):
+def tokens(text, words=None, skip=0):
+    """Words, marks and word pairs. ``skip`` drops the first words with the marks among them, ``words`` then counts on."""
     seen = re.findall(r"[a-z']+|[.!?…]+", text.lower().replace("’", "'"))
-    if words:
+    if words or skip:
         kept, n = [], 0
         for t in seen:
             n += t[0].isalpha()
-            if n > words:
+            if words and n > skip + words:
                 break
-            kept.append(t)
+            if n > skip:
+                kept.append(t)
         seen = kept
     return seen + [f"{a} {b}" for a, b in pairwise(seen)]
 
@@ -86,12 +88,12 @@ def predict(train, labels, test, penalty=1.0):
         return (torch.sparse.mm(matrix(test, vocabulary, weight), w) + b).argmax(1).numpy()
 
 
-def score(replies, style, words=None, source=None):
+def score(replies, style, words=None, source=None, skip=0):
     """Share of held-out replies assigned to the right manner, per patient. ``source`` gives other training replies."""
     fold, hit, source = folds(style), {}, source or replies
 
     def prepare(rows):
-        docs = [tokens(r["text"], words) for r in rows]
+        docs = [tokens(r["text"], words, skip) for r in rows]
         label = np.array([ORDER.index(style[r["patient"]]) for r in rows])
         return docs, label, np.array([fold[r["patient"]] for r in rows])
 
