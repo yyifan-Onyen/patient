@@ -16,6 +16,7 @@ import numpy as np
 
 from patientrsi.protocol import SEEDS
 
+from .acl_tables import PAPER
 from .cross import EIGHT, FOUR, OLD, RUNS
 from .new_seeds import NEW
 
@@ -88,6 +89,36 @@ def interval(curves, rounds=10_000, seed=1):
     return np.percentile(table[picks].mean(1), [2.5, 97.5], axis=0)
 
 
+def draw(got, target):
+    """Accuracy of the ideal listener by the number of replies heard, trained manners, one panel per size."""
+    import matplotlib.pyplot as plt
+
+    from .acl_figures import GREEN, INK, RED, save
+
+    looks = {"Untrained": (INK, "-", "o"), "Vanilla GRPO": (GREEN, "-", "o"), "Sum of two updates": (RED, "--", "o")}
+    fig, axes = plt.subplots(1, 2, figsize=(3.44, 1.85), sharey=True)
+    fig.subplots_adjust(left=0.135, right=0.985, bottom=0.215, top=0.76, wspace=0.1)
+    for ax, size in zip(axes, POLICIES, strict=True):
+        for policy, (color, line, mark) in looks.items():
+            if not (runs := got.get(f"{size}, {policy}, trained")):
+                continue
+            runs = 100 * np.array(runs)
+            ax.fill_between(COUNTS, runs.min(0), runs.max(0), color=color, alpha=0.18, lw=0)
+            ax.plot(COUNTS, runs.mean(0), ls=line, marker=mark, color=color, lw=1.4, ms=2.8, label=policy)
+        ax.axhline(25, color="#748298", lw=0.8, ls=(0, (3, 2)))
+        ax.set(ylim=(20, 103), yticks=(25, 50, 75, 100), xlim=(0.5, 12.5), xticks=(1, 4, 8, 12))
+        ax.set_title(f"Qwen3-{size}", fontsize=9.5, pad=3)
+        ax.grid(axis="y")
+        ax.tick_params(labelsize=8.5)
+    axes[0].set_ylabel("Manner named (%)", fontsize=8.5)
+    axes[1].text(12.3, 27, "guessing", ha="right", fontsize=7.5, color="#5b6779")
+    fig.supxlabel("Replies of the patient that are heard", fontsize=9, y=0.0)
+    handles, labels = axes[0].get_legend_handles_labels()
+    look = dict(ncol=3, fontsize=8, columnspacing=0.9, handlelength=1.4, handletextpad=0.4)
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.52, 1.04), **look)
+    save(fig, target)
+
+
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     out = {}
@@ -112,6 +143,7 @@ def main():
                     [round(100 * float(c[-1]), 1) for c in curves],
                 )
     (RUNS / FOUR / "information" / "listener.json").write_text(json.dumps(out))
+    draw(out, PAPER / "figures" / "listener.pdf")
 
 
 if __name__ == "__main__":
