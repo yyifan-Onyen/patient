@@ -1,6 +1,7 @@
+import numpy as np
 import pytest
 
-from analysis.coin import compare, crossed, matching, toss
+from analysis.coin import ceiling, compare, crossed, matching, toss
 from ocd_bench import metrics
 from ocd_bench.spec import FAMILIES, direction
 
@@ -27,3 +28,16 @@ def test_manner_is_read_at_the_same_reaction():
     got = compare(parts, [{"p": 0.3}, {"p": 0.7}], dict(DA=0.75))
     assert got["manner"] == pytest.approx(0.4, abs=0.002)
     assert compare(crossed(rows(False), rows(False)), [{"p": 0.3}] * 2, dict(DA=0.75)) is None
+
+
+def test_a_coin_never_carries_more_information_than_the_mean_of_its_policies():
+    rng = np.random.default_rng(0)
+    one, two = rng.dirichlet(np.ones(6), size=(2, 4))  # four manners, six possible replies
+
+    def information(channel):
+        return float((channel * np.log2(channel / channel.mean(0))).sum(1).mean())
+
+    for p in (0.2, 0.5, 0.9):
+        bound, d = ceiling([[information(one)] * 3, [information(two)] * 3], p, [1.0, 1.0, 1.0])
+        assert information(p * one + (1 - p) * two) <= bound + 1e-12
+        assert d["delta"] == pytest.approx(1 - bound)

@@ -157,13 +157,12 @@ def main_table(report, tested_only=False):
         r"Classifier is the accuracy of a text classifier for the manner "
         r"(Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and "
         r"at most 6.25\% on Joint. Trained rows average over the seeds in "
-        r"the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group "
-        r"and gpt-oss-20b for the 8B group, so rows are comparable only within a group."
+        r"the last column, with the sample SD of DA in subscript. The groups have different training "
+        r"readers, so rows are comparable only within a group."
         + unfinished
         + notes([*body["4B"], *body["8B"]])
         + r"}\label{tab:main}",
-        r"\centering\renewcommand{\arraystretch}{1.08}",
-        r"\small\setlength{\tabcolsep}{3pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
         r"\multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & "

@@ -1,8 +1,7 @@
 \ifnegative
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of each group, except for Copy, which follows reply length. $\dagger$ marks a single seed.}\label{tab:main}
-\centering\renewcommand{\arraystretch}{1.08}
-\small\setlength{\tabcolsep}{3pt}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The groups have different training readers, so rows are comparable only within a group. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of each group, except for Copy, which follows reply length. $\dagger$ marks a single seed.}\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
 \multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \multicolumn{3}{c}{\textbf{Same patient?}} & \textbf{Both?} & \textbf{Reuse} & \multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\
@@ -34,9 +33,8 @@
 \end{table*}
 \else
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The training reader is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so rows are comparable only within a group. $\dagger$ marks a single seed. \pending{} marks readings we do not have.}\label{tab:main}
-\centering\renewcommand{\arraystretch}{1.08}
-\small\setlength{\tabcolsep}{3pt}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The groups have different training readers, so rows are comparable only within a group. $\dagger$ marks a single seed. \pending{} marks readings we do not have.}\label{tab:main}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
 \multirow{2}{*}{\textbf{Method}} & \textbf{Reacts?} & \multicolumn{3}{c}{\textbf{Same patient?}} & \textbf{Both?} & \textbf{Reuse} & \multicolumn{2}{c}{\textbf{Errors}} & \multirow{2}{*}{\textbf{Seeds}} \\

@@ -13,8 +13,8 @@ from patientrsi.protocol import SEEDS
 
 from .acl_stats import paired
 from .acl_tables import write
-from .cross import FOUR, OLD, load
-from .depth import SKIPPED
+from .cross import EIGHT, FOUR, OLD, load
+from .depth import SKIPPED, THIRDS
 from .new_seeds import NEW
 from .tradeoff import accuracies, reminded, stored
 from .verdict import UNTRAINED, classifier, read
@@ -35,7 +35,16 @@ ROWS = {
     "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
 }
 
-# The table of the paper's body: where a remedy acts -> its rows. A row appears once all its runs are read, so that no
+# At 8B, only the copies without some layers.
+EIGHT_ROWS = {
+    "Target (Vanilla GRPO)": [(EIGHT, f"vanilla-{s}") for s in SEEDS],
+    **{
+        f"Target, without layers {v.start + 1}--{v.stop}": [(EIGHT, f"{k}-{s}") for s in SEEDS]
+        for k, v in THIRDS.items()
+    },
+}
+
+# The table of remedies: where a remedy acts -> its rows. A row appears once all its runs are read, so that no
 # lucky first seed stands alone. Rows of the group None follow the untrained patient without a heading.
 BODY = {
     None: {"Vanilla GRPO": ROWS["Target (Vanilla GRPO)"]},
@@ -104,24 +113,30 @@ def line(label, found, manners, base):
     )
 
 
-def main():
-    base = load(*UNTRAINED["4B"], "dev")
+def block(size, rows):
+    base = load(*UNTRAINED[size], "dev")
     start = " & ".join(f"${100 * base[k]:.1f}$" for k in ("DA", "joint", "manner"))
-    rest = " & ".join(f"${x:.1f}$" for x in (classifier(*UNTRAINED["4B"]), 100 * base["case"], 100 * base["F"]))
-    lines = [rf"None (untrained) &  & {start} &  & {rest} & ${base['words']:.0f}$ &  \\"]
-    for label, names in ROWS.items():
-        done = [(key, r) for key in names if (r := read(*key, "4B"))]
+    rest = " & ".join(f"${x:.1f}$" for x in (classifier(*UNTRAINED[size]), 100 * base["case"], 100 * base["F"]))
+    lines = [rf"\multicolumn{{11}}{{@{{}}l}}{{\textit{{Qwen3-{size}}}}} \\"]
+    lines += [rf"None (untrained) &  & {start} &  & {rest} & ${base['words']:.0f}$ &  \\"]
+    for label, names in rows.items():
+        done = [(key, r) for key in names if (r := read(*key, size))]
         if done:
             manners = [load(*key, "dev")["manner_by"] for key, _ in done]
             lines.append(line(label, [r for _, r in done], manners, base["manner_by"]))
             print(lines[-1])
-    write("remedies", body(base, accuracies(*stored()) | reminded()))
+    return lines
+
+
+def main():
+    lines = [*block("4B", ROWS), r"\midrule", *block("8B", EIGHT_ROWS)]
+    write("remedies", body(load(*UNTRAINED["4B"], "dev"), accuracies(*stored()) | reminded()))
     write(
         "objectives",
         [
             r"\begin{table*}[t]",
-            r"\caption{What the objective does to the reaction and the voice. 4B runs on 60 development cases (\%). "
-            r"All rows share the prompts, the budget and the training reader. Adapter rows reuse the trained "
+            r"\caption{What the objective does to the reaction and the voice, on 60 development cases (\%). "
+            r"The rows of a size share the prompts, the budget and the training reader. Adapter rows reuse the trained "
             r"models of the first row and add only a share of the adapter, or its other layers, at inference. "
             r"Diff.\ is manner recognition "
             r"minus the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the "
