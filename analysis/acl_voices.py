@@ -124,28 +124,32 @@ def bits(s):
     return f"{low} bit" if len(seeds) == 1 else f"{low} to {high} bit"
 
 
+SHADE = mpl.colors.LinearSegmentedColormap.from_list("share", ["#F4F8FC", BLUE, "#1F4E85"])
+
+
+def heat(ax, rows):
+    """Row percentages of assigned manners (rows) and heard ones (columns), in the order of ORDER."""
+    ax.imshow(rows, cmap=SHADE, vmin=0, vmax=75, aspect="equal")
+    for (i, j), v in np.ndenumerate(rows):
+        weight = "bold" if i == j else "normal"
+        ax.text(j, i, f"{v:.0f}", ha="center", va="center", size=8.2, weight=weight, color="white" if v > 34 else INK)
+    ax.set_xticks(np.arange(-0.5, 4), minor=True)
+    ax.set_yticks(np.arange(-0.5, 4), minor=True)
+    ax.grid(which="minor", color="white", linewidth=1.4)
+    ax.tick_params(which="both", length=0, pad=1.5)
+    ax.set_xticks(range(4), [NAMES[s][:3] + "." for s in ORDER], size=7.9)
+    ax.set_yticks(range(4), [NAMES[s] for s in ORDER], size=8.2)
+    for side in ax.spines.values():
+        side.set_visible(False)
+
+
 def draw(found, target, policies=("untrained", "vanilla", "dpo"), reader="J14"):
     """One small matrix per policy on a shared scale."""
     shown = [p for p in policies if f"{p}/{reader}/plain" in found]
     fig, axes = plt.subplots(1, len(shown), figsize=(219 / 72, 1.42), sharey=True, squeeze=False)
-    shade = mpl.colors.LinearSegmentedColormap.from_list("share", ["#F4F8FC", BLUE, "#1F4E85"])
     for ax, policy in zip(axes[0], shown, strict=True):
         s = found[f"{policy}/{reader}/plain"]
-        rows = np.array(s["rows"])
-        ax.imshow(rows, cmap=shade, vmin=0, vmax=75, aspect="equal")
-        for (i, j), v in np.ndenumerate(rows):
-            weight = "bold" if i == j else "normal"
-            ax.text(
-                j, i, f"{v:.0f}", ha="center", va="center", size=8.2, weight=weight, color="white" if v > 34 else INK
-            )
-        ax.set_xticks(np.arange(-0.5, 4), minor=True)
-        ax.set_yticks(np.arange(-0.5, 4), minor=True)
-        ax.grid(which="minor", color="white", linewidth=1.4)
-        ax.tick_params(which="both", length=0, pad=1.5)
-        ax.set_xticks(range(4), [NAMES[s][:3] + "." for s in ORDER], size=7.9)
-        ax.set_yticks(range(4), [NAMES[s] for s in ORDER], size=8.2)
-        for side in ax.spines.values():
-            side.set_visible(False)
+        heat(ax, np.array(s["rows"]))
         ax.set_title(TITLES[policy], size=8.8, pad=3)
         ax.set_xlabel(bits(s), size=8, labelpad=2)
     fig.subplots_adjust(left=0.175, right=0.995, top=0.885, bottom=0.215, wspace=0.07)

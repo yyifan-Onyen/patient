@@ -1,6 +1,6 @@
 from math import log
 
-from analysis.distance import divergence, listen, table
+from analysis.distance import confusion, divergence, listen, table
 
 
 def test_the_divergence_compares_a_reply_at_its_own_prompt():
@@ -23,3 +23,9 @@ def test_a_listener_is_unsure_of_neutral_replies_and_sure_but_wrong_if_all_manne
     assert neutral["sure"] == 50
     shared = listen(replies, [{"direct|a": -5.0, "reserved|a": -5.0 - log(9)}] * 2)
     assert round(shared["sure"]) == 90 and shared["heard"] == 50 and shared["picks"] == dict(direct=1, reserved=0)
+
+
+def test_the_confusion_has_a_row_per_assigned_manner():
+    replies = [dict(manner=m, side="a") for m in ("direct", "direct", "reserved")]
+    scores = [{"direct|a": -1.0, "reserved|a": -2.0}, {"direct|a": -3.0, "reserved|a": -2.0}] * 2
+    assert confusion(replies, scores[:3], ["direct", "reserved"]) == [[50, 50], [100, 0]]
