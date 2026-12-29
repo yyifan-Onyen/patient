@@ -7,6 +7,15 @@ We fixed the criterion before interventions 5 and 7 had a development result. Jo
 \paragraph{Readers.}
 Qwen3-14B recognizes the manner in 39.1\% of the 4B replies before training and in 27.4\% after Vanilla GRPO (8B: 42.2\% and \eightmanner\%). gpt-oss-20b starts only nine points above chance and falls from 33.9\% to 27.3\% (8B: 34.4\% to \eightsecond\%). Both readers mostly hear the direct manner, but already did so before training. Without the pleasing patients, gpt-oss-20b still finds losses of 4.1 to 5.0 points (8B: \eightsecondloss). As a reference, we gave Qwen3-14B the patient turns of the written histories, which were written with the case card in view. It recognizes the manner in 40.8\% of 2{,}289 test turns (38.4 to 43.1), and in 31.1\% with the reworded descriptions, compared with 39.2\% and 31.8\% for the untrained 4B patient. These turns are no human speech, so they bound what this reader hears in one turn and not how distinct real patients are. Accuracy above 25\% does not show that some voice is left. The clinician turn alone allows the classifier 33\%.
 
+\paragraph{Information in the replies.}
+\label{app:information}
+A reader or a classifier may fail to hear a manner that is still there. Table~\ref{tab:information} therefore asks the policy itself. In the design with four manners per case, let $\ell$ be one of the two clinician lines. For replies $y$ that we draw from the policy at temperature 1, as in training, the information about the manner is
+\[
+I(M;Y\mid \ell)=\mathbb E\left[\log_2\frac{\pi(y\mid m,\ell)}{\frac14\sum_{m'}\pi(y\mid m',\ell)}\right],
+\]
+and the information about the line follows in the same way with the sum over the two lines. Both sums are exact, so the estimate needs no model of the replies. The ideal observer picks the manner under which the reply is most likely. No one who sees one reply and the conversation can be right more often on average, so this value bounds every reader and classifier. We draw two replies per prompt, which gives 2{,}304 replies per policy. The three seeds of Vanilla GRPO keep 0.45, 0.21 and 0.10 bits about the trained manners, and the ideal observer is right in 51\%, 39\% and 35\% of the replies. The voice is thus not erased completely, but far less of it remains than before training. The replies also become more predictable, since their entropy falls from 17.3 to 5.3 bits. We wrote down the measure and our expectations before drawing any reply.
+\input{tables/information}
+
 \paragraph{A second reader of the reactions.}
 The training reader and the test reader of the 4B group are both Qwen3 models, so a policy might learn what such a model likes to hear. We therefore ask gpt-oss-20b the questions about the reaction for the stored development replies. Table~\ref{tab:second} shows that both readers find nearly the same DA for every method. This check is not independent at 8B, where gpt-oss-20b gave the reward and Qwen3-14B is the second reader.
 \input{tables/second}

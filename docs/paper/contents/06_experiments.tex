@@ -11,7 +11,7 @@
 
 \noindent\textbf{Baselines.} We compare three untrained patients with the standard prompt, a structured profile inspired by PATIENT-$\Psi$~\citep{wang2024patient}, and a prompt that states the expected reactions. The trained baselines are supervised fine-tuning (SFT) on 3,804 patient turns from the synthetic histories and direct preference optimization (DPO)~\citep{rafailov2023direct} on preferences between replies of the untrained policy. For Qwen3-4B, we also include \Paired{}, a variant that compares each reply with replies to the other version of the clinician line.
 
-\noindent\textbf{Training Details.} We train Qwen3-4B and Qwen3-8B~\citep{yang2025qwen3} using the trainers in TRL~\citep{vonwerra2020trl} with rank-16 LoRA~\citep{hu2022lora}. Each baseline runs for 125 updates of 256 replies, and the online methods use groups of $K=8$. The training reader $\Jtrain$ is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so that no policy is scored by its own base model. Further details are given in Appendices~\ref{app:training} and~\ref{app:readers}.
+\noindent\textbf{Training Details.} We train Qwen3-4B and Qwen3-8B~\citep{yang2025qwen3} using the trainers in TRL~\citep{vonwerra2020trl} with rank-16 LoRA~\citep{hu2022lora}. Each baseline runs for 125 updates of 256 replies, and the online methods use groups of $K=8$. The training reader $\Jtrain$ is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so that no policy is scored by its own base model (Appendices~\ref{app:training} and~\ref{app:readers}).
 
 \input{tables/results}
 

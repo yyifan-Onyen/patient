@@ -31,7 +31,7 @@ from patientrsi.protocol import BASE, EXP, ROOT, SEEDS, TRAIN
 from . import unseen
 from .acl_stats import paired
 from .acl_tables import write
-from .cross import FOUR, OLD
+from .cross import EIGHT, FOUR, OLD, RUNS
 from .remind import remind
 from .sessions import adapter
 
@@ -158,50 +158,66 @@ def summary(found):
 
 SCALE, DIGITS = dict(observer=100), dict(voice=2, reaction=2, observer=0, entropy=1)
 ROWS = {
-    "Untrained": [f"{OLD}/base"],
-    "SFT": [f"{OLD}/sft-{s}" for s in SEEDS],
-    "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
-    "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
-    "Intervention 3": [f"{FOUR}/balanced-{SEEDS[0]}"],
-    "Sum of two updates": [f"{FOUR}/sum50_75-{SEEDS[0]}"],
+    "Qwen3-4B": {
+        "Untrained": [f"{OLD}/base"],
+        "SFT": [f"{OLD}/sft-{s}" for s in SEEDS],
+        "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
+        "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
+        "Intervention 3": [f"{FOUR}/balanced-{SEEDS[0]}"],
+        "Sum of two updates": [f"{FOUR}/sum50_75-{SEEDS[0]}"],
+    },
+    "Qwen3-8B": {
+        "Untrained": [f"{EIGHT}/base"],
+        "Vanilla GRPO": [f"{EIGHT}/vanilla-{s}" for s in SEEDS],
+    },
 }
 
 
 def table(got):
-    """One row per policy, averaged over its seeds. A row or a block appears only once all its runs are scored."""
+    """One row per policy, averaged over its seeds. A row appears once all its runs are scored for both manner sets."""
 
     def entry(names, kind):
         found = [got.get(f"{n.replace('/', '--')}-{kind}") for n in names]
         return found if all(found) else None
 
-    def cells(label, names, kind, keys):
-        found = entry(names, kind)
-        out = [f"{mean(x[k]['mean'] for x in found) * SCALE.get(k, 1):.{DIGITS[k]}f}" for k in keys]
-        change = ""
-        if label != "Untrained":
-            each = [dict(enumerate(x["voice"]["cases"])) for x in (*found, entry(ROWS["Untrained"], kind)[0])]
-            d = paired(each[:-1], each[-1:] * len(found))
-            change = rf"${d['delta']:+.2f}$ $[{d['ci'][0]:+.2f}, {d['ci'][1]:+.2f}]$"
-        return " & ".join([out[0], change, *out[1:]])
+    def values(found, *keys):
+        if not found:
+            return ["--"] * len(keys)
+        return [f"{mean(x[k]['mean'] for x in found) * SCALE.get(k, 1):.{DIGITS[k]}f}" for k in keys]
 
-    full, short = ("voice", "observer", "reaction", "entropy"), ("voice", "observer", "reaction")
-    ready = {x: n for x, n in ROWS.items() if entry(n, "trained") and entry(n, "new")}
+    def change(found, start):
+        each = [dict(enumerate(x["voice"]["cases"])) for x in (*found, *start)]
+        d = paired(each[:-1], each[-1:] * len(found))
+        return rf"${d['delta']:+.2f}$ $[{d['ci'][0]:+.2f}, {d['ci'][1]:+.2f}]$"
+
+    body = []
+    for size, rows in ROWS.items():
+        ready = {x: n for x, n in rows.items() if entry(n, "trained") and entry(n, "new")}
+        if "Untrained" not in ready:
+            continue
+        body += [r"\midrule", rf"\multicolumn{{10}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
+        start = entry(ready["Untrained"], "trained")
+        for label, names in ready.items():
+            voice, *rest = values(entry(names, "trained"), "voice", "observer", "reaction", "entropy")
+            diff = "" if label == "Untrained" else change(entry(names, "trained"), start)
+            other = [x for kind in ("new", "note") for x in values(entry(names, kind), "voice", "observer")]
+            body.append(" & ".join([label, voice, diff, *rest, *other]) + r" \\")
     return [
         r"\begin{table*}[t]",
-        r"\caption{Information in the replies, computed from the likelihoods of each policy (4B, 24 development cases, "
+        r"\caption{Information in the replies, computed from the likelihoods of each policy (24 development cases, "
         r"mean over seeds). Manner is what a reply tells about the four manners, at most 2 bits, and Diff.\ is the "
         r"difference to the untrained patient with a 95\% interval over cases. Observer is how often (\%) an ideal "
         r"observer who knows the policy names the manner, where chance is 25\%. Line is what a reply tells about "
-        r"which of two clinician lines it answers, at most 1 bit. Entropy is that of a whole reply in bits.}"
-        r"\label{tab:information}",
+        r"which of two clinician lines it answers, at most 1 bit. Entropy is that of a whole reply in bits. The last "
+        r"two columns repeat the manner right before the reply.}\label{tab:information}",
         r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
-        r" & \multicolumn{5}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\",
-        r"\cmidrule(lr){2-6}\cmidrule(l){7-10}",
-        r"\textbf{Policy} & Manner & Diff. & Observer & Line & Entropy & Manner & Diff. & Observer & Line \\",
-        r"\midrule",
-        *(f"{x} & {cells(x, n, 'trained', full)} & {cells(x, n, 'new', short)} " + r"\\" for x, n in ready.items()),
+        r" & \multicolumn{5}{c}{\textbf{Trained manners}} & \multicolumn{2}{c}{\textbf{New manners}} & "
+        r"\multicolumn{2}{c}{\textbf{New, repeated}} \\",
+        r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}",
+        r"\textbf{Policy} & Manner & Diff. & Observer & Line & Entropy & Manner & Observer & Manner & Observer \\",
+        *body,
         r"\bottomrule",
         r"\end{tabular*}",
         r"\end{table*}",
@@ -210,9 +226,9 @@ def table(got):
 
 def report():
     out = {}
-    for path in sorted(FOLDER.glob("*-scores.json")):
+    for path in sorted(p for run in (FOUR, EIGHT) for p in (RUNS / run / "information").glob("*-scores.json")):
         stem = path.name.removesuffix("-scores.json")
-        replies = json.loads((FOLDER / f"{stem}-replies.json").read_text())["result"]
+        replies = json.loads((path.parent / f"{stem}-replies.json").read_text())["result"]
         scores = json.loads(path.read_text())["result"]
         gap = mean(abs(s[f"{r['manner']}|{r['side']}"] - r["sampled"]) for r, s in zip(replies, scores, strict=True))
         out[stem] = got = summary(measures(replies, scores))
@@ -221,7 +237,7 @@ def report():
             f"{stem:42s} voice {cell('voice')} reaction {cell('reaction')} observer {cell('observer')} "
             f"entropy {cell('entropy')} tokens {got['tokens']['mean']:.0f} | two engines differ by {gap:.2f} nats"
         )
-    (FOLDER / "summary.json").write_text(json.dumps(out, indent=1))
+    (RUNS / FOUR / "information" / "summary.json").write_text(json.dumps(out, indent=1))
     write("information", table(out))
 
 

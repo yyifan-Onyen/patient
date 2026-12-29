@@ -1,0 +1,14 @@
+\paragraph{Does the reward ask for the loss?}
+\label{app:reward-voice}
+The reward does not depend on the manner, so it gives no reason to speak in one manner rather than another, but it also does not ask patients to sound alike.
+\begin{proposition}[Voice under a reward that ignores it]
+\label{prop:voice}
+Let the reward $r(y)$ of a reply to a given conversation not depend on the manner $m$. For each $m$, let $\pi^*(\cdot\mid m)$ maximize $\mathbb E_{\pi}[r(y)]-\lambda\,\mathrm{KL}(\pi\,\|\,\pi_0(\cdot\mid m))$ with $\lambda>0$. Then for any two manners there is a constant $c$ such that, for every reply $y$ with $\pi_0(y\mid m')>0$,
+\[
+\log\frac{\pi^*(y\mid m)}{\pi^*(y\mid m')}=\log\frac{\pi_0(y\mid m)}{\pi_0(y\mid m')}-c .
+\]
+\end{proposition}
+\begin{proof}
+The maximizer is $\pi^*(y\mid m)=\pi_0(y\mid m)\exp(r(y)/\lambda)/Z_m$. The exponential is the same for both manners and cancels, which leaves $c=\log(Z_m/Z_{m'})$.
+\end{proof}
+A reply thus says as much about the manner after such a training as before it, up to a constant that is the same for all replies. The same holds if the untrained patient draws again until its reply earns the full reward. The information about the manner can then fall only because the replies that earn the reward are the less personal ones. GRPO without a KL penalty has no such guarantee, since nothing ties the policy to $\pi_0$ and one shared update serves all manners.

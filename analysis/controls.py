@@ -13,7 +13,7 @@ from statistics import mean
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-from ocd_bench.store import cached, read_json
+from ocd_bench.store import cached, digest, read_json
 from patientrsi.protocol import SEEDS
 
 from .acl_figures import GREEN, INK, OUTPUT, save
@@ -26,6 +26,7 @@ SIZES = {"4B": OLD, "8B": EIGHT}
 GROUPS = (
     ("Reader models", ("whole", "cut", "reworded", "second")),
     ("Text classifier", ("all", "after", "cold", "new")),
+    ("Ideal observer", ("ideal", "ideal_new")),
 )
 LABELS = dict(
     whole="Qwen3-14B",
@@ -36,6 +37,8 @@ LABELS = dict(
     after="  words 6 to 13",
     cold="  sharper sampling",
     new="  new manners",
+    ideal="Trained manners",
+    ideal_new="  new manners",
 )
 
 
@@ -85,6 +88,18 @@ def new(run):
     return dict(delta=trained["delta"], ci=trained["delta_ci"], seeds=[s - base["mean"] for s in trained["seeds"]])
 
 
+def ideal(run, kind):
+    """The best possible guess, from the likelihoods of the policy itself (analysis.information), 24 cases."""
+    path = RUNS / FOUR / "information" / "summary.json"
+    got = json.loads(path.read_text()) if path.exists() else {}
+    base, *trained = (got.get(f"{run}--{n}-{kind}") for n in ("base", *(f"vanilla-{s}" for s in SEEDS)))
+    if not base or not all(trained):
+        return None
+    values = [{i: 100 * v for i, v in enumerate(x["observer"]["cases"])} for x in (base, *trained)]
+    d = paired(values[1:], values[:1] * len(trained))
+    return dict(delta=d["delta"], ci=d["ci"], seeds=d["per_seed"])
+
+
 def compute():
     out = {}
     for size, run in SIZES.items():
@@ -92,6 +107,10 @@ def compute():
             for row in rows:
                 if row == "new":
                     out[f"{size} {row}"] = new(run)
+                    continue
+                if row.startswith("ideal"):
+                    if found := ideal(run, "new" if row == "ideal_new" else "trained"):
+                        out[f"{size} {row}"] = found
                     continue
                 found = [pairs(row, run, s) for s in SEEDS]
                 if all(found):
@@ -101,10 +120,12 @@ def compute():
 
 
 def draw(got, target):
-    fig, ax = plt.subplots(figsize=(3.15, 2.25))
-    fig.subplots_adjust(left=0.385, right=0.985, bottom=0.165, top=0.925)
+    fig, ax = plt.subplots(figsize=(3.15, 2.6))
+    fig.subplots_adjust(left=0.385, right=0.985, bottom=0.145, top=0.935)
     y, ticks, last = 0.0, [], 0
     for title, rows in GROUPS:
+        if not any(f"4B {row}" in got for row in rows):
+            continue
         ax.text(
             -0.625, y, title, transform=ax.get_yaxis_transform(), va="center", fontsize=8.5, color=INK, weight="bold"
         )
@@ -129,7 +150,7 @@ def draw(got, target):
     ax.set(
         ylim=(y + 0.7, 0.6),
         xlim=(last - 1.5, 2),
-        xticks=(-30, -20, -10, 0),
+        xticks=(-40, -20, 0),
         xlabel="Trained $-$ untrained (points)",
     )
     ax.grid(axis="x")
@@ -149,13 +170,16 @@ def draw(got, target):
 
 def main():
     inputs = [(RUNS / run / "unseen" / "summary.json").read_text() for run in SIZES.values()]
+    path = RUNS / FOUR / "information" / "summary.json"
+    inputs.append(path.read_text() if path.exists() else "")
     readings = sorted(
         str(p.relative_to(RUNS)) + str(p.stat().st_mtime_ns)
         for run in SIZES.values()
         for n in ("base", *(f"vanilla-{s}" for s in SEEDS))
         for p in (RUNS / run / "evaluation" / "test" / n / "core").glob("[cv]*-*.json")
     )
-    got = cached(RUNS / FOUR / "controls.json", [inputs, readings, GROUPS], compute)
+    key = [inputs, readings, GROUPS]
+    got = cached(RUNS / FOUR / "controls" / f"{digest(key)[:12]}.json", key, compute)
     for k, e in got.items():
         print(
             f"{k:12s} {e['delta']:6.1f} [{e['ci'][0]:.1f}, {e['ci'][1]:.1f}] seeds {[round(s, 1) for s in e['seeds']]}"

@@ -21,7 +21,7 @@ We refer to GRPO with this reward as Vanilla GRPO. The reward and DA measure the
 \subsection{Where the Signal Stops}
 \label{sec:silent}
 
-We call a reply fully correct if it earns the full reward of 1. As shown in Figure~\ref{fig:method}b, a group whose replies are all fully correct provides no gradient, and nothing in it favors a reply that fits this particular patient. Such groups are common. In the 4B runs, all replies are fully correct in 49\% of the prompt groups and fully wrong in 13\%, and the shares are 53\% and 9\% at 8B. However, a patient that always reacts in the same way is also fully correct for one version of a clinician line, and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version is not correct (Table~\ref{tab:groups}). Rewarding identity in these groups may entrench replies that ignore the clinician.
+We call a reply fully correct if it earns the full reward of 1. A group whose replies are all fully correct provides no gradient (Figure~\ref{fig:method}b), and nothing in it favors a reply that fits this particular patient. Such groups are common. In the 4B runs, all replies are fully correct in 49\% of the prompt groups and fully wrong in 13\%. However, a patient that always reacts in the same way is also fully correct for one version of a clinician line, and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version is not correct (Table~\ref{tab:groups}). Rewarding identity in these groups may entrench replies that ignore the clinician.
 
 \subsection{Speaker Score}
 \label{sec:speaker}
@@ -31,7 +31,7 @@ To separate replies in such groups, we ask which patient would have said them. F
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
     \label{eq:posterior}
 \end{equation}
-where $\beta=5$, so that every reply counts as five tokens of evidence and length alone gives no advantage. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining how each patient speaks.  Among training replies that show the intended reaction, it orders 64\% of the pairs as Qwen3-14B does, where chance is 50\% (Appendix~\ref{app:score}).
+where $\beta=5$, so that every reply counts as five tokens of evidence and length alone gives no advantage. Among training replies that show the intended reaction, it orders 64\% of the pairs as Qwen3-14B does, where chance is 50\% (Appendix~\ref{app:score}).
 
 \subsection{Seven Interventions}
 \label{sec:reward}

@@ -2,7 +2,7 @@ from math import log
 
 import pytest
 
-from analysis.information import measures, needed, summary
+from analysis.information import ROWS, measures, needed, summary, table
 
 MANNERS = ("w", "x", "y", "z")
 
@@ -41,3 +41,16 @@ def test_cases_weigh_the_same():
     row = dict(voice=1.0, reaction=0.0, entropy=0.0, observer=1.0, tokens=3)
     got = summary([dict(row, case="a"), dict(row, case="a"), dict(row, case="b", voice=0.0)])
     assert got["voice"]["mean"] == 0.5
+
+
+def test_the_table_shows_only_policies_whose_runs_are_all_scored():
+    row = dict(case="a", voice=1.0, reaction=0.5, entropy=9.0, observer=0.5, tokens=3)
+    full, low = (summary([dict(row, voice=v), dict(row, case="b", voice=v)]) for v in (1.0, 0.25))
+    rows = ROWS["Qwen3-4B"]
+    got = {f"{n.replace('/', '--')}-{k}": full for n in rows["Untrained"] for k in ("trained", "new", "note")}
+    got |= {f"{n.replace('/', '--')}-{k}": low for n in rows["Vanilla GRPO"] for k in ("trained", "new")}
+    got |= {f"{n.replace('/', '--')}-{k}": low for n in rows["DPO"][:2] for k in ("trained", "new")}
+    text = "\n".join(table(got))
+    assert "Untrained & 1.00 &  & 50 & 0.50 & 9.0 & 1.00 & 50 & 1.00 & 50" in text
+    assert "Vanilla GRPO & 0.25 & $-0.75$ $[-0.75, -0.75]$ & 50 & 0.50 & 9.0 & 0.25 & 50 & -- & --" in text
+    assert "DPO" not in text and "Qwen3-8B" not in text
