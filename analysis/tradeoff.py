@@ -20,6 +20,8 @@ from .acl_figures import BLUE, GOLD, GREEN, INK, OUTPUT, RED, VIOLET, save
 from .acl_stats import read_part
 from .coin import PROTOCOL, crossed, toss
 from .cross import FOUR, OLD, RUNS, load
+from .new_seeds import NEW
+from .soup import FRESH
 
 GUESS = 25
 FLOOR = 86.0, 38.9  # the rule of 2026-12-28 for DA and manner recognition (analysis.verdict)
@@ -28,14 +30,15 @@ MARKS = {
     "base": (OLD, None, "Untrained", INK, "o", 6.5, (0, 6, "center")),
     "sft": (OLD, SEEDS, "SFT", VIOLET, "^", 6.5, (-6, -3, "right")),
     "dpo": (OLD, SEEDS, "DPO", BLUE, "s", 5.8, (0, 6, "center")),
-    "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (-8, -2, "right")),
-    "soft50": (FOUR, SEEDS, "Half the update", GREEN, "o", 5.5, (-6, -3, "right")),
-    "remind": (FOUR, SEEDS, "Manner\nrepeated", GOLD, "*", 10, (-6, -7, "right")),
+    "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (-4, -20, "center")),
+    "soft50": (FOUR, SEEDS, "Half the update", GREEN, "o", 5.5, (-9, -4, "right")),
+    "remind": (FOUR, SEEDS, "Manner repeated", GOLD, "*", 10, (-26, -5, "right")),
     "kl05": (FOUR, SEEDS, "KL, 0.05", VIOLET, "P", 6.5, (6, -3, "left")),
     "kl25": (FOUR, SEEDS, "KL, 0.25", VIOLET, "X", 6.5, (6, -3, "left")),
     "manner": (FOUR, SEEDS, "Manner in reward", RED, "p", 7, (6, -3, "left")),
     "near": (FOUR, SEEDS, "Trained with\nmanner repeated", GOLD, "H", 7, (6, -3, "left")),
     "sum50_75": (FOUR, SEEDS, "Sum", RED, "o", 6, (6, 2, "left")),
+    "others": (FOUR, None, "Sum,\nother runs", RED, "o", 6, (-21, 0, "right")),
     "remindsum": (FOUR, SEEDS, "Sum, manner\nrepeated", GOLD, "o", 6, (6, -5, "left")),
     "balanced": (FOUR, SEEDS, "Intervention 3", RED, "v", 7, (-8, -1, "right")),
 }
@@ -58,6 +61,8 @@ def accuracies(main, single):
 
 
 def names(kind):
+    if kind == "others":  # sums of runs that did not choose the weights
+        return [f"{k}-{s}" for k in FRESH for s in NEW]
     seeds = MARKS[kind][1]
     return [kind] if seeds is None else [f"{kind}-{s}" for s in seeds]
 
@@ -94,7 +99,7 @@ def coin():
 
 def draw(points, curve, target):
     fig, ax = plt.subplots(figsize=(3.15, 2.2))
-    fig.subplots_adjust(left=0.12, right=0.99, bottom=0.15, top=0.985)
+    fig.subplots_adjust(left=0.12, right=0.99, bottom=0.175, top=0.985)
     right, top = 97, 73
     ax.fill_between([FLOOR[0], right], FLOOR[1], top, color="#E4F3EA", lw=0, zorder=1)
     ax.text(
@@ -107,15 +112,17 @@ def draw(points, curve, target):
     for kind, values in points.items():
         _, _, label, color, marker, size, (dx, dy, align) = MARKS[kind]
         if len(values) > 1:
-            ax.plot(*zip(*values, strict=True), marker, color=color, ms=0.5 * size, mew=0, alpha=0.4, zorder=4)
+            small = dict(mfc="none", mew=0.7) if kind == "others" else dict(mew=0)
+            ax.plot(*zip(*values, strict=True), marker, color=color, ms=0.5 * size, alpha=0.4, zorder=4, **small)
         x, y = (mean(v[i] for v in values) for i in (0, 1))
-        ax.plot(x, y, marker, color=color, mec="white", mew=0.7, ms=size, zorder=6)
+        hollow = dict(mfc="white", mec=color, mew=1.3) if kind == "others" else dict(mec="white", mew=0.7)
+        ax.plot(x, y, marker, color=color, ms=size, zorder=6, **hollow)
         ax.annotate(
             label, (x, y), (dx, dy), textcoords="offset points", ha=align, fontsize=8.5, linespacing=0.9, zorder=7
         )
     ax.axhline(GUESS, color="#748298", lw=0.8, ls=(0, (1, 2)), zorder=2)
     ax.text(55.4, GUESS - 0.6, "guessing", va="top", fontsize=8, color="#5B6B80")
-    ax.set(xlabel="Directional agreement (%)", ylabel="Manner recognized (%)", xlim=(55, right), ylim=(20, top))
+    ax.set(xlabel="Directional agreement (%)", ylabel="Manner recognized (%)", xlim=(55, right), ylim=(17, top))
     ax.set_yticks((30, 40, 50, 60, 70))
     ax.grid()
     save(fig, target)
