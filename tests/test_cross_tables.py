@@ -143,3 +143,10 @@ def test_policies_between_reaction_and_voice_close_the_4b_group():
     at = [i for i, s in enumerate(lines) if "Intervention 3 &" in s or "Sum of two updates &" in s]
     eight = next(i for i, s in enumerate(lines) if r"\multicolumn" in s and "Qwen3-8B" in s)
     assert len(at) == 2 and at[1] == at[0] + 1 < eight and "Vanilla GRPO" in lines[at[0] - 1]
+
+
+def test_8b_rows_with_stage_directions_say_that_they_read_the_spoken_words():
+    report = {f"{size}/{m}": full(0.6) for size in ("4B", "8B") for m in ("base", "vanilla", "balanced")}
+    lines = main_table(report, tested_only=True)
+    four, eight = [s for s in lines if s.startswith(r"\quad Intervention 3")]
+    assert "ddagger" not in four and "ddagger" in eight and "spoken words alone" in "".join(lines)

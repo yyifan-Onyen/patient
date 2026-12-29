@@ -45,6 +45,9 @@ REPEATED = {"base": ("remindzero", SEEDS[:1]), "vanilla": ("remind", SEEDS)}
 FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
 # Policies between reaction and voice, sealed together (analysis.soup). They close each group.
 BETWEEN = [("balanced", "Intervention 3"), ("sum50_75", "Sum of two updates")]
+# At 8B, their replies hold stage directions and notes, so the table reads the spoken words alone (analysis.spoken).
+ALOUD = {"8B": f"{EIGHT}-spoken"}
+SPOKEN = r"\rlap{$^\ddagger$}"
 # Rows of the development table. The names of runs that have not been started are placeholders.
 ABLATIONS = [
     ("vanilla", "Vanilla GRPO"),
@@ -115,6 +118,10 @@ def notes(lines):
         out += "which follows reply length."
     if ONE in text:
         out += r" $\dagger$ marks a single seed."
+    if SPOKEN in text:
+        out += (
+            r" $\ddagger$ reads the spoken words alone, without stage directions and notes (Appendix~\ref{app:stage})."
+        )
     if PENDING in text:
         out += rf" {PENDING}{{}} marks readings we do not have."
     return out
@@ -144,7 +151,9 @@ def main_table(report, tested_only=False):
             if extra:
                 entries.append((r"\quad\quad + repeated manner", extra, r[0] in prompted))
         entries += [
-            (r"\quad " + label, report[f"{size}/{m}"], False) for m, label in BETWEEN if f"{size}/{m}" in report
+            (r"\quad " + label + SPOKEN * (size in ALOUD), report[f"{size}/{m}"], False)
+            for m, label in BETWEEN
+            if f"{size}/{m}" in report
         ]
         body[size] = rows(entries, COLUMNS)
     names = [name for _, name, _ in COLUMNS]
@@ -152,8 +161,7 @@ def main_table(report, tested_only=False):
         r"\begin{table*}[t]",
         r"\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. "
         r"Classifier is the accuracy of a text classifier for the manner, which reaches 33\% from the clinician line "
-        r"alone (Table~\ref{tab:classifier}). Guessing earns 25\% on Classifier, Manner and Case, and at most 6.25\% "
-        r"on Joint. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). The first rows of a "
+        r"alone (Table~\ref{tab:classifier}). Guessing earns 25\% on Classifier, Manner and Case. The first rows of a "
         r"group are untrained and differ in the prompt. Repeated manner adds the manner right before the reply. "
         r"Trained rows average the seeds in the last column (subscript: sample SD of DA). Rows are comparable "
         r"only within a group, since the training readers differ."
@@ -302,13 +310,18 @@ def verdict(result):
     return "supported" if all(result[k][2] for k in SUPPORT) else "NOT supported"
 
 
-def sealed(size, run, methods):
-    """Report entries of policies that share a lock of their own, or nothing until all of them are read."""
+def sealed(size, run, methods, aloud=None):
+    """Report entries of policies that share a lock of their own, or nothing until all of them are read.
+
+    ``aloud`` names the run that reads only the spoken words of the replies sampled in ``run``.
+    """
     out = {}
     for method, seeds in methods:
         names = [f"{method}-{s}" for s in seeds]
-        found = [load(run, n, "test") for n in names]
+        found = [load(aloud or run, n, "test") for n in names]
         files = [RUNS / run / "classifier" / f"test-{run}-{n}-all.json" for n in names]
+        if aloud:
+            files = [RUNS / f"cross-{size.lower()}" / "stage" / f"test-{run}-{n}.json" for n in names]
         if not all(x and "joint" in x for x in found) or not all(f.exists() for f in files):
             return {}
         values = [read_json(f)["mean"] / 100 for f in files]
@@ -327,7 +340,7 @@ def main():
     add_accuracy(report, GROUPS)
     for size in GROUPS:
         report |= sealed(size, FOLDERS[size], REPEATED.values())
-        report |= sealed(size, READ[f"cross-{size.lower()}"], [(m, SEEDS) for m, _ in BETWEEN])
+        report |= sealed(size, READ[f"cross-{size.lower()}"], [(m, SEEDS) for m, _ in BETWEEN], ALOUD.get(size))
     write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:

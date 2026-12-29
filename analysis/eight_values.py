@@ -54,6 +54,14 @@ def macros(base, runs, classifier, information, same, other, second, second_loss
     return [rf"\newcommand{{\eight{k}}}{{{v}}}" for k, v in out.items()]
 
 
+def baselines(base, runs):
+    """``runs`` maps SFT and DPO to their finished runs. The note disappears once both have all seeds."""
+    counts = sorted({len(r) for r in runs.values()})
+    note = "" if counts == [len(SEEDS)] else f", SFT and DPO at 8B have {' or '.join(NUMBER[n] for n in counts)}"
+    gain = 100 * (mean(r["DA"] for r in runs["dpo"]) - base["DA"])
+    return [rf"\newcommand{{\eightdpogain}}{{{gain:.1f}}}", rf"\newcommand{{\eightbaselinenote}}{{{note}}}"]
+
+
 def main():
     names = [n.split("/")[1] for n in eight()]
     recognized = [
@@ -77,6 +85,8 @@ def main():
         second,
         second_loss,
     )
+    found = {m: [x for s in SEEDS if (x := load(EIGHT, f"{m}-{s}", "test"))] for m in ("sft", "dpo")}
+    lines += baselines(load(EIGHT, "base", "test"), found)
     write("eight_values", lines)
     print(*lines, sep="\n")
 

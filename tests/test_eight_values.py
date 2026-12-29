@@ -1,4 +1,4 @@
-from analysis.eight_values import listed, macros
+from analysis.eight_values import baselines, listed, macros
 
 
 def test_lists_keep_every_run():
@@ -17,3 +17,10 @@ def test_macros_average_all_runs_and_say_how_many_there_are():
     assert r"\newcommand{\eightsecondloss}{3.1 to 4.4}" in text
     full = "\n".join(macros(base, runs + runs[:1], [45] * 3, [0.02] * 3, [31] * 3, [27] * 3, [28] * 3, [4.4] * 3))
     assert r"\newcommand{\eightnote}{}" in full and r"\newcommand{\eightsecondloss}{4.4}" in full
+
+
+def test_the_note_on_baselines_disappears_once_every_seed_is_read():
+    run = {"DA": 0.75}
+    some = baselines({"DA": 0.65}, {"sft": [run] * 2, "dpo": [run] * 3})
+    assert "10.0" in some[0] and "have two or three" in some[1]
+    assert baselines({"DA": 0.65}, {"sft": [run] * 3, "dpo": [run] * 3})[1].endswith("{}")
