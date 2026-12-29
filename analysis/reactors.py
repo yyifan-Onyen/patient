@@ -20,6 +20,7 @@ from ocd_bench.store import read_json, write_json
 from patientrsi.evaluate import design
 from patientrsi.protocol import SEEDS, K
 
+from .acl_tables import write
 from .cross import EIGHT, OLD, READER, RUNS
 
 CELLS = [(f, s) for f in FAMILIES for s in "ab"]
@@ -108,6 +109,46 @@ def verdict(row):
     return "interchangeable" if share["difference"][2] < 0 else "follows from the rates near 0 or 100"
 
 
+def table(summary):
+    """Spread between the manners before and after training, for each trained policy."""
+    titles = {"sft": "SFT", "dpo": "DPO", "vanilla": "Vanilla GRPO"}
+    shown = (("manner size", 1), ("manner share", 1), ("manner odds", 2), ("gap", 1))
+
+    def cell(v, digits):
+        low, high = (f"{x:.{digits}f}".replace("-", r"\text{-}") for x in v[1:])
+        return rf"${v[0]:.{digits}f}$ $[{low},{high}]$"
+
+    lines = []
+    for size, methods in POLICIES.items():
+        lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\textit{{Qwen3-{size}}}}} \\"]
+        first = summary[f"{size} vanilla"]
+        lines.append("Untrained & " + " & ".join(cell(first[m]["untrained"], d) for m, d in shown) + r" \\")
+        for m, runs in methods.items():
+            row = summary[f"{size} {m}"]
+            label = titles[m] + ("" if len(runs) > 1 else ", seed 1")
+            lines.append(
+                rf"{label} $-$ untrained & " + " & ".join(cell(row[k]["difference"], d) for k, d in shown) + r" \\"
+            )
+    return [
+        r"\begin{table*}[t]",
+        r"\caption{Do patients of different manners still react differently? 240 test cases. For each behavior and "
+        r"clinician line we take the share of replies that show the behavior in each manner. Variation is its standard "
+        r"deviation between the four manners in points, without sampling noise. Share divides the variance by $p(1-p)$ "
+        r"(\%). Log odds is the variation in log odds, added after seeing the other columns. Direct $-$ reserved is "
+        r"how much more often a direct patient reveals the hidden thought when asked calmly (points). Brackets hold "
+        r"95\% intervals over patients (jackknife). Trained rows average the seeds.}",
+        r"\label{tab:reactors}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
+        r"\toprule",
+        r" & \textbf{Variation} & \textbf{Share} & \textbf{Log odds} & \textbf{Direct $-$ reserved} \\",
+        *lines,
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table*}",
+    ]
+
+
 def main():
     cards, _ = design("test", "core")
     patients = sorted(cards)
@@ -132,6 +173,7 @@ def main():
             for m in MEASURES:
                 print(f"  {m:14s}", *(f"{k} {v[0]:6.2f} [{v[1]:6.2f}, {v[2]:6.2f}]" for k, v in row[m].items()))
     write_json(RUNS / EIGHT / "reactors.json", summary)
+    write("reactors", table(summary))
     for name in ("4B vanilla", "8B vanilla"):
         print(f"\n{name}: share showing the behavior, by {', '.join(STYLES)}")
         for cell, v in summary[name]["cells"].items():

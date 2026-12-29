@@ -139,10 +139,10 @@ KINDS = {
     "staged": "Intervention 7",
     "soft50": r"Adapter $\times 0.50$",
     "soft75": r"Adapter $\times 0.75$",
-    **{k: rf"Sum, ${a:g}$ and ${b:g}$" for k, (a, b) in WEIGHTS.items()},
-    "pair": "Two Vanilla runs, halves",
-    "withdpo": "Vanilla and DPO, halves",
-    "withsft": "Vanilla and SFT, halves",
+    **{k: rf"Sum, ${a:g}+{b:g}$" for k, (a, b) in WEIGHTS.items()},
+    "pair": r"Vanilla $+$ Vanilla",
+    "withdpo": r"Vanilla $+$ DPO",
+    "withsft": r"Vanilla $+$ SFT",
     "kl05": r"KL, $\beta=0.05$",
     "kl25": r"KL, $\beta=0.25$",
     "shuffled": "Shuffled reward",
@@ -223,8 +223,10 @@ def table(got):
         r"when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and "
         r"joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Same and Other "
         r"are the shares of identical pairs of replies (\%) within one manner and across two. Words is the mean length "
-        r"of a reply. Trained models average three seeds in the first blocks.}\label{tab:unseen}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{4pt}",
+        r"of a reply. Trained models average three seeds in the first blocks. A sum adds the updates of Vanilla GRPO "
+        r"and intervention 3 with the two weights, and Vanilla $+$ Vanilla adds halves of two seeds.}"
+        r"\label{tab:unseen}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
         r" & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{5}{c}{\textbf{New manners}} \\",

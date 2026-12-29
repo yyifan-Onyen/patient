@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\caption{Do patients of different manners still react differently? 240 test cases. For each behavior and clinician line we take the share of replies that show the behavior in each manner. Variation is its standard deviation between the four manners in points, without sampling noise. Share divides the variance by $p(1-p)$ (\%). Log odds is the variation in log odds, added after seeing the other columns. Direct $-$ reserved is how much more often a direct patient reveals the hidden thought when asked calmly (points). Brackets hold 95\% intervals over patients (jackknife). Trained rows average the seeds.}
+\label{tab:reactors}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+ & \textbf{Variation} & \textbf{Share} & \textbf{Log odds} & \textbf{Direct $-$ reserved} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Qwen3-4B}} \\
+Untrained & $12.5$ $[10.9,14.1]$ & $9.7$ $[7.2,12.1]$ & $0.75$ $[0.64,0.85]$ & $27.9$ $[15.5,40.4]$ \\
+SFT $-$ untrained & $-2.0$ $[\text{-}4.0,0.0]$ & $-2.7$ $[\text{-}5.5,0.2]$ & $0.15$ $[\text{-}0.06,0.35]$ & $-8.5$ $[\text{-}23.7,6.8]$ \\
+DPO $-$ untrained & $-2.5$ $[\text{-}4.0,\text{-}1.0]$ & $-3.3$ $[\text{-}5.5,\text{-}1.1]$ & $-0.10$ $[\text{-}0.22,0.01]$ & $-10.7$ $[\text{-}21.4,\text{-}0.0]$ \\
+Vanilla GRPO $-$ untrained & $-8.1$ $[\text{-}9.9,\text{-}6.2]$ & $-7.0$ $[\text{-}9.7,\text{-}4.3]$ & $-0.23$ $[\text{-}0.69,0.23]$ & $-20.0$ $[\text{-}32.3,\text{-}7.7]$ \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Qwen3-8B}} \\
+Untrained & $17.4$ $[16.3,18.6]$ & $18.4$ $[16.0,20.7]$ & $1.21$ $[1.04,1.38]$ & $18.1$ $[6.6,29.6]$ \\
+SFT, seed 1 $-$ untrained & $-10.6$ $[\text{-}12.8,\text{-}8.3]$ & $-15.3$ $[\text{-}18.1,\text{-}12.4]$ & $-0.73$ $[\text{-}1.00,\text{-}0.46]$ & $11.7$ $[\text{-}3.8,27.2]$ \\
+DPO, seed 1 $-$ untrained & $-2.2$ $[\text{-}4.0,\text{-}0.5]$ & $-0.9$ $[\text{-}4.8,2.9]$ & $-0.14$ $[\text{-}0.41,0.12]$ & $-0.4$ $[\text{-}12.5,11.7]$ \\
+Vanilla GRPO $-$ untrained & $-12.6$ $[\text{-}13.9,\text{-}11.4]$ & $-14.6$ $[\text{-}16.9,\text{-}12.3]$ & $-0.40$ $[\text{-}0.80,\text{-}0.00]$ & $-9.4$ $[\text{-}20.6,1.8]$ \\
+\bottomrule
+\end{tabular*}
+\end{table*}

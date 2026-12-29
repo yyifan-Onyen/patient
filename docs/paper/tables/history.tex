@@ -18,7 +18,8 @@
 \bottomrule
 \end{tabularx}
 \end{table*}
-Table~\ref{tab:history} lists every \version{}. Two short runs are not in it. A second seed of \version{} 5 ran for 7 updates and made way for \version{} 7. \Version{} 7 first ran for 4 updates without the cap. We added the cap after computing how much weight open gates would hold (Equation~\ref{eq:cap}) and restarted from update 75. We had not looked at how that run reacted.
+\input{tables/interventions}
+Table~\ref{tab:history} lists every \version{}. Table~\ref{tab:interventions} gives their development readings. Two short runs are not in it. A second seed of \version{} 5 ran for 7 updates and made way for \version{} 7. \Version{} 7 first ran for 4 updates without the cap. We added the cap after computing how much weight open gates would hold (Equation~\ref{eq:cap}) and restarted from update 75. We had not looked at how that run reacted.
 
 \paragraph{Why \version{} 7 waits.}
 \Version{}s 2 to 6 trailed Vanilla GRPO on training samples, \version{} 4 over few updates. In \version{}s 1 to 4, 74\% to 86\% of the fully correct contrast groups belonged to an item whose other line was not yet fully correct (Table~\ref{tab:groups}). The score rewarded such replies for sounding like the patient, although the patient did not yet react. This motivated the gate. The gate alone did not close the gap, which motivated the wait. In \version{} 5 the mean score fell from 0.40 in the first ten updates to 0.28 in updates 81 to 90, so replies fitted their patients less and less by this score. Vanilla GRPO itself had reached a PS of 78.6, 90.1 and 85.2 on training samples in updates 71 to 80 with its three seeds. We chose 75 from these curves. The cap follows the largest share that \version{} 5 reached in its first 80 updates (4\% to 16\% per window).

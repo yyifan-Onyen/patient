@@ -40,7 +40,7 @@ LEGEND = {
     "chosen": "Sum",
     "kl": "KL",
 }
-CHOSEN = "sum50_50"
+CHOSEN = "sum50_75"
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
 
 
@@ -117,10 +117,13 @@ def draw(points, target):
     save(fig, target)
 
 
+def stored():
+    return [json.loads((RUNS / run / "unseen" / "summary.json").read_text()) for run in (OLD, FOUR)]
+
+
 def main():
-    main_, single = (json.loads((RUNS / run / "unseen" / "summary.json").read_text()) for run in (OLD, FOUR))
     points = []
-    for (run, name), y in accuracies(main_, single).items():
+    for (run, name), y in accuracies(*stored()).items():
         x = load(run, name, "dev")
         if group(name) in STYLE and x and "DA" in x:
             points.append((name, 100 * x["DA"], y))

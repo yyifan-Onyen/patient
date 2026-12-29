@@ -15,6 +15,7 @@ from .acl_stats import paired
 from .acl_tables import write
 from .cross import FOUR, OLD, load
 from .new_seeds import NEW
+from .tradeoff import accuracies, stored
 from .verdict import UNTRAINED, classifier, read
 
 ROWS = {
@@ -28,6 +29,53 @@ ROWS = {
     "Target and manner": [(FOUR, f"manner-{s}") for s in SEEDS],
     "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
 }
+
+# The table of the paper's body. A row appears once all its runs are read, so that no lucky first seed stands alone.
+BODY = {
+    "Vanilla GRPO": ROWS["Target (Vanilla GRPO)"],
+    r"\quad repeated end": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
+    r"\quad half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
+    r"\quad two runs, mean": [(FOUR, f"pair-{s}") for s in SEEDS],
+    r"\quad $+$ KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
+    r"\quad $+$ KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
+    "Intervention 3": [(FOUR, f"balanced-{SEEDS[0]}")],
+    "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],
+    "Reaction and manner": [(FOUR, f"manner-{s}") for s in SEEDS],
+}
+
+
+def body(base, new):
+    """``new``: accuracy for new manners by (folder, run), in percent."""
+    values = lambda x: " & ".join(f"${100 * x[k]:.1f}$" for k in ("DA", "manner"))  # noqa: E731
+    lines = [
+        rf"Untrained & -- & {values(base)} & ${new[UNTRAINED['4B']]:.1f}$ & ${100 * base['case']:.1f}$ & -- \\",
+        r"\midrule",
+    ]
+    for label, names in BODY.items():
+        found = [read(*key, "4B") for key in names]
+        if all(found) and all(key in new for key in names):
+            means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
+            lines.append(
+                rf"{label} & {len(found)} & {values(means)} & ${mean(new[key] for key in names):.1f}$ & "
+                rf"${100 * means['case']:.1f}$ & {sum(r['lost'] for r in found)} \\"
+            )
+    return [
+        r"\begin{table}[t]",
+        r"\caption{Ways to keep the voice, 4B on 60 development cases (\%, mean over runs). Man.\ and Case are "
+        r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
+        r"runs that meet the criterion for a lost voice. Interventions are listed if they were trained to the end.}",
+        r"\label{tab:remedies}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",
+        r"\toprule",
+        r"\textbf{Policy} & Runs & DA$\uparrow$ & Man.$\uparrow$ & New$\uparrow$ & Case$\uparrow$ "
+        r"& Lost$\downarrow$ \\",
+        r"\midrule",
+        *lines,
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table}",
+    ]
 
 
 def line(label, found, manners, base):
@@ -53,6 +101,7 @@ def main():
             manners = [load(*key, "dev")["manner_by"] for key, _ in done]
             lines.append(line(label, [r for _, r in done], manners, base["manner_by"]))
             print(lines[-1])
+    write("remedies", body(base, accuracies(*stored())))
     write(
         "objectives",
         [
