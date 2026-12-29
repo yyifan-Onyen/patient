@@ -1,4 +1,4 @@
-\section{Rewards for Reaction and Identity}
+\section{Training for Reaction and Identity}
 \label{sec:method}
 
 \begin{figure*}[t]
@@ -28,6 +28,16 @@ We call a reply fully correct if it earns the full reward of 1. In the 4B runs, 
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
     \label{eq:posterior}
 \end{equation}
-where $\beta=5$ gives every reply the weight of five tokens, so that longer replies gain no advantage (Appendix~\ref{app:score}).
+where $\beta=5$ gives every reply the weight of five tokens, whatever its length (Appendix~\ref{app:score}).
 
 We tried seven ways to add this score to the reward (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$. This can entrench replies that ignore the clinician, since a patient who reacts the same way to both versions of a line is fully correct on one of them. Interventions 5 to 7 therefore use the score only if the $2K$ replies to both versions are all fully correct (Proposition~\ref{prop:gate}), and intervention 7 applies it only in the last 50 updates and with a bounded weight.
+
+\subsection{Adding Both Updates}
+\label{sec:sum}
+
+The reaction and the identity need not be learned in the same run. Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and an intervention add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate the policy with the weights
+\begin{equation}
+    \theta=\theta_0+a\,\Delta_{\mathrm{react}}+b\,\Delta_{\mathrm{id}},
+    \label{eq:sum}
+\end{equation}
+which requires no further training. We choose $a=0.5$ and $b=0.75$ on development cases with one seed and keep them for all others (Appendix~\ref{app:sum}).
