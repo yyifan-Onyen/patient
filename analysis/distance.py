@@ -42,8 +42,8 @@ ROWS = {
     "SFT, rewarded": [f"{FOUR}/chosen-{s}" for s in SEEDS],
     r"\quad second round": [f"{FOUR}/chosen2-{s}" for s in SEEDS],
     "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
-    "Identity reward": [f"{FOUR}/balanced-{s}" for s in SEEDS],
-    "Sum of updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
+    "Identity": [f"{FOUR}/balanced-{s}" for s in SEEDS],
+    "Sum": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
 }
 
 

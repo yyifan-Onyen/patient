@@ -1,0 +1,4 @@
+# Runs of cross-8b with the listener penalty (analysis.listen), copied by analysis.soup adopt. A folder with its own
+# test lock.
+extends: eight.yaml
+run: cross-8b-listen

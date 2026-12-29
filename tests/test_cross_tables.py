@@ -153,7 +153,8 @@ def test_8b_rows_with_stage_directions_say_that_they_read_the_spoken_words():
 
 
 def test_the_penalty_follows_vanilla_grpo_and_its_repeated_manner():
-    report = {f"4B/{m}": full(0.6) for m in ("base", "vanilla", "remindzero", "remind", "kl05")}
+    report = {f"4B/{m}": full(0.6) for m in ("base", "vanilla", "remindzero", "remind", "kl05", "listen1")}
     lines = main_table(report, tested_only=True)
     at = next(i for i, s in enumerate(lines) if "+ KL penalty" in s)
+    assert "+ listener penalty" in lines[at + 1] and sum("+ listener penalty" in s for s in lines) == 1
     assert "+ repeated manner" in lines[at - 1] and "Vanilla GRPO" in lines[at - 2]

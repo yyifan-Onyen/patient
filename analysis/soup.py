@@ -51,7 +51,8 @@ FRESH = {"fresh08": SEEDS[1], "fresh09": SEEDS[2]}
 RANK = 32
 READ = {FOUR: f"{FOUR}-sum", EIGHT: f"{EIGHT}-sum"}  # where policies are made and judged -> where they are read on test
 TETHERED = {run: f"{run}-kl" for run in READ}  # the same for the runs with a KL penalty (analysis.tether)
-SEALED = {read: run for part in (READ, TETHERED) for run, read in part.items()}
+HEARD = {run: f"{run}-listen" for run in READ}  # and with the listener penalty (analysis.listen)
+SEALED = {read: run for part in (READ, TETHERED, HEARD) for run, read in part.items()}
 
 
 def add(one, two, weights):

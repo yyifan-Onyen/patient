@@ -15,7 +15,7 @@ from .acl_stats import aggregate
 from .acl_tables import OURS, write
 from .cross import EIGHT, FOUR, OLD, RUNS, against_all, collect, load
 from .remind import NOTED
-from .soup import READ, TETHERED
+from .soup import HEARD, READ, TETHERED
 
 METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
@@ -43,8 +43,10 @@ GROUPS = {
 # policies of a size were sealed together, so a size gets both rows or none.
 REPEATED = {"base": ("remindzero", SEEDS[:1]), "vanilla": ("remind", SEEDS)}
 FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
-# Vanilla GRPO with the KL penalty that kept the voice on development cases (analysis.tether), tested once.
-PENALTY = ("kl05", "+ KL penalty")
+# Vanilla GRPO with the KL penalty that kept the voice on development cases (analysis.tether), or with the listener
+# penalty of the strength chosen there (analysis.listen). Each is tested once.
+PENALTIES = [("kl05", "+ KL penalty", TETHERED)]
+PENALTIES += [(k, "+ listener penalty", HEARD) for k in ("listen03", "listen1", "listen3")]
 # Policies between reaction and voice, sealed together (analysis.soup). They close each group.
 BETWEEN = [("balanced", "Identity reward"), ("sum50_75", "Sum of two updates")]
 # At 8B, their replies hold stage directions and notes, so the table reads the spoken words alone (analysis.spoken).
@@ -152,8 +154,12 @@ def main_table(report, tested_only=False):
             extra = r and r[0] in REPEATED and report.get(f"{size}/{REPEATED[r[0]][0]}")
             if extra:
                 entries.append((r"\quad\quad + repeated manner", extra, r[0] in prompted))
-            if r and r[0] == "vanilla" and f"{size}/{PENALTY[0]}" in report:
-                entries.append((r"\quad\quad " + PENALTY[1], report[f"{size}/{PENALTY[0]}"], False))
+            if r and r[0] == "vanilla":
+                entries += [
+                    (r"\quad\quad " + label, report[f"{size}/{m}"], False)
+                    for m, label, _ in PENALTIES
+                    if f"{size}/{m}" in report
+                ]
         entries += [
             (r"\quad " + label + SPOKEN * (size in ALOUD), report[f"{size}/{m}"], False)
             for m, label in BETWEEN
@@ -345,7 +351,8 @@ def main():
     for size in GROUPS:
         report |= sealed(size, FOLDERS[size], REPEATED.values())
         report |= sealed(size, READ[f"cross-{size.lower()}"], [(m, SEEDS) for m, _ in BETWEEN], ALOUD.get(size))
-        report |= sealed(size, TETHERED[f"cross-{size.lower()}"], [(PENALTY[0], SEEDS)])
+        for method, _, folder in PENALTIES:
+            report |= sealed(size, folder[f"cross-{size.lower()}"], [(method, SEEDS)])
     write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:
