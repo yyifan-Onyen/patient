@@ -1,7 +1,9 @@
+import json
 from math import log
 
 import pytest
 
+from analysis import information
 from analysis.information import ROWS, measures, needed, summary, table, within
 
 MANNERS = ("w", "x", "y", "z")
@@ -65,3 +67,14 @@ def test_full_rewards_are_compared_with_the_other_replies_to_the_same_line():
     got = within(found)
     assert abs(got["voice"]["delta"] + 0.1) < 1e-9 and got["share"] == 0.5
     assert got["voice"]["full"] - got["voice"]["rest"] < -0.5
+
+
+def test_the_signal_counts_groups_whose_replies_earned_different_rewards(monkeypatch, tmp_path):
+    names = [("train-001-R1-1", "a"), ("train-001-R1-1", "b"), ("train-002-R1-1", "a")]
+    draw = dict(replies=[dict(item_id=i, side=s) for i, s in names for _ in range(2)], reward=[1, 0.5, 1, 1.0, 0, 0.0])
+    for n, seed in enumerate(information.SEEDS):
+        folder = tmp_path / information.OLD / f"vanilla-{seed}" / "draws"
+        folder.mkdir(parents=True)
+        (folder / "000.json").write_text(json.dumps(draw if n else dict(result=draw)))
+    monkeypatch.setattr(information, "RUNS", tmp_path)
+    assert information.signal() == {("R1", "a"): 0.5, ("R1", "b"): 0}

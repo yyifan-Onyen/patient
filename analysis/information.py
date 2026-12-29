@@ -259,6 +259,21 @@ LINES = {
 EASY = 0.85  # share of full rewards from which on a line asks for almost no change
 
 
+def signal():
+    """Per behavior and clinician line: the share of training groups of Vanilla GRPO (4B, all seeds and updates) whose
+    replies earned different rewards. All other groups have no gradient."""
+    found = {}
+    for seed in SEEDS:
+        for path in sorted((RUNS / OLD / f"vanilla-{seed}" / "draws").glob("*.json")):
+            got, groups = json.loads(path.read_text()), {}
+            got = got.get("result", got)  # the first seeds stored the bare result
+            for r, x in zip(got["replies"], got["reward"], strict=True):
+                groups.setdefault((r["item_id"], r["side"]), set()).add(float(x))
+            for (item, side), rewards in groups.items():
+                found.setdefault((item.split("-")[2], side), []).append(len(rewards) > 1)
+    return {k: mean(v) for k, v in found.items()}
+
+
 def by_line():
     """Information about the manner per behavior and clinician line: rewarded and other replies of the untrained
     patient, and all replies of Vanilla GRPO. Values average replies, and seeds have the same number of replies."""
@@ -287,11 +302,11 @@ def by_line():
     return out
 
 
-def line_table(got):
+def line_table(got, share):
     body = []
     for family, (name, *lines) in LINES.items():
         for side, line in zip(SIDES, lines, strict=True):
-            cells = [name if side == "a" else "", line]
+            cells = [name if side == "a" else "", line, f"{100 * share[family, side]:.0f}"]
             for kind in ("trained", "new"):
                 x = got[kind, family, side]
                 cells += [f"{100 * x['share']:.0f}", *(f"{x[k]:.2f}" for k in ("full", "rest", "after"))]
@@ -301,14 +316,14 @@ def line_table(got):
         r"\caption{Information about the manner (bits, at most 2) per behavior and clinician line (4B, 24 development "
         r"cases). Full is the share (\%) of replies of the untrained patient that earn the full reward from the "
         r"training reader. The next two columns split its replies by that reward. Vanilla averages all replies of "
-        r"three seeds.}\label{tab:rewarded}",
+        r"three seeds, and Signal is the share (\%) of its training groups with a gradient, that is, with different "
+        r"rewards.}\label{tab:rewarded}",
         r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccccc@{}}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}",
         r"\toprule",
-        r" & & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\",
-        r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
-        r"\textbf{Behavior} & \textbf{Clinician turn} & Full & Rewarded & Others & Vanilla & Full & Rewarded & Others "
-        r"& Vanilla \\",
+        r" & & & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\",
+        r"\cmidrule(lr){4-7}\cmidrule(l){8-11}",
+        r"\textbf{Behavior} & \textbf{Clinician turn} & Signal" + 2 * " & Full & Rewarded & Others & Vanilla" + r" \\",
         r"\midrule",
         *body,
         r"\bottomrule",
@@ -371,7 +386,12 @@ def main():
         for kind in ("trained", "new"):
             easy = [x for (k, *_), x in got.items() if k == kind and x["share"] >= EASY]
             print(kind, len(easy), "easy lines", {k: round(mean(x[k] for x in easy), 2) for k in ("all", "after")})
-        write("rewarded", line_table(got))
+        share = signal()
+        for kind in ("trained", "new"):
+            lost = {k[1:]: 1 - x["after"] / x["all"] for k, x in got.items() if k[0] == kind}
+            r = np.corrcoef([share[k] for k in lost], list(lost.values()))[0, 1]
+            print(kind, "lost", {"/".join(k): round(v, 2) for k, v in lost.items()}, "correlation", round(r, 2))
+        write("rewarded", line_table(got, share))
         return
     if args.stage == "sample":
         FRACTION[0], made = args.fraction, []

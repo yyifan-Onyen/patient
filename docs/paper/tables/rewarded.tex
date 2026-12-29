@@ -1,24 +1,24 @@
 \begin{table*}[t]
-\caption{Information about the manner (bits, at most 2) per behavior and clinician line (4B, 24 development cases). Full is the share (\%) of replies of the untrained patient that earn the full reward from the training reader. The next two columns split its replies by that reward. Vanilla averages all replies of three seeds.}\label{tab:rewarded}
+\caption{Information about the manner (bits, at most 2) per behavior and clinician line (4B, 24 development cases). Full is the share (\%) of replies of the untrained patient that earn the full reward from the training reader. The next two columns split its replies by that reward. Vanilla averages all replies of three seeds, and Signal is the share (\%) of its training groups with a gradient, that is, with different rewards.}\label{tab:rewarded}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}
 \toprule
- & & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\
-\cmidrule(lr){3-6}\cmidrule(l){7-10}
-\textbf{Behavior} & \textbf{Clinician turn} & Full & Rewarded & Others & Vanilla & Full & Rewarded & Others & Vanilla \\
+ & & & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\
+\cmidrule(lr){4-7}\cmidrule(l){8-11}
+\textbf{Behavior} & \textbf{Clinician turn} & Signal & Full & Rewarded & Others & Vanilla & Full & Rewarded & Others & Vanilla \\
 \midrule
-New facts & Open question & 27 & 1.35 & 1.07 & 0.23 & 32 & 1.79 & 1.61 & 0.31 \\
- & Closed question & 33 & 1.05 & 1.15 & 0.13 & 27 & 1.69 & 1.59 & 0.19 \\
-Emotion & Invite discussion & 96 & 1.35 & 1.22 & 0.46 & 94 & 1.78 & 1.54 & 0.55 \\
- & Redirect & 80 & 0.96 & 1.04 & 0.12 & 79 & 1.74 & 1.56 & 0.26 \\
-Disclosure & Normalize & 66 & 0.81 & 0.85 & 0.11 & 68 & 1.37 & 1.81 & 0.18 \\
- & Express judgment & 23 & 1.13 & 0.89 & 0.27 & 19 & 1.59 & 1.51 & 0.27 \\
-Change talk & Support autonomy & 64 & 1.51 & 1.63 & 0.35 & 66 & 1.91 & 1.91 & 0.51 \\
- & Confront & 54 & 1.69 & 1.77 & 0.41 & 58 & 1.93 & 1.91 & 0.47 \\
-Clarification & Plain language & 89 & 1.43 & 1.16 & 0.31 & 91 & 1.83 & 1.97 & 0.45 \\
- & Jargon & 8 & 1.11 & 1.37 & 0.21 & 8 & 1.88 & 1.82 & 0.32 \\
-Correction & Accurate summary & 95 & 1.29 & 0.77 & 0.18 & 94 & 1.85 & 2.00 & 0.45 \\
- & Faulty summary & 10 & 0.92 & 1.34 & 0.28 & 13 & 1.84 & 1.84 & 0.45 \\
+New facts & Open question & 64 & 27 & 1.35 & 1.07 & 0.23 & 32 & 1.79 & 1.61 & 0.31 \\
+ & Closed question & 46 & 33 & 1.05 & 1.15 & 0.13 & 27 & 1.69 & 1.59 & 0.19 \\
+Emotion & Invite discussion & 23 & 96 & 1.35 & 1.22 & 0.46 & 94 & 1.78 & 1.54 & 0.55 \\
+ & Redirect & 32 & 80 & 0.96 & 1.04 & 0.12 & 79 & 1.74 & 1.56 & 0.26 \\
+Disclosure & Normalize & 40 & 66 & 0.81 & 0.85 & 0.11 & 68 & 1.37 & 1.81 & 0.18 \\
+ & Express judgment & 40 & 23 & 1.13 & 0.89 & 0.27 & 19 & 1.59 & 1.51 & 0.27 \\
+Change talk & Support autonomy & 44 & 64 & 1.51 & 1.63 & 0.35 & 66 & 1.91 & 1.91 & 0.51 \\
+ & Confront & 34 & 54 & 1.69 & 1.77 & 0.41 & 58 & 1.93 & 1.91 & 0.47 \\
+Clarification & Plain language & 31 & 89 & 1.43 & 1.16 & 0.31 & 91 & 1.83 & 1.97 & 0.45 \\
+ & Jargon & 25 & 8 & 1.11 & 1.37 & 0.21 & 8 & 1.88 & 1.82 & 0.32 \\
+Correction & Accurate summary & 13 & 95 & 1.29 & 0.77 & 0.18 & 94 & 1.85 & 2.00 & 0.45 \\
+ & Faulty summary & 36 & 10 & 0.92 & 1.34 & 0.28 & 13 & 1.84 & 1.84 & 0.45 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
