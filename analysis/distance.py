@@ -6,11 +6,17 @@ in nats per reply and at the reply's own prompt (24 development cases, trained m
     out     KL(policy || untrained), over the replies of the policy. This is what the penalty of GRPO holds down.
     back    KL(untrained || policy), over the replies of the untrained policy.
 
+A listener who only knows the untrained patient also hears the replies of the policy. ``heard`` says how often it names
+the assigned manner, ``sure`` how much probability it gives to its best guess, and ``picks`` which manners it names. If
+the replies of a policy had become neutral, it would no longer be sure.
+
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.distance
 """
 
 import argparse
 import json
+from collections import Counter
+from math import exp
 from statistics import mean
 
 from patientrsi.protocol import SEEDS
@@ -22,21 +28,22 @@ from .same_replies import FOLDER, START, found, stem, stored
 
 KIND = "trained"
 ROWS = {
+    "Untrained": [START],
     "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
-    r"\quad after 50 updates": [f"{OLD}/vanilla-{s}@50" for s in SEEDS],
-    r"\quad KL, $\lambda=0.01$": [f"{FOUR}/kl01-{s}" for s in SEEDS],
-    r"\quad KL, $\lambda=0.02$": [f"{FOUR}/kl02-{s}" for s in SEEDS],
-    r"\quad KL, $\lambda=0.05$": [f"{FOUR}/kl05-{s}" for s in SEEDS],
-    r"\quad listener, $\gamma=0.3$": [f"{FOUR}/listen03-{s}" for s in SEEDS],
-    r"\quad listener, $\gamma=1$": [f"{FOUR}/listen1-{s}" for s in SEEDS],
-    r"\quad listener, $\gamma=3$": [f"{FOUR}/listen3-{s}" for s in SEEDS],
-    r"\quad shuffled rewards": [f"{FOUR}/shuffled-{s}" for s in SEEDS],
+    r"\quad 50 updates": [f"{OLD}/vanilla-{s}@50" for s in SEEDS],
+    r"\quad KL $0.01$": [f"{FOUR}/kl01-{s}" for s in SEEDS],
+    r"\quad KL $0.02$": [f"{FOUR}/kl02-{s}" for s in SEEDS],
+    r"\quad KL $0.05$": [f"{FOUR}/kl05-{s}" for s in SEEDS],
+    r"\quad listener $0.3$": [f"{FOUR}/listen03-{s}" for s in SEEDS],
+    r"\quad listener $1$": [f"{FOUR}/listen1-{s}" for s in SEEDS],
+    r"\quad listener $3$": [f"{FOUR}/listen3-{s}" for s in SEEDS],
+    r"\quad shuffled": [f"{FOUR}/shuffled-{s}" for s in SEEDS],
     "SFT": [f"{OLD}/sft-{s}" for s in SEEDS],
-    "SFT on full rewards": [f"{FOUR}/chosen-{s}" for s in SEEDS],
+    "SFT, rewarded": [f"{FOUR}/chosen-{s}" for s in SEEDS],
     r"\quad second round": [f"{FOUR}/chosen2-{s}" for s in SEEDS],
     "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
     "Identity reward": [f"{FOUR}/balanced-{s}" for s in SEEDS],
-    "Sum of two updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
+    "Sum of updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
 }
 
 
@@ -50,6 +57,20 @@ def divergence(replies, by_writer, by_other):
     return mean(a - b for a, b in zip(own(replies, by_writer), own(replies, by_other), strict=True))
 
 
+def listen(replies, scores):
+    """What a listener names for replies whose likelihoods ``scores`` it computes under every manner."""
+    manners = sorted({r["manner"] for r in replies})
+    right, sure, picks = [], [], Counter()
+    for r, s in zip(replies, scores, strict=True):
+        under = [s[f"{m}|{r['side']}"] for m in manners]
+        top = max(under)
+        best = manners[under.index(top)]
+        right.append(best == r["manner"])
+        sure.append(1 / sum(exp(x - top) for x in under))
+        picks[best] += 1
+    return dict(heard=100 * mean(right), sure=100 * mean(sure), picks={m: picks[m] / len(replies) for m in manners})
+
+
 def crossed(speaker, judge):
     path = FOLDER / f"{stem(speaker)}--by--{stem(judge)}-{KIND}.json"
     return json.loads(path.read_text())["result"] if path.exists() else None
@@ -57,6 +78,12 @@ def crossed(speaker, judge):
 
 def values(full):
     """What is known of one run, or None as long as a part of it is not scored."""
+    if full == START:
+        replies, scores = stored(START, KIND, "replies"), stored(START, KIND, "scores")
+        read = load(OLD, "base", "dev")
+        bits = summary(measures(replies, scores))["voice"]["mean"]
+        same = dict(out=0.0, back=0.0, slope=100.0, bits=bits, DA=100 * read["DA"], manner=100 * read["manner"])
+        return same | listen(replies, scores)
     out, back = crossed(full, START), crossed(START, full)
     if out is None or back is None:
         return None
@@ -70,10 +97,11 @@ def values(full):
         slope=100 * found(full, KIND)["untrained"]["slope"],
         DA=100 * read["DA"],
         manner=100 * read["manner"],
+        **listen(replies, out),
     )
 
 
-DIGITS = dict(DA=1, out=0, back=0, bits=2, slope=0, manner=1)
+DIGITS = dict(DA=1, out=0, back=0, bits=2, slope=0, heard=0, manner=1)
 
 
 def table(got):
@@ -85,16 +113,17 @@ def table(got):
     ]
     return [
         r"\begin{table}[t]",
-        r"\caption{Distance from the untrained patient and what is left of the manner, 4B, trained manners. Out is "
-        r"$\mathrm{KL}(\pi\,\|\,\pi_0)$ on replies of the policy, which the penalty holds down, and Back is "
-        r"$\mathrm{KL}(\pi_0\,\|\,\pi)$ on untrained replies, both in nats per reply on 24 development cases. Bits "
-        r"is the information about the manner (Table~\ref{tab:information}), and Slope the share of the margin between "
-        r"manners that is kept (\%, Figure~\ref{fig:same-replies}). DA and Man.\ (recognition by Qwen3-14B, 41.9 "
-        r"before training) are read on 60 development cases (\%).}\label{tab:distance}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{2.6pt}",
-        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}",
+        r"\caption{Distance from the untrained patient and what is left of the manner (4B, trained manners, $n$ runs). "
+        r"Out is $\mathrm{KL}(\pi\,\|\,\pi_0)$ on replies of the policy, which the penalty holds down, and Back is "
+        r"$\mathrm{KL}(\pi_0\,\|\,\pi)$ on untrained replies, both in nats per reply on 24 development cases. Bits is "
+        r"the information about the manner (Table~\ref{tab:information}), and Slope the share of the margin between "
+        r"manners that is kept (\%, Figure~\ref{fig:same-replies}). Heard is how often a listener who knows only the "
+        r"untrained patient names the assigned manner (\%). DA and Man.\ (recognition by Qwen3-14B) are read on 60 "
+        r"development cases (\%).}\label{tab:distance}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}",
         r"\toprule",
-        r"\textbf{Policy} & Runs & DA & Out & Back & Bits & Slope & Man. \\",
+        r"\textbf{Policy} & $n$ & DA & Out & Back & Bits & Slope & Heard & Man. \\",
         r"\midrule",
         *body,
         r"\bottomrule",
@@ -108,7 +137,8 @@ def main():
     got = {label: [x for n in names if (x := values(n))] for label, names in ROWS.items()}
     for label, found_ in got.items():
         for x in found_:
-            print(f"{label:28s}", {k: round(v, 2) for k, v in x.items()})
+            print(f"{label:28s}", {k: round(v, 2) for k, v in x.items() if k != "picks"})
+            print(" " * 28, {m: round(v, 2) for m, v in x["picks"].items()})
     write("distance", table(got))
 
 

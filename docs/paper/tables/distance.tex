@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Distance from the untrained patient and what is left of the manner (4B, trained manners, $n$ runs). Out is $\mathrm{KL}(\pi\,\|\,\pi_0)$ on replies of the policy, which the penalty holds down, and Back is $\mathrm{KL}(\pi_0\,\|\,\pi)$ on untrained replies, both in nats per reply on 24 development cases. Bits is the information about the manner (Table~\ref{tab:information}), and Slope the share of the margin between manners that is kept (\%, Figure~\ref{fig:same-replies}). Heard is how often a listener who knows only the untrained patient names the assigned manner (\%). DA and Man.\ (recognition by Qwen3-14B) are read on 60 development cases (\%).}\label{tab:distance}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+\textbf{Policy} & $n$ & DA & Out & Back & Bits & Slope & Heard & Man. \\
+\midrule
+Untrained & 1 & $65.6$ & $0$ & $0$ & $1.25$ & $100$ & $79$ & $41.9$ \\
+Vanilla GRPO & 3 & $92.2$ & $76$ & $142$ & $0.25$ & $11$ & $27$ & $27.7$ \\
+\quad 50 updates & 3 & $77.8$ & $53$ & $77$ & $0.56$ & $42$ & $31$ & $30.9$ \\
+\quad KL $0.01$ & 1 & $85.4$ & $16$ & $17$ & $0.51$ & $43$ & $40$ & $33.1$ \\
+\quad KL $0.02$ & 1 & $85.4$ & $11$ & $14$ & $0.82$ & $65$ & $49$ & $35.4$ \\
+\quad KL $0.05$ & 1 & $77.9$ & $4$ & $5$ & $1.33$ & $105$ & $72$ & $42.0$ \\
+\quad shuffled & 2 & $52.2$ & $159$ & $136$ & $0.95$ & $34$ & $33$ & $32.7$ \\
+SFT & 3 & $60.5$ & $102$ & $73$ & $1.57$ & $47$ & $44$ & $43.2$ \\
+DPO & 3 & $71.4$ & $27$ & $80$ & $1.64$ & $241$ & $60$ & $43.7$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

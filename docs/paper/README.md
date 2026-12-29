@@ -61,6 +61,9 @@
 - analysis.coin 比较求和与“每条提示掷一次硬币选策略”，结果按策略存下来，`--table` 写附录表 coin。
 - analysis.same_replies 量“策略还用不用说话方式”：把未训练病人的同一批回复放到四种方式下算似然，比较训练前后的差，画附录图 same_replies。`score` 要用 GPU，策略名可写成 `acl21/vanilla-20261207@50` 指某个检查点；`report` 只重算和重画。
 - analysis.ladder 按事先写定的规则判断哪一档 KL 惩罚可以补种子，并画正文图 ladder（反应、声音、似然差保留多少）。先跑 same_replies report。
+- analysis.placebo 是对照：Vanilla GRPO，但把每组的奖励随机打乱。
+- analysis.chosen 是对照：只在未训练病人拿满分的回复上做 SFT，`--round 2` 再来一轮。analysis.distance 把每个策略离未训练模型多远和它还剩多少声音放在一张表里（附录 distance）。
+- analysis.listen 是只约束“听者”的 GRPO：惩罚的不是策略离未训练模型多远，而是从回复猜说话方式的后验变了多少。analysis.listen_rule 按事先写定的规则选强度。
 - analysis.tradeoff_eight 画 8B 求和的附录图；analysis.voice_path 画训练回复里声音随更新次数的变化。
 - analysis.sharpen 和 analysis.unseen 是两个要用 GPU 的对照（低温采样、训练中没有的说话方式），加 `--table` 只重写表。
 - analysis.voice_examples 按“相同回复率居中”的规则选例，生成附录的例子图。
