@@ -21,7 +21,7 @@ We call GRPO with this reward Vanilla GRPO. It optimizes DA directly, since the 
 \subsection{Staying Close to the Untrained Patient}
 \label{sec:kl}
 
-This reward does not depend on the manner. It does not ask for the loss of the voice, but it does not prevent it either. We therefore also train Vanilla GRPO with a KL penalty toward the frozen base model $\pi_0$. For a patient with manner $m$, the objective $\mathbb E_{\pi}[r(y)]-\lambda\,\mathrm{KL}(\pi\,\|\,\pi_0)$ has the optimum~\citep{korbak2022rl}
+This reward ignores the manner, so it neither asks for the loss of the voice nor prevents it. The original GRPO ties the policy to the frozen base model $\pi_0$ with a KL penalty~\citep{shao2024deepseekmath}, which later recipes drop so that the policy can move further~\citep{yu2025dapo}. We train with and without it. For a patient with manner $m$, the objective $\mathbb E_{\pi}[r(y)]-\lambda\,\mathrm{KL}(\pi\,\|\,\pi_0)$ has the optimum~\citep{korbak2022rl}
 \begin{equation}
     \pi^*(y\mid m)\propto\pi_0(y\mid m)\,e^{r(y)/\lambda}.
     \label{eq:kl}
