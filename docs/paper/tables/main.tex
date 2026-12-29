@@ -20,13 +20,15 @@
 \quad \Paired{} & \hlsecond{$79.4_{\pm 9.3}$} & $38.4$ & $27.4$ & $73.8$ & $14.5$ & $6.7$ & $8.8$ & \hlsecond{$15.7$} & 3 \\
 \midrule
 \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
-\quad Standard prompt & $65.7$ & $67.3$ & \hlfirst{$42.2$} & $79.2$ & \hlsecond{$19.7$} & $0.4$ & $6.3$ & \hlsecond{$17.5$} & n/a \\
+\quad Standard prompt & $65.7$ & $67.3$ & \hlsecond{$42.2$} & $79.2$ & $19.7$ & $0.4$ & $6.3$ & $17.5$ & n/a \\
+\quad\quad + repeated manner & $64.9$ & \hlfirst{$84.2$} & \hlfirst{$59.6$} & $75.7$ & \hlfirst{$26.4$} & $0.9$ & $6.6$ & $24.2$ & n/a \\
 \quad Profile prompt & $67.0$ & $67.1$ & $41.1$ & $74.4$ & $17.9$ & $0.7$ & $5.1$ & $20.8$ & n/a \\
 \quad Rules prompt & $69.3$ & $61.8$ & $36.5$ & \hlsecond{$80.3$} & $18.5$ & $0.4$ & $6.0$ & $20.8$ & n/a \\
 \addlinespace[2pt]
-\quad SFT & $61.1$ & \hlfirst{$77.0$} & $41.1$ & $67.9$ & $16.1$ & $2.4$ & $7.7$ & $18.3$ & 1\rlap{$^\dagger$} \\
-\quad DPO & \hlsecond{$75.5$} & \hlsecond{$67.9$} & \hlsecond{$41.5$} & \hlfirst{$83.5$} & \hlfirst{$23.5$} & $0.0$ & \hlsecond{$4.6$} & $20.4$ & 1\rlap{$^\dagger$} \\
-\quad Vanilla GRPO & \hlfirst{$90.9_{\pm 6.9}$} & $45.5$ & $28.3$ & $63.0$ & $15.4$ & $25.2$ & \hlfirst{$3.6$} & \hlfirst{$13.2$} & 3 \\
+\quad SFT & $61.1$ & \hlsecond{$77.0$} & $41.1$ & $67.9$ & $16.1$ & $2.4$ & $7.7$ & $18.3$ & 1\rlap{$^\dagger$} \\
+\quad DPO & $75.5$ & $67.9$ & $41.5$ & \hlfirst{$83.5$} & \hlsecond{$23.5$} & $0.0$ & $4.6$ & $20.4$ & 1\rlap{$^\dagger$} \\
+\quad Vanilla GRPO & \hlfirst{$90.9_{\pm 6.9}$} & $45.5$ & $28.3$ & $63.0$ & $15.4$ & $25.2$ & \hlfirst{$3.6$} & \hlsecond{$13.2$} & 3 \\
+\quad\quad + repeated manner & \hlsecond{$88.8_{\pm 6.1}$} & $66.7$ & $40.2$ & $66.2$ & $22.6$ & $15.1$ & \hlsecond{$3.7$} & \hlfirst{$12.5$} & 3 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -54,12 +56,14 @@
 \midrule
 \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
 \quad Standard prompt & $65.7$ & $67.3$ & $42.2$ & $79.2$ & $19.7$ & $0.4$ & $6.3$ & $17.5$ & n/a \\
+\quad\quad + repeated manner & $64.9$ & $84.2$ & $59.6$ & $75.7$ & $26.4$ & $0.9$ & $6.6$ & $24.2$ & n/a \\
 \quad Profile prompt & $67.0$ & $67.1$ & $41.1$ & $74.4$ & $17.9$ & $0.7$ & $5.1$ & $20.8$ & n/a \\
 \quad Rules prompt & $69.3$ & $61.8$ & $36.5$ & $80.3$ & $18.5$ & $0.4$ & $6.0$ & $20.8$ & n/a \\
 \addlinespace[2pt]
 \quad SFT & $61.1$ & $77.0$ & $41.1$ & $67.9$ & $16.1$ & $2.4$ & $7.7$ & $18.3$ & 1\rlap{$^\dagger$} \\
 \quad DPO & $75.5$ & $67.9$ & $41.5$ & $83.5$ & $23.5$ & $0.0$ & $4.6$ & $20.4$ & 1\rlap{$^\dagger$} \\
 \quad Vanilla GRPO & $90.9_{\pm 6.9}$ & $45.5$ & $28.3$ & $63.0$ & $15.4$ & $25.2$ & $3.6$ & $13.2$ & 3 \\
+\quad\quad + repeated manner & $88.8_{\pm 6.1}$ & $66.7$ & $40.2$ & $66.2$ & $22.6$ & $15.1$ & $3.7$ & $12.5$ & 3 \\
 \quad \Ours{} (ours) & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
 \bottomrule
 \end{tabular*}
