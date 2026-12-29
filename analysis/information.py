@@ -248,6 +248,75 @@ def rewarded(full, kind):
     )
 
 
+LINES = {
+    "R1": ("New facts", "Open question", "Closed question"),
+    "R4": ("Emotion", "Invite discussion", "Redirect"),
+    "R5": ("Disclosure", "Normalize", "Express judgment"),
+    "R6": ("Change talk", "Support autonomy", "Confront"),
+    "R7": ("Clarification", "Plain language", "Jargon"),
+    "R8": ("Correction", "Accurate summary", "Faulty summary"),
+}
+EASY = 0.85  # share of full rewards from which on a line asks for almost no change
+
+
+def by_line():
+    """Information about the manner per behavior and clinician line: rewarded and other replies of the untrained
+    patient, and all replies of Vanilla GRPO. Values average replies, and seeds have the same number of replies."""
+    folder, out = RUNS / FOUR / "information", {}
+
+    def load(full, kind, part):
+        return json.loads((folder / f"{full.replace('/', '--')}-{kind}-{part}.json").read_text())["result"]
+
+    for kind in ("trained", "new"):
+        base, *trained = (
+            list(zip(replies, measures(replies, load(n, kind, "scores")), strict=True))
+            for n in (f"{OLD}/base", *(f"{OLD}/vanilla-{s}" for s in SEEDS))
+            for replies in [load(n, kind, "replies")]
+        )
+        rewards = load(f"{OLD}/base", kind, "rewards")
+        for family in LINES:
+            for side in SIDES:
+                here = lambda r, family=family, side=side: r["side"] == side and f"-{family}-" in r["context"]  # noqa: E731
+                full = [m["voice"] for (r, m), x in zip(base, rewards, strict=True) if here(r) and x == 1]
+                rest = [m["voice"] for (r, m), x in zip(base, rewards, strict=True) if here(r) and x < 1]
+                after = [m["voice"] for seed in trained for r, m in seed if here(r)]
+                out[kind, family, side] = dict(
+                    share=len(full) / (len(full) + len(rest)), full=mean(full), rest=mean(rest), all=mean(full + rest),
+                    after=mean(after),
+                )  # fmt: skip
+    return out
+
+
+def line_table(got):
+    body = []
+    for family, (name, *lines) in LINES.items():
+        for side, line in zip(SIDES, lines, strict=True):
+            cells = [name if side == "a" else "", line]
+            for kind in ("trained", "new"):
+                x = got[kind, family, side]
+                cells += [f"{100 * x['share']:.0f}", *(f"{x[k]:.2f}" for k in ("full", "rest", "after"))]
+            body.append(" & ".join(cells) + r" \\")
+    return [
+        r"\begin{table*}[t]",
+        r"\caption{Information about the manner (bits, at most 2) per behavior and clinician line (4B, 24 development "
+        r"cases). Full is the share (\%) of replies of the untrained patient that earn the full reward from the "
+        r"training reader. The next two columns split its replies by that reward. Vanilla averages all replies of "
+        r"three seeds.}\label{tab:rewarded}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccccc@{}}",
+        r"\toprule",
+        r" & & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\",
+        r"\cmidrule(lr){3-6}\cmidrule(l){7-10}",
+        r"\textbf{Behavior} & \textbf{Clinician turn} & Full & Rewarded & Others & Vanilla & Full & Rewarded & Others "
+        r"& Vanilla \\",
+        r"\midrule",
+        *body,
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table*}",
+    ]
+
+
 def within(found):
     """Mean of each group and the difference between full rewards and the rest inside a line, with a case bootstrap."""
     lines = {}
@@ -298,6 +367,11 @@ def main():
         for full in args.names:
             for kind in args.kinds:
                 print(full, kind, json.dumps(rewarded(full, kind)), flush=True)
+        got = by_line()
+        for kind in ("trained", "new"):
+            easy = [x for (k, *_), x in got.items() if k == kind and x["share"] >= EASY]
+            print(kind, len(easy), "easy lines", {k: round(mean(x[k] for x in easy), 2) for k in ("all", "after")})
+        write("rewarded", line_table(got))
         return
     if args.stage == "sample":
         FRACTION[0], made = args.fraction, []
