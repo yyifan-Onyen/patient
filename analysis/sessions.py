@@ -209,6 +209,27 @@ def summarize(found, styles):
     return out
 
 
+def mixture(found):
+    """The sum against a coin that picks Vanilla GRPO or intervention 3 before each session.
+
+    The share is the one at which Qwen3-14B recognizes the manner of the coin as often as that of the sum. Returns the
+    share of intervention 3 and, for every outcome, how much larger the gap between the therapists is for the sum.
+    """
+    runs = [found[k] for k in ("Vanilla GRPO", "Intervention 3", "Sum of two updates")]
+    first, second, own = (mean(v for r in x for v in r["heard"].values()) for x in runs)
+    p = (own - first) / (second - first)
+
+    def gaps(rows, version, key):
+        by = {(r["patient_id"], r["version"]): r[key] for r in rows}
+        return {q: by[q, "original"] - by[q, version] for q, v in by if v == "original"}
+
+    out = {}
+    for version, key in TARGET.items():
+        one, two, total = (gaps(average([r["outcomes"] for r in x]), version, key) for x in runs)
+        out[key] = paired([total], [{q: (1 - p) * one[q] + p * two[q] for q in one}])
+    return p, out
+
+
 def table(rows):
     """One column per policy. A row appears only for policies with all planned seeds (see ``report``)."""
 
@@ -252,7 +273,8 @@ def table(rows):
 
 
 def report():
-    rows = summarize(*collect())
+    found, styles = collect()
+    rows = summarize(found, styles)
     for label, x in rows.items():
         print(label, x["names"])
         for kind in ("words", "heard"):
@@ -261,6 +283,11 @@ def report():
         print("   by turn", [round(t, 1) for t in x["turns"]])
         print("   gaps", {k: (round(g["gap"], 2), [round(c, 2) for c in g["ci"]]) for k, g in x["gaps"].items()})
         print("   between manners", {k: round(v, 2) for k, v in x["spread"].items()}, "good", x.get("good"))
+    if all(len(found.get(k, ())) == len(names) for k, names in ROWS.items()):
+        p, extra = mixture(found)
+        print(f"sum minus a coin with {100 * p:.0f}% intervention 3, which is recognized as often:")
+        for key, d in extra.items():
+            print(f"   {key} {d['delta']:+.2f} {[round(c, 2) for c in d['ci']]}")
     write_json(FOLDER / "summary.json", rows)
     write("sessions", table({k: v for k, v in rows.items() if len(v["names"]) == len(ROWS[k])}))
 

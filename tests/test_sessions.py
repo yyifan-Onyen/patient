@@ -55,3 +55,21 @@ def test_seeds_are_averaged_per_session_and_the_table_shows_the_gap():
     lines = sessions.table(rows)
     assert r"\quad difference &  & $0.0$\,[$0.0, 0.0$] \\" in lines
     assert r"Change talk & $0.00$\,[$0.00, 0.00$] & $0.50$\,[$0.50, 0.50$] \\" in lines
+
+
+def test_the_coin_is_matched_on_recognition_and_mixes_the_gaps():
+    ids = [f"p{i}" for i in range(8)]
+
+    def run(heard, gap):
+        made = [
+            dict(patient_id=p, version=v, facts=2 * (v == "original"), hidden=1, talk=gap if v == "original" else 0.0)
+            for p in ids
+            for v in downstream.VERSIONS
+        ]
+        return dict(heard=dict.fromkeys(ids, heard), outcomes=made)
+
+    found = {"Vanilla GRPO": [run(0.2, 1.0)], "Intervention 3": [run(0.6, 0.0)], "Sum of two updates": [run(0.3, 1.0)]}
+    p, extra = sessions.mixture(found)
+    assert p == pytest.approx(0.25)
+    assert extra["talk"]["delta"] == pytest.approx(0.25)
+    assert extra["facts"]["delta"] == pytest.approx(0) and extra["hidden"]["delta"] == pytest.approx(0)

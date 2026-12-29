@@ -21,12 +21,14 @@ from patientrsi.evaluate import design
 from patientrsi.protocol import SEEDS, K
 
 from .acl_tables import write
-from .cross import EIGHT, OLD, READER, RUNS
+from .cross import EIGHT, FOUR, OLD, READER, RUNS
+from .soup import READ
 
 CELLS = [(f, s) for f in FAMILIES for s in "ab"]
 GAP = CELLS.index(("R5", "a"))
 POLICIES = {
-    "4B": {m: [f"{OLD}/{m}-{s}" for s in SEEDS] for m in ("sft", "dpo", "vanilla")},
+    "4B": {m: [f"{OLD}/{m}-{s}" for s in SEEDS] for m in ("sft", "dpo", "vanilla")}
+    | {m: [f"{READ[FOUR]}/{m}-{s}" for s in SEEDS] for m in ("balanced", "sum50_75")},
     "8B": {"sft": [f"{EIGHT}/sft-{SEEDS[0]}"], "dpo": [f"{EIGHT}/dpo-{SEEDS[0]}"]}
     | {"vanilla": [f"{EIGHT}/vanilla-{s}" for s in SEEDS]},
 }
@@ -112,6 +114,7 @@ def verdict(row):
 def table(summary):
     """Spread between the manners before and after training, for each trained policy."""
     titles = {"sft": "SFT", "dpo": "DPO", "vanilla": "Vanilla GRPO"}
+    titles |= {"balanced": "Intervention 3", "sum50_75": "Sum of two updates"}
     shown = (("manner size", 1), ("manner share", 1), ("manner odds", 2), ("gap", 1))
 
     def cell(v, digits):
