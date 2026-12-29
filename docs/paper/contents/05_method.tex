@@ -4,7 +4,7 @@
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. A group whose replies are all correct has no gradient. (c) A frozen copy of the base model compares the assigned patient with three patients of another manner and three with another case. In interventions 5 to 7, this score counts only if the replies to both lines are all correct (open lock). Marks and bars are illustrative.}
+    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. A group whose replies are all correct has no gradient. (c) A frozen copy of the base model compares the assigned patient with three patients of another manner and three with another case. (d) The sum adds parts of two updates, one learned from the reaction alone and one with the score in (c). Marks and bars are illustrative.}
     \label{fig:method}
 \end{figure*}
 

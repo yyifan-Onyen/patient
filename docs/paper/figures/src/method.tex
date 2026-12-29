@@ -38,43 +38,49 @@
 \icon{24}{147.5}{20}{nerd}
 \good{47}{147.5} \node[anchor=west] at (55,147.5) {as intended, fits the case};
 % (b) The advantage of each reply in its group.
-\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (183,1) rectangle (279,171);
+\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (183,1) rectangle (279,133);
 \head{188}{11}{redD}{(b) GRPO signal}
-\foreach \i/\ok/\h in {0/1/8.5,1/1/8.5,2/0/-25.5,3/1/8.5,4/1/8.5,5/0/-25.5,6/1/8.5,7/1/8.5} {
+\foreach \i/\ok/\h in {0/1/8,1/1/8,2/0/-24,3/1/8,4/1/8,5/0/-24,6/1/8,7/1/8} {
   \pgfmathsetmacro{\x}{193+10.9*\i}
-  \ifnum\ok=1 \good{\x}{33}\fill[greenD] (\x-3.6,62) rectangle (\x+3.6,62-\h);
-  \else \bad{\x}{33}\fill[redD] (\x-3.6,62) rectangle (\x+3.6,62-\h);\fi}
-\draw[line width=.7bp] (188,62) -- (275,62);
-\node at (231,97) {some wrong: signal};
-\draw[draw=greyD,line width=.5bp] (188,107) -- (275,107);
-\foreach \i in {0,...,7} {\good{193+10.9*\i}{121}}
-\draw[line width=.7bp] (188,142) -- (275,142);
-\node at (231,157) {all correct: no signal};
+  \ifnum\ok=1 \good{\x}{28}\fill[greenD] (\x-3.6,49) rectangle (\x+3.6,49-\h);
+  \else \bad{\x}{28}\fill[redD] (\x-3.6,49) rectangle (\x+3.6,49-\h);\fi}
+\draw[line width=.7bp] (188,49) -- (275,49);
+\node at (231,81) {some wrong: signal};
+\draw[draw=greyD,line width=.5bp] (188,90) -- (275,90);
+\foreach \i in {0,...,7} {\good{193+10.9*\i}{100}}
+\draw[line width=.7bp] (188,112) -- (275,112);
+\node at (231,122) {all correct: no signal};
 % (c) A frozen model compares the assigned patient with six others.
-\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (284,1) rectangle (449,171);
+\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (284,1) rectangle (449,133);
 \head{289}{11}{greenD}{(c) Who would have said this?}
-\reply{304}{38}{blueL}{blueD}
-\draw[arrow] (313,38) -- (323,38);
-\icon{337}{37}{21}{robot} \icon{350}{47}{10}{snowflake}
-\node[anchor=west] at (359,38) {frozen base model};
-\draw[arrow] (337,51) -- (337,60);
+\reply{304}{33}{blueL}{blueD}
+\draw[arrow] (313,33) -- (323,33);
+\icon{337}{32}{21}{robot} \icon{350}{42}{10}{snowflake}
+\node[anchor=west] at (359,33) {frozen base model};
+\draw[arrow] (337,45) -- (337,53);
 \foreach \x/\h in {297/33,320/8,342/5,364/11,388/4,410/7,432/3} {
   \pgfmathsetmacro{\first}{\x<300 ? 1 : 0}
-  \ifdim\first pt>0pt \fill[blueD] (\x-5,97) rectangle (\x+5,97-\h);\else \fill[greyD!65] (\x-5,97) rectangle (\x+5,97-\h);\fi}
-\draw[line width=.7bp] (288,97) -- (445,97);
-\pcard{297}{111}{blueL}{blueD}{irritable}
-\pcard{320}{111}{blueL}{blueD}{direct}
-\pcard{342}{111}{blueL}{blueD}{reserved}
-\pcard{364}{111}{blueL}{blueD}{pleasing}
-\pcard{388}{111}{greenL}{greenD}{irritable}
-\pcard{410}{111}{violetL}{violetD}{irritable}
-\pcard{432}{111}{yellowL}{yellowD}{irritable}
-\draw[draw=blueD,line width=.7bp] (311,125) -- (311,128) -- (373,128) -- (373,125);
-\draw[draw=greyD,line width=.7bp] (379,125) -- (379,128) -- (441,128) -- (441,125);
-\node[text=blueD] at (297,130) {true}; \node at (342,135.5) {other manner}; \node at (411,135.5) {other case};
-% The gate.
-\draw[draw=greyD,line width=.5bp] (289,145) -- (444,145);
-\icon{297}{158}{13}{unlocked} \reply{316}{159}{blueL}{blueD}\good{329}{158} \reply{344}{159}{yellowL}{yellowD}\good{357}{158}
-\icon{381}{158}{13}{locked} \reply{400}{159}{blueL}{blueD}\good{413}{158} \reply{428}{159}{yellowL}{yellowD}\bad{441}{158}
+  \ifdim\first pt>0pt \fill[blueD] (\x-5,89) rectangle (\x+5,89-\h);\else \fill[greyD!65] (\x-5,89) rectangle (\x+5,89-\h);\fi}
+\draw[line width=.7bp] (288,89) -- (445,89);
+\pcard{297}{102}{blueL}{blueD}{irritable}
+\pcard{320}{102}{blueL}{blueD}{direct}
+\pcard{342}{102}{blueL}{blueD}{reserved}
+\pcard{364}{102}{blueL}{blueD}{pleasing}
+\pcard{388}{102}{greenL}{greenD}{irritable}
+\pcard{410}{102}{violetL}{violetD}{irritable}
+\pcard{432}{102}{yellowL}{yellowD}{irritable}
+\draw[draw=blueD,line width=.7bp] (311,115) -- (311,117.5) -- (373,117.5) -- (373,115);
+\draw[draw=greyD,line width=.7bp] (379,115) -- (379,117.5) -- (441,117.5) -- (441,115);
+\node[text=blueD] at (297,120) {true}; \node at (342,125) {other manner}; \node at (411,125) {other case};
+% (d) The sum of both updates. The marked chip stands for (a) and (b), the patient chip for (c).
+\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (183,138) rectangle (449,171);
+\head{188}{154.5}{violetD}{(d) Add both}
+\icon{268}{154}{19}{robot} \icon{279}{163}{9}{snowflake}
+\node at (299,154.5) {+\hspace{2bp}0.5};
+\path[draw=redD,fill=redL,line width=.8bp,rounded corners=2bp] (313.8,144.5) rectangle (332.2,164.5); \good{323}{154.5}
+\node at (349,154.5) {+\hspace{2bp}0.75};
+\path[draw=greenD,fill=greenL,line width=.8bp,rounded corners=2bp] (365.8,144.5) rectangle (384.2,164.5); \icon{375}{154.5}{14.5}{irritable}
+\draw[arrow] (387,154.5) -- (394,154.5);
+\icon{402}{154.5}{12}{direct} \icon{415}{154.5}{12}{reserved} \icon{428}{154.5}{12}{irritable} \icon{441}{154.5}{12}{pleasing}
 \end{tikzpicture}
 \end{document}
