@@ -60,9 +60,9 @@
 \draw[arrow] (337,51) -- (337,60);
 \foreach \x/\h in {297/33,320/8,342/5,364/11,388/4,410/7,432/3} {
   \pgfmathsetmacro{\first}{\x<300 ? 1 : 0}
-  \ifdim\first pt>0pt \fill[redD] (\x-5,97) rectangle (\x+5,97-\h);\else \fill[greyD!65] (\x-5,97) rectangle (\x+5,97-\h);\fi}
+  \ifdim\first pt>0pt \fill[blueD] (\x-5,97) rectangle (\x+5,97-\h);\else \fill[greyD!65] (\x-5,97) rectangle (\x+5,97-\h);\fi}
 \draw[line width=.7bp] (288,97) -- (445,97);
-\pcard{297}{111}{blueL}{redD}{irritable}
+\pcard{297}{111}{blueL}{blueD}{irritable}
 \pcard{320}{111}{blueL}{blueD}{direct}
 \pcard{342}{111}{blueL}{blueD}{reserved}
 \pcard{364}{111}{blueL}{blueD}{pleasing}
@@ -71,7 +71,7 @@
 \pcard{432}{111}{yellowL}{yellowD}{irritable}
 \draw[draw=blueD,line width=.7bp] (311,125) -- (311,128) -- (373,128) -- (373,125);
 \draw[draw=greyD,line width=.7bp] (379,125) -- (379,128) -- (441,128) -- (441,125);
-\node[text=redD] at (297,130) {true}; \node at (342,135.5) {other manner}; \node at (411,135.5) {other case};
+\node[text=blueD] at (297,130) {true}; \node at (342,135.5) {other manner}; \node at (411,135.5) {other case};
 % The gate.
 \draw[draw=greyD,line width=.5bp] (289,145) -- (444,145);
 \icon{297}{158}{13}{unlocked} \reply{316}{159}{blueL}{blueD}\good{329}{158} \reply{344}{159}{yellowL}{yellowD}\good{357}{158}

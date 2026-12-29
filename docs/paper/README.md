@@ -106,7 +106,7 @@
 - analysis.acl_prompts 从实验代码生成附录 I、J 的患者与评委模板。用 `$OCD_PY -m analysis.acl_prompts` 更新模板。尖括号标示示例字段，排版调整不会改变训练和评测指令。
 - analysis.acl_appendix 生成重采样、改写、跨评委、人设和耗时明细。
 - analysis.acl_evidence 生成匿名数值包和 reproduce.py，只覆盖 Paired GRPO 的分析。analysis.acl_bundle 将 PDF、源码包、数值包与校验清单组装为 acl21 目录下的同名 -review.zip。
-- figures/src/teaser.tex 和 figures/src/method.tex 是对话示例和流程图的 TikZ 源文件。teaser_two.tex 复用 teaser.tex，去掉本方法那一列，供另一种写法使用。
+- figures/src/teaser.tex 和 figures/src/method.tex 是对话示例和流程图的 TikZ 源文件。图标来自 Fluent UI Emoji（MIT 许可，见 icons/LICENSE）。teaser (c) 的曲线由 analysis/teaser_curve.py 从真实读数生成。运行 bash scripts/draw_figures.sh 重建这两张图。
 - make -C docs/paper 重建插图、编译论文、生成最小 LaTeX 源码包，再解压到新目录复编，核对两份 PDF 的正文文本。独立验证现有图表用 bash scripts/package_paper.sh。
 
 临床真实性和人工评委的一致性只能由独立评分支持。匿名问卷及其评分键分开保存在本轮 RAID 的 human 目录。论文源码包不含评分键、患者原始材料或训练权重。
