@@ -25,7 +25,7 @@ from . import unseen
 from .cross import EIGHT, FOUR
 from .remind import make
 
-TRIES = 8
+TRIES, PART = 8, 256
 NAME = f"choose-{SEEDS[0]}"
 
 
@@ -97,6 +97,9 @@ class Chosen:
         return [got.get(i) for i in range(len(rows))]
 
     def generate(self, rows, name):
+        """In small parts, since a training run may ask the same reader and would wait for a large one."""
+        if len(rows) > PART:
+            return [o for i in range(0, len(rows), PART) for o in self.generate(rows[i : i + PART], name)]
         out = choose(rows, self.draw, self.score)
         for r, o in zip(rows, out, strict=True):
             if self.items[r["item_id"]]["family"] != NULL:

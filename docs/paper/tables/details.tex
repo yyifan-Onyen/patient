@@ -16,6 +16,8 @@ I(M;Y\mid \ell)=\mathbb E\left[\log_2\frac{\pi(y\mid m,\ell)}{\frac14\sum_{m'}\p
 and the information about the line follows in the same way with the sum over the two lines. Both sums are exact, so the estimate needs no model of the replies. The ideal observer picks the manner under which the reply is most likely. No one who sees one reply and the conversation can be right more often on average, so this value bounds every reader and classifier. We draw two replies per prompt, which gives 2{,}304 replies per policy. The three seeds of Vanilla GRPO keep 0.45, 0.21 and 0.10 bits about the trained manners, and the ideal observer is right in 51\%, 39\% and 35\% of the replies. The voice is thus not erased completely, but far less of it remains than before training. The replies also become more predictable, since their entropy falls from 17.3 to 5.3 bits. We wrote down the measure and our expectations before drawing any reply.
 \input{tables/information}
 
+\input{tables/reward_voice}
+
 \paragraph{A second reader of the reactions.}
 The training reader and the test reader of the 4B group are both Qwen3 models, so a policy might learn what such a model likes to hear. We therefore ask gpt-oss-20b the questions about the reaction for the stored development replies. Table~\ref{tab:second} shows that both readers find nearly the same DA for every method. This check is not independent at 8B, where gpt-oss-20b gave the reward and Qwen3-14B is the second reader.
 \input{tables/second}
