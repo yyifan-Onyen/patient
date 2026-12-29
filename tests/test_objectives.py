@@ -11,13 +11,15 @@ def test_a_row_averages_the_finished_runs_and_counts_the_lost_ones():
     assert got.endswith(r"& $20$ & 1 \\")
 
 
-def test_the_body_lists_a_reward_only_when_all_its_runs_are_read(monkeypatch):
+def test_the_body_lists_a_remedy_only_when_all_its_runs_are_read(monkeypatch):
     run = dict(DA=0.9, manner=0.3, case=0.7, lost=True)
-    ready = {n for label, names in objectives.BODY.items() if "KL" not in label for _, n in names}
+    rows = {label: names for group in objectives.BODY.values() for label, names in group.items()}
+    ready = {n for label, names in rows.items() if "KL" not in label and "prompt" not in label for _, n in names}
+    ready -= {n for _, n in rows["Manner repeated"]}
     monkeypatch.setattr(
         objectives, "read", lambda folder, name, size: run if name in ready | {"kl05-20261207"} else None
     )
-    new = {key: 30.0 for names in objectives.BODY.values() for key in names} | {objectives.UNTRAINED["4B"]: 57.0}
+    new = {key: 30.0 for names in rows.values() for key in names} | {objectives.UNTRAINED["4B"]: 57.0}
     lines = "\n".join(objectives.body(dict(DA=0.6, manner=0.4, case=0.8), new))
     assert r"Vanilla GRPO & 6 & $90.0$ & $30.0$ & $30.0$ & $70.0$ & 6 \\" in lines
-    assert "KL" not in lines and "57.0" in lines
+    assert "KL" not in lines and "In the prompt" not in lines and "In the weights" in lines and "57.0" in lines

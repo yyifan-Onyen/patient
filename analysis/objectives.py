@@ -30,39 +30,45 @@ ROWS = {
     "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
 }
 
-# The table of the paper's body. A row appears once all its runs are read, so that no lucky first seed stands alone.
+# The table of the paper's body: where a remedy acts -> its rows. A row appears once all its runs are read, so that no
+# lucky first seed stands alone. Rows of the group None follow the untrained patient without a heading.
 BODY = {
-    "Vanilla GRPO": ROWS["Target (Vanilla GRPO)"],
-    r"\quad repeated end": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
-    r"\quad manner repeated": [(FOUR, f"remind-{s}") for s in SEEDS],
-    r"\quad half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
-    r"\quad two runs, mean": [(FOUR, f"pair-{s}") for s in SEEDS],
-    r"\quad $+$ DPO, mean": [(FOUR, f"withdpo-{s}") for s in SEEDS],
-    r"\quad $+$ SFT, mean": [(FOUR, f"withsft-{s}") for s in SEEDS],
-    r"\quad $+$ interv.\ 3, sum": [(FOUR, f"sum50_75-{s}") for s in SEEDS],
-    r"\quad $+$ KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
-    r"\quad $+$ KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
-    "Intervention 3": [(FOUR, f"balanced-{SEEDS[0]}")],
-    "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],
-    "Reaction and manner": [(FOUR, f"manner-{s}") for s in SEEDS],
+    None: {"Vanilla GRPO": ROWS["Target (Vanilla GRPO)"]},
+    "In the prompt": {"Manner repeated": [(FOUR, f"remind-{s}") for s in SEEDS]},
+    "In the weights": {
+        "Half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
+        "Mean of two runs": [(FOUR, f"pair-{s}") for s in SEEDS],
+        "Mean with DPO": [(FOUR, f"withdpo-{s}") for s in SEEDS],
+        "Sum with interv.\\ 3": [(FOUR, f"sum50_75-{s}") for s in SEEDS],
+    },
+    "In the training": {
+        "Same end repeated": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
+        r"KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
+        r"KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
+        "Manner in reward": [(FOUR, f"manner-{s}") for s in SEEDS],
+        "Intervention 3": [(FOUR, f"balanced-{SEEDS[0]}")],
+        "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],
+    },
 }
 
 
 def body(base, new):
     """``new``: accuracy for new manners by (folder, run), in percent."""
     values = lambda x: " & ".join(f"${100 * x[k]:.1f}$" for k in ("DA", "manner"))  # noqa: E731
-    lines = [
-        rf"Untrained & -- & {values(base)} & ${new[UNTRAINED['4B']]:.1f}$ & ${100 * base['case']:.1f}$ & -- \\",
-        r"\midrule",
-    ]
-    for label, names in BODY.items():
-        found = [read(*key, "4B") for key in names]
-        if all(found) and all(key in new for key in names):
-            means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
-            lines.append(
-                rf"{label} & {len(found)} & {values(means)} & ${mean(new[key] for key in names):.1f}$ & "
-                rf"${100 * means['case']:.1f}$ & {sum(r['lost'] for r in found)} \\"
-            )
+    lines = [rf"Untrained & -- & {values(base)} & ${new[UNTRAINED['4B']]:.1f}$ & ${100 * base['case']:.1f}$ & -- \\"]
+    for group, rows in BODY.items():
+        part = []
+        for label, names in rows.items():
+            found = [read(*key, "4B") for key in names]
+            if all(found) and all(key in new for key in names):
+                means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
+                part.append(
+                    rf"{label} & {len(found)} & {values(means)} & ${mean(new[key] for key in names):.1f}$ & "
+                    rf"${100 * means['case']:.1f}$ & {sum(r['lost'] for r in found)} \\"
+                )
+        if part and group:
+            part = [r"\addlinespace[2pt]", rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{group}}}}} \\", *part]
+        lines += part
     return [
         r"\begin{table}[t]",
         r"\caption{Ways to keep the voice, 4B on 60 development cases (\%, mean over runs). Man.\ and Case are "

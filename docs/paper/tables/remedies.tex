@@ -7,13 +7,15 @@
 \textbf{Policy} & Runs & DA$\uparrow$ & Man.$\uparrow$ & New$\uparrow$ & Case$\uparrow$ & Lost$\downarrow$ \\
 \midrule
 Untrained & -- & $65.6$ & $41.9$ & $57.0$ & $86.9$ & -- \\
-\midrule
 Vanilla GRPO & 6 & $91.0$ & $28.1$ & $30.7$ & $65.8$ & 6 \\
-\quad repeated end & 2 & $88.6$ & $36.3$ & $37.3$ & $53.9$ & 1 \\
-\quad half the update & 3 & $86.2$ & $31.0$ & $35.8$ & $65.2$ & 3 \\
-\quad two runs, mean & 3 & $91.2$ & $27.1$ & $29.0$ & $57.5$ & 3 \\
-\quad $+$ DPO, mean & 3 & $87.4$ & $31.0$ & $34.7$ & $65.4$ & 3 \\
-\quad $+$ SFT, mean & 3 & $80.4$ & $36.2$ & $40.8$ & $62.5$ & 2 \\
+\addlinespace[2pt]
+\multicolumn{7}{@{}l}{\textit{In the weights}} \\
+Half the update & 3 & $86.2$ & $31.0$ & $35.8$ & $65.2$ & 3 \\
+Mean of two runs & 3 & $91.2$ & $27.1$ & $29.0$ & $57.5$ & 3 \\
+Mean with DPO & 3 & $87.4$ & $31.0$ & $34.7$ & $65.4$ & 3 \\
+\addlinespace[2pt]
+\multicolumn{7}{@{}l}{\textit{In the training}} \\
+Same end repeated & 2 & $88.6$ & $36.3$ & $37.3$ & $53.9$ & 1 \\
 Intervention 3 & 1 & $78.4$ & $58.6$ & $81.3$ & $78.8$ & 0 \\
 Intervention 7 & 2 & $86.9$ & $35.1$ & $40.7$ & $65.1$ & 1 \\
 \bottomrule
