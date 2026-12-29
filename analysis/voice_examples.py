@@ -53,8 +53,8 @@ def box(number, key, before, after, item, value):
     return [
         r"\begin{tcolorbox}[colback=white,colframe=black!35,boxrule=0.4pt,arc=2pt,left=4pt,right=4pt,top=3pt,"
         r"bottom=3pt,fontupper=\footnotesize,width=\textwidth]",
-        rf"\textbf{{Seed {number}}} ({key[0]}). Identical replies across manners: {100 * share(before):.0f}\% before and "
-        rf"{100 * value:.0f}\% after training.\par\smallskip",
+        rf"\textbf{{Seed {number}}} ({key[0]}). Identical replies across manners: {100 * share(before):.0f}\% before "
+        rf"and {100 * value:.0f}\% after training.\par\smallskip",
         rf"\textit{{Patient:}} {tex(said)}\par",
         rf"\textit{{Clinician:}} {tex(item['line_' + key[1]])}\par\smallskip",
         r"\begin{tabularx}{\linewidth}{@{}p{1.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}",
