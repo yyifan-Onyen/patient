@@ -45,6 +45,9 @@ OTHERS = {"withdpo": "dpo", "withsft": "sft"}
 # A first look at 8B, where no run of intervention 3 exists: the weights chosen at 4B, with intervention 2 of the same
 # seed at update 50, its last checkpoint. One seed, development cases only.
 PROBE = {"early50_75": ("ranked", 50, (0.5, 0.75))}
+# The chosen weights with runs that played no part in the choice (12-29, 06:14): Vanilla GRPO of seeds 10 to 12, each
+# with both of the other seeds of intervention 3. The name carries the seed of Vanilla GRPO. 4B, development cases only.
+FRESH = {"fresh08": SEEDS[1], "fresh09": SEEDS[2]}
 RANK = 32
 READ = {FOUR: f"{FOUR}-sum", EIGHT: f"{EIGHT}-sum"}  # where policies are made and judged -> where they are read on test
 
@@ -75,6 +78,8 @@ def sources(kind, seed):
     if kind in PROBE:
         other, update, weights = PROBE[kind]
         return [CKPT / f"vanilla-{seed}" / last, CKPT / f"{other}-{seed}" / f"checkpoint-{update}"], weights
+    if kind in FRESH:
+        return [CKPT / f"vanilla-{seed}" / last, CKPT / f"balanced-{FRESH[kind]}" / last], WEIGHTS["sum50_75"]
     return [vanilla / f"vanilla-{seed}" / last, CKPT / f"balanced-{seed}" / last], WEIGHTS[kind]
 
 

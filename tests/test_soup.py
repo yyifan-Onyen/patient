@@ -2,6 +2,7 @@ import pytest
 import torch
 
 from analysis import soup
+from analysis.new_seeds import NEW
 from analysis.soup import WEIGHTS, add, sources
 from patientrsi.protocol import SEEDS
 
@@ -27,6 +28,17 @@ def test_a_sum_joins_two_rewards_and_a_pair_two_seeds_of_one():
     ]
     pairs = [sorted(r.parent.name for r in sources("pair", s)[0]) for s in SEEDS]
     assert len({tuple(p) for p in pairs}) == 3 and all(n.startswith("vanilla-") for p in pairs for n in p)
+
+
+def test_fresh_sums_use_no_run_that_chose_the_weights(monkeypatch, tmp_path):
+    monkeypatch.setattr(soup, "CKPT", tmp_path / soup.FOUR)
+    used = set()
+    for kind in soup.FRESH:
+        for seed in NEW:
+            runs, weights = sources(kind, seed)
+            assert weights == WEIGHTS["sum50_75"] and runs[0].parent == tmp_path / soup.FOUR / f"vanilla-{seed}"
+            used |= {r.parent.name for r in runs}
+    assert len(used) == 5 and not used & {f"{k}-{SEEDS[0]}" for k in ("vanilla", "balanced")}
 
 
 def test_at_8b_both_updates_come_from_the_8b_runs(monkeypatch, tmp_path):

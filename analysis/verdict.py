@@ -19,6 +19,7 @@ from .acl_stats import paired
 from .cross import EIGHT, FOUR, OLD, RUNS, load
 from .depth import SKIPPED
 from .new_seeds import NEW
+from .soup import FRESH
 
 UNTRAINED = {"4B": (OLD, "base"), "8B": (EIGHT, "base")}
 FULL = {
@@ -149,6 +150,11 @@ def main():
         first = [r for r in found if int(r["name"][-8:]) in SEEDS]
         if kind in (*SUMS, *SHARES, *PARTS, *DIRECT, *PROMPT, *KL) and len(first) == len(SEEDS) and len(da) == 6:
             print(kind, strength(first, da, base["manner"]))
+    fresh = [r for kind in FRESH for s in NEW if (r := read(FOUR, f"{kind}-{s}", "4B"))]
+    for r in fresh:
+        show(r)
+    if len(fresh) == len(FRESH) * len(NEW):  # three runs of Vanilla GRPO, each with two runs of intervention 3
+        print("sums of unused runs", strength(fresh, da, base["manner"]))
 
 
 if __name__ == "__main__":
