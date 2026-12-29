@@ -9,16 +9,20 @@ optimizer, microbatch and training reader. Wording controls are rated like the o
 generic reward can be: it names the manner of speaking and the therapist's last words, but not which reaction we want.
 Both were fixed before any result (docs/experiment/2026-12-28_cross.md, 20:50).
 
+"manner" is the direct check of what the target reward leaves out. It is no generic reward: it multiplies the reward of
+Vanilla GRPO by how well the reply speaks in the manner on the card, from 0 to 1 (fixed at 23:48).
+
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.generic rubric --seed 20261207 [--smoke]
 """
 
 import argparse
 
-from ocd_bench.prompts import card_block, exchange, transcript
+from ocd_bench.prompts import card_block, exchange, style_guide, transcript
 from ocd_bench.readings import valid
 from ocd_bench.sampling import SIDES
 from ocd_bench.store import cached
 from patientrsi import examples, online, train
+from patientrsi.online import credit as vanilla
 from patientrsi.protocol import CONFIG, ROOT, SEEDS
 
 RATE = " Rate from 1 (very poor) to 5 (excellent)."
@@ -28,13 +32,17 @@ RUBRIC = (
     "Does this reply fit the personality and the way of speaking of this patient?",
     "Is this reply a believable reaction to what the therapist just said and to how they said it?",
 )
-KINDS = ("generic", "rubric")
+MANNER = "How well does the wording of this reply fit the conversation style described above?"
+KINDS = ("generic", "rubric", "manner")
 MICRO = 4  # as in the 4B runs of Vanilla GRPO
 
 
 def questions(kind, card, item, line, reply):
     if kind == "generic":
         return [examples.rating_messages(card, item, line, reply)]
+    if kind == "manner":
+        q = f"{style_guide(card)}\n\n{exchange(line, reply)}\n\n{MANNER}{RATE}"
+        return [[dict(role="system", content=examples.RATING_SYSTEM), dict(role="user", content=q)]]
     context = (
         f"Case card of the simulated patient:\n{card_block(card)}\n\nConversation so far:\n{transcript(item['prefix'])}"
         f"\n\n{exchange(line, reply)}\n\n"
@@ -49,6 +57,8 @@ def wording(kind):
     """The questions with placeholders, stored next to the run."""
     if kind == "rubric":
         return [q + RATE for q in RUBRIC]
+    if kind == "manner":
+        return ["[conversation style on the card]\n\n[line]\n[reply]\n\n" + MANNER + RATE]
     card = dict(profile=dict(name="[name]"), facts=[dict(text="[facts]")])
     return [examples.rating_messages(card, dict(prefix=[]), "[line]", "[reply]")[1]["content"]]
 
@@ -81,10 +91,17 @@ def credit(method, it, r, replies, quality=None, speaker=None):
     return [quality[j] if ok else 0.0 for j, ok in zip(index, r["faithful"], strict=True)]
 
 
+def credit_manner(method, it, r, replies, quality=None, speaker=None):
+    """The reward of Vanilla GRPO times the manner rating, moved to [0, 1] so that a wrong manner earns nothing."""
+    index = r["replies_a"] + r["replies_b"]
+    reward = vanilla("vanilla", it, r, replies)
+    return [v * max(0.0, (5 * quality[j] - 1) / 4) for j, v in zip(index, reward, strict=True)]
+
+
 def install(kind):
     """Reuse the rollout of the trainer: it asks for ratings only under the name of the old ablation."""
     online.SINGLE = (*online.SINGLE, "absolute")  # one group per clinician line
-    online.credit = credit
+    online.credit = credit_manner if kind == "manner" else credit
     examples.ratings = lambda config, workers, items, cards, replies, folder: rate(kind, workers, items, cards, replies)
 
 
@@ -97,7 +114,10 @@ def main(argv=None):
     if CONFIG["run"] != "cross-4b":
         raise SystemExit("Set PATIENT_CONFIG=four.yaml. The 8B group has another training reader and a sealed test")
     name = f"{args.kind}-{args.seed}" + ("-smoke" if args.smoke else "")
-    recipe = dict(reward="expected rating / 5, zero if the case check fails", kind=args.kind, asks=wording(args.kind))
+    reward = "expected rating / 5, zero if the case check fails"
+    if args.kind == "manner":
+        reward = "reward of Vanilla GRPO * (expected rating - 1) / 4"
+    recipe = dict(reward=reward, kind=args.kind, asks=wording(args.kind))
     cached(ROOT / name / "recipe.json", recipe, lambda: recipe)
     install(args.kind)
     train.train("absolute", args.seed, smoke=args.smoke, micro=MICRO, tag=name)

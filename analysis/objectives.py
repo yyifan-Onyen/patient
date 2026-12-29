@@ -25,6 +25,7 @@ ROWS = {
     r"Target, KL $0.25$": [(FOUR, f"kl25-{s}") for s in (*SEEDS, *NEW)],
     "Target, shuffled": [(FOUR, f"shuffled-{s}") for s in SEEDS],
     "Quality, rubric": [(FOUR, f"rubric-{s}") for s in SEEDS],
+    "Target and manner": [(FOUR, f"manner-{s}") for s in SEEDS],
     "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
 }
 

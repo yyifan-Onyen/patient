@@ -1,6 +1,6 @@
 """Do patients still differ in how they react? Post hoc, on stored test replies and their Qwen3-14B labels.
 
-Plan and rule: docs/experiment/2026-12-28_cross.md, 23:52. A cell is one behavior after one clinician line. In a cell a
+Plan and rule: docs/experiment/2026-12-28_cross.md, 23:45. A cell is one behavior after one clinician line. In a cell a
 patient has a share of replies that show the behavior. ``size`` is the spread of these shares between manners or between
 patients without sampling noise, in points. ``share`` divides the same variance by p(1 - p), summed over cells, because
 shares near 0 or 100 leave no room for a spread. ``odds`` is the spread between manners in log odds. It was added after
@@ -99,7 +99,7 @@ def compare(base, runs, groups):
 
 
 def verdict(row):
-    """The rule of 23:52 for one kind of group."""
+    """The rule of 23:45 for one kind of group."""
     size, share = row
     if size["untrained"][1] <= 0:
         return "the untrained patients did not differ"

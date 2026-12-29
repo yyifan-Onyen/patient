@@ -53,3 +53,14 @@ def test_credit_keeps_the_case_check_and_groups_by_line(monkeypatch):
     generic.install("generic")
     assert online.prompt_order([ITEM], "absolute") == (["i/a", "i/b"], online.K)
     assert online.credit is generic.credit
+
+
+def test_manner_multiplies_the_vanilla_reward_and_names_only_the_style():
+    item = ITEM | dict(family="R4", base_family="R4", pole=None)
+    r = dict(replies_a=[0, 1, 2], replies_b=[3], m_a=[1, 1, 0], m_b=[0], faithful=[True, False, True, True])
+    replies = [reply("x"), reply("x"), reply("x"), reply("x", side="b")]
+    assert online.credit("vanilla", item, r, replies) == [1, 0, 0, 1]
+    assert generic.credit_manner("absolute", item, r, replies, [0.8, 1.0, 1.0, 0.2]) == pytest.approx([0.75, 0, 0, 0])
+    card = dict(style="irritable", facts=[dict(text="SECRET FACT")])
+    asked = generic.questions("manner", card, item, "Hello?", "Fine.")[0][1]["content"]
+    assert "impatient" in asked and "Fine." in asked and "SECRET FACT" not in asked

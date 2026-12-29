@@ -63,6 +63,7 @@ POLICIES = {
             "kl25",
             "shuffled",
             "rubric",
+            "manner",
             "generic",
         )
         for s in (*SEEDS, *LATER)
@@ -146,6 +147,7 @@ KINDS = {
     "kl25": r"KL, $\beta=0.25$",
     "shuffled": "Shuffled reward",
     "rubric": "Rubric reward",
+    "manner": "Manner in the reward",
     "generic": "Generic reward",
 }
 
