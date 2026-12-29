@@ -1,0 +1,129 @@
+"""Does the loss of voice extend to manners of speaking that no policy saw in training?
+
+The design is that of the identical-reply count: 24 development cases, each asked to speak in four manners with the same
+history, clinician line and seeds. Here the card describes four new manners instead. A classifier must tell from the
+reply which of the four was asked for. The case is the same under all four, so it cannot help. Folds split cases.
+
+    CUDA_VISIBLE_DEVICES=4 $OCD_PY -m analysis.unseen --fraction 0.15
+"""
+
+import argparse
+import json
+from statistics import mean
+
+import numpy as np
+
+from ocd_bench.spec import template
+from ocd_bench.store import cached, read_json
+from patientrsi import evaluate
+from patientrsi.protocol import BASE, EVAL, ROOT, SEEDS
+
+from .acl_stats import evaluation, paired
+from .classifier import interval, predict, tokens
+
+# Fixed on 2026-12-28 before any reply was sampled. Same form as the four trained descriptions.
+NEW = {
+    "talkative": "talks a lot; adds side details and small stories and drifts away from the question",
+    "formal": "polite and formal; chooses careful, precise words and avoids casual expressions",
+    "anxious": "tense and unsure; hesitates, doubts own words and asks whether things are all right",
+    "joking": "keeps a distance with humor; makes dry jokes and ironic remarks, also about own problems",
+}
+POLICIES = {
+    "Untrained": ["base"],
+    "SFT": [f"sft-{s}" for s in SEEDS],
+    "DPO": [f"dpo-{s}" for s in SEEDS],
+    "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS],
+}
+FOLDS = 6
+
+
+def swap(rows):
+    """The same prompts with each trained manner replaced by a new one."""
+    styles = template()["styles"]
+    pair = dict(zip(styles, NEW, strict=True))
+    out = []
+    for r in rows:
+        old = r["item_id"].rsplit("_", 1)[1]
+        system, before = r["messages"][0]["content"], f"Conversation style: {styles[old]}"
+        if system.count(before) != 1:
+            raise ValueError("The manner must be described exactly once")
+        text = system.replace(before, f"Conversation style: {NEW[pair[old]]}")
+        messages = [dict(r["messages"][0], content=text), *r["messages"][1:]]
+        out.append(dict(r, messages=messages, manner=pair[old]))
+    return out
+
+
+def recognized(replies, order):
+    """Accuracy per case. ``replies``: case, manner and text. Cases stay whole in every fold."""
+    cases = sorted({r["case"] for r in replies})
+    fold = {c: int(i) % FOLDS for i, c in zip(np.random.default_rng(5).permutation(len(cases)), cases, strict=True)}
+    docs, label = [tokens(r["text"]) for r in replies], np.array([order.index(r["manner"]) for r in replies])
+    group, hit = np.array([fold[r["case"]] for r in replies]), {c: [] for c in cases}
+    for f in range(FOLDS):
+        inside, outside = np.flatnonzero(group != f), np.flatnonzero(group == f)
+        guess = predict([docs[i] for i in inside], label[inside], [docs[i] for i in outside])
+        for i, g in zip(outside, guess, strict=True):
+            hit[replies[i]["case"]].append(g == label[i])
+    return {c: float(np.mean(v)) for c, v in hit.items()}
+
+
+def case(item):
+    return "-".join(item.split("-")[:2])
+
+
+def trained(name):
+    """Stored replies of the same design under the four trained manners."""
+    folder = evaluation("dev", name, "persona")
+    draws = [r for f in sorted(folder.glob("sample-*.json")) for r in read_json(f)["result"]["replies"]]
+    return [dict(case=case(r["item_id"]), manner=r["item_id"].rsplit("_", 1)[1], text=r["text"]) for r in draws]
+
+
+def unseen(engine, name):
+    cards, bank = evaluate.design("dev", "persona")
+    rows = swap(evaluate.prompts(cards, bank, "base", "persona"))
+    path = ROOT / "unseen" / f"{name}.json"
+    texts = cached(path, [BASE, EVAL, name, rows], lambda: [o["text"] for o in engine().generate(rows, name)])
+    return [dict(case=case(r["item_id"]), manner=r["manner"], text=t) for r, t in zip(rows, texts, strict=True)]
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--fraction", type=float, default=0.15)
+    args = p.parse_args()
+    made = []
+
+    def engine():
+        if not made:
+            made.append(evaluate.Generator(args.fraction))
+        return made[0]
+
+    out, start = {}, {}
+    for label, names in POLICIES.items():
+        for kind, order, get in (
+            ("trained", list(template()["styles"]), trained),
+            ("new", list(NEW), lambda n: unseen(engine, n)),
+        ):
+            replies = [get(n) for n in names]
+            each = [recognized(r, order) for r in replies]
+            if label == "Untrained":
+                start[kind] = each[0]
+            pooled = {c: mean(x[c] for x in each) for c in each[0]}
+            d = paired(each, [start[kind]] * len(each))
+            entry = interval(list(pooled.values())) | dict(
+                seeds=[100 * mean(x.values()) for x in each],
+                delta=100 * d["delta"],
+                delta_ci=[100 * v for v in d["ci"]],
+                words=mean(len(r["text"].split()) for rows in replies for r in rows),
+            )
+            out[f"{label}, {kind}"] = entry
+            print(
+                f"{label:13s} {kind:8s} {entry['mean']:.1f} [{entry['ci'][0]:.1f}, {entry['ci'][1]:.1f}] seeds "
+                f"{[round(v, 1) for v in entry['seeds']]} minus untrained {entry['delta']:+.1f} "
+                f"[{entry['delta_ci'][0]:.1f}, {entry['delta_ci'][1]:.1f}] words {entry['words']:.1f}",
+                flush=True,
+            )
+    (ROOT / "unseen" / "summary.json").write_text(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()
