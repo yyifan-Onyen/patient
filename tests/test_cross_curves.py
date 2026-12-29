@@ -24,22 +24,6 @@ def test_figure_takes_complete_partial_and_empty_readings(tmp_path):
         assert (tmp_path / f"{i}.pdf").stat().st_size > 5000
 
 
-def test_table_accounts_for_all_seven_and_marks_what_is_missing():
-    lines = cross_curves.table(invented())
-    body = lines[lines.index(r"\midrule") + 1 : lines.index(r"\bottomrule")]
-    assert {s.split()[0] for s in body if s[0].isdigit()} == set("3567")
-    assert "stopped 1, 2 and 4 on training samples" in lines[1]
-    assert not any(r"\pending" in s for s in lines)
-    assert "not finished" not in lines[1]
-    lines = cross_curves.table(invented([cross_curves.FULL]))
-    assert not any(s.startswith("3 & 1 & 125") for s in lines) and "not finished" in lines[1]
-    partial = invented()
-    partial["gated-20261207@75"] = {"DA": 0.7}
-    lines = cross_curves.table(partial)
-    row = next(s for s in lines if s.startswith("5 & 1 & 75"))
-    assert row.count(r"\pending") == 5 and "marks readings we do not have" in lines[1]
-
-
 def test_differences_use_both_baselines_and_each_seed():
     data = invented()
     assert cross_curves.differences(data | {"staged-20261208": None}) is None

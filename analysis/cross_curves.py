@@ -1,7 +1,7 @@
-"""Does an identity reward do better than stopping Vanilla GRPO early? Development figure and table.
+"""Does an identity reward do better than stopping Vanilla GRPO early? Development figure, and intervention 7 in detail.
 
 Both read stored summaries and trait readings through ``cross.load``. A run without them is left out of the figure,
-which then says how many are missing, and is a red dash in the table.
+which then says how many are missing.
 """
 
 import argparse
@@ -156,45 +156,6 @@ def draw(data, target):
     save(fig, target)
 
 
-COLUMNS = ("DA", "joint", "manner", "case", "F", "OR")
-
-
-def cells(entry):
-    return [r"\pending" if not entry or k not in entry else f"${100 * entry[k]:.1f}$" for k in COLUMNS]
-
-
-def table(data):
-    def row(label, seed, update, entry):
-        return " & ".join([label, str(SEEDS.index(seed) + 1), str(update), *cells(entry)]) + r" \\"
-
-    # The rule averages all three Vanilla seeds, so the third one is shown at its end.
-    shown = [(SEEDS[0], 50), (SEEDS[0], 75), (SEEDS[0], 125), (SEEDS[1], 75), (SEEDS[1], 125), (SEEDS[2], 125)]
-    out = [" & ".join(["Untrained", "--", "0", *cells(data["base"])]) + r" \\"]
-    out += [row("Vanilla", s, u, data[VANILLA[s][u]]) for s, u in shown]
-    out.append(r"\midrule")
-    for number, seed, by in IDENTITY:
-        out += [row(number, seed, u, data[n]) for u, n in by.items() if data[n]]
-    pending = r" \pending{} marks readings we do not have." if any(r"\pending" in s for s in out) else ""
-    return [
-        r"\begin{table}[t]",
-        r"\caption{4B \version{}s (by number) on 60 development cases (\%). Upd.\ counts updates. Man.\ and Case are "
-        r"recognition (chance 25\%). We stopped 1, 2 and 4 on training samples."
-        + ("" if data[FULL] else " The resumed run of 3 was not finished.")
-        + pending
-        + r"}\label{tab:interventions}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
-        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}",
-        r"\toprule",
-        r"\textbf{Run} & Seed & Upd. & DA$\uparrow$ & Joint$\uparrow$ & Man.$\uparrow$ & Case$\uparrow$ "
-        r"& F$\downarrow$ & OR$\downarrow$ \\",
-        r"\midrule",
-        *out,
-        r"\bottomrule",
-        r"\end{tabular*}",
-        r"\end{table}",
-    ]
-
-
 MEASURES = (("DA", "DA"), ("joint", "Joint"), ("manner", "Manner"), ("case", "Case"))
 
 
@@ -245,7 +206,6 @@ def main():
         keys = [k for k in ("DA", "joint", "manner", "case") if x and k in x]
         print(f"{name:22}", " ".join(f"{k} {100 * x[k]:.1f}" for k in keys) or "pending")
     draw(data, OUTPUT / "early_stopping.pdf")
-    write("interventions", table(data))
     if found := differences(data):
         write("difference", difference_table(found))
         for x in found:
