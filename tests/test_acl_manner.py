@@ -68,3 +68,9 @@ def test_cut_replies_are_compared_in_pairs():
     cells = acl_manner.cut_rows(answers)
     assert cells[:2] == ["$100.0$", "$50.0$"] and cells[2].startswith("$-50.0$")
     assert cells[3:] == ["$100.0$", "$100.0$", "$+0.0$ $[0.0,0.0]$"]
+
+
+def test_runs_at_8b_are_listed_once_their_test_replies_are_read():
+    from analysis.acl_manner import eight
+
+    assert eight(lambda name: name.endswith(("07", "09"))) == ["cross-8b/vanilla-20261207", "cross-8b/vanilla-20261209"]

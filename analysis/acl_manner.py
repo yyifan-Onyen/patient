@@ -171,18 +171,21 @@ def pooled(policies, split, reader, wording):
     return sum(t for t, _ in found), found[0][1]
 
 
+def eight(read=lambda name: counts(name, "test", "J14", "plain")):
+    """The Vanilla runs at 8B whose test replies have been read, in the order of their seeds."""
+    return [name for s in SEEDS if read(name := f"{EIGHT}/vanilla-{s}")]
+
+
 def voices_table():
     rows = []
-    for size, base, vanilla in (
-        ("4B", f"{OLD}/base", VANILLA),
-        ("8B", f"{EIGHT}/base", [f"{EIGHT}/vanilla-{SEEDS[0]}"]),
-    ):
+    for size, base, vanilla in (("4B", f"{OLD}/base", VANILLA), ("8B", f"{EIGHT}/base", eight())):
         listed = [("Untrained", [base])]
         if len(vanilla) > 1:
             listed += [("Vanilla GRPO", vanilla), *((rf"\quad seed {i}", [n]) for i, n in enumerate(vanilla, 1))]
-            listed += [("DPO, seed 1", [f"{OLD}/dpo-{SEEDS[0]}"])]
         else:
             listed += [("Vanilla GRPO, seed 1", vanilla)]
+        if size == "4B":
+            listed += [("DPO, seed 1", [f"{OLD}/dpo-{SEEDS[0]}"])]
         rows += [r"\midrule", rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{Qwen3-{size}}}}} \\"]
         for label, policies in listed:
             cells = []
@@ -244,8 +247,7 @@ def voices_dev_table():
         (r"7 $-$ Vanilla GRPO", LAST, VANILLA),
     )
     rows = []
-    eight = (f"{EIGHT}/vanilla-{SEEDS[0]}", [f"{EIGHT}/base"])
-    for name, start in (*((n, base) for n in VANILLA), eight):
+    for name, start in (*((n, base) for n in VANILLA), *((n, [f"{EIGHT}/base"]) for n in eight())):
         for reader in ("J14", "O20"):
             for without in (None, pleasing):
                 a, b = (recognition(p, "test", reader, "plain", without) for p in ([name], start))

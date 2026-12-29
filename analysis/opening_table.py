@@ -82,13 +82,8 @@ def table(rows):
 
 
 def loss(read=stored):
-    """Smallest and largest loss after the opening over the GRPO runs, as a macro. Refuses if one run lost nothing."""
-    found = [
-        read(home, "after-opening", run, f"{method}-{seed}")
-        for _, run, home in GROUPS
-        for method in ("vanilla", "anchor")
-        for seed in SEEDS
-    ]
+    """Smallest and largest loss after the opening over the Vanilla runs, as a macro. Refuses if a run lost nothing."""
+    found = [read(home, "after-opening", run, f"vanilla-{seed}") for _, run, home in GROUPS for seed in SEEDS]
     drops = [-x["delta"] for x in found if x]
     if any(x["ci"][1] >= 0 for x in found if x):
         raise ValueError("The text says that every GRPO run loses the manner after the opening")

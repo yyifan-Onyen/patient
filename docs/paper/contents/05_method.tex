@@ -21,7 +21,7 @@ We refer to GRPO with this reward as Vanilla GRPO. The reward and DA measure the
 \subsection{Where the Signal Stops}
 \label{sec:silent}
 
-As shown in Figure~\ref{fig:method}b, a group whose replies are all correct provides no gradient, and nothing in it favors a reply that fits this particular patient. Such groups are common. In the 4B runs, all replies are fully correct in 49\% of the prompt groups and fully wrong in 13\%, and the shares are 53\% and 9\% at 8B. They seem to offer room for a second objective. However, a patient that always reacts in the same way is fully correct for one version of a clinician line and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version is not correct (Table~\ref{tab:groups}). Rewarding identity in these groups can entrench replies that ignore the clinician.
+We call a reply fully correct if it earns the full reward of 1. As shown in Figure~\ref{fig:method}b, a group whose replies are all fully correct provides no gradient, and nothing in it favors a reply that fits this particular patient. Such groups are common. In the 4B runs, all replies are fully correct in 49\% of the prompt groups and fully wrong in 13\%, and the shares are 53\% and 9\% at 8B. They seem to offer room for a second objective. However, a patient that always reacts in the same way is fully correct for one version of a clinician line and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version is not correct (Table~\ref{tab:groups}). Rewarding identity in these groups may entrench replies that ignore the clinician.
 
 \subsection{Speaker Score}
 \label{sec:speaker}

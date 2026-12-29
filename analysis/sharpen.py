@@ -15,6 +15,7 @@ from ocd_bench.store import cached
 from patientrsi import evaluate
 from patientrsi.protocol import BASE, EVAL, ROOT, SEEDS, K
 
+from .acl_tables import write
 from .classifier import interval, load, score
 
 TEMPERATURES = (0.1, 0.3, 1.0)
@@ -43,10 +44,39 @@ def sample(engine, temperature):
     return replies, {p: cards[p]["style"] for p in set(owner.values())}
 
 
+def table(rows):
+    """``rows``: label, then the entry of the summary."""
+    return [
+        r"\begin{table}[t]",
+        r"\caption{Does sharper sampling hide the manner? 4B patients on 60 development cases. Different counts the "
+        rf"different replies among {K} draws for one clinician line. Classifier is the accuracy for the manner (\%), "
+        r"with 95\% intervals over patients. $T$ is the sampling temperature, 0.7 in the evaluation.}",
+        r"\label{tab:sharpen}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}",
+        r"\toprule",
+        r"\textbf{Policy} & \textbf{Different} & \textbf{Classifier} & \textbf{95\% CI} \\",
+        r"\midrule",
+        *(
+            rf"{label} & ${x['distinct']:.1f}$ & ${x['classifier']:.1f}$ & $[{x['ci'][0]:.1f},{x['ci'][1]:.1f}]$ \\"
+            for label, x in rows
+        ),
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table}",
+    ]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fraction", type=float, default=0.15)
+    p.add_argument("--table", action="store_true", help="only write the table from the stored summary")
     args = p.parse_args()
+    if args.table:
+        got = json.loads((ROOT / "sharpen" / "summary.json").read_text())
+        rows = [(f"Untrained, $T={t}$", got[f"untrained, temperature {t}"]) for t in (0.1, 0.3, 0.7, 1.0)]
+        rows += [(f"Vanilla GRPO, seed {i}", got[f"Vanilla GRPO {s}"]) for i, s in enumerate(SEEDS, 1)]
+        return write("sharpen", table(rows))
     built = []
 
     def engine():
