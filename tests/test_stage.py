@@ -49,5 +49,6 @@ def test_the_comparison_uses_only_groups_with_both_kinds(monkeypatch, tmp_path):
     d = dict(replies=[dict(text=t) for t in texts], reward=reward, speaker=[0.25] * len(texts))
     (folder / "000.json").write_text(json.dumps(d))
     monkeypatch.setattr(stage_report, "RUNS", tmp_path)
-    got, n = stage_report.favored("run", "name")
-    assert n == 1 and got["advantage"] == [0.5] * 3 and got["speaker"] == [0.0] * 3
+    got = stage_report.favored("run", "name")
+    assert got["advantage"] == [0.5] * 3 + [1] and got["speaker"] == [0.0] * 3 + [1]
+    assert got["length"] == pytest.approx([1.0] * 3 + [1])  # the first group is the only one with both kinds

@@ -14,7 +14,7 @@ from patientrsi.protocol import SEEDS, K
 
 from .acl_tables import PAPER
 from .cross import EIGHT, FOUR, OLD, RUNS, load
-from .stage import unspoken
+from .stage import plain, spoken, unspoken
 
 RUN = {"4B": (OLD, FOUR), "8B": (EIGHT, EIGHT)}  # folder of Vanilla GRPO, folder of intervention 3
 WINDOW = 10
@@ -35,19 +35,29 @@ def trace(run, name):
 
 
 def favored(run, name, rounds=5000, seed=1):
-    """Do marked replies earn more than the others of their group? Differences over groups that hold both kinds."""
-    rows = []
+    """Does unspoken text earn more within a group? Three means over groups with 95% intervals and group counts: the
+    difference in score and in advantage between replies with and without it, and the correlation of the advantage with
+    the number of unspoken words."""
+    out = {"speaker": [], "advantage": [], "length": []}
     for f in sorted((RUNS / run / name / "draws").glob("*.json")):
         d = read_json(f)
-        mark = np.array([unspoken(r["text"]) for r in d["replies"]]).reshape(-1, K)
-        for m, *values in zip(mark, *(np.reshape(d[k], (-1, K)) for k in ("speaker", "reward")), strict=True):
-            if 0 < m.sum() < K:
-                rows.append([v[m].mean() - v[~m].mean() for v in values])
-    rows, rng = np.array(rows), np.random.default_rng(seed)
-    low, high = np.quantile(rows[rng.integers(0, len(rows), (rounds, len(rows)))].mean(1), [0.025, 0.975], axis=0)
-    return {k: [float(x[i]) for x in (rows.mean(0), low, high)] for i, k in enumerate(("speaker", "advantage"))}, len(
-        rows
-    )
+        texts = [r["text"] for r in d["replies"]]
+        extra = [len(plain(t).split()) - len(spoken(t).split()) for t in texts]
+        parts = [np.reshape(x, (-1, K)) for x in ([unspoken(t) for t in texts], extra, d["speaker"], d["reward"])]
+        for mark, words, score, advantage in zip(*parts, strict=True):
+            if 0 < mark.sum() < K:
+                for key, v in (("speaker", score), ("advantage", advantage)):
+                    out[key].append(v[mark].mean() - v[~mark].mean())
+            if words.std() > 0 and advantage.std() > 0:
+                out["length"].append(np.corrcoef(words, advantage)[0, 1])
+    rng = np.random.default_rng(seed)
+
+    def summary(x):
+        x = np.array(x)
+        means = x[rng.integers(0, len(x), (rounds, len(x)))].mean(1)
+        return [float(x.mean()), *map(float, np.quantile(means, [0.025, 0.975])), len(x)]
+
+    return {k: summary(v) if v else None for k, v in out.items()}
 
 
 def smooth(x):
@@ -135,7 +145,7 @@ def main():
     draw(traces, PAPER / "figures" / "stage.pdf")
     for s in SEEDS:
         if (RUNS / EIGHT / f"balanced-{s}" / "done.json").exists():
-            print("8B marked minus other replies of a group,", s, *favored(EIGHT, f"balanced-{s}"))
+            print("8B, unspoken text within a group,", s, favored(EIGHT, f"balanced-{s}"))
     done = {x: [s for s in SEEDS if load(SPOKEN[EIGHT], f"sum50_75-{s}", x)] for x in ("test", "dev")}
     split = "test" if len(done["test"]) == len(SEEDS) else "dev"
     seeds, run = done[split], SUM[EIGHT] if split == "test" else EIGHT
