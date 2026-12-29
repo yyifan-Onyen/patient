@@ -58,10 +58,13 @@ Table~\ref{tab:difference} gives the comparisons behind the development rule. In
 The new runs use a microbatch of two at 4B where the earlier Vanilla runs used four, and they compute the score. We passed the first Vanilla batch through both settings and compared the gradients before the first optimizer step. Computing the score without using it changed nothing. The microbatch changed the gradient by 1.1\% (cosine 0.9999). This covers the first update only.
 
 \paragraph{Continuing a run.}
-When \Ours{} resumes seed 20261207 at 4B, 67.6\% of the replies in its first update are identical to those of the original Vanilla run. We attribute the rest to rounding when the adapter is merged for sampling, but did not verify this. The runs then drift apart. A shared first part is therefore not a perfect pairing.
+When \Ours{} resumes seed 20261207 at 4B, 67.6\% of the replies in its first update are identical to those of the original Vanilla run. We attribute the rest to rounding when the adapter is merged for sampling, but did not verify this. The runs then drift apart. A shared first part is therefore not a perfect pairing. The repeats of Vanilla GRPO start with 68\% and 91\% identical replies in the first update, and after 15 updates 6\% and 12\% are left.
 
 \ifnegative
 \input{tables/repeat}
+\paragraph{Repeated runs.}
+We had planned the repeats to measure what restarting costs intervention 7. Table~\ref{tab:repeat} shows them on development cases. With the first seed, gpt-oss-20b recognizes the manner in 34.6\% of the replies (34.2\% before training, 28.7\% in the original run). The classifier finds it in 65.3\% (60.3\% and 43.0\%), and in 53.9\% from the first eight words (50.7\% and 41.1\%). With the second seed all three stay near the original run, at 26.1\%, 31.2\% and 32.2\%. The first repeat keeps irritable (37.8\%) and pleasing patients (52.2\%) recognizable, which the original run does not (23.0\% and 10.3\%). \emph{Sorry} is in 80\% of its pleasing replies, against 24\% before training, so this voice is partly a caricature too. We did not read the repeats on the test set.
+
 \paragraph{The voice is lost early at 8B.}
 Table~\ref{tab:repeat} follows the 8B run of Vanilla GRPO on development cases. At update 50 its DA is 82.3\%, and manner recognition has already fallen from 44.4\% to 30.6\%, with replies as long as before training. It stays near 29\% while DA rises to 96.5\%. For this run, stopping at update 50 or later would not have kept the voice. We did not read earlier checkpoints.
 
