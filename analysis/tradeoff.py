@@ -36,8 +36,8 @@ MARKS = {
     "manner": (FOUR, SEEDS, "Manner in reward", RED, "p", 7, (6, -3, "left")),
     "near": (FOUR, SEEDS, "Trained with\nmanner repeated", GOLD, "H", 7, (6, -3, "left")),
     "sum50_75": (FOUR, SEEDS, "Sum", RED, "o", 6, (6, 2, "left")),
-    "remindsum": (FOUR, SEEDS, "Sum, manner\nrepeated", GOLD, "o", 6, (6, -2, "left")),
-    "balanced": (FOUR, SEEDS, "Intervention 3", RED, "v", 7, (8, -1, "left")),
+    "remindsum": (FOUR, SEEDS, "Sum, manner\nrepeated", GOLD, "o", 6, (6, -5, "left")),
+    "balanced": (FOUR, SEEDS, "Intervention 3", RED, "v", 7, (-8, -1, "right")),
 }
 ENDS = ("vanilla", "balanced")
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}

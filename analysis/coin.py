@@ -3,7 +3,7 @@
 If each reply comes from Vanilla GRPO with probability p and from intervention 3 otherwise, both DA and manner
 recognition lie between those of the two policies. The expected values follow exactly from the stored readings: manner
 recognition is linear in p, and DA is a mean over pairs of replies. We take the p at which the coin reaches the DA of
-the sum and compare manner recognition there. All readings are by Qwen3-14B on the development cases.
+the sum and compare manner recognition there. All readings are by Qwen3-14B.
 
 The replies of a coin cannot carry more information about the manner than the two policies do on average, because
 mutual information is convex in the channel for a fixed input. ``ceiling`` compares the information in the replies of
@@ -11,6 +11,7 @@ the sum (``analysis.information``) with this bound at the same share. ``mixed`` 
 text classifier, which learns from the replies it is tested on and so has to be trained on the mixture itself.
 
     $OCD_PY -m analysis.coin
+    $OCD_PY -m analysis.coin --split test
 """
 
 import argparse
@@ -27,10 +28,18 @@ from patientrsi.protocol import SEEDS
 
 from . import classifier
 from .acl_stats import paired, read_part
-from .cross import FOUR, OLD, RUNS, load
+from .cross import EIGHT, FOUR, OLD, RUNS, load
+from .soup import READ
 
 PROTOCOL = "J14-standard-sample"
 TOSSES = 4
+# Folder of Vanilla GRPO, and of intervention 3 and the sum.
+FOLDERS = {
+    ("4B", "dev"): (OLD, FOUR),
+    ("4B", "test"): (OLD, READ[FOUR]),
+    ("8B", "dev"): (EIGHT, EIGHT),
+    ("8B", "test"): (EIGHT, READ[EIGHT]),
+}
 
 
 def crossed(first, second):
@@ -82,27 +91,30 @@ def mixed(first, second, p, seed):
     return [a if k else b for a, b, k in zip(first, second, pick, strict=True)]
 
 
-def heard(seed, p):
+def heard(names, p, seed, split):
     """Classifier accuracy per patient for the sum and, averaged over several tosses, for the coin."""
-    names = [f"{OLD}/vanilla-{seed}", f"{FOUR}/balanced-{seed}", f"{FOUR}/sum50_75-{seed}"]
-    (one, style), (two, _), (own, _) = (classifier.load(n, "dev") for n in names)
+    (one, style), (two, _), (own, _) = (classifier.load(n, split) for n in names)
     runs = [classifier.score(mixed(one, two, p, [seed, toss]), style) for toss in range(TOSSES)]
     return classifier.score(own, style), {k: mean(r[k] for r in runs) for k in style}
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    items = design("dev", "core")[1]
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--size", choices=("4B", "8B"), default="4B")
+    p.add_argument("--split", choices=("dev", "test"), default="dev")
+    args = p.parse_args()
+    first, second = FOLDERS[args.size, args.split]
+    items = design(args.split, "core")[1]
     torch.set_num_threads(4)
     sums, coins, sounds = [], [], []
     stored = RUNS / FOUR / "information" / "summary.json"
     known = json.loads(stored.read_text()) if stored.exists() else {}
     for seed in SEEDS:
-        found = [load(OLD, f"vanilla-{seed}", "dev"), load(FOUR, f"balanced-{seed}", "dev")]
-        total = load(FOUR, f"sum50_75-{seed}", "dev")
+        policies = [(first, f"vanilla-{seed}"), (second, f"balanced-{seed}"), (second, f"sum50_75-{seed}")]
+        *found, total = (load(*p, args.split) for p in policies)
         if not all(x and "manner" in x for x in (*found, total)):
             continue
-        rows = [read_part("dev", n, "core", PROTOCOL) for n in (f"{OLD}/vanilla-{seed}", f"{FOUR}/balanced-{seed}")]
+        rows = [read_part(args.split, "/".join(p), "core", PROTOCOL) for p in policies[:2]]
         assert len(rows[0]) == len(items)
         parts = crossed(*rows)
         for k in (0, 1):
@@ -117,14 +129,14 @@ def main():
             f"{100 * got['p']:.0f}% Vanilla GRPO, {100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}"
         )
         sums.append(total["manner_by"]), coins.append(got["gain"])
-        sounds.append(heard(seed, got["p"]))
+        sounds.append(heard(["/".join(p) for p in policies], got["p"], seed, args.split))
         d = paired(*([x] for x in sounds[-1]))
         print(
             f"    classifier: {100 * mean(sounds[-1][0].values()):.1f}, coin {100 * mean(sounds[-1][1].values()):.1f}, "
             f"{100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}"
         )
-        names = [f"{OLD}--vanilla-{seed}", f"{FOUR}--balanced-{seed}", f"{FOUR}--sum50_75-{seed}"]
-        for kind in ("trained", "new"):
+        names = ["--".join(p) for p in policies]
+        for kind in ("trained", "new"):  # development cases only
             voices = [known.get(f"{n}-{kind}", {}).get("voice") for n in names]
             if all(voices):
                 *ends, own = (v["cases"] for v in voices)
