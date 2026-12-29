@@ -75,7 +75,7 @@ def table(got):
         head.append(rf"\multicolumn{{{width}}}{{c}}{{\textbf{{{r}}}}}")
         rules.append(rf"\cmidrule(lr){{{at}-{at + width - 1}}}")
         at += width
-    names = {"trained": "Trained manners", "new": "New manners", "manner": "Manner", "DA": "DA"}
+    names = {"trained": "Trained", "new": "New", "manner": "Manner", "DA": "DA"}
     body = []
     for size, part in got.items():
         body += [r"\midrule", rf"\multicolumn{{{at - 1}}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
@@ -86,8 +86,9 @@ def table(got):
         r"\begin{table*}[t]",
         r"\caption{The manner repeated right before the reply (\%, 60 development cases, and 24 for the new manners). "
         r"In each pair, the left value is without the sentence and the right value with it. The classifier has a "
-        r"chance level of 25\%, and so has the manner read by a model. No model is trained.}\label{tab:remind}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
+        r"chance level of 25\%, and so has the manner read by a model. Trained and New are the manners. No model is "
+        r"trained.}\label{tab:remind}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{2.4pt}",
         rf"\begin{{tabular*}}{{\linewidth}}{{@{{\extracolsep{{\fill}}}}l{'c' * (at - 2)}@{{}}}}",
         r"\toprule",
         " & " + " & ".join(head) + r" \\",

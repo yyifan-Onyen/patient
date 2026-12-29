@@ -141,7 +141,7 @@ KINDS = {
     "staged": "Intervention 7",
     "soft50": r"Adapter $\times 0.50$",
     "soft75": r"Adapter $\times 0.75$",
-    **{k: f"Without layers {v.start + 1}--{v.stop}" for k, v in SKIPPED.items()},
+    **{k: f"No layers {v.start + 1}--{v.stop}" for k, v in SKIPPED.items()},
     **{k: rf"Sum, ${a:g}+{b:g}$" for k, (a, b) in WEIGHTS.items()},
     "pair": r"Vanilla $+$ Vanilla",
     "withdpo": r"Vanilla $+$ DPO",

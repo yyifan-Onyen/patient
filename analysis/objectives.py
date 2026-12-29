@@ -50,7 +50,7 @@ BODY = {
         r"KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
         r"KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
         "Manner in reward": [(FOUR, f"manner-{s}") for s in SEEDS],
-        "Intervention 3": [(FOUR, f"balanced-{SEEDS[0]}")],
+        "Intervention 3": [(FOUR, f"balanced-{s}") for s in SEEDS],
         "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],
     },
 }

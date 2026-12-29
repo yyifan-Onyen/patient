@@ -10,6 +10,11 @@ intervention 3 has one seed. Weights were fixed before any reply was sampled (do
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.soup make sum50_50-20261207 pair-20261207
     PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.soup generate sum50_50-20261207 --fraction 0.5
+
+The sum that met the development rule is read once on the test set, in a folder of its own with its own lock:
+
+    PATIENT_CONFIG=foursum.yaml $OCD_PY -m analysis.soup adopt sum50_75-20261207 balanced-20261207
+    PATIENT_CONFIG=foursum.yaml $OCD_PY -m analysis.soup lock sum50_75-20261207 balanced-20261207 --reason "..."
 """
 
 import argparse
@@ -19,7 +24,7 @@ import time
 import torch
 from safetensors.torch import load_file, save_file
 
-from ocd_bench.store import cached, read_json, write_json
+from ocd_bench.store import cached, file_digest, read_json, write_json
 from patientrsi import cli, evaluate
 from patientrsi.protocol import CKPT, CONFIG, EVAL, EXP, ROOT, SEEDS, STEPS, K
 
@@ -38,6 +43,7 @@ WEIGHTS = {
 # Controls in halves: Vanilla GRPO with a policy that keeps the voice but was not rewarded for it.
 OTHERS = {"withdpo": "dpo", "withsft": "sft"}
 RANK = 32
+MADE, READ = "cross-4b", "cross-4b-sum"  # where policies are made and judged, and where they are read on test
 
 
 def add(one, two, weights):
@@ -82,6 +88,19 @@ def make(name):
     print(name, *runs, weights)
 
 
+def adopt(name):
+    """Copy a finished policy into the folder of the test reading. The file must stay the same."""
+    source, dest = (CKPT.with_name(run) / name / f"checkpoint-{STEPS}" for run in (MADE, READ))
+    if not (ROOT.with_name(MADE) / name / "done.json").exists():
+        raise SystemExit(f"{name} is not finished")
+    dest.mkdir(parents=True)
+    for file in ("adapter_model.safetensors", "adapter_config.json", "trainer_state.json"):
+        shutil.copyfile(source / file, dest / file)
+        if file_digest(source / file) != file_digest(dest / file):
+            raise ValueError(f"{dest / file} is not the file it was copied from")
+    write_json(ROOT / name / "done.json", dict(source=str(source), steps=STEPS))
+
+
 def lock(names, reason):
     """Seal these exact adapters for one test reading. ``evaluate.check_policy`` refuses every other name or file."""
     settings = dict(
@@ -99,14 +118,18 @@ def lock(names, reason):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("make", "generate", "lock"))
+    p.add_argument("stage", choices=("make", "generate", "adopt", "lock"))
     p.add_argument("names", nargs="+")
     p.add_argument("--fraction", default="0.5")
     p.add_argument("--split", choices=("dev", "test"), default="dev")
     p.add_argument("--reason", help="what on the development set justifies the test reading")
     args = p.parse_args()
-    if CONFIG["run"] != "cross-4b":
-        raise SystemExit("Set PATIENT_CONFIG=four.yaml")
+    if CONFIG["run"] != (READ if args.stage == "adopt" or args.split == "test" or args.stage == "lock" else MADE):
+        raise SystemExit("Set PATIENT_CONFIG=four.yaml, or foursum.yaml for adopt, lock and the test set")
+    if args.stage == "adopt":
+        for name in args.names:
+            adopt(name)
+        return
     if args.stage == "make":
         for name in args.names:
             if (ROOT / name / "done.json").exists():

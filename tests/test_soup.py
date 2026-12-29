@@ -39,3 +39,24 @@ def test_only_sealed_files_may_be_read_on_the_test_set(monkeypatch, tmp_path):
     files["sum50_50-20261207"] = "changed"
     with pytest.raises(ValueError):
         soup.evaluate.check_policy("test", "sum50_50-20261207")
+
+
+def test_a_policy_is_copied_unchanged_into_the_folder_of_the_test_reading(monkeypatch, tmp_path):
+    name = f"sum50_75-{SEEDS[0]}"
+    made = tmp_path / "ckpt" / soup.MADE / name / f"checkpoint-{soup.STEPS}"
+    made.mkdir(parents=True)
+    for file in ("adapter_model.safetensors", "adapter_config.json", "trainer_state.json"):
+        (made / file).write_text(file)
+    monkeypatch.setattr(soup, "CKPT", tmp_path / "ckpt" / soup.READ)
+    monkeypatch.setattr(soup, "ROOT", tmp_path / "runs" / soup.READ)
+    with pytest.raises(SystemExit):
+        soup.adopt(name)
+    done = tmp_path / "runs" / soup.MADE / name / "done.json"
+    done.parent.mkdir(parents=True)
+    done.write_text("{}")
+    soup.adopt(name)
+    copy = tmp_path / "ckpt" / soup.READ / name / f"checkpoint-{soup.STEPS}"
+    assert sorted(p.name for p in copy.iterdir()) == sorted(p.name for p in made.iterdir())
+    assert all(p.read_bytes() == (made / p.name).read_bytes() for p in copy.iterdir())
+    with pytest.raises(FileExistsError):
+        soup.adopt(name)

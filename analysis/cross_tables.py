@@ -15,6 +15,7 @@ from .acl_stats import aggregate
 from .acl_tables import OURS, write
 from .cross import EIGHT, FOUR, OLD, RUNS, against_all, collect, load
 from .remind import NOTED
+from .soup import READ
 
 METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
@@ -42,6 +43,8 @@ GROUPS = {
 # policies of a size were sealed together, so a size gets both rows or none.
 REPEATED = {"base": ("remindzero", SEEDS[:1]), "vanilla": ("remind", SEEDS)}
 FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
+# Policies between reaction and voice, sealed together (analysis.soup). They close the 4B group.
+BETWEEN = {"4B": [("balanced", "Intervention 3"), ("sum50_75", r"Vanilla $+$ interv.\ 3")]}
 # Rows of the development table. The names of runs that have not been started are placeholders.
 ABLATIONS = [
     ("vanilla", "Vanilla GRPO"),
@@ -140,6 +143,11 @@ def main_table(report, tested_only=False):
             extra = r and r[0] in REPEATED and report.get(f"{size}/{REPEATED[r[0]][0]}")
             if extra:
                 entries.append((r"\quad\quad + repeated manner", extra, r[0] in prompted))
+        entries += [
+            (r"\quad " + label, report[f"{size}/{m}"], False)
+            for m, label in BETWEEN.get(size, ())
+            if f"{size}/{m}" in report
+        ]
         body[size] = rows(entries, COLUMNS)
     names = [name for _, name, _ in COLUMNS]
     return [
@@ -297,10 +305,10 @@ def verdict(result):
     return "supported" if all(result[k][2] for k in SUPPORT) else "NOT supported"
 
 
-def repeated(size):
-    """Report entries of the policies whose manner is repeated, or nothing until all of them are read."""
-    run, out = FOLDERS[size], {}
-    for method, seeds in REPEATED.values():
+def sealed(size, run, methods):
+    """Report entries of policies that share a lock of their own, or nothing until all of them are read."""
+    out = {}
+    for method, seeds in methods:
         names = [f"{method}-{s}" for s in seeds]
         found = [load(run, n, "test") for n in names]
         files = [RUNS / run / "classifier" / f"test-{run}-{n}-all.json" for n in names]
@@ -321,7 +329,8 @@ def main():
         report["8B/base"] = dict(seeds=["q8"], stats=aggregate([old]))
     add_accuracy(report, GROUPS)
     for size in GROUPS:
-        report |= repeated(size)
+        report |= sealed(size, FOLDERS[size], REPEATED.values())
+        report |= sealed(size, READ, [(m, SEEDS) for m, _ in BETWEEN.get(size, ())])
     write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:

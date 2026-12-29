@@ -1,5 +1,8 @@
+import numpy as np
+
 from analysis.cross import FOUR, OLD
-from analysis.tradeoff import accuracies, draw, group, lines
+from analysis.tradeoff import accuracies, collect, draw, mixture
+from patientrsi.protocol import SEEDS
 
 
 def test_every_run_gets_its_own_accuracy():
@@ -12,22 +15,16 @@ def test_every_run_gets_its_own_accuracy():
     assert got[FOUR, "soft50-20261207"] == 40.0 and (FOUR, "Untrained") not in got
 
 
-def test_strengths_share_one_mark(tmp_path):
-    assert group("kl05-20261207") == group("kl25-20261208") == "kl"
-    assert group("vanilla_branch-20261207") == "vanilla_branch" and group("base") == "base"
-    draw([("base", 65, 57), ("vanilla-20261207", 92, 30), ("soft50-20261207", 80, 45)], tmp_path / "x.pdf")
+def test_a_policy_appears_only_when_all_seeds_are_read():
+    read = lambda run, name, split: None if name == f"sum50_75-{SEEDS[2]}" else dict(DA=0.8, manner=0.4)  # noqa: E731
+    got = collect(read)
+    assert "sum50_75" not in got and got["base"] == [(80.0, 40.0)] and len(got["vanilla"]) == 3
+
+
+def test_the_coin_starts_at_one_policy_and_ends_at_the_other(tmp_path):
+    # A patient whose reaction shows only within one policy: a mixed pair of replies counts half as much.
+    parts = [{"p": np.array([0.8, 0.8, 0.8])}, {"p": np.array([0.6, 0.8, 1.0])}]
+    curve = mixture(parts, [(0.3, 0.6), (0.3, 0.8)], steps=3)
+    assert np.allclose(curve, [(90, 70), (80, 50), (70, 30)])
+    draw({"base": [(65, 42)], "vanilla": [(92, 30), (94, 27), (90, 27)]}, curve, tmp_path / "x.pdf")
     assert (tmp_path / "x.pdf").stat().st_size > 1000
-
-
-def test_lines_join_a_seed_from_the_untrained_patient_to_both_policies():
-    at = {
-        "base": (65, 57),
-        "soft50-1": (85, 43),
-        "vanilla-1": (92, 33),
-        "sum50_50-1": (89, 47),
-        "sum100_25-1": (92, 35),
-    }
-    at |= {"balanced-1": (78, 81), "vanilla-2": (94, 30)}
-    share, joined = lines([(n, *xy) for n, xy in at.items()])
-    assert share == [[(65, 57), (85, 43), (92, 33)]]
-    assert joined == [[(92, 33), (92, 35), (89, 47), (78, 81)]]
