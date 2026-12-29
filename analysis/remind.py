@@ -21,11 +21,15 @@ from patientrsi.protocol import CKPT, CONFIG, ROOT, STEPS
 
 from . import unseen
 from .cross import EIGHT, FOUR, OLD
+from .soup import lock
 
 NOTE = "(Stay in your conversation style: {})"
 KINDS = ("remind", "remindzero")
 TRAINED = ("near",)  # trained with the note (analysis.near), so there is no adapter to copy
 STANDARD = evaluate.prompts
+# Where the adapters come from. The test set is read in folders of their own, each with one lock.
+NOTED = {FOUR: "cross-4b-note", EIGHT: "cross-8b-note"}
+SOURCE = {FOUR: OLD, EIGHT: EIGHT, NOTED[FOUR]: OLD, NOTED[EIGHT]: EIGHT}
 
 
 def remind(rows, manner):
@@ -53,8 +57,7 @@ def prompts(cards, items, name, part):
 def make(name, zero=None, **record):
     kind, seed = name.rsplit("-", 1)
     zero, record = kind == "remindzero" if zero is None else zero, record or dict(note=NOTE)
-    folder = CKPT.with_name(OLD) if CONFIG["run"] == FOUR else CKPT  # the main 4B runs live in their own folder
-    source = folder / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+    source = CKPT.with_name(SOURCE[CONFIG["run"]]) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
     dest = CKPT / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True)
     weights = load_file(source / "adapter_model.safetensors")
@@ -78,21 +81,34 @@ def new_manners(engine, name):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("make", "generate"))
+    p.add_argument("stage", choices=("make", "lock", "generate"))
     p.add_argument("names", nargs="+")
     p.add_argument("--fraction", type=float, default=0.13)
+    p.add_argument("--split", choices=("dev", "test"), default="dev")
+    p.add_argument("--reason", help="why these policies are read on the test set, for the lock")
     args = p.parse_args()
-    allowed = KINDS if args.stage == "make" else KINDS + TRAINED
-    if CONFIG["run"] not in (FOUR, EIGHT) or any(n.rsplit("-", 1)[0] not in allowed for n in args.names):
-        raise SystemExit("Set PATIENT_CONFIG to four.yaml or eight.yaml and name remind-SEED or remindzero-SEED")
+    allowed = KINDS + TRAINED if args.stage == "generate" else KINDS
+    if CONFIG["run"] not in SOURCE or any(n.rsplit("-", 1)[0] not in allowed for n in args.names):
+        raise SystemExit(
+            "Set PATIENT_CONFIG to four, eight, fournote or eightnote.yaml and name remind-SEED or remindzero-SEED"
+        )
     if args.stage == "make":
         return [make(n) for n in args.names]
+    if args.split == "test" and CONFIG["run"] not in NOTED.values():
+        raise SystemExit("The test set is read with fournote.yaml and eightnote.yaml")
+    if args.stage == "lock":
+        if not args.reason or CONFIG["run"] not in NOTED.values():
+            raise SystemExit("State a reason, and use fournote.yaml or eightnote.yaml")
+        return print("Sealed", *lock(args.names, args.reason)["models"])
     evaluate.prompts = prompts
     engine = evaluate.Generator(args.fraction)
     replies = {}
     for name in args.names:
-        evaluate.generate(engine, "dev", name, "core")
-        replies[name] = new_manners(engine, name)
+        evaluate.generate(engine, args.split, name, "core")
+        if args.split == "dev":
+            replies[name] = new_manners(engine, name)
+    if args.split == "test":
+        return
     found = unseen.recognize_all([(r, list(unseen.NEW)) for r in replies.values()])
     for name, got in zip(replies, found, strict=True):
         print(name, "new manners", round(100 * sum(got.values()) / len(got), 1), flush=True)

@@ -1,0 +1,3 @@
+# Qwen3-4B with the manner repeated before the reply (analysis.remind). No training. A folder with its own test lock.
+extends: four.yaml
+run: cross-4b-note
