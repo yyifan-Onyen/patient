@@ -8,7 +8,8 @@ reply was sampled (docs/experiment/2026-12-28_cross.md).
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.depth skiplow skipmid skiphigh
 
-The same command with eight.yaml makes the copies for 8B, whose model has as many layers.
+The same command with eight.yaml makes the copies for 8B, whose model has as many layers. ``size`` instead of the parts
+prints how the size of the trained update is divided among the thirds.
 """
 
 import argparse
@@ -43,8 +44,23 @@ def drop(adapter, layers):
     return out
 
 
+def shares(adapter):
+    """Share of every third in the squared norm of the update, the product of both LoRA matrices."""
+    out = dict.fromkeys(THIRDS, 0.0)
+    for key, a in adapter.items():
+        if ".lora_A." in key:
+            b, layer = adapter[key.replace("lora_A", "lora_B")], int(re.search(r"\.layers\.(\d+)\.", key).group(1))
+            part = next(k for k, v in THIRDS.items() if layer in v)
+            out[part] += float(((b.T.float() @ b.float()) * (a.float() @ a.T.float())).sum())
+    return {k: v / sum(out.values()) for k, v in out.items()}
+
+
+def trained(seed):
+    return CKPT.with_name(SOURCE[CONFIG["run"]]) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+
+
 def make(kind, seed):
-    source = CKPT.with_name(SOURCE[CONFIG["run"]]) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+    source = trained(seed)
     name = f"{kind}-{seed}"
     dest = CKPT / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True, exist_ok=True)
@@ -59,10 +75,15 @@ def make(kind, seed):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("kinds", nargs="+", choices=SKIPPED)
+    p.add_argument("kinds", nargs="+", choices=("size", *SKIPPED))
     args = p.parse_args()
     if CONFIG["run"] not in SOURCE:
         raise SystemExit("Set PATIENT_CONFIG=four.yaml or eight.yaml")
+    if args.kinds == ["size"]:
+        for seed in SEEDS:
+            got = shares(load_file(trained(seed) / "adapter_model.safetensors"))
+            print(seed, {k: round(100 * v, 1) for k, v in got.items()})
+        return
     for kind in args.kinds:
         for seed in SEEDS:
             if (ROOT / f"{kind}-{seed}" / "done.json").exists():

@@ -54,6 +54,7 @@ BODY = {
         "Mean with DPO": [(FOUR, f"withdpo-{s}") for s in SEEDS],
         "Sum with interv.\\ 3": [(FOUR, f"sum50_75-{s}") for s in SEEDS],
     },
+    "In the weights and the prompt": {"Sum, manner repeated": [(FOUR, f"remindsum-{s}") for s in SEEDS]},
     "In the training": {
         "Same end repeated": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
         r"KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
