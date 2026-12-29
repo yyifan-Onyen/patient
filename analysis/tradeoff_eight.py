@@ -19,14 +19,14 @@ SPOKEN = f"{EIGHT}-spoken"
 FLOOR = 85.6, 41.4
 # kind -> label, color, marker, size, place of the label (offset in points, alignment)
 MARKS = {
-    "base": ("Untrained", INK, "o", 6.5, (7, -3, "left")),
+    "base": ("Untrained", INK, "o", 6.5, (3, 5, "left")),
     "sft": ("SFT", VIOLET, "^", 6.5, (0, -13, "center")),
     "dpo": ("DPO", BLUE, "s", 5.8, (6, -3, "left")),
     "vanilla": ("Vanilla GRPO", GREEN, "D", 6, (0, -13, "center")),
     "remind": ("Manner\nrepeated", GOLD, "*", 10, (7, -3, "left")),
-    "balanced": ("Intervention 3", RED, "v", 7, (-8, -3, "right")),
-    "sum50_75": ("Sum, 0.5 + 0.75", RED, "o", 6, (7, -4, "left")),
-    "sum50_50": ("Sum, 0.5 + 0.5", RED, "s", 5.5, (7, -3, "left")),
+    "balanced": ("Intervention 3", RED, "v", 7, (-7, 3, "right")),
+    "sum50_75": ("Sum, 0.5 + 0.75", RED, "o", 6, (7, 0, "left")),
+    "sum50_50": ("Sum, 0.5 + 0.5", RED, "s", 5.5, (0, -13, "center")),
 }
 
 
@@ -70,8 +70,8 @@ def draw(sampled, said, target):
         place = dict(textcoords="offset points", ha=align, fontsize=8.5, linespacing=0.9, zorder=8)
         ax.annotate(label, (x, y), (dx, dy), **place)
     ax.axhline(GUESS, color="#748298", lw=0.8, ls=(0, (1, 2)), zorder=2)
-    ax.text(50.5, GUESS - 0.6, "guessing", va="top", fontsize=8, color="#5B6B80")
-    ax.set(xlabel="Directional agreement (%)", ylabel="Manner recognized (%)", xlim=(50, right), ylim=(17, top))
+    ax.text(47.5, GUESS - 0.6, "guessing", va="top", fontsize=8, color="#5B6B80")
+    ax.set(xlabel="Directional agreement (%)", ylabel="Manner recognized (%)", xlim=(47, right), ylim=(17, top))
     ax.set_yticks((30, 40, 50, 60, 70, 80))
     ax.grid()
     save(fig, target)
