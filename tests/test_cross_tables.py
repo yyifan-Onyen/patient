@@ -132,7 +132,7 @@ def test_the_repeated_manner_stands_under_the_row_it_extends():
     lines = main_table(report, tested_only=True)
     places = [i for i, s in enumerate(lines) if "+ repeated manner" in s]
     assert len(places) == 2
-    assert "Standard prompt" in lines[places[0] - 1] and lines[places[0]].endswith(r"& n/a \\")
+    assert "Untrained" in lines[places[0] - 1] and lines[places[0]].endswith(r"& n/a \\")
     assert "Vanilla GRPO" in lines[places[1] - 1] and lines[places[1]].endswith(r"& 3 \\")
 
 
