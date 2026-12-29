@@ -2,7 +2,7 @@ from math import log
 
 import pytest
 
-from analysis.information import ROWS, measures, needed, summary, table
+from analysis.information import ROWS, measures, needed, summary, table, within
 
 MANNERS = ("w", "x", "y", "z")
 
@@ -54,3 +54,14 @@ def test_the_table_shows_only_policies_whose_runs_are_all_scored():
     assert "Untrained & 1.00 &  & 50 & 0.50 & 9.0 & 1.00 & 50 & 1.00 & 50" in text
     assert "Vanilla GRPO & 0.25 & $-0.75$ $[-0.75, -0.75]$ & 50 & 0.50 & 9.0 & 0.25 & 50 & -- & --" in text
     assert "DPO" not in text and "Qwen3-8B" not in text
+
+
+def test_full_rewards_are_compared_with_the_other_replies_to_the_same_line():
+    def reply(line, reward, voice):
+        return dict(case="a", line=line, reward=reward, voice=voice, observer=0.5)
+
+    # Line 1 is personal and hard, line 2 impersonal and easy. Inside each line the reward costs 0.1 bits.
+    found = [reply(1, 1.0, 1.4), *[reply(1, 0.0, 1.5)] * 3, *[reply(2, 1.0, 0.2)] * 3, reply(2, 0.5, 0.3)]
+    got = within(found)
+    assert abs(got["voice"]["delta"] + 0.1) < 1e-9 and got["share"] == 0.5
+    assert got["voice"]["full"] - got["voice"]["rest"] < -0.5

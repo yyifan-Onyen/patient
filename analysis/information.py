@@ -224,6 +224,50 @@ def table(got):
     ]
 
 
+def rewarded(full, kind):
+    """Do the replies that earn the full reward say less about the manner? Compared within each prompt context, so that
+    lines on which every reply succeeds do not count. The training reader grades the stored replies."""
+    from patientrsi.protocol import pool
+
+    from .choose import grade
+
+    folder, stem = RUNS / FOUR / "information", f"{full.replace('/', '--')}-{kind}"
+    replies = json.loads((folder / f"{stem}-replies.json").read_text())["result"]
+    scores = json.loads((folder / f"{stem}-scores.json").read_text())["result"]
+    cards, bank = evaluate.design("dev", "persona")
+    old = {r["context"]: r["item_id"] for r in rows_of("trained")}  # any manner, since the reader sees only the case
+    asked = [
+        dict(item_id=old[r["context"]], side=r["side"], k=i, text=r["text"].strip(), finish="stop")
+        for i, r in enumerate(replies)
+    ]
+    items = [it for it in bank if it["item_id"] in set(old.values())]
+    rewards = cached(folder / f"{stem}-rewards.json", asked, lambda: grade(items, cards, asked, pool()))
+    got = measures(replies, scores)
+    return within(
+        [dict(m, line=(r["context"], r["side"]), reward=x) for m, r, x in zip(got, replies, rewards, strict=True)]
+    )
+
+
+def within(found):
+    """Mean of each group and the difference between full rewards and the rest inside a line, with a case bootstrap."""
+    lines = {}
+    for r in found:
+        lines.setdefault((r["case"], r["line"]), ([], []))[r["reward"] == 1].append(r)
+    out = dict(share=mean(r["reward"] == 1 for r in found))
+    for key in ("voice", "observer"):
+        by = {}
+        for (case, _), (rest, full) in lines.items():
+            if rest and full:
+                by.setdefault(case, []).append(mean(r[key] for r in full) - mean(r[key] for r in rest))
+        cases = np.array([mean(v) for v in by.values()])
+        draws = np.random.default_rng(0).integers(len(cases), size=(10000, len(cases)))
+        out[key] = dict(
+            full=mean(r[key] for r in found if r["reward"] == 1), rest=mean(r[key] for r in found if r["reward"] < 1),
+            delta=float(cases.mean()), ci=np.quantile(cases[draws].mean(1), [0.025, 0.975]).tolist(),
+        )  # fmt: skip
+    return out
+
+
 def report():
     out = {}
     for path in sorted(p for run in (FOUR, EIGHT) for p in (RUNS / run / "information").glob("*-scores.json")):
@@ -243,13 +287,18 @@ def report():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("sample", "score", "report"))
+    p.add_argument("stage", choices=("sample", "score", "rewarded", "report"))
     p.add_argument("names", nargs="*", help="RUN/POLICY")
     p.add_argument("--kinds", nargs="+", choices=KINDS, default=["trained", "new"])
     p.add_argument("--fraction", type=float, default=0.2)
     args = p.parse_args()
     if args.stage == "report":
         return report()
+    if args.stage == "rewarded":
+        for full in args.names:
+            for kind in args.kinds:
+                print(full, kind, json.dumps(rewarded(full, kind)), flush=True)
+        return
     if args.stage == "sample":
         FRACTION[0], made = args.fraction, []
         for full in args.names:
