@@ -16,6 +16,7 @@ from .acl_tables import write
 from .cross import EIGHT, FOUR, OLD, load
 from .depth import SKIPPED, THIRDS
 from .new_seeds import NEW
+from .soup import FRESH
 from .tradeoff import accuracies, reminded, stored
 from .verdict import UNTRAINED, classifier, read
 
@@ -44,6 +45,9 @@ EIGHT_ROWS = {
     },
 }
 
+# Sums of runs that did not choose the weights. Their replies to the new manners were not sampled.
+OTHERS = "Sum, other runs"
+
 # The table of remedies: where a remedy acts -> its rows. A row appears once all its runs are read, so that no
 # lucky first seed stands alone. Rows of the group None follow the untrained patient without a heading.
 BODY = {
@@ -53,6 +57,7 @@ BODY = {
         "Half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
         "Mean with DPO": [(FOUR, f"withdpo-{s}") for s in SEEDS],
         "Sum of two updates": [(FOUR, f"sum50_75-{s}") for s in SEEDS],
+        OTHERS: [(FOUR, f"{k}-{s}") for k in FRESH for s in NEW],
     },
     "In the weights and the prompt": {"Sum, manner repeated": [(FOUR, f"remindsum-{s}") for s in SEEDS]},
     "In the training": {
@@ -74,10 +79,11 @@ def body(base, new):
         part = []
         for label, names in rows.items():
             found = [read(*key, "4B") for key in names]
-            if all(found) and all(key in new for key in names):
+            if all(found) and (label == OTHERS or all(key in new for key in names)):
                 means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
+                unseen = "--" if label == OTHERS else f"${mean(new[key] for key in names):.1f}$"
                 part.append(
-                    rf"{label} & {len(found)} & {values(means)} & ${mean(new[key] for key in names):.1f}$ & "
+                    rf"{label} & {len(found)} & {values(means)} & {unseen} & "
                     rf"${100 * means['case']:.1f}$ & {sum(r['lost'] for r in found)} \\"
                 )
         if part and group:
@@ -87,7 +93,8 @@ def body(base, new):
         r"\begin{table}[t]",
         r"\caption{Ways to keep the voice, 4B on 60 development cases (\%, mean over runs). Man.\ and Case are "
         r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
-        r"runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}.}",
+        r"runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}. Other runs: three runs of "
+        r"Vanilla GRPO, each with two of intervention 3, none of which chose the weights.}",
         r"\label{tab:remedies}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",

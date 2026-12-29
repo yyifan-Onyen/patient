@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from analysis import coin
 from analysis.coin import ceiling, compare, crossed, matching, mixed, toss
 from ocd_bench import metrics
 from ocd_bench.spec import FAMILIES, direction
@@ -50,3 +51,12 @@ def test_a_coin_draws_every_reply_from_one_of_the_two_policies():
     assert 0.15 < np.mean([g["text"][0] == "a" for g in got]) < 0.35
     with pytest.raises(ValueError):
         mixed(one, two[::-1], 0.25, 0)
+
+
+def test_fresh_triples_pair_each_sum_with_its_own_parts():
+    rows = coin.triples("4B", "dev", fresh=True)
+    assert len(rows) == 6
+    for seed, ((_, vanilla), (_, other), (_, total)) in rows:
+        kind = total.rsplit("-", 1)[0]
+        assert vanilla == f"vanilla-{seed}" and total == f"{kind}-{seed}" and other == f"balanced-{coin.FRESH[kind]}"
+    assert [p[2][1] for _, p in coin.triples("8B", "test")] == [f"sum50_75-{s}" for s in coin.SEEDS]

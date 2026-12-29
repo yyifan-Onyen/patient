@@ -154,7 +154,7 @@ def main():
     for r in fresh:
         show(r)
     if len(fresh) == len(FRESH) * len(NEW):  # three runs of Vanilla GRPO, each with two runs of intervention 3
-        print("sums of unused runs", strength(fresh, da, base["manner"]))
+        print("sums of other runs", strength(fresh, da, base["manner"]))
 
 
 if __name__ == "__main__":

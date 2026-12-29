@@ -29,7 +29,8 @@ from patientrsi.protocol import SEEDS
 from . import classifier
 from .acl_stats import paired, read_part
 from .cross import EIGHT, FOUR, OLD, RUNS, load
-from .soup import READ
+from .new_seeds import NEW
+from .soup import FRESH, READ
 
 PROTOCOL = "J14-standard-sample"
 TOSSES = 4
@@ -98,19 +99,33 @@ def heard(names, p, seed, split):
     return classifier.score(own, style), {k: mean(r[k] for r in runs) for k in style}
 
 
+def triples(size, split, fresh=False):
+    """Seed of the tosses, then Vanilla GRPO, intervention 3 and their sum. ``fresh`` takes the runs that did not choose
+    the weights, each Vanilla GRPO with two runs of intervention 3."""
+    if fresh:
+        return [
+            (seed, [(FOUR, f"vanilla-{seed}"), (FOUR, f"balanced-{other}"), (FOUR, f"{kind}-{seed}")])
+            for kind, other in FRESH.items()
+            for seed in NEW
+        ]
+    first, second = FOLDERS[size, split]
+    return [(s, [(first, f"vanilla-{s}"), (second, f"balanced-{s}"), (second, f"sum50_75-{s}")]) for s in SEEDS]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--size", choices=("4B", "8B"), default="4B")
     p.add_argument("--split", choices=("dev", "test"), default="dev")
+    p.add_argument("--fresh", action="store_true", help="sums of runs that did not choose the weights, 4B dev")
     args = p.parse_args()
-    first, second = FOLDERS[args.size, args.split]
+    if args.fresh and (args.size, args.split) != ("4B", "dev"):
+        p.error("the fresh sums were read on development cases at 4B only")
     items = design(args.split, "core")[1]
     torch.set_num_threads(4)
     sums, coins, sounds = [], [], []
     stored = RUNS / FOUR / "information" / "summary.json"
     known = json.loads(stored.read_text()) if stored.exists() else {}
-    for seed in SEEDS:
-        policies = [(first, f"vanilla-{seed}"), (second, f"balanced-{seed}"), (second, f"sum50_75-{seed}")]
+    for seed, policies in triples(args.size, args.split, args.fresh):
         *found, total = (load(*p, args.split) for p in policies)
         if not all(x and "manner" in x for x in (*found, total)):
             continue
@@ -121,12 +136,13 @@ def main():
             assert abs(mean(v[2 * k] for v in parts.values()) - found[k]["DA"]) < 1e-9
         got = compare(parts, [x["manner_by"] for x in found], total)
         if got is None:
-            print(seed, "the coin never reaches the DA of the sum")
+            print(policies[2][1], "the coin never reaches the DA of the sum")
             continue
         d = paired([total["manner_by"]], [got["gain"]])
         print(
-            f"{seed} DA {100 * total['DA']:.1f}: sum {100 * total['manner']:.1f}, coin {100 * got['manner']:.1f} with "
-            f"{100 * got['p']:.0f}% Vanilla GRPO, {100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}"
+            f"{policies[2][1]} DA {100 * total['DA']:.1f}: sum {100 * total['manner']:.1f}, "
+            f"coin {100 * got['manner']:.1f} with {100 * got['p']:.0f}% "
+            f"Vanilla GRPO, {100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}"
         )
         sums.append(total["manner_by"]), coins.append(got["gain"])
         sounds.append(heard(["/".join(p) for p in policies], got["p"], seed, args.split))
