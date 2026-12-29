@@ -222,7 +222,8 @@ def voices_table():
         r"\caption{Which manner does a reader hear? Share of replies whose assigned manner is picked (\%, chance 25\%) "
         r"and mutual information between assigned and picked manner (bits, at most 2, corrected for small samples), on "
         r"240 test cases. Brackets hold 95\% intervals over patients. Reworded describes the manners without "
-        r"the words of the patient prompt." + late(rows) + r"}\label{tab:voices}",
+        r"the words of the patient prompt. Shares weight the four manners equally, which can shift them by 0.1 from "
+        r"Table~\ref{tab:main}." + late(rows) + r"}\label{tab:voices}",
         r"\centering\scriptsize\setlength{\tabcolsep}{1.5pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",
         r"\toprule",

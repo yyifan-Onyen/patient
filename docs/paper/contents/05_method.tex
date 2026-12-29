@@ -11,7 +11,7 @@
 \subsection{Rewarding the Reaction}
 \label{sec:target}
 
-The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=m_e(y)$ on the side where the behavior is expected and $1-m_e(y)$ on the other side. Counts of new facts saturate at two, and change talk is rescaled from $\{-1,0,1\}$ (Appendix~\ref{app:training}). Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. The reaction reward is
+The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=m_e(y)$ on the side where the behavior is expected and $1-m_e(y)$ on the other side. Appendix~\ref{app:training} covers the other two. Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. The reaction reward is
 \begin{equation}
     r(y)=f(y)\,t(y).
     \label{eq:reaction_reward}

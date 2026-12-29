@@ -1,6 +1,6 @@
 \ifnegative
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The groups have different training readers, so rows are comparable only within a group. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of each group, except for Copy, which follows reply length. $\dagger$ marks a single seed.}\label{tab:main}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Classifier is the accuracy of a text classifier for the manner, which reaches 33\% from the clinician line alone (Table~\ref{tab:classifier}). Guessing earns 25\% on Classifier, Manner and Case, and at most 6.25\% on Joint. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). The first rows of a group are untrained and differ in the prompt. Repeated manner adds the manner right before the reply. Trained rows average the seeds in the last column (subscript: sample SD of DA). Rows are comparable only within a group, since the training readers differ. Shading marks the \hlfirst{best} and \hlsecond{second-best} values of each group, except for Copy, which follows reply length. $\dagger$ marks a single seed.}\label{tab:main}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
@@ -9,7 +9,7 @@
  & DA$\uparrow$ & Classifier$\uparrow$ & Manner$\uparrow$ & Case$\uparrow$ & Joint$\uparrow$ & Copy$\downarrow$ & F$\downarrow$ & OR$\downarrow$ & \\
 \midrule
 \multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
-\quad Standard prompt & $67.2$ & $69.6$ & $39.1$ & \hlsecond{$82.2$} & $18.9$ & $0.0$ & $8.9$ & $22.5$ & n/a \\
+\quad Untrained & $67.2$ & $69.6$ & $39.1$ & \hlsecond{$82.2$} & $18.9$ & $0.0$ & $8.9$ & $22.5$ & n/a \\
 \quad\quad + repeated manner & $63.6$ & \hlsecond{$87.2$} & \hlsecond{$57.4$} & $74.6$ & \hlsecond{$24.2$} & $1.0$ & $9.6$ & $22.5$ & n/a \\
 \quad Profile prompt & $67.1$ & $66.2$ & $38.0$ & $78.7$ & $17.6$ & $0.0$ & $8.8$ & $25.8$ & n/a \\
 \quad Rules prompt & $68.1$ & $66.6$ & $36.3$ & \hlfirst{$82.4$} & $18.3$ & $0.1$ & $10.0$ & $24.2$ & n/a \\
@@ -23,7 +23,7 @@
 \quad Sum of two updates & \hlsecond{$87.2_{\pm 2.3}$} & $70.8$ & $39.9$ & $65.0$ & $21.2$ & $7.8$ & \hlfirst{$4.6$} & $16.1$ & 3 \\
 \midrule
 \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
-\quad Standard prompt & $65.7$ & $67.3$ & \hlsecond{$42.2$} & $79.2$ & $19.7$ & $0.4$ & $6.3$ & $17.5$ & n/a \\
+\quad Untrained & $65.7$ & $67.3$ & \hlsecond{$42.2$} & $79.2$ & $19.7$ & $0.4$ & $6.3$ & $17.5$ & n/a \\
 \quad\quad + repeated manner & $64.9$ & \hlfirst{$84.2$} & \hlfirst{$59.6$} & $75.7$ & \hlfirst{$26.4$} & $0.9$ & $6.6$ & $24.2$ & n/a \\
 \quad Profile prompt & $67.0$ & $67.1$ & $41.1$ & $74.4$ & $17.9$ & $0.7$ & $5.1$ & $20.8$ & n/a \\
 \quad Rules prompt & $69.3$ & $61.8$ & $36.5$ & \hlsecond{$80.3$} & $18.5$ & $0.4$ & $6.0$ & $20.8$ & n/a \\
@@ -37,7 +37,7 @@
 \end{table*}
 \else
 \begin{table*}[t]
-\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). Classifier is the accuracy of a text classifier for the manner (Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and at most 6.25\% on Joint. Trained rows average over the seeds in the last column, with the sample SD of DA in subscript. The groups have different training readers, so rows are comparable only within a group. $\dagger$ marks a single seed. \pending{} marks readings we do not have.}\label{tab:main}
+\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. Classifier is the accuracy of a text classifier for the manner, which reaches 33\% from the clinician line alone (Table~\ref{tab:classifier}). Guessing earns 25\% on Classifier, Manner and Case, and at most 6.25\% on Joint. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). The first rows of a group are untrained and differ in the prompt. Repeated manner adds the manner right before the reply. Trained rows average the seeds in the last column (subscript: sample SD of DA). Rows are comparable only within a group, since the training readers differ. $\dagger$ marks a single seed. \pending{} marks readings we do not have.}\label{tab:main}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
@@ -46,7 +46,7 @@
  & DA$\uparrow$ & Classifier$\uparrow$ & Manner$\uparrow$ & Case$\uparrow$ & Joint$\uparrow$ & Copy$\downarrow$ & F$\downarrow$ & OR$\downarrow$ & \\
 \midrule
 \multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
-\quad Standard prompt & $67.2$ & $69.6$ & $39.1$ & $82.2$ & $18.9$ & $0.0$ & $8.9$ & $22.5$ & n/a \\
+\quad Untrained & $67.2$ & $69.6$ & $39.1$ & $82.2$ & $18.9$ & $0.0$ & $8.9$ & $22.5$ & n/a \\
 \quad\quad + repeated manner & $63.6$ & $87.2$ & $57.4$ & $74.6$ & $24.2$ & $1.0$ & $9.6$ & $22.5$ & n/a \\
 \quad Profile prompt & $67.1$ & $66.2$ & $38.0$ & $78.7$ & $17.6$ & $0.0$ & $8.8$ & $25.8$ & n/a \\
 \quad Rules prompt & $68.1$ & $66.6$ & $36.3$ & $82.4$ & $18.3$ & $0.1$ & $10.0$ & $24.2$ & n/a \\
@@ -61,7 +61,7 @@
 \quad Sum of two updates & $87.2_{\pm 2.3}$ & $70.8$ & $39.9$ & $65.0$ & $21.2$ & $7.8$ & $4.6$ & $16.1$ & 3 \\
 \midrule
 \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
-\quad Standard prompt & $65.7$ & $67.3$ & $42.2$ & $79.2$ & $19.7$ & $0.4$ & $6.3$ & $17.5$ & n/a \\
+\quad Untrained & $65.7$ & $67.3$ & $42.2$ & $79.2$ & $19.7$ & $0.4$ & $6.3$ & $17.5$ & n/a \\
 \quad\quad + repeated manner & $64.9$ & $84.2$ & $59.6$ & $75.7$ & $26.4$ & $0.9$ & $6.6$ & $24.2$ & n/a \\
 \quad Profile prompt & $67.0$ & $67.1$ & $41.1$ & $74.4$ & $17.9$ & $0.7$ & $5.1$ & $20.8$ & n/a \\
 \quad Rules prompt & $69.3$ & $61.8$ & $36.5$ & $80.3$ & $18.5$ & $0.4$ & $6.0$ & $20.8$ & n/a \\

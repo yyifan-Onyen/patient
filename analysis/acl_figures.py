@@ -38,7 +38,7 @@ BEHAVIORS = {
 }
 PAIRED_LABEL = method_name(PAPER, "Paired")
 LABELS = {
-    "base": "4B base",
+    "base": "Untrained",
     "sft": "SFT",
     "dpo": "DPO",
     "vanilla": "Vanilla GRPO",

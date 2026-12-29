@@ -109,6 +109,16 @@ def body(base, new):
     ]
 
 
+def main_seeds():
+    """DA and manner recognition of Vanilla GRPO over the seeds whose layers were removed, per size."""
+    text = []
+    for size, run in (("4B", OLD), ("8B", EIGHT)):
+        found = [load(run, f"vanilla-{s}", "dev") for s in SEEDS]
+        da, manner = (100 * mean(x[key] for x in found) for key in ("DA", "manner"))
+        text.append(rf"{da:.1f}\% and {manner:.1f}\% at {size}")
+    return f"are {text[0]} and {text[1]} "
+
+
 def line(label, found, manners, base):
     """``found``: readings of ``verdict.read``. ``manners``: manner per patient for each run, ``base`` the untrained."""
     d = paired(manners, [base] * len(manners))
@@ -146,6 +156,9 @@ def main():
             r"\caption{What the objective does to the reaction and the voice, on 60 development cases (\%). "
             r"The rows of a size share the prompts, the budget and the training reader. Adapter rows reuse the trained "
             r"models of the first row and add only a share of the adapter, or its other layers, at inference. "
+            r"The copies without some layers come from the three main seeds, whose DA and manner recognition "
+            + main_seeds()
+            + r"with the full adapter. "
             r"Diff.\ is manner recognition "
             r"minus the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the "
             r"criterion of Table~\ref{tab:runs}.}\label{tab:objectives}",

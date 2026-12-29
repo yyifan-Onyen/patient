@@ -30,7 +30,7 @@ COLUMNS = [
     ("F", r"F$\downarrow$", False),
     ("OR", r"OR$\downarrow$", False),
 ]
-PROMPTS = [("base", "Standard prompt"), ("psi", "Profile prompt"), ("rules", "Rules prompt")]
+PROMPTS = [("base", "Untrained"), ("psi", "Profile prompt"), ("rules", "Rules prompt")]
 BASELINES = [("sft", "SFT"), ("dpo", "DPO"), ("vanilla", "Vanilla GRPO")]
 # Shown in the main table once they have test results, and always among the ablations.
 CONTROLS = [("vanilla_kl", "Vanilla GRPO + KL"), ("added", r"Direct sum, $f(t+s)/2$")]
@@ -151,12 +151,12 @@ def main_table(report, tested_only=False):
     return [
         r"\begin{table*}[t]",
         r"\caption{Test results on 240 patients under $\Jtest$ (\%). DA and Joint are the primary measures. "
-        r"Recognition and Joint also depend on reply length (Table~\ref{tab:change}). "
-        r"Classifier is the accuracy of a text classifier for the manner "
-        r"(Table~\ref{tab:classifier}). Guessing earns 25\% on it, on Manner and on Case, and "
-        r"at most 6.25\% on Joint. Trained rows average over the seeds in "
-        r"the last column, with the sample SD of DA in subscript. The groups have different training "
-        r"readers, so rows are comparable only within a group."
+        r"Classifier is the accuracy of a text classifier for the manner, which reaches 33\% from the clinician line "
+        r"alone (Table~\ref{tab:classifier}). Guessing earns 25\% on Classifier, Manner and Case, and at most 6.25\% "
+        r"on Joint. Recognition and Joint also depend on reply length (Table~\ref{tab:change}). The first rows of a "
+        r"group are untrained and differ in the prompt. Repeated manner adds the manner right before the reply. "
+        r"Trained rows average the seeds in the last column (subscript: sample SD of DA). Rows are comparable "
+        r"only within a group, since the training readers differ."
         + unfinished
         + notes([*body["4B"], *body["8B"]])
         + r"}\label{tab:main}",

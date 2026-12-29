@@ -175,7 +175,7 @@ def length_table():
 
 
 def signal_table():
-    rows = [(r"Vanilla GRPO, 4B", VANILLA), (r"Vanilla GRPO, 8B", ["cross-8b/vanilla-20261207"])]
+    rows = [(r"Vanilla GRPO, 4B", VANILLA), (r"Vanilla GRPO, 8B", [f"cross-8b/vanilla-{s}" for s in SEEDS])]
     rows += [(f"{v} ({'8B' if '8b' in n else '4B'})", [n]) for v, n in VERSIONS[:-2]]
     rows += [(f"{v} (4B), seed {i}", [n]) for i, (v, n) in enumerate(VERSIONS[-2:], 1)]
     out = []
@@ -193,7 +193,7 @@ def signal_table():
             n = sum(g[kind][1] for g in gaps)
             gap = sum(g[kind][0] * g[kind][1] for g in gaps if g[kind][1]) / n if n else None
             cells.append("--" if gap is None else f"${gap:+.1f}$")
-        cells.append(f"${gaps[0]['identity'][1]}$" if gaps[0]["identity"][1] else "--")
+        cells.append(f"${gaps[0]['identity'][1]:,}$".replace(",", "{,}") if gaps[0]["identity"][1] else "--")
         print(label, cells)
         out.append(" & ".join([label, *cells]) + r" \\")
     write(
@@ -201,7 +201,8 @@ def signal_table():
         [
             r"\begin{table}[t]",
             r"\caption{Training groups by \version{}. Of the 12{,}000 prompt groups of Vanilla GRPO at each size, 49\% "
-            r"at 4B and 46\% at 8B are fully correct. Alone is the share of fully correct contrast "
+            r"at 4B and 46\% at 8B are fully correct. Groups counts the fully correct groups on contrast lines, for "
+            r"Vanilla GRPO over three seeds. Alone is the share of fully correct contrast "
             r"groups (\%) whose other line had a reply that was not fully correct. The length columns give the "
             r"mean tokens of replies above the average advantage of their group minus those below it, in groups "
             r"ordered by behavior and by identity. They describe what was favored and do not show a "
