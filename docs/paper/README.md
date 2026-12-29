@@ -1,8 +1,13 @@
 # Virtual Patient 论文
 
-## Responsive but Interchangeable: Reinforcement Learning Erodes Individual Voice in Simulated Patients
+## Responsive but Interchangeable: Reinforcement Learning Can Erode Individual Voice in Simulated Patients
 
-**状态（2026-12-28 18:20）：论文如实报告现象和依次试过的七个干预：六个提前停训，只有一个训到底，它没有达到在结果出来之前写定的规则。** 首要证据依次是：不用读者模型的分类器分不清四种说话方式，两个不同家族的读者也听不出来，以及只换说话方式时两条回复常常一字不差。8B 只有一个种子。Joint 仍是事先定的主指标，但它的下降大部分来自回复变短，正文每次提到都附上等长数值。稿中没有待补标记。没有读数的单元格是短横，整行没有读数的不列出，表注写明哪些没有跑完。
+**状态（2026-12-28 20:05）：以 main 分支的这一版为准，不要用标签 `paper-2026-12-28`。** 那一版写于重跑结果之前，把说话方式的丢失写得像每次都会发生。
+
+- **现象**：只奖励反应的 GRPO，四次完整训练（4B 三个种子，8B 一个）都让四种说话方式难以分辨。分类器、两个家族的读者、只换说话方式时逐字相同的回复，三种证据一致。
+- **反例**：从 4B 两个种子的第 75 步重跑后 50 步，其中一次说话方式又回来了。所以标题写 Can Erode。
+- **干预**：七个身份奖励，五个提前停止，训完的两个都没达到预先写定的规则。最后一个和不加身份奖励的重跑没有差别。
+- **还在补**：8B DPO，8B Vanilla 种子 08、09，4B 全新种子 10、11、12。判断标准已在出结果前写进[实验记录](../experiment/2026-12-28_cross.md)。
 
 [论文 PDF](Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients.pdf) · [可独立编译的源码包](Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients-source.zip) · [LaTeX 主文件](Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients.tex) · [目标](../../.agent/GOAL.md) · [本轮实验记录](../experiment/2026-12-28_cross.md) · [引用规则](AGENTS.md)
 
