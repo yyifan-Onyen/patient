@@ -60,3 +60,15 @@ def test_fresh_triples_pair_each_sum_with_its_own_parts():
         kind = total.rsplit("-", 1)[0]
         assert vanilla == f"vanilla-{seed}" and total == f"{kind}-{seed}" and other == f"balanced-{coin.FRESH[kind]}"
     assert [p[2][1] for _, p in coin.triples("8B", "test")] == [f"sum50_75-{s}" for s in coin.SEEDS]
+
+
+def test_the_table_has_one_row_per_sum_and_leaves_out_what_is_not_read():
+    a, b = ({f"p{i}": v for i in range(20)} for v in (0.5, 0.4))
+    entry = dict(name="sum50_75-20261207", DA=0.88, p=0.7, manner=[a, b], classifier=[b, a], bits={})
+    known = dict(entry, bits=dict(trained=dict(sum=1.5, coin=0.9)))
+    title = {"4B": ([known], coin.names("4B", "dev")), "8B": ([], coin.names("8B", "dev"))}
+    text = "\n".join(coin.table(title))
+    assert r"Seed 1 & $88.0$ & $70$ & $50.0$ & $40.0$ & $+10.0$ $[+10.0,+10.0]$ & $40.0$ & $50.0$" in text
+    assert r"& $1.50$ & $0.90$ \\" in text and "8B" not in text
+    assert r"& -- & -- \\" in "\n".join(coin.table({"4B": ([entry], coin.names("4B", "dev"))}))
+    assert sorted(coin.names("4B", "dev", True).values())[0] == "Runs 4 and 2"
