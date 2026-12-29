@@ -25,7 +25,10 @@ from .cross import EIGHT, FOUR, OLD
 
 LAYERS = 36
 SOURCE = {FOUR: OLD, EIGHT: EIGHT}  # where the Vanilla GRPO adapters of a size are
-SKIPPED = {"skiplow": range(0, 12), "skipmid": range(12, 24), "skiphigh": range(24, 36)}
+THIRDS = {"skiplow": range(0, 12), "skipmid": range(12, 24), "skiphigh": range(24, 36)}
+# Only the middle third mattered, so it is cut once more. Fixed on 2026-12-29 at 04:09, after the thirds were read.
+FINER = {"skip13": range(12, 16), "skip17": range(16, 20), "skip21": range(20, 24)}
+SKIPPED = THIRDS | FINER
 
 
 def drop(adapter, layers):

@@ -17,6 +17,7 @@ from patientrsi.protocol import SEEDS
 
 from .acl_stats import paired
 from .cross import EIGHT, FOUR, OLD, RUNS, load
+from .depth import SKIPPED
 from .new_seeds import NEW
 
 UNTRAINED = {"4B": (OLD, "base"), "8B": (EIGHT, "base")}
@@ -38,7 +39,7 @@ SUMS = (
     "withsft",
 )  # analysis.soup (23:33)
 SHARES = ("soft50", "soft75")  # part of the trained adapter, judged like the KL strengths (23:15)
-PARTS = ("skiplow", "skipmid", "skiphigh")  # the update of one third of the layers left out (analysis.depth, 12-29)
+PARTS = tuple(SKIPPED)  # the update of some layers left out (analysis.depth, 12-29)
 QUALITY = ("generic", "rubric")
 DIRECT = ("manner",)  # the manner is in the reward (23:48)
 PROMPT = ("remind", "near")  # the manner is repeated in the prompt, at test or also in training (12-29)

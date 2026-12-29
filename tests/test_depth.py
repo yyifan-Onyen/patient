@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from analysis.depth import LAYERS, SKIPPED, drop
+from analysis.depth import FINER, LAYERS, THIRDS, drop
 
 
 def adapter(n):
@@ -24,4 +24,5 @@ def test_only_the_chosen_layers_lose_their_update():
 
 
 def test_the_three_parts_cover_every_layer_once():
-    assert sorted(i for part in SKIPPED.values() for i in part) == list(range(LAYERS))
+    assert sorted(i for part in THIRDS.values() for i in part) == list(range(LAYERS))
+    assert sorted(i for part in FINER.values() for i in part) == list(THIRDS["skipmid"])

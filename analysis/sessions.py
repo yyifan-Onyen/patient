@@ -37,7 +37,8 @@ ROWS = {
     "Untrained": [f"{OLD}/base"],
     "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
     "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
-    r"Sum of two updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
+    "Sum of two updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
+    "Intervention 3": [f"{FOUR}/balanced-{s}" for s in SEEDS],
 }
 THERAPIST = dict(EVAL, max_tokens=160)
 FOLDER = RUNS / "cross-4b" / "sessions"
@@ -232,8 +233,8 @@ def table(rows):
         r"\caption{Whole sessions with a simulated therapist (4B, 60 development patients, six turns). The upper rows "
         r"give the share of patient turns whose assigned manner is recognized (\%, chance 25\%). The lower rows give "
         r"the outcome with the therapist who follows good practice minus that with the one who breaks the practice in "
-        r"question. Private item is the share of sessions that reveal it, and change talk runs from $-1$ to 1. Vanilla "
-        r"GRPO averages three seeds. Brackets hold 95\% intervals over patients.}\label{tab:sessions}",
+        r"question. Private item is the share of sessions that reveal it, and change talk runs from $-1$ to 1. Trained "
+        r"policies average three seeds. Brackets hold 95\% intervals over patients.}\label{tab:sessions}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1pt}",
         rf"\begin{{tabular*}}{{\linewidth}}{{@{{\extracolsep{{\fill}}}}l{'c' * len(rows)}@{{}}}}",
         r"\toprule",
