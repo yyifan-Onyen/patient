@@ -15,7 +15,7 @@ if [[ "${1:-}" == late ]]; then
     # Only what changes when a late reading arrives. acl_length is left out: the draws of intervention 3 after update 50
     # belong to its resumed run, so its row of the groups table would mix two runs.
     jobs=()
-    for module in acl_interchange cross_tables cross_curves cross_change acl_manner cross_three "recheck --table"; do
+    for module in acl_interchange cross_tables cross_curves cross_change acl_manner cross_three cross_repeat "recheck --table"; do
         # shellcheck disable=SC2086
         "$OCD_PY" -m analysis.$module > /dev/null 2> >(grep -v Warn >&2) & jobs+=("$!")
     done
@@ -61,6 +61,7 @@ if [[ "$phase" != variants ]]; then
     "$OCD_PY" -m analysis.cross_change
     "$OCD_PY" -m analysis.acl_manner
     "$OCD_PY" -m analysis.cross_three
+    "$OCD_PY" -m analysis.cross_repeat
     PATIENT_CONFIG=four.yaml "$OCD_PY" -m analysis.acl_voices
     if [[ "$phase" == primary ]]; then "$OCD_PY" -m analysis.acl_evidence; fi
 fi

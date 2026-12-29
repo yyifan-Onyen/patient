@@ -59,3 +59,12 @@ The new runs use a microbatch of two at 4B where the earlier Vanilla runs used f
 
 \paragraph{Continuing a run.}
 When \Ours{} resumes seed 20261207 at 4B, 67.6\% of the replies in its first update are identical to those of the original Vanilla run. We attribute the rest to rounding when the adapter is merged for sampling, but did not verify this. The runs then drift apart. A shared first part is therefore not a perfect pairing.
+
+\ifnegative
+\input{tables/repeat}
+\paragraph{The voice is lost early at 8B.}
+Table~\ref{tab:repeat} follows the 8B run of Vanilla GRPO on development cases. At update 50 its DA is 82.3\%, and manner recognition has already fallen from 44.4\% to 30.6\%, with replies as long as before training. It stays near 29\% while DA rises to 96.5\%. For this run, stopping at update 50 or later would not have kept the voice. We did not read earlier checkpoints.
+
+\paragraph{A late reading of intervention 2.}
+We stopped intervention 2 at update 60 because of its reaction on training samples. After all other interventions had ended we read its checkpoint at update 50. Its manners are recognized in 62.7\% of the replies, 18 points more often than before training and 20.2 points (14.1 to 26.5) at equal length. Unlike for intervention 3, the gain is not mostly due to patients eager to please. It is 13 points for reserved, 34 for irritable and 23 for pleasing patients. \emph{Sorry} is in 87\% of the pleasing replies, against 36\% before training, so part of it is caricature again. Its DA of 70.1\% is 12.2 points below Vanilla GRPO at the same update. This is one checkpoint of one seed, and we do not know how it would have ended.
+\fi
