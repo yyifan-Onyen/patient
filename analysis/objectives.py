@@ -17,6 +17,7 @@ from .cross import EIGHT, FOUR, OLD, load
 from .depth import SKIPPED, THIRDS
 from .new_seeds import NEW
 from .soup import FRESH
+from .tether import BETA
 from .tradeoff import accuracies, reminded, stored
 from .verdict import UNTRAINED, classifier, read
 
@@ -28,8 +29,7 @@ ROWS = {
         f"Target, without layers {v.start + 1}--{v.stop}": [(FOUR, f"{k}-{s}") for s in SEEDS]
         for k, v in SKIPPED.items()
     },
-    r"Target, KL $0.05$": [(FOUR, f"kl05-{s}") for s in (*SEEDS, *NEW)],
-    r"Target, KL $0.25$": [(FOUR, f"kl25-{s}") for s in (*SEEDS, *NEW)],
+    **{rf"Target, KL ${beta}$": [(FOUR, f"{k}-{s}") for s in SEEDS] for k, beta in BETA.items()},
     "Target, shuffled": [(FOUR, f"shuffled-{s}") for s in SEEDS],
     "Quality, rubric": [(FOUR, f"rubric-{s}") for s in SEEDS],
     "Target and manner": [(FOUR, f"manner-{s}") for s in SEEDS],
@@ -62,8 +62,7 @@ BODY = {
     "In the weights and the prompt": {"Sum, manner repeated": [(FOUR, f"remindsum-{s}") for s in SEEDS]},
     "In the training": {
         "Same end repeated": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
-        r"KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
-        r"KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
+        **{rf"KL, $\beta={beta}$": [(FOUR, f"{k}-{s}") for s in SEEDS] for k, beta in BETA.items()},
         "Manner in reward": [(FOUR, f"manner-{s}") for s in SEEDS],
         "Intervention 3": [(FOUR, f"balanced-{s}") for s in SEEDS],
         "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],

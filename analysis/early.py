@@ -12,7 +12,7 @@ from patientrsi.protocol import SEEDS
 from .cross import FOUR
 from .verdict import read
 
-BOUND = ("manner", "near", "kl05", "kl25")
+BOUND = ("manner", "near", "kl01", "kl02", "kl05")
 
 
 def allowed(kind, found):

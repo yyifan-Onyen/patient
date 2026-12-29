@@ -27,7 +27,7 @@ FULL = {
     "8B": [(EIGHT, f"vanilla-{s}") for s in SEEDS],
 }
 KNOWN = {(OLD, f"vanilla-{s}") for s in SEEDS} | {(EIGHT, f"vanilla-{SEEDS[0]}")}  # read before the rule was fixed
-KL = ("kl05", "kl25")
+KL = ("kl01", "kl02", "kl05")
 SUMS = (
     "sum50_50",
     "sum75_50",

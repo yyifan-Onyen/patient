@@ -29,7 +29,7 @@ KINDS = {
     "Vanilla GRPO": (OLD, "vanilla"),
     "Shuffled reward": (FOUR, "shuffled"),
     "KL 0.05": (FOUR, "kl05"),
-    "KL 0.25": (FOUR, "kl25"),
+    "KL 0.01": (FOUR, "kl01"),
     "Intervention 3": (FOUR, "balanced"),
 }
 

@@ -175,7 +175,7 @@ def main():
     p.add_argument("--kinds", nargs="+", choices=("trained", "new"), default=["trained", "new"])
     p.add_argument("--common", action="store_true", help="score the replies of the untrained policy only")
     p.add_argument("--share", type=float, default=0.17, help="largest part of the card's memory to use")
-    args = p.parse_args()
+    args = p.parse_intermixed_args()
     if args.stage == "report":
         return report()
     score(args.names, args.kinds, args.share, args.common)

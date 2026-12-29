@@ -7,7 +7,7 @@ import pytest
 from analysis import tether
 
 
-@pytest.mark.parametrize(("name", "beta"), [("kl05", 0.05), ("kl25", 0.25)])
+@pytest.mark.parametrize(("name", "beta"), [("kl01", 0.01), ("kl02", 0.02), ("kl05", 0.05)])
 def test_strength_is_set_and_recorded(monkeypatch, tmp_path, name, beta):
     exp, calls = {"kl": 9.0}, []
     monkeypatch.setattr(tether, "EXP", exp)
