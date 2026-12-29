@@ -31,3 +31,27 @@ def test_spread_between_manners_averages_the_versions():
         for i, p in enumerate(styles)
     ]
     assert sessions.between(rows, styles, "facts") == pytest.approx(1.2909944 / 4)
+
+
+def test_seeds_are_averaged_per_session_and_the_table_shows_the_gap():
+    ids = [f"p{i}" for i in range(8)]
+    styles = dict(zip(ids, [*sessions.STYLES] * 2, strict=True))
+
+    def run(name, right, talk):
+        rows = [dict(patient=p, turn=t, style=styles[p], heard=right) for p in ids for t in range(sessions.TURNS)]
+        made = [
+            dict(patient_id=p, version=v, facts=2, hidden=1, talk=talk if v == "original" else 0.0)
+            for p in ids
+            for v in downstream.VERSIONS
+        ]
+        same = dict.fromkeys(ids, 0.5)
+        return dict(name=name, manner=rows, outcomes=made, heard=same, words=same)
+
+    merged = sessions.average([run("a", None, 1.0)["outcomes"], run("b", None, 0.0)["outcomes"]])
+    assert merged[0]["talk"] == 0.5 and merged[1]["talk"] == 0
+    found = {"Untrained": [run("base", None, 0.0)], "Vanilla GRPO": [run("a", None, 1.0), run("b", None, 0.0)]}
+    rows = sessions.summarize(found, styles)
+    assert rows["Vanilla GRPO"]["gaps"]["talk"]["gap"] == 0.5
+    lines = sessions.table(rows)
+    assert r"\quad difference &  & $0.0$\,[$0.0, 0.0$] \\" in lines
+    assert r"Change talk & $0.00$\,[$0.00, 0.00$] & $0.50$\,[$0.50, 0.50$] \\" in lines

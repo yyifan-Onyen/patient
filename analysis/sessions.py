@@ -14,21 +14,31 @@ import argparse
 from statistics import mean
 
 import numpy as np
+import torch
 
 from ocd_bench import downstream, readings, sampling
 from ocd_bench.inference.client import Workers
 from ocd_bench.prompts import patient_messages
 from ocd_bench.store import cached, read_json, write_json
 from patientrsi import evaluate
-from patientrsi.protocol import CKPT, CONFIG, EVAL, EXP, ROOT, STEPS
+from patientrsi.protocol import CKPT, CONFIG, EVAL, EXP, ROOT, SEEDS, STEPS
 from patientrsi.traits import LETTERS, STYLES
 
+from . import classifier
 from .acl_stats import paired
-from .cross import OLD, RUNS
+from .acl_tables import write
+from .classifier import FOLDS
+from .cross import FOUR, OLD, RUNS
 from .voices import question
 
 SPLIT, TURNS, SEED = "dev", 6, 20261229
 VERSIONS, TARGET = downstream.VERSIONS, downstream.TARGET
+ROWS = {
+    "Untrained": [f"{OLD}/base"],
+    "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
+    "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
+    r"Sum of two updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
+}
 THERAPIST = dict(EVAL, max_tokens=160)
 FOLDER = RUNS / "cross-4b" / "sessions"
 
@@ -145,39 +155,113 @@ def between(outcomes, styles, key):
     return float(np.mean(spread))
 
 
-def report():
+def average(runs):
+    """Mean outcome of several seeds for every patient and therapist version."""
+    keys = list(TARGET.values())
+    return [dict(r[0], **{k: mean(x[k] for x in r) for k in keys}) for r in zip(*runs, strict=True)]
+
+
+def collect():
+    """Policy -> readings of its seeds, and the per-patient accuracy of the reader and of the text classifier."""
+    torch.set_num_threads(4)
     cards, _ = evaluate.design(SPLIT, "core")
     styles = {p: c["style"] for p, c in cards.items()}
-    found = {f.parent.name: read_json(f) for f in sorted(FOLDER.glob("*/read.json"))}
-    hit = lambda r: r["heard"] == r["style"]  # noqa: E731
-    base = by_patient(found[f"{OLD}-base"]["manner"], hit)
     out = {}
-    for name, x in found.items():
-        own = by_patient(x["manner"], hit)
-        d = paired([own], [base])
-        turns = [100 * mean(hit(r) for r in x["manner"] if r["turn"] == t) for t in range(TURNS)]
-        gaps = downstream.compare(x["outcomes"], 5000, 21)["gaps"]
-        spread = {k: between(x["outcomes"], styles, k) for k in TARGET.values()}
-        out[name] = dict(manner=100 * mean(own.values()), delta=d["delta"], ci=d["ci"], turns=turns, spread=spread)
-        out[name]["gaps"] = {v: dict(gap=g["gap"], ci=g["ci95"]) for v, g in gaps.items()}
-        print(
-            f"{name:28s} manner {out[name]['manner']:.1f} minus untrained {100 * d['delta']:+.1f} "
-            f"[{100 * d['ci'][0]:+.1f}, {100 * d['ci'][1]:+.1f}] by turn {[round(t, 1) for t in turns]}\n"
-            f"{'':28s} original minus degraded "
-            + "  ".join(
-                f"{TARGET[v]} {g['gap']:+.2f} [{g['ci95'][0]:+.2f}, {g['ci95'][1]:+.2f}]" for v, g in gaps.items()
+    for label, names in ROWS.items():
+        for name in names:
+            place = FOLDER / name.replace("/", "-")
+            if not (place / "read.json").is_file():
+                continue
+            replies = [
+                dict(text=t["reply"], patient=c["patient_id"])
+                for c in read_json(place / "talks.json")["result"]
+                for t in c["turns"]
+            ]
+            words = cached(place / "classifier.json", [name, FOLDS], lambda r=replies: classifier.score(r, styles))
+            x = read_json(place / "read.json")
+            heard = by_patient(x["manner"], lambda r: r["heard"] == r["style"])
+            out.setdefault(label, []).append(dict(name=name, heard=heard, words=words, **x))
+    return out, styles
+
+
+def summarize(found, styles):
+    base, out = found["Untrained"][0], {}
+    for label, runs in found.items():
+        row = dict(names=[r["name"] for r in runs])
+        for kind in ("heard", "words"):
+            d = paired([r[kind] for r in runs], [base[kind]] * len(runs))
+            row[kind] = dict(
+                mean=100 * mean(v for r in runs for v in r[kind].values()),
+                seeds=[100 * mean(r[kind].values()) for r in runs],
+                delta=100 * d["delta"],
+                ci=[100 * v for v in d["ci"]],
             )
-            + f"\n{'':28s} between manners { ({k: round(v, 2) for k, v in spread.items()}) }"
-        )
-        for v, shares in x.get("good", {}).items():
-            print(f"{'':28s} {v}: lines on the good pole", {k: round(100 * s) for k, s in shares.items()})
-    seeds = [by_patient(x["manner"], hit) for n, x in found.items() if n.startswith(f"{OLD}-vanilla-")]
-    if seeds:
-        d = paired(seeds, [base] * len(seeds))
-        print(
-            f"Vanilla, {len(seeds)} seeds: {100 * d['delta']:+.1f} [{100 * d['ci'][0]:+.1f}, {100 * d['ci'][1]:+.1f}]"
-        )
-    write_json(FOLDER / "summary.json", out)
+        hits = [(r["turn"], r["heard"] == r["style"]) for x in runs for r in x["manner"]]
+        row["turns"] = [100 * mean(h for t, h in hits if t == n) for n in range(TURNS)]
+        outcomes = average([r["outcomes"] for r in runs])
+        gaps = downstream.compare(outcomes, 5000, 21)["gaps"]
+        row["gaps"] = {TARGET[v]: dict(gap=g["gap"], ci=g["ci95"]) for v, g in gaps.items()}
+        row["spread"] = {k: mean(between(r["outcomes"], styles, k) for r in runs) for k in TARGET.values()}
+        if all("good" in r for r in runs):
+            row["good"] = [r["good"] for r in runs]
+        out[label] = row
+    return out
+
+
+def table(rows):
+    """One column per policy. A row appears only for policies with all planned seeds (see ``report``)."""
+
+    def span(x, digits):
+        return f"\\,[${', '.join(f'{v:.{digits}f}' for v in x)}$]"
+
+    lines = []
+    for kind, name in (("words", "Text classifier"), ("heard", "Qwen3-14B")):
+        lines.append([name, *(f"${x[kind]['mean']:.1f}$" for x in rows.values())])
+        change = [f"${x[kind]['delta']:.1f}${span(x[kind]['ci'], 1)}" for x in rows.values()]
+        lines.append([r"\quad difference", "", *change[1:]])
+    for k, name, scale, digits in (("facts", "Facts told", 1, 2), ("hidden", r"Private item (\%)", 100, 0),
+                                   ("talk", "Change talk", 1, 2)):  # fmt: skip
+        found = [x["gaps"][k] for x in rows.values()]
+        cells = [f"${scale * g['gap']:.{digits}f}${span([scale * v for v in g['ci']], digits)}" for g in found]
+        lines.append([name, *cells])
+    lines = [" & ".join(x) + r" \\" for x in lines]
+    head = lambda text: rf"\multicolumn{{{1 + len(rows)}}}{{@{{}}l}}{{\textit{{{text}}}}} \\"  # noqa: E731
+    env = "table" if len(rows) < 3 else "table*"
+    return [
+        rf"\begin{{{env}}}[t]",
+        r"\caption{Whole sessions with a simulated therapist (4B, 60 development patients, six turns). The upper rows "
+        r"give the share of patient turns whose assigned manner is recognized (\%, chance 25\%). The lower rows give "
+        r"the outcome with the therapist who follows good practice minus that with the one who breaks the practice in "
+        r"question. Private item is the share of sessions that reveal it, and change talk runs from $-1$ to 1. Vanilla "
+        r"GRPO averages three seeds. Brackets hold 95\% intervals over patients.}\label{tab:sessions}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1pt}",
+        rf"\begin{{tabular*}}{{\linewidth}}{{@{{\extracolsep{{\fill}}}}l{'c' * len(rows)}@{{}}}}",
+        r"\toprule",
+        " & ".join(["", *(rf"\textbf{{{k}}}" for k in rows)]) + r" \\",
+        r"\midrule",
+        head("Is the manner recognized?"),
+        *lines[:4],
+        r"\midrule",
+        head("Does the outcome tell the therapists apart?"),
+        *lines[4:],
+        r"\bottomrule",
+        r"\end{tabular*}",
+        rf"\end{{{env}}}",
+    ]
+
+
+def report():
+    rows = summarize(*collect())
+    for label, x in rows.items():
+        print(label, x["names"])
+        for kind in ("words", "heard"):
+            v = x[kind]
+            print(f"   {kind} {v['mean']:.1f} {v['delta']:+.1f} {[round(c, 1) for c in v['ci']]}", v["seeds"])
+        print("   by turn", [round(t, 1) for t in x["turns"]])
+        print("   gaps", {k: (round(g["gap"], 2), [round(c, 2) for c in g["ci"]]) for k, g in x["gaps"].items()})
+        print("   between manners", {k: round(v, 2) for k, v in x["spread"].items()}, "good", x.get("good"))
+    write_json(FOLDER / "summary.json", rows)
+    write("sessions", table({k: v for k, v in rows.items() if len(v["names"]) == len(ROWS[k])}))
 
 
 def main():
