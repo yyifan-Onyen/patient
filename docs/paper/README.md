@@ -17,7 +17,8 @@
 | 不用任何读数模型也看得到 | 附录表 information：策略自己的似然，4B 从 1.25 降到 0.25 比特，8B 从 1.05 降到 0.31；九个运行都不超过 0.45 |
 | 训练里没有的四种方式和六轮会谈里也会丢 | 附录表 unseen、sessions |
 | 不能只用回复变短、固定开头、采样变尖锐来解释 | 图 5；附录表 cut、change、opening、sharpen |
-| 反应和丢失在同样的中间层 | 6.3、附录 app:layers |
+| 反应和丢失都依赖同样的中间层，但去掉这些层后六个副本里五个仍丢声音 | 6.3、附录 app:layers |
+| 奖励几乎不偏向丢声音（训练中的直接筛选九次都略负，很弱） | 附录 app:reward-voice |
 | 回复前重复说话方式，6 次里带回 3 次 | 表 1、图 6；附录表 remind、places |
 | 七个身份奖励里只有干预 3 三个种子都保住声音，DA 少 11.5 点 | 表 1；附录表 history、remedies |
 | 两份更新各取一部分相加，4B 测试集上保住 82% 的 DA 收益，声音和训练前一样 | 表 1、图 6；附录 app:sum。8B 在训练 |
@@ -32,7 +33,7 @@
 - 8B 一律报所有读完的种子。4B 和 8B 的训练评委不同，只在组内比较。
 - 目前没有人工评分。基线的测试结果在设计干预之前已经看过。投稿前仍需[作者核查](submission-checks.md)。
 
-**还在跑（2026-12-29 上午）**　8B 的干预 3 与求和（三个种子，过不过线都在测试集读一次）、目标奖励加 KL、8B 的 SFT 和 DPO 第二、三个种子。判断标准都在出结果前写进了实验记录。审稿意见怎么处理的见[处理表](../experiment/2026-12-29_review_points.md)。
+**还在跑（2026-12-29 上午）**　8B 的干预 3 与求和（三个种子，过不过线都在测试集读一次）、目标奖励加 KL、打乱奖励的对照（三个 4B 种子）、8B 的 SFT 和 DPO 第二、三个种子。判断标准都在出结果前写进了实验记录。审稿意见怎么处理的见[处理表](../experiment/2026-12-29_review_points.md)。
 
 **开关**　主文件里的 `\negativetrue` 是现在的稿子。`\negativefalse` 对应的旧稿已作废，不再维护。
 
@@ -44,18 +45,19 @@
 
 主稿的 `\Ours` 在现稿里显示为 Intervention 7，在旧稿里是 Cross-Patient GRPO，`\Paired` 是 Paired GRPO。脚本从这两个宏读取图例名称。
 
-- analysis.cross_tables 直接读各次运行的汇总和识别读数，写表 1（主表，两种写法各一份）和表 3（消融），并按目标文件第 4 节打印判断结果。规则同时对 Vanilla 全部种子和同种子两种基准计算，不依赖 analysis.cross 的 `--ours` 参数。消融表只用种子 20261207。
+- analysis.cross_tables 直接读各次运行的汇总和识别读数，写表 1（主表，两种写法各一份），并按目标文件第 4 节打印判断结果。规则同时对 Vanilla 全部种子和同种子两种基准计算，不依赖 analysis.cross 的 `--ours` 参数。它还写一份单种子消融表，现稿没有用。
 - analysis.classifier 按患者分折训练分类器并存结果，analysis.acl_manner 读这些结果和两个读者的逐条读数，生成附录的 tables/classifier.tex、voices.tex、voices_dev.tex 和 cut.tex，表 1 的 Classifier 一列也从这里取。输入那几行在 CPU 上现算。
-- `PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.acl_voices` 画图 3 的混淆矩阵，矩阵下写各种子互信息的范围。
+- `PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.acl_voices` 画图 4 的混淆矩阵，矩阵下写各种子互信息的范围。
 - analysis.recheck --table 生成附录的 gpt-oss-20b 复核表，行由脚本里的 ROWS 决定。gpt-oss-20b 的说话方式取自 voices 文件，病例取自 traits 文件，两次分开问。
 - analysis.cross_change 生成附录的 tables/change.tex：测试集上每个方法、每个种子减去训练前，以及开发集上干预 3 和 7 减去各参照，原始值和等长值并列。8B、干预 3 和 gpt-oss-20b 的新读数齐了会自动加入。
-- analysis.acl_interchange 从开发集的换说话方式回复生成表 2。
-- analysis.cross_curves 画图 4：开发集 DA 对 Joint、说话方式识别和病例识别，比较 Vanilla 的第 50、75、100、125 步与各版身份奖励，同时写干预的开发集表 tables/interventions.tex 和规则判断的差值表 tables/difference.tex。缺的读数不画点，图上用红字写明还缺几个。
+- analysis.acl_interchange 从开发集的换说话方式回复生成附录的 tables/interchange.tex。
+- analysis.cross_curves 画附录的早停图（figures/early_stopping.pdf）：开发集 DA 对 Joint、说话方式识别和病例识别，比较 Vanilla 的第 50、75、100、125 步与各版身份奖励，同时写干预的开发集表 tables/interventions.tex 和规则判断的差值表 tables/difference.tex。缺的读数不画点，图上用红字写明还缺几个。
 - analysis.acl_length 从训练回复和换说话方式的开发集回复生成附录 B.3 的两张表：按长度控制后的相同率（tables/length.tex），以及各版全对组的另一侧、组内长度差（tables/groups.tex）。
-- analysis.acl_silent 统计训练中八条回复奖励全相同、因而没有梯度的组，例如 `$OCD_PY -m analysis.acl_silent cross-8b/vanilla-20261207`。正文的 64.0% 是三个 4B 种子的平均，63.2% 来自 8B。
+- analysis.acl_silent 统计训练中八条回复奖励全相同、因而没有梯度的组，例如 `$OCD_PY -m analysis.acl_silent cross-8b/vanilla-20261207`。正文的 49% 是三个 4B 种子里八条回复都拿满分的组。
 - 附录的打分方式比较表（tables/validity.tex）和版本历史表（tables/history.tex）是手写的，数字来自[本轮实验记录](../experiment/2026-12-28_cross.md)。
 - 正文和附录里随种子数变化的数字都是宏，由脚本从读数生成：analysis.eight_values（8B Vanilla）、analysis.runs_table（所有完整运行的判定）、analysis.paths（反应对声音的轨迹图）、analysis.opening_table（开头之后的分类）、analysis.second_table（第二读者读反应）。`bash scripts/acl_report.sh late` 会全部重跑并编译，约一分半。
 - 新策略的读数到齐后，先跑 `bash scripts/voice_checks.sh CONFIG RUN BASE SPLIT NAME...`，它不用 GPU，补齐分类器、前 8 个词、开头和开头之后四项。
+- analysis.coin 比较求和与“每条提示掷一次硬币选策略”，结果按策略存下来，`--table` 写附录表 coin。
 - analysis.sharpen 和 analysis.unseen 是两个要用 GPU 的对照（低温采样、训练中没有的说话方式），加 `--table` 只重写表。
 - analysis.voice_examples 按“相同回复率居中”的规则选例，生成附录的例子图。
 - analysis.acl_review 从逐条判读生成逐病例分数并复算共同阈值。
