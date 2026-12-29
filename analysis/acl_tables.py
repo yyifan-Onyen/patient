@@ -32,7 +32,7 @@ NAMES = {
     "direct": "Direct target",
     "separate": "Separate groups",
     "no_veto": "No case check",
-    "silent": "Zero control reward",
+    "silent": "No null reward",
     "replace": "More contrasts",
 }
 COLS = ("DA", *FAMILIES, "OR", "F", "distinct", "copy")

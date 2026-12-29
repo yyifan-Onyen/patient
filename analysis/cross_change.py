@@ -193,7 +193,7 @@ def table(body):
         r"points. Brackets hold 95\% intervals over patients and leave out variation between training seeds. Rows "
         r"without a seed pool all seeds. Words is the mean reply length. Used is the share of replies (\%) in length "
         r"bins where the reference has at least " + str(MINIMUM) + r" replies. All columns use the audited replies to "
-        r"contrasts. Table~\ref{tab:main} also counts wording controls for recognition. Reaction is the credit $t$ "
+        r"contrasts. Table~\ref{tab:main} also counts null pairs for recognition. Reaction is the credit $t$ "
         r"of a reply, or zero with a case error." + pending + r"}\label{tab:change}",
         r"\centering\scriptsize\setlength{\tabcolsep}{2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc*{4}{cc}@{}}",

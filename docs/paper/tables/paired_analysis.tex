@@ -13,7 +13,7 @@ For binary readings a win requires both replies to meet their targets, a loss re
 With the case check the result holds for the variant, since $f_i t_i$ replaces $t_i$. Normalizing over both lines together, as \Paired{} does, adds an offset between them.
 
 \paragraph{Initial rule.}
-On contrasts we use the win rate $u$. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both sides let it pass. A patient who never corrects an error also receives half credit for every reply in a contrast.
+On contrasts we use the win rate $u$. On null pairs we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both sides let it pass. A patient who never corrects an error also receives half credit for every reply in a contrast.
 
 \paragraph{Revised rule.}
 The variant called \Paired{} in the main text uses the target $t$ on controls. On contrasts let $T(y)$ be the fraction of comparisons that tie. The reply earns $u(y)-\frac12 T(y)(1-t(y))$, so a strict win still earns one and a tie earns $t(y)/2$. Under both rules a reply that fails the case check earns zero, and rewards are normalized over all $2K$ replies to a pair.

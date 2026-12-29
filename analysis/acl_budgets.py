@@ -128,9 +128,9 @@ def full_report():
     table(
         "signal",
         r"Training seed 20261207. Number of contrasts, percentage of normalization groups with "
-        r"unequal final rewards for contrasts and controls, and elapsed policy GPU hours.",
+        r"unequal final rewards for contrasts and null pairs, and elapsed policy GPU hours.",
         "lrrrr",
-        ["Setting", "Pairs", "Dir.", "Ctrl.", "Hours"],
+        ["Setting", "Pairs", "Dir.", "Null", "Hours"],
         body,
         space=2.6,
         pos=None,

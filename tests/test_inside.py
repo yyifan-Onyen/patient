@@ -29,6 +29,7 @@ def test_a_manner_in_the_state_is_found_and_has_its_share():
     assert got["probe"] == [1.0]
     # Variance between manners: four axes with one of four ones each. Between lines: one axis with 0 and 2.
     assert got["line"][0] / got["manner"][0] == pytest.approx(2.0 / 1.0)
+    assert got["manner"][0] * got["total"][0] == pytest.approx(1.0)
 
 
 def test_a_manner_that_is_absent_is_guessed():

@@ -145,7 +145,7 @@ def report():
                         cells = [f"{got[c]['voice']['mean']:.2f}/{got[c]['reaction']['mean']:.2f}" for c in got]
                         print(f"{size} {kind:8s} {full:26s} manner/line after {CUTS}, whole:", " ".join(cells))
     (RUNS / FOUR / "information" / "onset.json").write_text(json.dumps(out, indent=1))
-    if all(f"4B/trained/{n}" in out for names in POLICIES["4B"].values() for n in names):
+    if all(f"{z}/trained/{n}" in out for z in POLICIES for names in POLICIES[z].values() for n in names):
         draw(out, PAPER / "figures" / "onset.pdf")
 
 

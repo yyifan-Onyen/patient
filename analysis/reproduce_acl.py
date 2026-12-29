@@ -147,7 +147,7 @@ def resample(result, left, right):
 
 def component_intervals(variants):
     comparisons = [(m, "Initial rule") for m, _ in variants if m != "Initial rule"]
-    comparisons.extend([("More contrasts", "Zero control reward"), ("No case check", "Revised rule")])
+    comparisons.extend([("More contrasts", "No null reward"), ("No case check", "Revised rule")])
     return {(a, b): resample(variants, a, b) for a, b in comparisons}
 
 
