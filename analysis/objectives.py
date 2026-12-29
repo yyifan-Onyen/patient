@@ -70,15 +70,27 @@ BODY = {
     },
 }
 
+EIGHT_BODY = {
+    None: {
+        label: [(EIGHT, f"{kind}-{s}") for s in SEEDS]
+        for label, kind in (
+            ("Vanilla GRPO", "vanilla"),
+            ("Manner repeated", "remind"),
+            ("Sum of two updates", "sum50_75"),
+            ("Intervention 3", "balanced"),
+        )
+    }
+}
 
-def body(base, new):
-    """``new``: accuracy for new manners by (folder, run), in percent."""
+
+def remedies(size, groups, base, new):
+    """The rows of one size. ``new``: accuracy for new manners by (folder, run), in percent."""
     values = lambda x: " & ".join(f"${100 * x[k]:.1f}$" for k in ("DA", "manner"))  # noqa: E731
-    lines = [rf"Untrained & -- & {values(base)} & ${new[UNTRAINED['4B']]:.1f}$ & ${100 * base['case']:.1f}$ & -- \\"]
-    for group, rows in BODY.items():
+    lines = [rf"Untrained & -- & {values(base)} & ${new[UNTRAINED[size]]:.1f}$ & ${100 * base['case']:.1f}$ & -- \\"]
+    for group, rows in groups.items():
         part = []
         for label, names in rows.items():
-            found = [read(*key, "4B") for key in names]
+            found = [read(*key, size) for key in names]
             if all(found) and (label == OTHERS or all(key in new for key in names)):
                 means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
                 unseen = "--" if label == OTHERS else f"${mean(new[key] for key in names):.1f}$"
@@ -89,9 +101,17 @@ def body(base, new):
         if part and group:
             part = [r"\addlinespace[2pt]", rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{group}}}}} \\", *part]
         lines += part
+    return lines
+
+
+def body(bases, new):
+    """``bases``: size -> reading of the untrained patient."""
+    title = lambda size: rf"\multicolumn{{7}}{{@{{}}l}}{{Qwen3-{size}}} \\"  # noqa: E731
+    lines = [title("4B"), *remedies("4B", BODY, bases["4B"], new), r"\midrule"]
+    lines += [title("8B"), *remedies("8B", EIGHT_BODY, bases["8B"], new)]
     return [
         r"\begin{table}[t]",
-        r"\caption{Ways to keep the voice, 4B on 60 development cases (\%, mean over runs). Man.\ and Case are "
+        r"\caption{Ways to keep the voice, on 60 development cases (\%, mean over runs). Man.\ and Case are "
         r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
         r"runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}. Other runs: three runs of "
         r"Vanilla GRPO, each with two of intervention 3, none of which chose the weights.}",
@@ -148,7 +168,10 @@ def block(size, rows):
 
 def main():
     lines = [*block("4B", ROWS), r"\midrule", *block("8B", EIGHT_ROWS)]
-    write("remedies", body(load(*UNTRAINED["4B"], "dev"), accuracies(*stored()) | reminded()))
+    write(
+        "remedies",
+        body({size: load(*key, "dev") for size, key in UNTRAINED.items()}, accuracies(*stored()) | reminded()),
+    )
     write(
         "objectives",
         [

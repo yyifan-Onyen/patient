@@ -19,7 +19,8 @@ def test_the_body_lists_a_remedy_only_when_all_its_runs_are_read(monkeypatch):
     monkeypatch.setattr(
         objectives, "read", lambda folder, name, size: run if name in ready | {"kl05-20261207"} else None
     )
-    new = {key: 30.0 for names in rows.values() for key in names} | {objectives.UNTRAINED["4B"]: 57.0}
-    lines = "\n".join(objectives.body(dict(DA=0.6, manner=0.4, case=0.8), new))
+    new = {key: 30.0 for names in rows.values() for key in names} | dict.fromkeys(objectives.UNTRAINED.values(), 57.0)
+    base = dict(DA=0.6, manner=0.4, case=0.8)
+    lines = "\n".join(objectives.body({"4B": base, "8B": base}, new))
     assert r"Vanilla GRPO & 6 & $90.0$ & $30.0$ & $30.0$ & $70.0$ & 6 \\" in lines
     assert "KL" not in lines and "In the prompt" not in lines and "In the weights" in lines and "57.0" in lines

@@ -19,7 +19,7 @@ from patientrsi.protocol import SEEDS
 from .acl_figures import BLUE, GOLD, GREEN, INK, OUTPUT, RED, VIOLET, save
 from .acl_stats import read_part
 from .coin import PROTOCOL, crossed, toss
-from .cross import FOUR, OLD, RUNS, load
+from .cross import EIGHT, FOUR, OLD, RUNS, load
 from .new_seeds import NEW
 from .soup import FRESH
 
@@ -44,15 +44,17 @@ MARKS = {
 }
 ENDS = ("vanilla", "balanced")
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
+MAIN |= {"Intervention 3": "balanced", "Sum of two updates": "sum50_75"}  # at 8B, where the summary holds them
 
 
-def accuracies(main, single):
-    """Accuracy on new manners per (run folder, policy). ``main`` lists its seeds, ``single`` names every run."""
+def accuracies(main, single, eight=None):
+    """Accuracy on new manners per (run folder, policy). Only ``single`` names every run, the others list seeds."""
     out = {}
-    for label, kind in MAIN.items():
-        values = main[f"{label}, new"]["seeds"]
-        names = ["base"] if kind == "base" else [f"{kind}-{s}" for s in SEEDS]
-        out |= {(OLD, n): v for n, v in zip(names, values, strict=True)}
+    for folder, summary in ((OLD, main), (EIGHT, eight or {})):
+        for label, kind in MAIN.items():
+            if f"{label}, new" in summary:
+                names = ["base"] if kind == "base" else [f"{kind}-{s}" for s in SEEDS]
+                out |= {(folder, n): v for n, v in zip(names, summary[f"{label}, new"]["seeds"], strict=True)}
     for key, entry in single.items():
         name, _, what = key.rpartition(", ")
         if what == "new" and name != "Untrained":
@@ -129,14 +131,17 @@ def draw(points, curve, target):
 
 
 def stored():
-    return [json.loads((RUNS / run / "unseen" / "summary.json").read_text()) for run in (OLD, FOUR)]
+    return [json.loads((RUNS / run / "unseen" / "summary.json").read_text()) for run in (OLD, FOUR, EIGHT)]
 
 
 def reminded():
     """New manners of the runs whose prompt repeats the manner (``analysis.remind``), stored one file per run."""
-    files = sorted((RUNS / FOUR / "unseen").glob("remind-*-accuracy.json"))
-    names = [f.name.removeprefix("remind-").removesuffix("-accuracy.json") for f in files]
-    return {(FOUR, n): 100 * mean(json.loads(f.read_text()).values()) for n, f in zip(names, files, strict=True)}
+    out = {}
+    for folder in (FOUR, EIGHT):
+        for f in sorted((RUNS / folder / "unseen").glob("remind-*-accuracy.json")):
+            name = f.name.removeprefix("remind-").removesuffix("-accuracy.json")
+            out[folder, name] = 100 * mean(json.loads(f.read_text()).values())
+    return out
 
 
 def main():

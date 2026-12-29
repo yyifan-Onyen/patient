@@ -44,7 +44,12 @@ POLICIES = {
         "DPO": [f"dpo-{s}" for s in SEEDS],
         "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS],
     },
-    EIGHT: {"Untrained": ["base"], "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS]},
+    EIGHT: {
+        "Untrained": ["base"],
+        "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS],
+        "Intervention 3": [f"balanced-{s}" for s in SEEDS],
+        "Sum of two updates": [f"sum50_75-{s}" for s in SEEDS],
+    },
     # Runs of this folder are reported one by one, as soon as they are finished.
     FOUR: {"Untrained": ["base"]}
     | {
@@ -156,11 +161,12 @@ KINDS = {
 
 
 def policies():
-    """Label -> names. Runs of the 4B folder count once they are trained."""
+    """Label -> names. Runs of the cross-patient folders count once all runs of the label are trained."""
     found = POLICIES[CONFIG["run"]]
-    if CONFIG["run"] != FOUR:
+    if CONFIG["run"] not in (FOUR, EIGHT):
         return found
-    return {k: v for k, v in found.items() if k == "Untrained" or (ROOT / v[0] / "done.json").is_file()}
+    ready = lambda names: all((ROOT / n / "done.json").is_file() for n in names)  # noqa: E731
+    return {k: v for k, v in found.items() if k in ("Untrained", "Vanilla GRPO") or ready(v)}
 
 
 def sample(engine, name, rows, tag=""):
@@ -170,7 +176,7 @@ def sample(engine, name, rows, tag=""):
 
 def trained(engine, name):
     """Replies of the same design under the four trained manners. Those of the main runs are stored already."""
-    if CONFIG["run"] == FOUR and name != "base":
+    if (CONFIG["run"] == FOUR and name != "base") or (CONFIG["run"] == EIGHT and name.startswith(("balanced", "sum"))):
         cards, bank = evaluate.design("dev", "persona")
         rows = evaluate.prompts(cards, bank, "base", "persona")
         texts = sample(engine, name, rows, "-trained")

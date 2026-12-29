@@ -1,6 +1,6 @@
 import numpy as np
 
-from analysis.cross import FOUR, OLD
+from analysis.cross import EIGHT, FOUR, OLD
 from analysis.tradeoff import accuracies, collect, draw, mixture
 from patientrsi.protocol import SEEDS
 
@@ -10,7 +10,11 @@ def test_every_run_gets_its_own_accuracy():
     main["Untrained, new"] = dict(seeds=[57.0])
     single = {"Untrained, new": dict(mean=57.0), "soft50-20261207, new": dict(mean=40.0)}
     single["soft50-20261207, trained"] = dict(mean=9.0)
-    got = accuracies(main, single)
+    eight = {"Untrained, new": dict(seeds=[56.0]), "Sum of two updates, new": dict(seeds=[4.0, 5.0, 6.0])}
+    got = accuracies(main, single, eight)
+    assert (
+        got[EIGHT, "base"] == 56.0 and got[EIGHT, "sum50_75-20261209"] == 6.0 and (OLD, "sum50_75-20261209") not in got
+    )
     assert got[OLD, "base"] == 57.0 and got[OLD, "dpo-20261208"] == 2.0
     assert got[FOUR, "soft50-20261207"] == 40.0 and (FOUR, "Untrained") not in got
 
