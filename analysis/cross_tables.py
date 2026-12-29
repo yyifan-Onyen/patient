@@ -5,13 +5,16 @@ Also prints the rule of GOAL.md, section 4, against the mean of all Vanilla seed
 """
 
 import argparse
+from statistics import mean, stdev
 
+from ocd_bench.store import read_json
 from patientrsi.protocol import SEEDS
 
 from .acl_manner import add_accuracy
 from .acl_stats import aggregate
 from .acl_tables import OURS, write
-from .cross import FOUR, OLD, against_all, collect, load
+from .cross import EIGHT, FOUR, OLD, RUNS, against_all, collect, load
+from .remind import NOTED
 
 METHOD = OURS.split("/")[1]
 PENDING = r"\pending"
@@ -36,6 +39,10 @@ GROUPS = {
     "4B": [*PROMPTS, None, *BASELINES, ("anchor", r"\Paired{}"), LAST],
     "8B": [*PROMPTS, None, *BASELINES, LAST],
 }
+# The same policy with its manner repeated before the reply (analysis.remind), shown under the row it extends. The four
+# policies of a size were sealed together, so a size gets both rows or none.
+REPEATED = {"base": ("remindzero", SEEDS[:1]), "vanilla": ("remind", SEEDS)}
+FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
 # Rows of the development table. The names of runs that have not been started are placeholders.
 ABLATIONS = [
     ("vanilla", "Vanilla GRPO"),
@@ -128,9 +135,13 @@ def main_table(report, tested_only=False):
         shown_rows = [*methods[:-1], *tested, methods[-1]]
         if tested_only:
             shown_rows = [r for r in shown_rows if r is None or f"{size}/{r[0]}" in report]
-        body[size] = rows(
-            [r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted) for r in shown_rows], COLUMNS
-        )
+        entries = []
+        for r in shown_rows:
+            entries.append(r and (r"\quad " + r[1], report.get(f"{size}/{r[0]}"), r[0] in prompted))
+            extra = r and r[0] in REPEATED and report.get(f"{size}/{REPEATED[r[0]][0]}")
+            if extra:
+                entries.append((r"\quad\quad + repeated manner", extra, r[0] in prompted))
+        body[size] = rows(entries, COLUMNS)
     names = [name for _, name, _ in COLUMNS]
     return [
         r"\begin{table*}[t]",
@@ -287,6 +298,22 @@ def verdict(result):
     return "supported" if all(result[k][2] for k in SUPPORT) else "NOT supported"
 
 
+def repeated(size):
+    """Report entries of the policies whose manner is repeated, or nothing until all of them are read."""
+    run, out = FOLDERS[size], {}
+    for method, seeds in REPEATED.values():
+        names = [f"{method}-{s}" for s in seeds]
+        found = [load(run, n, "test") for n in names]
+        files = [RUNS / run / "classifier" / f"test-{run}-{n}-all.json" for n in names]
+        if not all(x and "joint" in x for x in found) or not all(f.exists() for f in files):
+            return {}
+        values = [read_json(f)["mean"] / 100 for f in files]
+        stats = aggregate(found)
+        stats["accuracy"] = dict(mean=mean(values), sd=stdev(values) if len(values) > 1 else None)
+        out[f"{size}/{method}"] = dict(seeds=names, stats=stats)
+    return out
+
+
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     report = build(collect("test"))
@@ -294,6 +321,8 @@ def main():
     if "8B/base" not in report and (old := load(OLD, "q8", "test")):
         report["8B/base"] = dict(seeds=["q8"], stats=aggregate([old]))
     add_accuracy(report, GROUPS)
+    for size in GROUPS:
+        report |= repeated(size)
     write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:

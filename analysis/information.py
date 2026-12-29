@@ -163,8 +163,8 @@ ROWS = {
         "SFT": [f"{OLD}/sft-{s}" for s in SEEDS],
         "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
         "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
-        "Intervention 3": [f"{FOUR}/balanced-{SEEDS[0]}"],
-        "Sum of two updates": [f"{FOUR}/sum50_75-{SEEDS[0]}"],
+        "Intervention 3": [f"{FOUR}/balanced-{s}" for s in SEEDS],
+        "Sum of two updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
     },
     "Qwen3-8B": {
         "Untrained": [f"{EIGHT}/base"],

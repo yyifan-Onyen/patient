@@ -122,3 +122,15 @@ def test_both_baselines_have_to_be_met():
     # Copy is below the mean of all three Vanilla seeds here, but not below the two seeds that ours shares.
     assert verdict(decided(ours=dict(copy=0.05), vanilla=dict(copy=0.3), lucky=dict(copy=0.04))) == "NOT supported"
     assert verdict(decided(ours=dict(copy=0.05), vanilla=dict(copy=0.3))) == "supported"
+
+
+def test_the_repeated_manner_stands_under_the_row_it_extends():
+    methods = ("base", "psi", "rules", "sft", "dpo", "vanilla", "anchor")
+    report = {f"4B/{m}": full(0.6) for m in methods}
+    assert not any("repeated manner" in s for s in main_table(report, tested_only=True))
+    report |= {"4B/remindzero": full(0.61, 1), "4B/remind": full(0.9)}
+    lines = main_table(report, tested_only=True)
+    places = [i for i, s in enumerate(lines) if "+ repeated manner" in s]
+    assert len(places) == 2
+    assert "Standard prompt" in lines[places[0] - 1] and lines[places[0]].endswith(r"& n/a \\")
+    assert "Vanilla GRPO" in lines[places[1] - 1] and lines[places[1]].endswith(r"& 3 \\")
