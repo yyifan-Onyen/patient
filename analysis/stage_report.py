@@ -120,11 +120,11 @@ def table(rows, split, seeds):
         [
             r"\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}",
             rf"\caption{{Replies as sampled and their spoken words alone, 8B, {text}, {runs} (\%). "
-            r"Marked is the share of replies with a stage direction or a note. For each measure, the left value is for "
-            r"the replies as sampled and the right one for the spoken words alone. DA and Manner are read by "
+            r"Unspoken is the share of replies with a stage direction or a note. For each measure, the left value is "
+            r"for the replies as sampled and the right one for the spoken words alone. DA and Manner are read by "
             r"Qwen3-14B.}\label{tab:spoken}",
             r"\resizebox{\linewidth}{!}{\begin{tabular}{@{}l" + "c" * 7 + r"@{}}\toprule",
-            rf" & \textbf{{Marked}} & {head} \\\midrule",
+            rf" & \textbf{{Unspoken}} & {head} \\\midrule",
             *(f"{label} & " + " & ".join(f"${v}$" for v in values) + r" \\" for label, values in rows.items()),
             r"\bottomrule\end{tabular}}",
             r"\end{table}",

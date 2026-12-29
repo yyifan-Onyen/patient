@@ -1,7 +1,7 @@
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Replies as sampled and their spoken words alone, 8B, 60 development cases, two seeds (\%). Marked is the share of replies with a stage direction or a note. For each measure, the left value is for the replies as sampled and the right one for the spoken words alone. DA and Manner are read by Qwen3-14B.}\label{tab:spoken}
+\caption{Replies as sampled and their spoken words alone, 8B, 60 development cases, two seeds (\%). Unspoken is the share of replies with a stage direction or a note. For each measure, the left value is for the replies as sampled and the right one for the spoken words alone. DA and Manner are read by Qwen3-14B.}\label{tab:spoken}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccccc@{}}\toprule
- & \textbf{Marked} & \multicolumn{2}{c}{\textbf{DA}} & \multicolumn{2}{c}{\textbf{Manner}} & \multicolumn{2}{c}{\textbf{Classifier}} \\\midrule
+ & \textbf{Unspoken} & \multicolumn{2}{c}{\textbf{DA}} & \multicolumn{2}{c}{\textbf{Manner}} & \multicolumn{2}{c}{\textbf{Classifier}} \\\midrule
 Untrained & $0.0$ & $65.0$ & $65.0$ & $44.4$ & $44.4$ & $60.1$ & $60.3$ \\
 Vanilla GRPO & $0.1$ & $89.7$ & $89.7$ & $29.6$ & $29.6$ & $42.4$ & $42.4$ \\
 Intervention 3 & $99.8$ & $65.9$ & $67.0$ & $80.7$ & $60.2$ & $97.2$ & $84.4$ \\
