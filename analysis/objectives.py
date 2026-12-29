@@ -14,6 +14,7 @@ from patientrsi.protocol import SEEDS
 from .acl_stats import paired
 from .acl_tables import write
 from .cross import FOUR, OLD, load
+from .depth import SKIPPED
 from .new_seeds import NEW
 from .tradeoff import accuracies, reminded, stored
 from .verdict import UNTRAINED, classifier, read
@@ -22,6 +23,10 @@ ROWS = {
     "Target (Vanilla GRPO)": [*((OLD, f"vanilla-{s}") for s in SEEDS), *((FOUR, f"vanilla-{s}") for s in NEW)],
     r"Target, adapter $\times 0.75$": [(FOUR, f"soft75-{s}") for s in (*SEEDS, *NEW)],
     r"Target, adapter $\times 0.50$": [(FOUR, f"soft50-{s}") for s in (*SEEDS, *NEW)],
+    **{
+        f"Target, without layers {v.start + 1}--{v.stop}": [(FOUR, f"{k}-{s}") for s in SEEDS]
+        for k, v in SKIPPED.items()
+    },
     r"Target, KL $0.05$": [(FOUR, f"kl05-{s}") for s in (*SEEDS, *NEW)],
     r"Target, KL $0.25$": [(FOUR, f"kl25-{s}") for s in (*SEEDS, *NEW)],
     "Target, shuffled": [(FOUR, f"shuffled-{s}") for s in SEEDS],
