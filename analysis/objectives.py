@@ -93,7 +93,7 @@ def remedies(size, groups, base, new):
             found = [read(*key, size) for key in names]
             if all(found) and (label == OTHERS or all(key in new for key in names)):
                 means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
-                unseen = "--" if label == OTHERS else f"${mean(new[key] for key in names):.1f}$"
+                unseen = f"${mean(new[key] for key in names):.1f}$" if all(key in new for key in names) else "--"
                 part.append(
                     rf"{label} & {len(found)} & {values(means)} & {unseen} & "
                     rf"${100 * means['case']:.1f}$ & {sum(r['lost'] for r in found)} \\"

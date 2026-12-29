@@ -28,7 +28,7 @@ from .classifier import interval, predict, tokens
 from .cross import EIGHT, FOUR, OLD, RUNS
 from .depth import SKIPPED
 from .new_seeds import NEW as LATER
-from .soup import RANK, WEIGHTS
+from .soup import FRESH, RANK, WEIGHTS
 
 # Fixed on 2026-12-28 before any reply was sampled. Same form as the four trained descriptions.
 NEW = {
@@ -63,6 +63,7 @@ POLICIES = {
             "soft75",
             *SKIPPED,
             *WEIGHTS,
+            *FRESH,
             "pair",
             "withdpo",
             "withsft",
@@ -139,6 +140,7 @@ def case(item):
 
 
 # How the table calls the runs that are reported one by one.
+CHOSEN = WEIGHTS["sum50_75"]
 KINDS = {
     "vanilla": "Vanilla GRPO",
     "vanilla_branch": "Repeated",
@@ -148,6 +150,7 @@ KINDS = {
     "soft75": r"Adapter $\times 0.75$",
     **{k: f"No layers {v.start + 1}--{v.stop}" for k, v in SKIPPED.items()},
     **{k: rf"Sum, ${a:g}+{b:g}$" for k, (a, b) in WEIGHTS.items()},
+    **{k: rf"Sum, ${a:g}+{b:g}$, int.\ 3 of seed {SEEDS.index(s) + 1}" for k, s in FRESH.items() for a, b in [CHOSEN]},
     "pair": r"Vanilla $+$ Vanilla",
     "withdpo": r"Vanilla $+$ DPO",
     "withsft": r"Vanilla $+$ SFT",
