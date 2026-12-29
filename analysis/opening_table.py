@@ -63,7 +63,8 @@ def table(rows):
         r"\caption{Fixed openings, and the manner after them (\%, 240 test patients). Yes/No is the share of "
         r"replies that open with either word. Same start is the share with the most common first three words of "
         r"their reaction and clinician line, averaged over the twelve combinations. The other columns repeat the "
-        rf"classifier of Table~\ref{{tab:classifier}} on words {SKIP + 1} to {SKIP + WORDS} alone. A draw counts only "
+        rf"classifier of Table~\ref{{tab:classifier}} on words {SKIP + 1} to {SKIP + WORDS} alone, which skips "
+        r"stock openings such as ``I don't understand''. A draw counts only "
         rf"if the untrained and the trained model both say at least {SKIP + WORDS} words there, so both columns cover "
         r"the same questions and lengths. Kept is the share of draws that count. It differs between rows, and "
         r"so does the untrained value. We added this check after seeing the results.}\label{tab:opening}",
