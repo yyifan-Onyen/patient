@@ -1,13 +1,10 @@
 \section{OCD-Bench}
 \label{sec:benchmark}
 
-\Bench{} instantiates this design in cognitive behavioral therapy for OCD. The case schema draws on the Dimensional Obsessive-Compulsive Scale (DOCS)~\citep{abramowitz2010assessment} and exposure and response prevention (ERP) materials. Every case, history and clinician turn is synthetic.
+\Bench{} instantiates this design in cognitive behavioral therapy for OCD. The case schema draws on the Dimensional Obsessive-Compulsive Scale~\citep{abramowitz2010assessment} and on materials for exposure and response prevention. Every case, history and clinician turn is synthetic.
 
-\paragraph{Cases.}
-A card specifies one of four symptom dimensions, eight facts marked for voluntary or prompted disclosure, a private item, a concern with an emotional cue, an account of the previous week's practice, and one of four manners of speaking: direct, reserved, irritable or pleasing. A common opening of six to eight turns places the patient in the middle of therapy. Each family adds a short exchange to set up its own decision.
+\noindent\textbf{Cases.} A case card specifies one of four symptom dimensions, eight facts marked for voluntary or prompted disclosure, a private item, a concern with an emotional cue, an account of the practice in the previous week, and one of four manners of speaking (direct, reserved, irritable or pleasing). A shared opening of six to eight turns places the patient in the middle of therapy, and each practice adds a short exchange that leads to its own decision.
 
-\paragraph{Splits.}
-The 400 training cases each have twelve directional contrasts and three wording controls. The 60 development and 240 test cases each have six contrasts and thirteen controls. Authors supply both clinician turns and leave the patient's continuation unwritten.
+\noindent\textbf{Splits.} The 700 cases are divided into 400 for training, 60 for development and 240 for testing. A training case has twelve contrasts and three wording controls. A development or test case has six contrasts and thirteen controls. The authors supply both clinician turns of a pair and leave the reply of the patient unwritten.
 
-\paragraph{Quality control.}
-The bank was authored in batches using Claude Code (\texttt{claude-opus-5-5}). Rules check lengths, jargon and single-detail substitutions. Qwen3-14B checks practice labels, topic and disclosure of facts absent from the history. Of 6,000 training pairs, 5,315 passed and were eligible for online learning. We keep the full evaluation set and report a sensitivity analysis on screened items (Appendix~\ref{app:specification}).
+\noindent\textbf{Quality Control.} The bank was written in batches with Claude Code (\texttt{claude-opus-5-5}). Rules check lengths, jargon and substitutions of single details, and Qwen3-14B checks the practice labels, the topic and whether a turn reveals facts absent from the history. Of 6,000 training pairs, 5,315 passed and are eligible for online training. We evaluate on the full test set and report a sensitivity analysis on the screened items in Appendix~\ref{app:specification}.

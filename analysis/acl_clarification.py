@@ -91,7 +91,7 @@ def report(method):
         "clarification",
         r"Development sensitivity to R7 (\%). The first four columns measure requests for clarification after "
         r"plain language under the two readers, their disagreement and the share starting with "
-        r"\emph{What if} or \emph{But what if}. PS uses both branches. The last two columns compare "
+        r"``What if'' or ``But what if''. PS uses both branches. The last two columns compare "
         r"14B DA across all six families and across five after excluding R7.",
         "lrrrrrrrr",
         ["Patient", "14B", "8B", "Disagr.", "What if", r"PS$_{14}$", r"PS$_8$", "DA", r"DA$_5$"],

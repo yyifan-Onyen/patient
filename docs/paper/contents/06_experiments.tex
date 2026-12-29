@@ -1,31 +1,27 @@
 \section{Experiments}
 \label{sec:experiments}
+
+\input{tables/behavior_figure}
 \input{tables/main}
 
 \subsection{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Patients.}
-We train Qwen3-4B and Qwen3-8B~\citep{yang2025qwen3} with thinking disabled. Three untrained patients use the standard prompt, a structured profile with style instructions inspired by PATIENT-$\Psi$~\citep{wang2024patient}, or a prompt that states the expected reactions.
+\noindent\textbf{Evaluation.} We evaluate on 240 test patients with six contrasts and one wording control each. Each policy samples $K=8$ replies per clinician turn at temperature 0.7, top-$p$ 0.8 and top-$k$ 20. The test reader $\Jtest$ is Qwen3-14B, and gpt-oss-20b serves as a second reader from another model family. We average paired differences over training seeds and report 95\% intervals from 10,000 bootstrap samples of patients, which do not cover the variation between seeds. Interventions are compared on the 60 development patients.
 
-\paragraph{Baselines.}
-Supervised fine-tuning (SFT) learns from 3,804 patient turns in the synthetic histories. DPO~\citep{rafailov2023direct} learns from preferences between replies to the same clinician line, sampled once from the base policy (Appendix~\ref{app:training}). For Qwen3-4B we add \Paired{}.
+\noindent\textbf{Baselines.} We compare three untrained patients with the standard prompt, a structured profile inspired by PATIENT-$\Psi$~\citep{wang2024patient}, and a prompt that states the expected reactions. The trained baselines are supervised fine-tuning (SFT) on 3,804 patient turns from the synthetic histories and direct preference optimization (DPO)~\citep{rafailov2023direct} on preferences between replies of the untrained policy. For Qwen3-4B, we also include \Paired{}, an earlier method of ours that compares each reply with replies to the other version of the clinician line.
 
-\paragraph{Budget.}
-We use the SFT, DPO and GRPO trainers in TRL~\citep{vonwerra2020trl}, LoRA~\citep{hu2022lora} with rank 16, and vLLM~\citep{kwon2023efficient}. Each \framed{}{baseline }run has 125 updates of 256 replies. The online methods use $K=8$ and see the same clinician lines within a seed.
-
-\paragraph{Readers.}
-The training reader $\Jtrain$ supplies $t$ and $f$. It is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so that no policy is scored by its own base model (Appendix~\ref{app:readers}). The test reader $\Jtest$ is Qwen3-14B throughout, with separately validated questions.
-
-\paragraph{Evaluation.}
-We sample eight replies per line at temperature 0.7, top-$p$ 0.8 and top-$k$ 20, with a 128-token limit and matched generation seeds. For each test patient we use six contrasts and one wording control. We average paired differences over training seeds and bootstrap patients 10,000 times. These intervals leave out variation between seeds. Short replies carry fewer cues, so we also compare at \emph{equal length}. We sort the replies to contrasts into eight bins by their number of words and give the reference the length distribution of the policy (Appendix~\ref{app:readings}).\framed{ Vanilla GRPO at 4B reaches a DA of 90.5, 94.2 and 90.0 with its three seeds.}{}\framed{ \Ours{} shares its first 75 updates with the Vanilla run of the same seed. This removes most of the luck of the seed, but not the randomness after the branch.}{}
-
-\ifnegative\else
-\paragraph{Design history.}
-\framed{\Ours{} is the seventh version we tried}{We tried seven in sequence} (Table~\ref{tab:history}). The first six used the score from the first update, all with seed 20261207, and were stopped or judged on training samples. The seventh came after we had seen their curves\framed{ and added its cap after four uncapped updates}{}.\framed{ It is the only candidate left.}{}
-\fi
-
-\paragraph{Rules set in advance.}
-\framed{The 4B baselines' test results were known before and motivated the method. }{}We fixed the rule before the last two candidates, \version{}s 5 and 7, had a development result. Joint must be higher than for Vanilla GRPO, DA at most two points lower, F at most two points higher, both kinds of recognition higher and Copy lower. This must hold against the mean of all Vanilla seeds and against the Vanilla runs of the same seeds. \framed{Otherwise we run no test and say so. Success on the test set also requires a 95\% interval for Joint above zero. We claim the best DA only if DA is not below Vanilla GRPO.}{Intervention 5 was stopped on training samples and intervention 7 missed the rule, so we ran neither on the test set.}
+\noindent\textbf{Training Details.} We train Qwen3-4B and Qwen3-8B~\citep{yang2025qwen3} using the trainers in TRL~\citep{vonwerra2020trl} with rank-16 LoRA~\citep{hu2022lora}. Each baseline runs for 125 updates of 256 replies, and the online methods use groups of $K=8$. The training reader $\Jtrain$ is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so that no policy is scored by its own base model. Further details are given in Appendices~\ref{app:training} and~\ref{app:readers}.
 
 \input{tables/results}
+
+\subsection{Is the Patient Still Recognizable?}
+\label{sec:interchangeable}
+\input{tables/voices_figure}
+\input{tables/interchange}
+\input{tables/interchange_result}
+
+\subsection{Do Rewards for Identity Help?}
+\label{sec:main_result}
+\label{sec:early}
+\input{tables/comparison}

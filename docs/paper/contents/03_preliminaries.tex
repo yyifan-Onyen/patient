@@ -4,39 +4,39 @@
 \subsection{Patient Policy}
 \label{sec:patient_policy}
 
-Let $c$ be a synthetic case card, which includes a manner of speaking, and $h$ the dialogue history through the most recent patient turn. Given the clinician's next line $a$, the patient policy samples a reply $y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a)$, where $\Ppat$ is the standard patient prompt (Appendix~\ref{app:prompts}). The history shows the manner as well. From the patient's earlier turns alone, a simple classifier (Section~\ref{sec:interchangeable}) finds it with 92\% accuracy.
+A simulated patient is defined by a synthetic case card $c$, which contains the medical history, private facts and a manner of speaking. Given the dialogue history $h$ up to the latest patient turn and the next line $a$ of the clinician, the patient policy generates a reply:
+\begin{equation}
+    y\sim\pi_\theta(\cdot\mid\Ppat,c,h,a),
+    \label{eq:policy}
+\end{equation}
+where $\Ppat$ is the patient prompt in Appendix~\ref{app:prompts}. The history also shows the manner of speaking, since a simple classifier recognizes it from the earlier patient turns alone with 92\% accuracy.
 
 \subsection{Counterfactual Clinician Turns}
 \label{sec:practices}
 
-Contrast sets and CheckList probe a model by editing its input~\citep{gardner2020evaluating,ribeiro2020beyond}. In the same spirit we build pairs of clinician turns $(a,a')$ for the same $(c,h)$. The edit label $e$ names the change in communication practice. It comes with an observable property $m_e(y)$ of the next reply and a direction $\delta_e\in\{+1,-1\}$ (Table~\ref{tab:practices}). Positive means that we expect larger readings after $a$. The mapping from $e$ to $(m_e,\delta_e)$ is a hypothesis drawn from coding schemes and interviewing guides~\citep{moyers2016motivational,zimmermann2011coding,delpiccolo2011development,kurtz1996calgary}.
+Following contrast sets and behavioral testing~\citep{gardner2020evaluating,ribeiro2020beyond}, we measure the reaction with pairs of clinician turns $(a,a')$ for the same $(c,h)$. The two turns differ in one communication practice $e$, which is associated with an observable property $m_e(y)$ of the next reply and an expected direction $\delta_e\in\{+1,-1\}$. A positive direction means that $m_e$ should be larger after $a$ than after $a'$. We consider six practices (Table~\ref{tab:practices}). An open question should elicit more new facts (R1)~\citep{heritage2006structure,roter1987physicians}, acknowledging a feeling more emotional expression (R4)~\citep{zimmermann2007cues}, normalization more disclosure (R5)~\citep{levy2018prevalence,newth2001concealment}, and support for autonomy stronger change talk (R6)~\citep{miller1993enhancing,moyers2006therapist,magill2018meta}. Plain language should lead to fewer requests for clarification (R7)~\citep{gotlieb2022accuracy}, and an accurate summary to fewer corrections (R8)~\citep{silverman2016skills}. These directions are hypotheses drawn from coding schemes and interviewing guides~\citep{moyers2016motivational,zimmermann2011coding,delpiccolo2011development,kurtz1996calgary}. In addition, null pairs (R0) change only the wording and keep the practice fixed.
 
-We expect more new facts after an open question (R1)~\citep{heritage2006structure,roter1987physicians}, more emotional expression after acknowledging a feeling (R4)~\citep{zimmermann2007cues}, more disclosure after normalization (R5)~\citep{levy2018prevalence,newth2001concealment}, and stronger change talk when the clinician supports autonomy (R6)~\citep{miller1993enhancing,moyers2006therapist,magill2018meta}. We expect fewer clarification requests after plain language (R7)~\citep{gotlieb2022accuracy} and fewer corrections after accurate summaries (R8)~\citep{silverman2016skills}. Both lines have similar length and avoid revealing unspoken facts. A \emph{null pair} $\Rnull$ (R0) varies the wording and keeps the practice fixed.
-
-\subsection{Does the Patient React?}
+\subsection{Measuring the Reaction}
 \label{sec:metrics}
 
-We draw $K$ replies $y_i$ to $a$ and $K$ replies $y'_j$ to $a'$. With $\Delta_{ij}=\delta_e(m_e(y_i)-m_e(y'_j))$, the probability of superiority over the $K^2$ pairs is
+We sample $K$ replies $y_i$ to $a$ and $K$ replies $y'_j$ to $a'$, and compute the probability of superiority over all $K^2$ pairs:
 \begin{equation}
-    \PS=\Pr(\Delta_{ij}>0)+\tfrac12\Pr(\Delta_{ij}=0).
+    \PS=\Pr(\Delta_{ij}>0)+\tfrac12\Pr(\Delta_{ij}=0),
     \label{eq:ps}
 \end{equation}
-A score of 0.5 means no net direction, and 1 means that every comparison follows the prediction. We report three measures.
-\begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item \textbf{Directional agreement (DA)}, our first primary measure, averages $\PS$ over patients within a family and then over the six families.
-    \item \textbf{Over-reaction rate (OR)} is the share of null pairs with $|\PS-0.5|>\eta$. We calibrate $\eta$ once per reader on resampled replies of the untrained Qwen3-4B.
-    \item \textbf{Unfaithfulness (F)} is the share of audited replies that contradict the card, invent clinical facts, are empty or are cut off. We audit one draw per clinician line.
-\end{itemize}
+where $\Delta_{ij}=\delta_e(m_e(y_i)-m_e(y'_j))$. A value of 0.5 indicates no reaction to the change in practice, and 1 indicates that every comparison follows the expected direction. Our first primary measure, directional agreement (DA), averages $\PS$ over patients within each practice and then over the six practices. We further report the over-reaction rate (OR), which is the share of null pairs with $|\PS-0.5|$ above a threshold calibrated on the untrained model, and unfaithfulness (F), which is the share of replies that contradict the case card, invent clinical facts, are empty or are cut off.
 
-\subsection{Is It Still the Same Patient?}
+\subsection{Measuring the Voice}
 \label{sec:identity}
 
-We ask whether a reader can tell from one audited reply who is speaking. Chance is 25\% for both recognition measures.
-\begin{itemize}
-    \setlength{\itemsep}{0pt}
-    \item \textbf{Manner recognition.} The reader sees the clinician's line and the reply. It picks one of the four descriptions of manner.
-    \item \textbf{Case recognition.} The reader sees only the reply, since the clinician's line can give the case away. It picks the speaker from four patients with the same symptom dimension.
-    \item \textbf{Copy} is the share of replies that a model gives verbatim for at least three patients. It mostly follows length (Appendix~\ref{app:length}), so we do not read it as identity.
-    \item \textbf{Joint}, our second primary measure, is the share of audited replies that react as intended, agree with the case, and are recognized in both manner and case. A partial reaction counts half. Families and clinician lines have equal weight. Guessing caps Joint at 1/16.
-\end{itemize}
+We consider a voice to be preserved if one can still tell from a reply who is speaking. We measure this with a text classifier and with reader models. The classifier is a logistic regression on the words and word pairs of the replies of one policy. It predicts the assigned manner on held-out patients and involves no reader model. For manner recognition, a reader model sees the clinician turn and the reply and picks one of the four manners. For case recognition, it sees only the reply and picks the speaker among four patients with the same symptom dimension. Guessing gives 25\% for all three measures. Our second primary measure, Joint, is the share of replies that show the intended reaction, agree with the case, and are recognized in both manner and case. Guessing on both recognition tasks caps it at 6.25\%. We also report Copy, the share of replies that a model gives verbatim for at least three patients.
+
+\subsection{Group Relative Policy Optimization}
+\label{sec:grpo}
+
+GRPO samples a group of $K$ replies $y_1,\dots,y_K$ to the same prompt and normalizes their rewards $r_i$ within the group to obtain the advantages~\citep{shao2024deepseekmath}:
+\begin{equation}
+    A_i=\frac{r_i-\operatorname{mean}(r_1,\dots,r_K)}{\operatorname{std}(r_1,\dots,r_K)}.
+    \label{eq:advantage}
+\end{equation}
+The policy is then updated with a clipped surrogate objective weighted by $A_i$. Following common practice, we average the loss over tokens and omit the KL penalty~\citep{yu2025dapo}. Since the advantages depend only on differences within the group, a group whose replies all earn the same reward has no gradient.

@@ -8,12 +8,14 @@ finds other phrases too, such as "I'm not sure". Side ``a`` is the line that fol
 """
 
 import argparse
+import json
 import re
 from collections import Counter, defaultdict
 
 from ocd_bench.spec import FAMILIES
 from ocd_bench.store import read_json
 from patientrsi.evaluate import design
+from patientrsi.protocol import ROOT
 from patientrsi.traits import folder
 
 
@@ -65,6 +67,8 @@ def main():
         print(
             f"{args.split} {full:32s} yes/no {100 * either:4.1f} most common {100 * fixed:4.1f} | " + "  ".join(cells)
         )
+        kept = dict(yes_no=100 * either, common=100 * fixed)
+        (ROOT / "classifier" / f"{args.split}-openings-{full.replace('/', '-')}.json").write_text(json.dumps(kept))
         if args.show:
             for k, (words, share) in sorted(top.items(), key=lambda x: -x[1][1])[:4]:
                 print(f"    {''.join(k)} {100 * share:3.0f}% {words!r}")

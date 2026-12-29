@@ -52,7 +52,7 @@ def table(rows):
     return [
         r"\begin{table}[t]",
         r"\caption{Further readings on 60 development cases (\%). Upd.\ counts updates and Int.\ is the intervention. "
-        r"Man.\ and Case are recognition (chance 25\%). \emph{Repeated} continues Vanilla GRPO from its checkpoint at "
+        r"Man.\ and Case are recognition (chance 25\%). Repeated continues Vanilla GRPO from its checkpoint at "
         r"update 75, restarted like intervention 7 but with the reward unchanged. No row was used for selection."
         r"}\label{tab:repeat}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1.5pt}",

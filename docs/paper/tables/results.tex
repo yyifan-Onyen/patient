@@ -1,26 +1,4 @@
-\ifnegative\input{tables/voices_figure}\fi
-\input{tables/interchange}
+\subsection{Does the Reaction Improve?}
+\label{sec:reaction}
 
-\subsection{Does Reinforcement Learning Make Patients Interchangeable?}
-\label{sec:interchangeable}
-% Declared before the text that surrounds it so that it reaches page eight.
-\input{tables/early_stopping}
-\input{tables/interchange_result}
-
-\subsection{\framed{Can a Patient React and Stay Distinct?}{Did an Identity Reward Help?}}
-\label{sec:main_result}
-\input{tables/comparison}
-
-\ifnegative\else\subsection{Is It Only Early Stopping?}\fi
-\label{sec:early}
-\ifnegative
-\else
-Stopping Vanilla GRPO sooner is a simple alternative to an identity reward. \pendingnote{where the points lie}
-\fi
-
-\ifnegative\else
-\input{tables/cross_ablations}
-\subsection{Which Parts Matter?}
-\label{sec:ablations}
-Table~\ref{tab:cross_ablations} lists the planned runs. \emph{No gate} uses the score in every fully correct group of a contrast item after update 75, even if the other line is not learned. \emph{Vanilla, continued} restarts Vanilla GRPO from update 75. The last two rows are simple alternatives. \pendingnote{all rows below Vanilla GRPO}
-\fi
+Table~\ref{tab:main} presents the main results, and Figure~\ref{fig:behavior} shows the behavior after each clinician turn. Vanilla GRPO improves the reaction substantially. With Qwen3-4B, DA rises from 67.2\% to 91.5\% (a gain of 24.3 points, 95\% interval 23.3 to 25.4), and one run of Qwen3-8B reaches 96.5\%. The gain does not come at the expense of the case, as the rate of unfaithful replies falls from 8.9\% to 4.8\% at 4B and from 6.3\% to 3.7\% at 8B. In contrast, stating the expected reactions in the prompt adds at most 3.6 points, SFT falls below the untrained patient, and DPO gains 4.2 points at 4B and 9.8 at 8B. SFT learns from histories without paired clinician turns and DPO from replies that the untrained policy sampled once, whereas GRPO keeps receiving feedback on its own replies during training.

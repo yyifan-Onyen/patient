@@ -204,7 +204,7 @@ def voices_table():
         r"\begin{table*}[t]",
         r"\caption{Which manner does a reader hear? Share of replies whose assigned manner is picked (\%, chance 25\%) "
         r"and mutual information between assigned and picked manner (bits, at most 2, corrected for small samples), on "
-        r"240 test cases. Brackets hold 95\% intervals over patients. \emph{Reworded} describes the manners without "
+        r"240 test cases. Brackets hold 95\% intervals over patients. Reworded describes the manners without "
         r"the words of the patient prompt." + late(rows) + r"}\label{tab:voices}",
         r"\centering\scriptsize\setlength{\tabcolsep}{1.5pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",

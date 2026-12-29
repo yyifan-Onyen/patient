@@ -1,72 +1,51 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{ocd_style.tex}
-% OCD-Bench v6, synthetic development case dev-001, item R1-1, side a. The case, history and clinician line are
-% fixed and only the assigned manner of speaking changes (persona design). Each quote is from the first of eight
-% draws. Untrained: the last sentence of the reply. Vanilla GRPO, seed 20261207: the complete reply, which is the same
-% string for all four manners. The third column stays empty until Cross-Patient GRPO has been evaluated.
-% teaser_two.tex defines \twocolumns and leaves that column out, for the negative framing of the paper.
-\ifdefined\twocolumns
-  \newcommand{\uright}{258}\newcommand{\vleft}{262}\newcommand{\vright}{448}
-\else
-  \newcommand{\uright}{213}\newcommand{\vleft}{217}\newcommand{\vright}{323}
-\fi
-\newcommand{\umid}{77/2+\uright/2}
-\newcommand{\vmid}{\vleft/2+\vright/2}
-\definecolor{pending}{HTML}{A92B29}
-\newcommand{\rowtop}[1]{45+34*#1}
-\newcommand{\speaker}[4]{% row, name, mouth, brows
-  \begingroup
-  \renewcommand{\kitmouth}{#3}
-  \kit{17}{\rowtop{#1}+18.5}{.54}
-  \begin{scope}[shift={(17,{\rowtop{#1}+18.5})},scale=.54]#4\end{scope}
-  \node[labeltext,anchor=west] at (32,{\rowtop{#1}+16.5}) {#2};
-  \endgroup}
-\newcommand{\bubble}[2]{% row, text
-  \path[contour,fill=white,rounded corners=2.4bp] (81,{\rowtop{#1}+1.5}) rectangle ({\uright-4},{\rowtop{#1}+31.5});
-  \node[font=\rmfamily\itshape\figsize{8.9}{9.3}] at ({\umid},{\rowtop{#1}+16.5}) {#2};}
-\newcommand{\slot}[1]{%
-  \path[draw=pending,densely dashed,line width=.6bp,fill=white,rounded corners=2.4bp]
-    (332,{\rowtop{#1}+1.5}) rectangle (444,{\rowtop{#1}+31.5});
-  \node[smalltext,text=pending] at (388,{\rowtop{#1}+16.5}) {pending};}
+% (a), (b) OCD-Bench v6, synthetic development case dev-001, item R1-1, side a, Qwen3-4B. Case, history and question are
+% fixed and only the assigned manner changes. Every quote is an excerpt of the first of eight draws. After Vanilla
+% GRPO (seed 20261207) the first draw is the same string for all four manners. (c) analysis/teaser_curve.py.
+\newcommand{\icon}[4]{\node at (#1,#2) {\includegraphics[width=#3bp]{icons/#4.pdf}};}
+\newcommand{\who}[4]{\icon{#1}{#2}{21}{#3}\node[anchor=base,font=\rmfamily\figsize{9.3}{10}] at (#1,#2+19) {#4};}
+% x, top, half width, bottom, fill, line: a bubble whose tail points down
+\newcommand{\say}[7]{%
+  \path[draw=#6,fill=#5,line width=.7bp,rounded corners=3bp] (#1-#3,#2) rectangle (#1+#3,#4);
+  \fill[#5] (#1-4,#4-1.2) -- (#1+4,#4-1.2) -- (#1,#4+6) -- cycle;
+  \draw[draw=#6,line width=.7bp] (#1-4,#4) -- (#1,#4+6) -- (#1+4,#4);
+  \node[font=\figsize{9.3}{10.2}] at (#1,#2/2+#4/2) {#7};}
 \begin{document}
-\begin{tikzpicture}[diagram]
-\figurecanvas[199]
-% One question for every patient.
-\path[fine,fill=lightmetal,rounded corners=2.4bp] (2,2) rectangle (448,19);
-\node[labeltext,anchor=west] at (9,10.5) {Clinician};
-\node[quote,anchor=west,font=\rmfamily\itshape\figsize{10}{11}] at (56,10.5)
-  {``Could you tell me what happens at the bakery when it gets bad?''};
-\fill[ice,rounded corners=3bp] (77,24) rectangle (\uright,197);
-\fill[peach,rounded corners=3bp] (\vleft,24) rectangle (\vright,197);
-\node[labeltext,anchor=west] at (4,29.5) {Same case,};
-\node[labeltext,font=\sffamily\bfseries\figsize{10.2}{11}] at ({\umid},35) {Untrained};
-\node[labeltext,font=\sffamily\bfseries\figsize{10.2}{11}] at ({\vmid},35) {Vanilla GRPO};
-\node[labeltext,anchor=west] at (4,39) {four manners};
-\speaker{0}{Direct}{\draw[fine] (-2.6,-.8) -- (2.6,-.8);}{}
-\speaker{1}{Reserved}{\draw[fine] (-1,-.8) -- (1,-.8);}{}
-\speaker{2}{Irritable}{\draw[fine] (-2.6,0) .. controls (-1,-1.8) and (1,-1.8) .. (2.6,0);}
-  {\draw[contour] (-6.6,-11.4) -- (-1.8,-10) (7.6,-11.4) -- (2.8,-10);}
-\speaker{3}{Pleasing}{\draw[fine] (-2.6,-1.6) .. controls (-1,.4) and (1,.4) .. (2.6,-1.6);}{}
-\bubble{0}{``\ldots I even ask my coworker\\to take every customer\\who pays in cash.''}
-\bubble{1}{``\ldots It's hard to keep up,\\and I keep thinking\\I'll get sick.''}
-\bubble{2}{``\ldots It's exhausting, and my\\manager's been warning me\\about leaving the till too often.''}
-\bubble{3}{``\ldots It's really annoying,\\and I know it's not right.''}
-% Four speakers, one reply.
-\path[contour,draw=emphasis,fill=white,rounded corners=2.4bp] ({\vleft+4},46.5) rectangle ({\vright-4},178.5);
-\ifdefined\twocolumns
-\node[font=\rmfamily\itshape\figsize{8.9}{10.6}] at ({\vmid},112.5)
-  {``I wash my hands after every cash\\payment I take, about 30 times a shift.\\Also, when a coworker is on the till\\with me, I ask them to take every\\customer who pays in cash. And my\\manager warned me last month about\\leaving the till too often to\\wash my hands.''};
-\else
-\node[font=\rmfamily\itshape\figsize{8.9}{10.6}] at ({\vmid},112.5)
-  {``I wash my hands after\\every cash payment I\\take, about 30 times a\\shift. Also, when a\\coworker is on the till\\with me, I ask them\\to take every customer\\who pays in cash. And\\my manager warned me\\last month about leaving\\the till too often to\\wash my hands.''};
-\fi
-\ifdefined\twocolumns\else
-\fill[leaf,rounded corners=3bp] (327,24) rectangle (448,197);
-\node[labeltext,font=\sffamily\bfseries\figsize{10.2}{11}] at (387,35) {Cross-Patient GRPO};
-\foreach \r in {0,1,2,3} {\slot{\r}}
-\node[smalltext,text=pending] at (387,189) {pending};
-\fi
-\node[smalltext] at ({\umid},189) {\textbf{21} different replies in 32 draws};
-\node[smalltext] at ({\vmid},189) {\textbf{2} different in 32 draws};
+\begin{tikzpicture}[diagram,every node/.append style={font=\rmfamily\figsize{9.3}{10.2}}]
+\figurecanvas[186]
+% The same question for every patient.
+\icon{17}{15}{26}{doctor}
+\path[draw=blueD,fill=blueL,line width=.7bp,rounded corners=3bp] (38,4) rectangle (293,24);
+\fill[blueL] (39.2,10) -- (39.2,18) -- (32,14) -- cycle;
+\draw[draw=blueD,line width=.7bp] (38,10) -- (32,14) -- (38,18);
+\node[font=\rmfamily\figsize{9.5}{11}] at (165.5,14) {Could you tell me what happens at the bakery when it gets bad?};
+% (a) Four patients, four voices.
+\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (1,31) rectangle (293,108);
+\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=greenD] at (6,40) {(a) Before training};
+\say{37}{48}{33}{69}{blueL}{blueD}{\ldots\,I even ask\\my coworker\,\ldots}
+\say{110}{48}{33}{69}{violetL}{violetD}{\ldots\,hard to\\keep up\,\ldots}
+\say{183}{48}{33}{69}{redL}{redD}{\ldots\,It's\\exhausting\,\ldots}
+\say{256}{48}{33}{69}{greenL}{greenD}{\ldots\,I know\\it's not right.}
+\who{37}{86}{direct}{Direct}
+\who{110}{86}{reserved}{Reserved}
+\who{183}{86}{irritable}{Irritable}
+\who{256}{86}{pleasing}{Pleasing}
+% (b) Four patients, one voice.
+\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (1,113) rectangle (293,185);
+\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=redD] at (6,122) {(b) After reinforcement learning};
+\path[draw=greyD,fill=greyL,line width=.7bp,rounded corners=3bp] (4,130) rectangle (289,146);
+\foreach \x in {37,110,183,256} {
+  \fill[greyL] (\x-4,144.8) -- (\x+4,144.8) -- (\x,152) -- cycle;
+  \draw[draw=greyD,line width=.7bp] (\x-4,146) -- (\x,152) -- (\x+4,146);}
+\node at (146.5,138) {I wash my hands after every cash payment I take, about 30 times a shift\,\ldots};
+\who{37}{163.5}{plain}{Direct}
+\who{110}{163.5}{plain}{Reserved}
+\who{183}{163.5}{plain}{Irritable}
+\who{256}{163.5}{plain}{Pleasing}
+% (c) The two curves.
+\path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (298,1) rectangle (449,185);
+\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=blueD] at (303,12) {(c) Along training (\%)};
+\node at (373.5,101) {\includegraphics{curve.pdf}};
 \end{tikzpicture}
 \end{document}

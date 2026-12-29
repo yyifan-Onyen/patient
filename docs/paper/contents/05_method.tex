@@ -1,86 +1,39 @@
-\section{\framed{Behavior First, Then Identity}{Rewards for Reaction and Identity}}
+\section{Rewards for Reaction and Identity}
 \label{sec:method}
 
-\ifnegative\else
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{\framed{\Ours{}}{\Ours{}, the last one}. (1) Vanilla GRPO teaches the reaction. Bars are the normalized advantages of eight replies. (2) From update 76 we check the replies to both versions of a clinician line. Filled dots are faithful replies on target. Identity counts only if all 16 are. (3) The frozen base model then compares the assigned patient with six alternatives. Letters stand for cases and stripes for manners. Values are illustrative.}
+    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. A group whose replies are all correct has no gradient. (c) A frozen copy of the base model compares the assigned patient with three patients of another manner and three with another case. In interventions 5 to 7, this score counts only if the replies to both lines are all correct (open lock). Marks and bars are illustrative.}
     \label{fig:method}
 \end{figure*}
-\fi
 
 \subsection{Rewarding the Reaction}
 \label{sec:target}
 
-The edit label tells us which behavior to expect after each clinician line. We turn it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t=m_e(y)$ on the side where we expect the behavior and $1-m_e(y)$ on the other side. Counts of new facts saturate at two, and change talk is rescaled from $\{-1,0,1\}$ (Appendix~\ref{app:training}). On wording controls both paraphrases inherit the target of the original line. Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. \emph{Vanilla GRPO} rewards $f(y)\,t(y)$. The reward uses our target $t$, and DA measures the same reaction, so it optimizes our first primary measure directly.
-
-GRPO~\citep{shao2024deepseekmath} samples $K$ replies to one prompt and normalizes their rewards $r_i$,
+The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=m_e(y)$ on the side where the behavior is expected and $1-m_e(y)$ on the other side. Counts of new facts saturate at two, and change talk is rescaled from $\{-1,0,1\}$ (Appendix~\ref{app:training}). Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. The reaction reward is
 \begin{equation}
-    A_i=\frac{r_i-\operatorname{mean}(r_1,\dots,r_K)}{\operatorname{std}(r_1,\dots,r_K)}
-    \label{eq:advantage}
+    r(y)=f(y)\,t(y).
+    \label{eq:reaction_reward}
 \end{equation}
-up to a numerical stabilizer. We use the clipped GRPO objective with the DAPO token average~\citep{yu2025dapo} and no KL penalty. Only differences within the group matter. If all $K$ replies earn the same reward, the group is \emph{silent}. It has no gradient, even if every reply is correct and would fit any patient.
+We refer to GRPO with this reward as Vanilla GRPO. The reward and DA measure the same reaction, so Vanilla GRPO optimizes our first primary measure directly.
 
-\emph{\Paired{}}, an earlier method of ours, compares each reply with replies to the other clinician line. For binary behaviors, normalization removes this comparison (Proposition~\ref{prop:cancel}). To separate replies in a silent group, a reward needs information beyond $t$ and $f$.
+\subsection{Where the Signal Stops}
+\label{sec:silent}
 
-\subsection{Who Else Would Have Said This?}
+As shown in Figure~\ref{fig:method}b, a group whose replies are all correct provides no gradient, and nothing in it favors a reply that fits this particular patient. Such groups are common. In the 4B runs, all replies are fully correct in 49\% of the prompt groups and fully wrong in 13\%, and the shares are 53\% and 9\% at 8B. They seem to offer room for a second objective. However, a patient that always reacts in the same way is fully correct for one version of a clinician line and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version is not correct (Table~\ref{tab:groups}). Rewarding identity in these groups can entrench replies that ignore the clinician.
+
+\subsection{Speaker Score}
 \label{sec:speaker}
 
-We keep the conversation and change the patient. For a patient with card $c_0$ we build a lineup of seven cards\framed{ (Figure~\ref{fig:method})}{}. It holds the assigned card, three cards $c_1,c_2,c_3$ with the same case and the other three manners, and three cards $c_4,c_5,c_6$ of other training patients with the same manner and symptom dimension.
-\framed{If only the manner varied, one stock phrase per manner would suffice. If only the case varied, reciting a case fact would.}{}
-
-Let $\pi_0$ be the base model before training and $\ell_j(y)$ the mean log-likelihood per token of the reply, including its end-of-turn token, under card $c_j$ with the same history and clinician line. The score is a tempered posterior of the assigned patient under a uniform prior,
+To separate replies in such groups, we ask which patient would have said them. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\pi_0$ be the frozen base model and $\ell_j(y)$ the mean log-likelihood per token of the reply under card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior:
 \begin{equation}
-    s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},\quad \beta=5.
+    s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
     \label{eq:posterior}
 \end{equation}
-Every reply counts as five tokens of evidence, so length alone gives no advantage. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining what each patient sounds like. We use $s$ for training only. It keeps the dialogue and swaps the card, so a swapped manner can clash with the patient's earlier turns. Among training replies on target, it orders 64\% of pairs as Qwen3-14B does (chance 50\%, Appendix~\ref{app:score}).
+where $\beta=5$, so that every reply counts as five tokens of evidence and length alone gives no advantage. Since $\pi_0$ is frozen, the policy cannot raise $s$ by redefining how each patient speaks. We use $s$ only for training. Among training replies that show the intended reaction, it orders 64\% of the pairs as Qwen3-14B does, where chance is 50\% (Appendix~\ref{app:score}).
 
-% Declared here so that it reaches the page before the main table.
-\input{tables/behavior_figure}
-\subsection{\framed{Training in Two Parts}{Seven Interventions}}
+\subsection{Seven Interventions}
 \label{sec:reward}
 
-\ifnegative
-All interventions combine $f$, $t$ and $s$. We tried them one after the other, for 19 to 125 updates (Table~\ref{tab:history}). The first six use $s$ from the first update, all with seed 20261207. The seventh came after we had seen their curves. Interventions 1 to 4 multiply the behavior reward by a factor that grows with $s$, so $s$ orders every fully correct group. Interventions 5 to 7 use $s$ only behind a gate. The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $f\,t=1$. A patient that reacts the same way to both lines almost never opens it (Proposition~\ref{prop:gate}).
-
-Intervention 7 is Vanilla GRPO for 75 updates and continues from that checkpoint for the last 50. Groups whose behavior rewards differ keep the advantages of Vanilla GRPO. If the gate is open, $s$ orders the replies within each line, and one factor bounds these groups to 15\% of the squared advantages in each update. All other groups get no signal (Figure~\ref{fig:method}, Appendix~\ref{app:history}).
-\else
-\paragraph{Part one: behavior.}
-Updates 1 to 75 are Vanilla GRPO. By then its 4B runs have learned most reactions. We tried no other length.
-
-\paragraph{Part two: behavior and identity.}
-Updates 76 to 125 continue from the same checkpoint, optimizer state and prompt order, within the same total budget. Let $b_i=f(y_i)\,t(y_i)$ and let $z(\cdot)$ denote the normalization in Equation~\ref{eq:advantage}. Reply $i$ in a group of $K$ gets
-\begin{equation}
-    A_i=\begin{cases}
-        z(b)_i & \text{if the $b_j$ differ,}\\
-        \lambda\,z(s)_i & \text{if the gate is open,}\\
-        0 & \text{otherwise.}
-    \end{cases}
-    \label{eq:reward}
-\end{equation}
-The first case is exactly Vanilla GRPO. \framed{The \emph{gate} of an item is open if all $2K$ replies, to both clinician lines, have $b=1$. }{}The score then orders the replies within each line. Wording controls (R0) never open the gate, since both of their lines have the same target.
-\fi
-
-\ifnegative\else
-\paragraph{Why the gate looks at both lines.}
-A patient that always reacts the same way is fully on target for one line and fails the other. Rewarding identity on the first line would reinforce the habit.
-
-\begin{proposition}[Gate]
-\label{prop:gate}
-Fix a contrast item. If some value of the reading occurs on both lines, the item earns no identity credit. If the $2K$ readings are independent draws from one distribution, the same for both lines, it earns credit with probability at most $4^{-K}$.
-\end{proposition}
-The proof is in Appendix~\ref{app:training}. The result covers one item and takes the readings as given. It does not stop wording learned on one item from spreading to others.
-\fi
-
-\ifnegative\else
-\paragraph{A bounded weight.}
-\paragraph{A bounded weight.}
-Normalization gives identity groups as much weight as the others. On the replies Vanilla GRPO drew in updates 76 to 125, they would hold 33\% to 55\% of the squared advantages. In each update we scale all identity groups by one factor
-\begin{equation}
-    \lambda=\min\left\{1,\sqrt{\frac{\rho M}{(1-\rho)S}}\right\},\quad\rho=0.15,
-    \label{eq:cap}
-\end{equation}
-where $M$ and $S$ sum the squared advantages of the behavior groups and of the unscaled identity groups. Identity never holds more than 15\%. This value is a judgment from an earlier version (Appendix~\ref{app:history}). We did not test others.
-\fi
+We tried seven ways to combine $f$, $t$ and $s$ in sequence (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$, so $s$ orders the replies in every fully correct group. Interventions 5 to 7 add a gate, which opens only if the $2K$ replies to both versions of a clinician line are all fully correct. A patient that reacts in the same way to both versions almost never opens it (Proposition~\ref{prop:gate}). Intervention 7 trains with Vanilla GRPO for 75 updates and uses the score behind the gate for the last 50, where one factor bounds its share to 15\% of the squared advantages in each update. The exact rules are given in Appendix~\ref{app:history}.

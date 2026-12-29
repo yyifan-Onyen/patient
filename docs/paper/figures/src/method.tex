@@ -1,91 +1,80 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{ocd_style.tex}
-% Cross-Patient GRPO in two parts. Everything drawn is illustrative, not measured. In panel 1 the bars are the normalized
-% advantages of eight replies of which the third and sixth miss the target (+0.54 and -1.62).
-\definecolor{mA}{HTML}{4D7391} \definecolor{mB}{HTML}{C98A2B} \definecolor{mC}{HTML}{4C7052} \definecolor{mD}{HTML}{8A6FA8}
-% A case card: the letter is the case, the stripe is the manner of speaking.
-\newcommand{\card}[5][ink]{% frame, x, y, case, manner colour
-  \begin{scope}[shift={(#2,#3)}]
-    \path[draw=#1,line width=.7bp,fill=white,rounded corners=1.2bp] (-8,-10.5) rectangle (8,10.5);
-    \begin{scope}
-      \clip[rounded corners=1.2bp] (-7.6,-10.1) rectangle (7.6,10.1);
-      \fill[#5] (-8,5) rectangle (8,11);
-    \end{scope}
-    \node[font=\sffamily\bfseries\figsize{9.4}{10}] at (0,-2.4) {#4};
-  \end{scope}}
-\newcommand{\hit}[2]{\fill[greenline] (#1,#2) circle[radius=3.1bp];}
-\newcommand{\miss}[2]{\draw[draw=metal!55!ink,line width=.8bp,fill=white] (#1,#2) circle[radius=2.8bp];}
+% Icons only illustrate. Marks, bars and the posterior are made-up values, as the caption says.
+\newcommand{\icon}[4]{\node at (#1,#2) {\includegraphics[width=#3bp]{icons/#4.pdf}};}
+\newcommand{\head}[4]{\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=#3] at (#1,#2) {#4};}
+% A small reply bubble with two lines of text. x, y, fill, line
+\newcommand{\reply}[4]{%
+  \path[draw=#4,fill=#3,line width=.6bp,rounded corners=1.6bp] (#1-6,#2-5) rectangle (#1+6,#2+4);
+  \draw[draw=#4,line width=.6bp] (#1-3.4,#2-2) -- (#1+3.4,#2-2) (#1-3.4,#2+1) -- (#1+1.4,#2+1);}
+\newcommand{\good}[2]{\fill[greenD] ({#1},{#2}) circle[radius=4bp];
+  \draw[white,line width=1.1bp] (#1-1.9,#2+.1) -- (#1-.5,#2+1.6) -- (#1+2,#2-1.5);}
+\newcommand{\bad}[2]{\fill[redD] (#1,#2) circle[radius=4bp];
+  \draw[white,line width=1.1bp] (#1-1.5,#2-1.5) -- (#1+1.5,#2+1.5) (#1-1.5,#2+1.5) -- (#1+1.5,#2-1.5);}
+% A clinician line: y, fill, line, text
+\newcommand{\ask}[4]{\icon{14}{#1}{21}{doctor}
+  \path[draw=#3,fill=#2,line width=.7bp,rounded corners=2.6bp] (30,#1-10) rectangle (84,#1+10);
+  \fill[#2] (31.2,#1-3.4) -- (31.2,#1+3.4) -- (25,#1) -- cycle;
+  \draw[draw=#3,line width=.7bp] (30,#1-3.4) -- (25,#1) -- (30,#1+3.4);
+  \node at (57,#1) {#4};}
+% A patient card: x, y, fill, line, face
+\newcommand{\pcard}[5]{\path[draw=#4,fill=#3,line width=.8bp,rounded corners=2bp] (#1-9.2,#2-10) rectangle (#1+9.2,#2+10);
+  \icon{#1}{#2}{14.5}{#5}}
 \begin{document}
-\begin{tikzpicture}[diagram]
-\figurecanvas[202]
-% The two parts of one training run.
-\fill[peach!55!metal,rounded corners=2.5bp] (2,2) rectangle (134,19);
-\fill[blueline!28,rounded corners=2.5bp] (139,2) rectangle (448,19);
-\node[labeltext] at (68,10.5) {Updates 1--75: behavior only};
-\node[labeltext] at (293.5,10.5) {Updates 76--125: same checkpoint, identity joins};
-\fill[peach,rounded corners=3bp] (2,23) rectangle (134,200);
-\fill[ice,rounded corners=3bp] (139,23) rectangle (272,200);
-\fill[leaf,rounded corners=3bp] (277,23) rectangle (448,200);
-\node[stage] at (8,35) {1\enspace Learn to react};
-\node[stage] at (145,35) {2\enspace Check both lines};
-\node[stage] at (283,35) {3\enspace Who would have said it?};
-
-% 1. Vanilla GRPO: one patient, two clinician lines, K replies to each line.
-\kit{27}{68}{.72}
-\node[smalltext,anchor=west,align=left] at (47,62) {Two versions of the\\clinician's line,\\8 replies to each};
-\path[fine,draw=mB!75,fill=white,rounded corners=2bp] (8,88) rectangle (128,142);
-\node[labeltext,anchor=west] at (14,97) {Replies differ};
-\foreach \x/\a in {1/.54,2/.54,3/-1.62,4/.54,5/.54,6/-1.62,7/.54,8/.54} {
-  \pgfmathsetmacro{\up}{\a>0 ? 1 : 0}
-  \ifdim\up pt>0pt \path[draw=none,fill=greenline] (17+10.8*\x,113) rectangle +(7,-9*\a);
-  \else \path[draw=none,fill=metal!70!ink] (17+10.8*\x,113) rectangle +(7,-9*\a);\fi}
-\draw[fine] (24,113) -- (114,113);
-\node[smalltext] at (68,135) {Those on target gain};
-\path[fine,draw=mB!75,fill=white,rounded corners=2bp] (8,147) rectangle (128,194);
-\node[labeltext,anchor=west] at (14,156) {All on target};
-\draw[fine] (24,170) -- (114,170);
-\foreach \x in {1,...,8} {\fill[greenline] (17+10.8*\x,169.2) rectangle +(7,1.6);}
-\node[smalltext] at (68,186) {No signal is left};
-
-% 2. The gate looks at the replies to both lines of an item.
-\path[fine,draw=blueline!55,fill=white,rounded corners=2bp] (145,46) rectangle (266,117);
-\node[labeltext,anchor=west] at (151,55.5) {One line is missed};
-\node[smalltext,anchor=west] at (151,71) {Line $a$}; \node[smalltext,anchor=west] at (151,85) {Line $b$};
-\foreach \x in {1,...,8} {\hit{178+9.6*\x}{71}}
-\foreach \x in {1,4,6} {\hit{178+9.6*\x}{85}} \foreach \x in {2,3,5,7,8} {\miss{178+9.6*\x}{85}}
-\draw[fine,draw=blueline!35] (151,96) -- (260,96);
-\node[smalltext] at (205.5,106.5) {Behavior signal only};
-\path[draw=emphasis,line width=.8bp,fill=white,rounded corners=2bp] (145,123) rectangle (266,194);
-\node[labeltext,anchor=west] at (151,132.5) {Both lines are learned};
-\node[smalltext,anchor=west] at (151,148) {Line $a$}; \node[smalltext,anchor=west] at (151,162) {Line $b$};
-\foreach \x in {1,...,8} {\hit{178+9.6*\x}{148} \hit{178+9.6*\x}{162}}
-\draw[fine,draw=blueline!35] (151,173) -- (260,173);
-\node[smalltext,text=emphasis] at (205.5,183.5) {Identity orders the replies};
-\draw[arrow,draw=emphasis] (267,158) -- (274.5,158) -- (274.5,98) -- (282,98);
-
-% 3. The frozen base compares seven patients, and a cap bounds the result.
-\path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (283,46) rectangle (442,145);
-\begin{scope}[xshift=157bp,yshift=22bp]
-\card[emphasis]{138}{82}{A}{mA}
-\node[smalltext,anchor=west] at (183,82) {Assigned patient};
-\card{138}{106}{A}{mB} \card{155}{106}{A}{mC} \card{172}{106}{A}{mD}
-\node[smalltext,anchor=west,align=left] at (183,106) {Same case,\\other manner};
-\card{138}{130}{B}{mA} \card{155}{130}{C}{mA} \card{172}{130}{D}{mA}
-\node[smalltext,anchor=west,align=left] at (183,130) {Same manner,\\other case};
-\begin{scope}[shift={(244.5,139)}]
-  \draw[fine] (-1,0) -- (38,0);
-  \foreach \x/\h/\c in {0/40/emphasis,5.6/9/metal!70!ink,11.2/5/metal!70!ink,16.8/12/metal!70!ink,22.4/4/metal!70!ink,28/7/metal!70!ink,33.6/3/metal!70!ink} {
-    \path[draw=none,fill=\c] (\x,0) rectangle +(4,-\h);}
-  \node[labeltext,text=emphasis] at (12,-34) {$s$};
-\end{scope}
-\end{scope}
-\node[smalltext] at (362.5,135.5) {Frozen base model, same conversation};
-\path[fine,draw=greenline!60,fill=white,rounded corners=2bp] (283,151) rectangle (442,194);
-\node[labeltext,anchor=west] at (289,160.5) {Bounded weight};
-\fill[greenline] (289,168) rectangle (412,179);
-\fill[emphasis] (412,168) rectangle (436,179);
-\node[smalltext,text=white] at (351,173.5) {behavior};
-\node[smalltext,text=white] at (424,173.5) {15\%};
-\node[smalltext] at (362.5,187) {Identity holds at most this share};
+\begin{tikzpicture}[diagram,every node/.append style={font=\rmfamily\figsize{9.2}{9.8}}]
+\figurecanvas[172]
+% (a) Two versions of one clinician line, replies, and a reader that marks them.
+\path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (1,1) rectangle (178,171);
+\head{6}{11}{blueD}{(a) Reward the reaction}
+\ask{47}{blueL}{blueD}{Open\\question}
+\ask{103}{yellowL}{yellowD}{Yes or no\\question}
+\foreach \y in {47,103} {
+  \draw[arrow] (86,\y) -- (92,\y); \icon{102}{\y}{17}{irritable} \draw[arrow] (112,\y) -- (118,\y);}
+\foreach \x in {126,140,154,168} {\reply{\x}{42}{blueL}{blueD} \reply{\x}{98}{yellowL}{yellowD}}
+\good{126}{55} \good{140}{55} \bad{154}{55} \good{168}{55}
+\bad{126}{111} \good{140}{111} \bad{154}{111} \good{168}{111}
+\node at (147,31) {more facts?}; \node at (147,87) {fewer facts?};
+\path[draw=greyD,fill=greyL,line width=.7bp,rounded corners=3bp] (8,132) rectangle (171,163);
+\icon{24}{147.5}{20}{nerd}
+\good{47}{147.5} \node[anchor=west] at (55,147.5) {as intended, fits the case};
+% (b) The advantage of each reply in its group.
+\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (183,1) rectangle (279,171);
+\head{188}{11}{redD}{(b) GRPO signal}
+\foreach \i/\ok/\h in {0/1/8.5,1/1/8.5,2/0/-25.5,3/1/8.5,4/1/8.5,5/0/-25.5,6/1/8.5,7/1/8.5} {
+  \pgfmathsetmacro{\x}{193+10.9*\i}
+  \ifnum\ok=1 \good{\x}{33}\fill[greenD] (\x-3.6,62) rectangle (\x+3.6,62-\h);
+  \else \bad{\x}{33}\fill[redD] (\x-3.6,62) rectangle (\x+3.6,62-\h);\fi}
+\draw[line width=.7bp] (188,62) -- (275,62);
+\node at (231,97) {some wrong: signal};
+\draw[draw=greyD,line width=.5bp] (188,107) -- (275,107);
+\foreach \i in {0,...,7} {\good{193+10.9*\i}{121}}
+\draw[line width=.7bp] (188,142) -- (275,142);
+\node at (231,157) {all correct: no signal};
+% (c) A frozen model compares the assigned patient with six others.
+\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (284,1) rectangle (449,171);
+\head{289}{11}{greenD}{(c) Who would have said this?}
+\reply{304}{38}{blueL}{blueD}
+\draw[arrow] (313,38) -- (323,38);
+\icon{337}{37}{21}{robot} \icon{350}{47}{10}{snowflake}
+\node[anchor=west] at (359,38) {frozen base model};
+\draw[arrow] (337,51) -- (337,60);
+\foreach \x/\h in {297/33,320/8,342/5,364/11,388/4,410/7,432/3} {
+  \pgfmathsetmacro{\first}{\x<300 ? 1 : 0}
+  \ifdim\first pt>0pt \fill[redD] (\x-5,97) rectangle (\x+5,97-\h);\else \fill[greyD!65] (\x-5,97) rectangle (\x+5,97-\h);\fi}
+\draw[line width=.7bp] (288,97) -- (445,97);
+\pcard{297}{111}{blueL}{redD}{irritable}
+\pcard{320}{111}{blueL}{blueD}{direct}
+\pcard{342}{111}{blueL}{blueD}{reserved}
+\pcard{364}{111}{blueL}{blueD}{pleasing}
+\pcard{388}{111}{greenL}{greenD}{irritable}
+\pcard{410}{111}{violetL}{violetD}{irritable}
+\pcard{432}{111}{yellowL}{yellowD}{irritable}
+\draw[draw=blueD,line width=.7bp] (311,125) -- (311,128) -- (373,128) -- (373,125);
+\draw[draw=greyD,line width=.7bp] (379,125) -- (379,128) -- (441,128) -- (441,125);
+\node[text=redD] at (297,130) {true}; \node at (342,135.5) {other manner}; \node at (411,135.5) {other case};
+% The gate.
+\draw[draw=greyD,line width=.5bp] (289,145) -- (444,145);
+\icon{297}{158}{13}{unlocked} \reply{316}{159}{blueL}{blueD}\good{329}{158} \reply{344}{159}{yellowL}{yellowD}\good{357}{158}
+\icon{381}{158}{13}{locked} \reply{400}{159}{blueL}{blueD}\good{413}{158} \reply{428}{159}{yellowL}{yellowD}\bad{441}{158}
 \end{tikzpicture}
 \end{document}

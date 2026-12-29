@@ -1,6 +1,6 @@
 """Vanilla GRPO with the rewards shuffled inside every group: the same kind of update, but it rewards nothing.
 
-Does the voice need a reward to be lost? Each group keeps its rewards, so groups are silent or not as in Vanilla GRPO and
+Does the voice need a reward to be lost? Groups keep their rewards, so they are silent or not as in Vanilla GRPO and
 the advantages have the same sizes, but which reply receives which reward is random. If the voice is lost here too, the
 updates alone wear it down. If it stays, what the reward favors matters. The stored rewards are the shuffled ones, and
 the readings beside them give the true ones. Predictions were written down before any run
