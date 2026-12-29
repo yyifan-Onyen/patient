@@ -59,6 +59,9 @@
 - 正文和附录里随种子数变化的数字都是宏，由脚本从读数生成：analysis.eight_values（8B Vanilla）、analysis.runs_table（所有完整运行的判定）、analysis.paths（反应对声音的轨迹图）、analysis.opening_table（开头之后的分类）、analysis.second_table（第二读者读反应）。`bash scripts/acl_report.sh late` 会全部重跑并编译，约一分半。
 - 新策略的读数到齐后，先跑 `bash scripts/voice_checks.sh CONFIG RUN BASE SPLIT NAME...`，它不用 GPU，补齐分类器、前 8 个词、开头和开头之后四项。
 - analysis.coin 比较求和与“每条提示掷一次硬币选策略”，结果按策略存下来，`--table` 写附录表 coin。
+- analysis.same_replies 量“策略还用不用说话方式”：把未训练病人的同一批回复放到四种方式下算似然，比较训练前后的差，画附录图 same_replies。`score` 要用 GPU，策略名可写成 `acl21/vanilla-20261207@50` 指某个检查点；`report` 只重算和重画。
+- analysis.ladder 按事先写定的规则判断哪一档 KL 惩罚可以补种子，并画正文图 ladder（反应、声音、似然差保留多少）。先跑 same_replies report。
+- analysis.tradeoff_eight 画 8B 求和的附录图；analysis.voice_path 画训练回复里声音随更新次数的变化。
 - analysis.sharpen 和 analysis.unseen 是两个要用 GPU 的对照（低温采样、训练中没有的说话方式），加 `--table` 只重写表。
 - analysis.voice_examples 按“相同回复率居中”的规则选例，生成附录的例子图。
 - analysis.acl_review 从逐条判读生成逐病例分数并复算共同阈值。

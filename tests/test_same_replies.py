@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from analysis.same_replies import bits, compare
+from analysis.same_replies import bits, compare, method
 
 MANNERS = ("w", "x", "y", "z")
 RNG = np.random.default_rng(3)
@@ -36,3 +36,8 @@ def test_reweighting_replies_keeps_the_slope_at_one_and_a_blind_policy_has_none(
     assert got["slope"] == pytest.approx(0, abs=1e-9) and got["after"] == pytest.approx(0, abs=1e-9)
     half = compare(REPLIES, scores(before), scores(0.5 * before), rounds=50)
     assert half["slope"] == pytest.approx(0.5) and half["after"] < half["before"]
+
+
+def test_a_checkpoint_is_not_counted_as_a_finished_run():
+    assert method("acl21/vanilla-20261207") == "acl21/vanilla"
+    assert method("acl21/vanilla-20261207@50") == "acl21/vanilla@50"

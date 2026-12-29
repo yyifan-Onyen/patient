@@ -39,6 +39,12 @@ def stem(full):
     return full.replace("/", "--")
 
 
+def method(full):
+    """RUN/POLICY without its seed. A checkpoint (RUN/POLICY@N) is a method of its own."""
+    name, at, step = full.partition("@")
+    return name.rsplit("-", 1)[0] + at + step
+
+
 def stored(full, kind, part):
     return json.loads((FOLDER / f"{stem(full)}-{kind}-{part}.json").read_text())["result"]
 
@@ -165,16 +171,16 @@ def draw(out, target):
     rows = {}
     for key, got in out.items():
         name, kind = key.split(", ")
-        if kind == "trained" and "untrained" in got and (method := name.rsplit("-", 1)[0]) in LOOKS:
-            rows.setdefault(method, []).append(got["untrained"])
+        if kind == "trained" and "untrained" in got and method(name) in LOOKS:
+            rows.setdefault(method(name), []).append(got["untrained"])
     order = [m for m in LOOKS if len(rows.get(m, ())) == len(SEEDS)]  # no lucky first seed stands alone
     fig, ax = plt.subplots(figsize=(3.15, 0.55 + 0.21 * len(order)))
     fig.subplots_adjust(left=0.36, right=0.985, bottom=0.42 / fig.get_figheight(), top=0.985)
-    for y, method in enumerate(order):
-        _, color, marker = LOOKS[method]
+    for y, m in enumerate(order):
+        _, color, marker = LOOKS[m]
         color = getattr(style, color)
-        for j, got in enumerate(rows[method]):
-            at = y + 0.2 * (j - (len(rows[method]) - 1) / 2)
+        for j, got in enumerate(rows[m]):
+            at = y + 0.2 * (j - (len(rows[m]) - 1) / 2)
             ax.plot(got["ci"], [at, at], color=color, lw=1.1, zorder=3)
             ax.plot(got["slope"], at, marker, color=color, ms=4.4, mec="white", mew=0.5, zorder=4)
     ax.axvline(1, color=style.INK, lw=0.8, ls=(0, (3, 2)), zorder=1)
@@ -200,12 +206,12 @@ def report():
                         f"{g['after']:.2f} slope {g['slope']:.2f} [{low:.2f}, {high:.2f}] r {g['r']:.2f}"
                     )
     for kind in ("trained", "new"):
-        for method in dict.fromkeys(n.rsplit("-", 1)[0] for n in names):
-            seeds = [out[k] for n in names if n.rsplit("-", 1)[0] == method and (k := f"{n}, {kind}") in out]
+        for m in dict.fromkeys(map(method, names)):
+            seeds = [out[k] for n in names if method(n) == m and (k := f"{n}, {kind}") in out]
             for who in ("trained", "untrained"):
                 if here := [s[who] for s in seeds if who in s]:
                     each = {k: round(mean(x[k] for x in here), 2) for k in ("before", "after", "slope", "r")}
-                    print("mean", kind, method, len(here), "seeds, replies of the", who, "policy", each)
+                    print("mean", kind, m, len(here), "seeds, replies of the", who, "policy", each)
     (FOLDER / "same_replies.json").write_text(json.dumps(out, indent=1))
     if START.startswith(OLD):
         from .acl_figures import OUTPUT

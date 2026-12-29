@@ -49,7 +49,9 @@ EIGHT_ROWS = {
 OTHERS = "Sum, other runs"
 
 # The table of remedies: where a remedy acts -> its rows. A row appears once all its runs are read, so that no
-# lucky first seed stands alone. Rows of the group None follow the untrained patient without a heading.
+# lucky first seed stands alone. The exceptions are the KL strengths that the rule of analysis.ladder stopped after the
+# first seed: without them, the table would hide what was tried. Rows of the group None follow the untrained patient
+# without a heading.
 BODY = {
     None: {"Vanilla GRPO": ROWS["Target (Vanilla GRPO)"]},
     "In the prompt": {"Manner repeated": [(FOUR, f"remind-{s}") for s in SEEDS]},
@@ -62,7 +64,10 @@ BODY = {
     "In the weights and the prompt": {"Sum, manner repeated": [(FOUR, f"remindsum-{s}") for s in SEEDS]},
     "In the training": {
         "Same end repeated": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
-        **{rf"KL, $\beta={beta}$": [(FOUR, f"{k}-{s}") for s in SEEDS] for k, beta in BETA.items()},
+        **{
+            rf"KL, $\lambda={weight}$": [(FOUR, f"{k}-{s}") for s in (SEEDS if k == "kl05" else SEEDS[:1])]
+            for k, weight in BETA.items()
+        },
         "Manner in reward": [(FOUR, f"manner-{s}") for s in SEEDS],
         "Intervention 3": [(FOUR, f"balanced-{s}") for s in SEEDS],
         "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],

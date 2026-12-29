@@ -45,8 +45,10 @@ FOLDER = RUNS / "cross-4b" / "sessions"
 
 
 def adapter(full):
+    """Folder of RUN/POLICY after the last update, or after update N for RUN/POLICY@N."""
     run, name = full.split("/")
-    return None if name == "base" else CKPT.with_name(run) / name / f"checkpoint-{STEPS}"
+    name, _, step = name.partition("@")
+    return None if name == "base" else CKPT.with_name(run) / name / f"checkpoint-{step or STEPS}"
 
 
 class Patient:
