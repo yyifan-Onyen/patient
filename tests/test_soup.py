@@ -22,8 +22,10 @@ def test_the_sum_adapter_applies_the_weighted_sum_of_both_updates():
 
 def test_a_sum_joins_two_rewards_and_a_pair_two_seeds_of_one():
     runs, weights = sources("sum75_50", SEEDS[1])
-    assert [r.name for r in runs] == [f"vanilla-{SEEDS[1]}", f"balanced-{SEEDS[1]}"] and weights == WEIGHTS["sum75_50"]
-    pairs = [sorted(r.name for r in sources("pair", s)[0]) for s in SEEDS]
+    assert [r.parent.name for r in runs] == [f"vanilla-{SEEDS[1]}", f"balanced-{SEEDS[1]}"] and weights == WEIGHTS[
+        "sum75_50"
+    ]
+    pairs = [sorted(r.parent.name for r in sources("pair", s)[0]) for s in SEEDS]
     assert len({tuple(p) for p in pairs}) == 3 and all(n.startswith("vanilla-") for p in pairs for n in p)
 
 

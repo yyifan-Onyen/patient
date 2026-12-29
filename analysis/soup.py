@@ -28,7 +28,7 @@ from ocd_bench.store import cached, file_digest, read_json, write_json
 from patientrsi import cli, evaluate
 from patientrsi.protocol import CKPT, CONFIG, EVAL, EXP, ROOT, SEEDS, STEPS, K
 
-from .cross import OLD
+from .cross import EIGHT, OLD
 
 # name -> weight of Vanilla GRPO and weight of intervention 3
 WEIGHTS = {
@@ -42,6 +42,9 @@ WEIGHTS = {
 }
 # Controls in halves: Vanilla GRPO with a policy that keeps the voice but was not rewarded for it.
 OTHERS = {"withdpo": "dpo", "withsft": "sft"}
+# A first look at 8B, where no run of intervention 3 exists: the weights chosen at 4B, with intervention 2 of the same
+# seed at update 50, its last checkpoint. One seed, development cases only.
+PROBE = {"early50_75": ("ranked", 50, (0.5, 0.75))}
 RANK = 32
 MADE, READ = "cross-4b", "cross-4b-sum"  # where policies are made and judged, and where they are read on test
 
@@ -62,19 +65,22 @@ def add(one, two, weights):
 
 
 def sources(kind, seed):
-    """The two runs and their weights. A pair joins a seed with the next one, and the last seed with the first."""
-    vanilla = CKPT.with_name(OLD)
+    """Two checkpoints and their weights. A pair joins a seed with the next one, and the last seed with the first."""
+    vanilla, last = CKPT.with_name(OLD), f"checkpoint-{STEPS}"
     if kind == "pair":
-        return [vanilla / f"vanilla-{s}" for s in (seed, SEEDS[(SEEDS.index(seed) + 1) % len(SEEDS)])], (0.5, 0.5)
+        runs = [vanilla / f"vanilla-{s}" for s in (seed, SEEDS[(SEEDS.index(seed) + 1) % len(SEEDS)])]
+        return [r / last for r in runs], (0.5, 0.5)
     if kind in OTHERS:
-        return [vanilla / f"vanilla-{seed}", vanilla / f"{OTHERS[kind]}-{seed}"], (0.5, 0.5)
-    return [vanilla / f"vanilla-{seed}", CKPT / f"balanced-{seed}"], WEIGHTS[kind]
+        return [vanilla / f"vanilla-{seed}" / last, vanilla / f"{OTHERS[kind]}-{seed}" / last], (0.5, 0.5)
+    if kind in PROBE:
+        other, update, weights = PROBE[kind]
+        return [CKPT / f"vanilla-{seed}" / last, CKPT / f"{other}-{seed}" / f"checkpoint-{update}"], weights
+    return [vanilla / f"vanilla-{seed}" / last, CKPT / f"balanced-{seed}" / last], WEIGHTS[kind]
 
 
 def make(name):
     kind, seed = name.rsplit("-", 1)
     runs, weights = sources(kind, int(seed))
-    runs = [r / f"checkpoint-{STEPS}" for r in runs]
     configs = [read_json(r / "adapter_config.json") for r in runs]
     if any((c["lora_alpha"], c["r"], c["alpha_pattern"], c["use_rslora"]) != (32, 16, {}, False) for c in configs):
         raise ValueError("Both adapters must have rank 16 and the same scale")
@@ -124,7 +130,10 @@ def main():
     p.add_argument("--split", choices=("dev", "test"), default="dev")
     p.add_argument("--reason", help="what on the development set justifies the test reading")
     args = p.parse_args()
-    if CONFIG["run"] != (READ if args.stage == "adopt" or args.split == "test" or args.stage == "lock" else MADE):
+    probes = CONFIG["run"] == EIGHT and args.split == "dev" and all(n.rsplit("-", 1)[0] in PROBE for n in args.names)
+    if not probes and CONFIG["run"] != (
+        READ if args.stage == "adopt" or args.split == "test" or args.stage == "lock" else MADE
+    ):
         raise SystemExit("Set PATIENT_CONFIG=four.yaml, or foursum.yaml for adopt, lock and the test set")
     if args.stage == "adopt":
         for name in args.names:
