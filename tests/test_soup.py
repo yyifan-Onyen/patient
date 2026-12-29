@@ -1,6 +1,7 @@
 import pytest
 import torch
 
+from analysis import soup
 from analysis.soup import WEIGHTS, add, sources
 from patientrsi.protocol import SEEDS
 
@@ -24,3 +25,17 @@ def test_a_sum_joins_two_rewards_and_a_pair_two_seeds_of_one():
     assert [r.name for r in runs] == [f"vanilla-{SEEDS[1]}", f"balanced-{SEEDS[1]}"] and weights == WEIGHTS["sum75_50"]
     pairs = [sorted(r.name for r in sources("pair", s)[0]) for s in SEEDS]
     assert len({tuple(p) for p in pairs}) == 3 and all(n.startswith("vanilla-") for p in pairs for n in p)
+
+
+def test_only_sealed_files_may_be_read_on_the_test_set(monkeypatch, tmp_path):
+    files = {"sum50_50-20261207": "a", "pair-20261207": "b"}
+    monkeypatch.setattr(soup, "ROOT", tmp_path)
+    monkeypatch.setattr(soup.evaluate, "ROOT", tmp_path)
+    monkeypatch.setattr(soup.evaluate, "identity", files.get)
+    soup.lock(["sum50_50-20261207"], "met the rule")
+    assert soup.evaluate.check_policy("test", "sum50_50-20261207") == "a"
+    with pytest.raises(ValueError):
+        soup.evaluate.check_policy("test", "pair-20261207")
+    files["sum50_50-20261207"] = "changed"
+    with pytest.raises(ValueError):
+        soup.evaluate.check_policy("test", "sum50_50-20261207")

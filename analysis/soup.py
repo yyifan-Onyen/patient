@@ -6,6 +6,7 @@ intervention 3 has one seed. Weights were fixed before any reply was sampled (do
 23:20). The sum of two adapters of rank 16 is an adapter of rank 32, which needs its own engine setting.
 
 ``pair`` is the control. It adds two runs of Vanilla GRPO in halves, so it averages as well but has no identity reward.
+``withdpo`` and ``withsft`` add DPO or SFT instead of intervention 3.
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.soup make sum50_50-20261207 pair-20261207
     PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.soup generate sum50_50-20261207 --fraction 0.5
@@ -13,13 +14,14 @@ intervention 3 has one seed. Weights were fixed before any reply was sampled (do
 
 import argparse
 import shutil
+import time
 
 import torch
 from safetensors.torch import load_file, save_file
 
-from ocd_bench.store import read_json, write_json
-from patientrsi import cli
-from patientrsi.protocol import CKPT, CONFIG, EXP, ROOT, SEEDS, STEPS
+from ocd_bench.store import cached, read_json, write_json
+from patientrsi import cli, evaluate
+from patientrsi.protocol import CKPT, CONFIG, EVAL, EXP, ROOT, SEEDS, STEPS, K
 
 from .cross import OLD
 
@@ -33,6 +35,8 @@ WEIGHTS = {
     "sum50_75": (0.5, 0.75),
     "sum75_75": (0.75, 0.75),
 }
+# Controls in halves: Vanilla GRPO with a policy that keeps the voice but was not rewarded for it.
+OTHERS = {"withdpo": "dpo", "withsft": "sft"}
 RANK = 32
 
 
@@ -56,6 +60,8 @@ def sources(kind, seed):
     vanilla = CKPT.with_name(OLD)
     if kind == "pair":
         return [vanilla / f"vanilla-{s}" for s in (seed, SEEDS[(SEEDS.index(seed) + 1) % len(SEEDS)])], (0.5, 0.5)
+    if kind in OTHERS:
+        return [vanilla / f"vanilla-{seed}", vanilla / f"{OTHERS[kind]}-{seed}"], (0.5, 0.5)
     return [vanilla / f"vanilla-{seed}", CKPT / f"balanced-{seed}"], WEIGHTS[kind]
 
 
@@ -76,11 +82,28 @@ def make(name):
     print(name, *runs, weights)
 
 
+def lock(names, reason):
+    """Seal these exact adapters for one test reading. ``evaluate.check_policy`` refuses every other name or file."""
+    settings = dict(
+        specs={}, step=STEPS, eval=EVAL, k=K, seed=evaluate.EVAL_SEED, config=CONFIG["_hash"],
+        code=evaluate.implementation(),
+    )  # fmt: skip
+    models = {n: evaluate.identity(n) for n in names}
+    selection = dict(policies=names, reason=reason)
+
+    def commit():
+        return dict(models=models, settings=settings, selection=selection, time=time.time())
+
+    return cached(ROOT / "freeze.json", [names, settings, selection], commit)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("make", "generate"))
+    p.add_argument("stage", choices=("make", "generate", "lock"))
     p.add_argument("names", nargs="+")
     p.add_argument("--fraction", default="0.5")
+    p.add_argument("--split", choices=("dev", "test"), default="dev")
+    p.add_argument("--reason", help="what on the development set justifies the test reading")
     args = p.parse_args()
     if CONFIG["run"] != "cross-4b":
         raise SystemExit("Set PATIENT_CONFIG=four.yaml")
@@ -90,8 +113,12 @@ def main():
                 raise SystemExit(f"{name} exists, and its replies may be stored already")
             make(name)
         return
+    if args.stage == "lock":
+        if not args.reason:
+            raise SystemExit("State the reason for the test reading")
+        return print("Sealed", *lock(args.names, args.reason)["models"])
     EXP["rank"] = RANK
-    cli.main(["generate", *args.names, "--split", "dev", "--parts", "core", "--fraction", args.fraction])
+    cli.main(["generate", *args.names, "--split", args.split, "--parts", "core", "--fraction", args.fraction])
 
 
 if __name__ == "__main__":

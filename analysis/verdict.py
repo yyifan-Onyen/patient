@@ -26,7 +26,17 @@ FULL = {
 }
 KNOWN = {(OLD, f"vanilla-{s}") for s in SEEDS} | {(EIGHT, f"vanilla-{SEEDS[0]}")}  # read before the rule was fixed
 KL = ("kl05", "kl25")
-SUMS = ("sum50_50", "sum75_50", "sum100_25", "sum100_50", "sum50_75", "sum75_75", "pair")  # analysis.soup (23:33)
+SUMS = (
+    "sum50_50",
+    "sum75_50",
+    "sum100_25",
+    "sum100_50",
+    "sum50_75",
+    "sum75_75",
+    "pair",
+    "withdpo",
+    "withsft",
+)  # analysis.soup (23:33)
 SHARES = ("soft50", "soft75")  # part of the trained adapter, judged like the KL strengths (23:15)
 QUALITY = ("generic", "rubric")
 MAX_DA, MAX_MANNER = 0.05, 0.03
