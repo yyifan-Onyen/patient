@@ -3,7 +3,7 @@
 If each reply comes from Vanilla GRPO with probability p and from intervention 3 otherwise, both DA and manner
 recognition lie between those of the two policies. The expected values follow exactly from the stored readings: manner
 recognition is linear in p, and DA is a mean over pairs of replies. We take the p at which the coin reaches the DA of
-sum and compare manner recognition there. All readings are by Qwen3-14B on the development cases.
+the sum and compare manner recognition there. All readings are by Qwen3-14B on the development cases.
 
     $OCD_PY -m analysis.coin
 """
