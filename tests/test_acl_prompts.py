@@ -1,6 +1,7 @@
 """The appendix must show the messages used in the experiment, including training variants."""
 
 from analysis import acl_prompts as template
+from analysis.generic import MANNER, RATE
 from ocd_bench import prompts, readings
 
 
@@ -25,3 +26,6 @@ def test_reader_variants_use_the_correct_endings():
     assert template.typeset("Answer CORRECTS, ACCEPTS or NO_STANCE.") in reader
     assert r"\PromptField{reply}" in reader
     assert template.typeset(template.TASKS["check"]) in reader
+    assert (
+        template.typeset(MANNER + RATE) in reader and "Conversation style: \\PromptField{manner on the card}" in reader
+    )

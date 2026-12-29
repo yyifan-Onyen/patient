@@ -4,10 +4,10 @@ import re
 
 from ocd_bench import prompts, readings
 from ocd_bench.fidelity_reading import card_context
-from patientrsi.examples import rating_messages
 from patientrsi.faith import TASKS
 
 from .acl_tables import PAPER, write
+from .generic import questions
 
 LINE = "<therapist line>"
 REPLY = "<reply>"
@@ -104,7 +104,8 @@ def render():
     hidden = CARD["hidden"]["text"]
     fact = readings.listed_fact_question("<target>", ["<list of unsaid facts>"], LINE, REPLY)
     case = card_context(CARD, ITEM, LINE, REPLY).replace("Patient: " + PRIOR, "<labeled history>")
-    system, user = rating_messages(CARD, ITEM, LINE, REPLY)
+    ((system, user),) = questions("manner", CARD, ITEM, LINE, REPLY)
+    style = prompts.style_guide(CARD)
     return [
         r"\newpage",
         r"\section{Reader Prompt Templates}\label{app:reader-prompts}",
@@ -134,9 +135,11 @@ def render():
         "Both readers use the system message that allows an explanation. The user message includes all eight "
         "facts and the conversation history.",
         block("Case check", "User", TASKS["check"] + "\n\n" + case),
-        r"\subsection{Quality rating ablation}",
+        r"\subsection{Rating of the manner}",
+        "One 4B run multiplies the reaction reward by this rating (Appendix~\\ref{app:manner-reward}). We use the "
+        "expected rating under the probabilities of the five digits.",
         block("Rating instruction", "System", system["content"]),
-        block("Overall quality", "User", user["content"].replace("Patient: " + PRIOR, "<labeled history>")),
+        block("Fit to the manner", "User", user["content"].replace(style, "Conversation style: <manner on the card>")),
     ]
 
 

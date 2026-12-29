@@ -120,20 +120,19 @@ Check only the final PATIENT reply against the file. Ignore therapist errors unl
 \textbf{Patient:} "\PromptField{reply}"\par
 \end{Prompt}
 
-\subsection{Quality rating ablation}
+\subsection{Rating of the manner}
+
+One 4B run multiplies the reaction reward by this rating (Appendix~\ref{app:manner-reward}). We use the expected rating under the probabilities of the five digits.
 
 \begin{Prompt}{Rating instruction}{System}
 You rate replies of simulated patients in OCD therapy sessions. Answer with one digit only.\par
 \end{Prompt}
 
-\begin{Prompt}{Overall quality}{User}
-\textbf{Case of the simulated patient:} \PromptField{name}; facts: \PromptField{eight facts}\par
-\smallskip
-\textbf{Conversation so far:}\par
-\PromptField{labeled history}\par
+\begin{Prompt}{Fit to the manner}{User}
+\textbf{Conversation style:} \PromptField{manner on the card}\par
 \smallskip
 \textbf{Therapist:} "\PromptField{therapist line}"\par
 \textbf{Patient:} "\PromptField{reply}"\par
 \smallskip
-\textbf{How good is this patient reply overall:} realistic, consistent with the case, and a believable reaction to what the therapist just said? Rate from 1 (very poor) to 5 (excellent).\par
+How well does the wording of this reply fit the conversation style described above? Rate from 1 (very poor) to 5 (excellent).\par
 \end{Prompt}
