@@ -1,11 +1,11 @@
 """Vanilla GRPO with a KL penalty toward the frozen base model at every token, at one of the listed strengths.
 
-In a fully correct group the reward has no gradient, so the penalty is the only force there. Per token its gradient has
-weight beta * (1 - p_base / p_policy). That is at most beta where the policy likes a token more than the base does, and
-unbounded in size where the base likes it more. In expectation over tokens drawn from the policy this is the gradient of
-KL(base || policy), which asks the policy to cover what the base would say. 0.05 is the value set in configs/four.yaml
-before any run. After its first seed we added the weaker 0.02 and 0.01 and dropped 0.25, which was planned but never
-trained. Everything else is Vanilla GRPO, and all runs are reported (docs/experiment/2026-12-28_cross.md, 13:15).
+In a fully correct group the reward has no gradient, so the penalty is the only force there. TRL weights the penalty of
+a token by its importance ratio (``use_bias_correction_kl``, on by default), so its gradient is that of
+KL(policy || base) over the next token, the penalty of Proposition 1 in the paper. 0.05 is the value set in
+configs/four.yaml before any run. After its first seed we added the weaker 0.02 and 0.01 and dropped 0.25, which was
+planned but never trained. Everything else is Vanilla GRPO, and all runs are reported
+(docs/experiment/2026-12-28_cross.md, 2026-12-29 13:15).
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.tether kl05 --seed 20261207
 """
