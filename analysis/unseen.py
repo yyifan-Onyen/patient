@@ -9,6 +9,9 @@ reply which of the four was asked for. The case is the same under all four, so i
 
 import argparse
 import json
+import multiprocessing
+import os
+from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 from statistics import mean
 
@@ -49,6 +52,7 @@ POLICIES = {
     },
 }
 FOLDS = 6
+WORKERS, THREADS = 8, 4  # the number of threads moves the accuracy by about 0.1 points, so it is fixed
 
 
 def swap(rows):
@@ -96,6 +100,13 @@ def reply(row, manner, text):
     return dict(
         case=case(row["item_id"]), line=(row["item_id"].rsplit("_", 1)[0], row["side"]), manner=manner, text=text
     )
+
+
+def recognize_all(jobs):
+    """``recognized`` for many (replies, order) at once. Processes start fresh, since this one may have used CUDA."""
+    os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = str(THREADS)
+    with ProcessPoolExecutor(WORKERS, mp_context=multiprocessing.get_context("spawn")) as pool:
+        return list(pool.map(recognized, *zip(*jobs, strict=True)))
 
 
 def case(item):
@@ -190,36 +201,33 @@ def main():
             made.append(evaluate.Generator(args.fraction))
         return made[0]
 
-    # Sample everything first, since the replies under the trained manners may come later from another queue.
-    for names in policies().values():
-        for name in names:
-            unseen(engine, name)
+    kinds = {"trained": (list(template()["styles"]), trained), "new": (list(NEW), unseen)}
+    # Sample everything first, so that the GPU is free while the classifier runs.
+    names = {(label, kind): found for label, found in policies().items() for kind in kinds}
+    replies = {(k, n): kinds[k[1]][1](engine, n) for k, found in names.items() for n in found}
+    made.clear()
+    scores = dict(zip(replies, recognize_all([(r, kinds[k[1]][0]) for (k, _), r in replies.items()]), strict=True))
     out, start = {}, {}
-    for label, names in policies().items():
-        for kind, order, get in (
-            ("trained", list(template()["styles"]), lambda n: trained(engine, n)),
-            ("new", list(NEW), lambda n: unseen(engine, n)),
-        ):
-            replies = [get(n) for n in names]
-            each = [recognized(r, order) for r in replies]
-            if label == "Untrained":
-                start[kind] = each[0]
-            pooled = {c: mean(x[c] for x in each) for c in each[0]}
-            d = paired(each, [start[kind]] * len(each))
-            entry = interval(list(pooled.values())) | dict(
-                seeds=[100 * mean(x.values()) for x in each],
-                delta=100 * d["delta"],
-                delta_ci=[100 * v for v in d["ci"]],
-                words=mean(len(r["text"].split()) for rows in replies for r in rows),
-                identical=[identical(rows) for rows in replies],
-            )
-            out[f"{label}, {kind}"] = entry
-            print(
-                f"{label:13s} {kind:8s} {entry['mean']:.1f} [{entry['ci'][0]:.1f}, {entry['ci'][1]:.1f}] seeds "
-                f"{[round(v, 1) for v in entry['seeds']]} minus untrained {entry['delta']:+.1f} "
-                f"[{entry['delta_ci'][0]:.1f}, {entry['delta_ci'][1]:.1f}] words {entry['words']:.1f}",
-                flush=True,
-            )
+    for (label, kind), found in names.items():
+        rows_of, each = [replies[(label, kind), n] for n in found], [scores[(label, kind), n] for n in found]
+        if label == "Untrained":
+            start[kind] = each[0]
+        pooled = {c: mean(x[c] for x in each) for c in each[0]}
+        d = paired(each, [start[kind]] * len(each))
+        entry = interval(list(pooled.values())) | dict(
+            seeds=[100 * mean(x.values()) for x in each],
+            delta=100 * d["delta"],
+            delta_ci=[100 * v for v in d["ci"]],
+            words=mean(len(r["text"].split()) for rows in rows_of for r in rows),
+            identical=[identical(rows) for rows in rows_of],
+        )
+        out[f"{label}, {kind}"] = entry
+        print(
+            f"{label:13s} {kind:8s} {entry['mean']:.1f} [{entry['ci'][0]:.1f}, {entry['ci'][1]:.1f}] seeds "
+            f"{[round(v, 1) for v in entry['seeds']]} minus untrained {entry['delta']:+.1f} "
+            f"[{entry['delta_ci'][0]:.1f}, {entry['delta_ci'][1]:.1f}] words {entry['words']:.1f}",
+            flush=True,
+        )
     (ROOT / "unseen" / "summary.json").write_text(json.dumps(out, indent=1))
 
 

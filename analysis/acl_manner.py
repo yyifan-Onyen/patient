@@ -10,12 +10,13 @@ cut to the same length. A missing reading stays marked as pending.
 """
 
 import argparse
+import inspect
 from statistics import mean, stdev
 
 import numpy as np
 import torch
 
-from ocd_bench.store import read_json
+from ocd_bench.store import cached, digest, read_json
 from patientrsi.protocol import SEEDS
 from patientrsi.traits import folder
 
@@ -111,7 +112,20 @@ def given():
         dict(patient=p, text=" ".join([c["profile"]["life"], c["profile"]["onset"], *(f["text"] for f in c["facts"])]))
         for p, c in cards.items()
     ]
-    return {k: classifier.interval(list(everywhere(parts[k], style).values())) for k, _ in INPUTS}
+    # These texts never change, so the slow part runs once for each version of them and of the classifier.
+    steps = (
+        classifier.tokens,
+        classifier.folds,
+        classifier.matrix,
+        classifier.predict,
+        classifier.interval,
+        everywhere,
+    )
+    inputs = [{k: parts[k] for k, _ in INPUTS}, style, SPLITS, classifier.FOLDS, [inspect.getsource(f) for f in steps]]
+    path = RUNS / FOUR / "classifier" / f"given-{digest(inputs)[:12]}.json"
+    return cached(
+        path, inputs, lambda: {k: classifier.interval(list(everywhere(parts[k], style).values())) for k, _ in INPUTS}
+    )
 
 
 def classifier_table(told, read=accuracy):
