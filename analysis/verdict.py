@@ -40,6 +40,7 @@ SUMS = (
 SHARES = ("soft50", "soft75")  # part of the trained adapter, judged like the KL strengths (23:15)
 QUALITY = ("generic", "rubric")
 DIRECT = ("manner",)  # the manner is in the reward (23:48)
+PROMPT = ("remind",)  # the manner is repeated in the prompt (00:26 on 12-29)
 MAX_DA, MAX_MANNER = 0.05, 0.03
 
 
@@ -139,12 +140,12 @@ def main():
             print(f"{label}: lost {k} of {n}, lower bound {100 * lower(k, n):.0f}%")
     base = load(*UNTRAINED["4B"], "dev")
     da = [r["DA"] for r in rows.values() if r["size"] == "4B"]
-    for kind in ("balanced", *SUMS, *SHARES, *DIRECT, *KL, *QUALITY):
+    for kind in ("balanced", *SUMS, *SHARES, *DIRECT, *PROMPT, *KL, *QUALITY):
         found = [r for s in (*SEEDS, *NEW) if (r := read(FOUR, f"{kind}-{s}", "4B"))]
         for r in found:
             show(r)
         first = [r for r in found if int(r["name"][-8:]) in SEEDS]
-        if kind in (*SUMS, *SHARES, *DIRECT, *KL) and len(first) == len(SEEDS) and len(da) == 6:
+        if kind in (*SUMS, *SHARES, *DIRECT, *PROMPT, *KL) and len(first) == len(SEEDS) and len(da) == 6:
             print(kind, strength(first, da, base["manner"]))
 
 

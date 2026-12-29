@@ -15,7 +15,7 @@ from .acl_stats import paired
 from .acl_tables import write
 from .cross import FOUR, OLD, load
 from .new_seeds import NEW
-from .tradeoff import accuracies, stored
+from .tradeoff import accuracies, reminded, stored
 from .verdict import UNTRAINED, classifier, read
 
 ROWS = {
@@ -34,10 +34,12 @@ ROWS = {
 BODY = {
     "Vanilla GRPO": ROWS["Target (Vanilla GRPO)"],
     r"\quad repeated end": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
+    r"\quad manner repeated": [(FOUR, f"remind-{s}") for s in SEEDS],
     r"\quad half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
     r"\quad two runs, mean": [(FOUR, f"pair-{s}") for s in SEEDS],
     r"\quad $+$ DPO, mean": [(FOUR, f"withdpo-{s}") for s in SEEDS],
     r"\quad $+$ SFT, mean": [(FOUR, f"withsft-{s}") for s in SEEDS],
+    r"\quad $+$ interv.\ 3, sum": [(FOUR, f"sum50_75-{s}") for s in SEEDS],
     r"\quad $+$ KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
     r"\quad $+$ KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
     "Intervention 3": [(FOUR, f"balanced-{SEEDS[0]}")],
@@ -103,7 +105,7 @@ def main():
             manners = [load(*key, "dev")["manner_by"] for key, _ in done]
             lines.append(line(label, [r for _, r in done], manners, base["manner_by"]))
             print(lines[-1])
-    write("remedies", body(base, accuracies(*stored())))
+    write("remedies", body(base, accuracies(*stored()) | reminded()))
     write(
         "objectives",
         [

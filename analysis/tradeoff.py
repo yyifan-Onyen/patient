@@ -7,6 +7,7 @@ training (``analysis.unseen``). Runs that keep both lie in the upper right. Mark
 """
 
 import json
+from statistics import mean
 
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
@@ -119,6 +120,13 @@ def draw(points, target):
 
 def stored():
     return [json.loads((RUNS / run / "unseen" / "summary.json").read_text()) for run in (OLD, FOUR)]
+
+
+def reminded():
+    """New manners of the runs whose prompt repeats the manner (``analysis.remind``), stored one file per run."""
+    files = sorted((RUNS / FOUR / "unseen").glob("remind-*-accuracy.json"))
+    names = [f.name.removeprefix("remind-").removesuffix("-accuracy.json") for f in files]
+    return {(FOUR, n): 100 * mean(json.loads(f.read_text()).values()) for n, f in zip(names, files, strict=True)}
 
 
 def main():

@@ -20,7 +20,7 @@ from patientrsi import evaluate
 from patientrsi.protocol import CKPT, CONFIG, ROOT, STEPS
 
 from . import unseen
-from .cross import OLD
+from .cross import EIGHT, FOUR, OLD
 
 NOTE = "(Stay in your conversation style: {})"
 KINDS = ("remind", "remindzero")
@@ -51,7 +51,8 @@ def prompts(cards, items, name, part):
 
 def make(name):
     kind, seed = name.rsplit("-", 1)
-    source = CKPT.with_name(OLD) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+    folder = CKPT.with_name(OLD) if CONFIG["run"] == FOUR else CKPT  # the main 4B runs live in their own folder
+    source = folder / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
     dest = CKPT / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True)
     weights = load_file(source / "adapter_model.safetensors")
@@ -79,8 +80,8 @@ def main():
     p.add_argument("names", nargs="+")
     p.add_argument("--fraction", type=float, default=0.13)
     args = p.parse_args()
-    if CONFIG["run"] != "cross-4b" or any(n.rsplit("-", 1)[0] not in KINDS for n in args.names):
-        raise SystemExit("Set PATIENT_CONFIG=four.yaml and name remind-SEED or remindzero-SEED")
+    if CONFIG["run"] not in (FOUR, EIGHT) or any(n.rsplit("-", 1)[0] not in KINDS for n in args.names):
+        raise SystemExit("Set PATIENT_CONFIG to four.yaml or eight.yaml and name remind-SEED or remindzero-SEED")
     if args.stage == "make":
         return [make(n) for n in args.names]
     evaluate.prompts = prompts
