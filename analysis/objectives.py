@@ -122,7 +122,8 @@ def main():
             r"\begin{table*}[t]",
             r"\caption{What the objective does to the reaction and the voice. 4B runs on 60 development cases (\%). "
             r"All rows share the prompts, the budget and the training reader. Adapter rows reuse the trained "
-            r"models of the first row and add only a share of the adapter at inference. Diff.\ is manner recognition "
+            r"models of the first row and add only a share of the adapter, or its other layers, at inference. "
+            r"Diff.\ is manner recognition "
             r"minus the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the "
             r"criterion of Table~\ref{tab:runs}.}\label{tab:objectives}",
             r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",

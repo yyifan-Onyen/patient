@@ -1,7 +1,7 @@
 \subsection{\framed{All Versions of the Method}{All Interventions}}
 \label{app:history}
 \begin{table*}[t]
-\caption{Every \version{} we trained, in order. All values come from training samples. PS is averaged over the six families and compared with Vanilla GRPO in the same updates, at 4B with the lowest of its three seeds. \Version{}s 1 to 6 used seed 20261207. $\varepsilon$ is the weight of $s$ in $r=f\,t\,(1+\varepsilon s)/(1+\varepsilon)$, used by \version{}s 1 to 4.}\label{tab:history}
+\caption{Every \version{} we trained, in order. All values come from training samples. PS is averaged over the six families and compared with Vanilla GRPO in the same updates, at 4B with the lowest of its three seeds. \Version{}s 1 to 6 used seed 20261207 (later seeds are named). $\varepsilon$ is the weight of $s$ in $r=f\,t\,(1+\varepsilon s)/(1+\varepsilon)$, used by \version{}s 1 to 4.}\label{tab:history}
 \centering\renewcommand{\arraystretch}{1.12}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}l>{\hsize=.86\hsize\raggedright\arraybackslash}Xcc>{\hsize=1.14\hsize\raggedright\arraybackslash}X@{}}
@@ -10,7 +10,7 @@
 \midrule
 1 & $\varepsilon=1$, raw posterior & 8B & 19 & Of the fully correct replies in groups that also had weaker ones, 10.0\% (135 of 1,356) got a negative advantage. Replies grew from 32 to 45 tokens, and 43\% of the scores exceeded 0.95. Stopped. \\
 2 & $\varepsilon=1/15$, score per token with $\beta=5$ & 8B & 60 & Fully correct groups held 33\% of the squared advantages. PS was 13.9 points below Vanilla GRPO in updates 51 to 60. Stopped. \\
-3 & As 2, fully correct groups at half strength & 4B & 61, later 125 & PS was 6.6 points below the lowest seed in updates 51 to 60. Stopped, then resumed from update 50 after its development reading and trained to the end. \\
+3 & As 2, fully correct groups at half strength & 4B & 61, later 125 & PS was 6.6 points below the lowest seed in updates 51 to 60. Stopped, then resumed from update 50 after its development reading and trained to the end. Two more seeds followed later. \\
 4 & As 2, fully correct groups use $(s-\text{mean})/0.4$ & 4B & 25 & PS was 2.6 points below the lowest seed in updates 11 to 20. Stopped early, so failure is not established. \\
 5 & No $\varepsilon$. Score only behind the gate on both lines & 4B & 90 & PS was 7.2 and 6.7 points below the lowest seed in updates 71 to 80 and 81 to 90. Stopped by a rule set in advance (after update 60, two windows in a row more than 3 points below the lowest seed). \\
 6 & As 5, with $(s-\text{mean})/0.4$ & 4B & 64 & PS was 6.2 points below the lowest seed in updates 51 to 60. Stopped to free a GPU. \\

@@ -7,6 +7,8 @@ the earlier ones, so a copy is a policy that no training has seen. Parts, seeds 
 reply was sampled (docs/experiment/2026-12-28_cross.md).
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.depth skiplow skipmid skiphigh
+
+The same command with eight.yaml makes the copies for 8B, whose model has as many layers.
 """
 
 import argparse
@@ -19,9 +21,10 @@ from safetensors.torch import load_file, save_file
 from ocd_bench.store import write_json
 from patientrsi.protocol import CKPT, CONFIG, ROOT, SEEDS, STEPS
 
-from .cross import OLD
+from .cross import EIGHT, FOUR, OLD
 
 LAYERS = 36
+SOURCE = {FOUR: OLD, EIGHT: EIGHT}  # where the Vanilla GRPO adapters of a size are
 SKIPPED = {"skiplow": range(0, 12), "skipmid": range(12, 24), "skiphigh": range(24, 36)}
 
 
@@ -38,7 +41,7 @@ def drop(adapter, layers):
 
 
 def make(kind, seed):
-    source = CKPT.with_name(OLD) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
+    source = CKPT.with_name(SOURCE[CONFIG["run"]]) / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
     name = f"{kind}-{seed}"
     dest = CKPT / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True, exist_ok=True)
@@ -55,8 +58,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("kinds", nargs="+", choices=SKIPPED)
     args = p.parse_args()
-    if CONFIG["run"] != "cross-4b":
-        raise SystemExit("Set PATIENT_CONFIG=four.yaml")
+    if CONFIG["run"] not in SOURCE:
+        raise SystemExit("Set PATIENT_CONFIG=four.yaml or eight.yaml")
     for kind in args.kinds:
         for seed in SEEDS:
             if (ROOT / f"{kind}-{seed}" / "done.json").exists():

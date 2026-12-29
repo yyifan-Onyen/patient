@@ -1,5 +1,5 @@
 \begin{table*}[t]
-\caption{What the objective does to the reaction and the voice. 4B runs on 60 development cases (\%). All rows share the prompts, the budget and the training reader. Adapter rows reuse the trained models of the first row and add only a share of the adapter at inference. Diff.\ is manner recognition minus the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the criterion of Table~\ref{tab:runs}.}\label{tab:objectives}
+\caption{What the objective does to the reaction and the voice. 4B runs on 60 development cases (\%). All rows share the prompts, the budget and the training reader. Adapter rows reuse the trained models of the first row and add only a share of the adapter, or its other layers, at inference. Diff.\ is manner recognition minus the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the criterion of Table~\ref{tab:runs}.}\label{tab:objectives}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}
 \toprule
@@ -9,6 +9,9 @@ None (untrained) &  & $65.6$ & $22.5$ & $41.9$ &  & $60.3$ & $86.9$ & $6.8$ & $2
 Target (Vanilla GRPO) & 6 & $91.0$ & $14.9$ & $28.1$ & $-13.8$ $[-18.0,-9.8]$ & $36.9$ & $65.8$ & $4.7$ & $26$ & 6 \\
 Target, adapter $\times 0.75$ & 3 & $91.0$ & $15.0$ & $28.1$ & $-13.8$ $[-17.9,-9.8]$ & $37.1$ & $62.5$ & $3.5$ & $17$ & 3 \\
 Target, adapter $\times 0.50$ & 3 & $86.2$ & $15.6$ & $31.0$ & $-11.0$ $[-14.7,-7.3]$ & $42.4$ & $65.2$ & $3.8$ & $17$ & 3 \\
+Target, without layers 1--12 & 3 & $91.0$ & $15.8$ & $28.7$ & $-13.3$ $[-17.3,-9.3]$ & $38.0$ & $60.4$ & $4.0$ & $19$ & 3 \\
+Target, without layers 13--24 & 3 & $73.6$ & $17.9$ & $36.4$ & $-5.5$ $[-8.9,-2.3]$ & $48.9$ & $73.5$ & $5.8$ & $18$ & 2 \\
+Target, without layers 25--36 & 3 & $90.9$ & $14.4$ & $27.9$ & $-14.0$ $[-18.7,-9.5]$ & $35.4$ & $60.3$ & $4.0$ & $19$ & 3 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
