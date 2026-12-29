@@ -5,8 +5,10 @@ the same frozen model, so their updates can be added with one weight each, witho
 intervention 3 has one seed. Weights were fixed before any reply was sampled (docs/experiment/2026-12-28_cross.md,
 23:20). The sum of two adapters of rank 16 is an adapter of rank 32, which needs its own engine setting.
 
-    PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.soup make
-    PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.soup generate --fraction 0.5
+``pair`` is the control. It adds two runs of Vanilla GRPO in halves, so it averages as well but has no identity reward.
+
+    PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.soup make sum50_50-20261207 pair-20261207
+    PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.soup generate sum50_50-20261207 --fraction 0.5
 """
 
 import argparse
@@ -41,36 +43,47 @@ def add(one, two, weights):
     return {k: v.contiguous() for k, v in out.items()}
 
 
-def make(seed=SEEDS[0]):
-    sources = [CKPT.with_name(OLD) / f"vanilla-{seed}", CKPT / f"balanced-{seed}"]
-    sources = [s / f"checkpoint-{STEPS}" for s in sources]
-    configs = [read_json(s / "adapter_config.json") for s in sources]
+def sources(kind, seed):
+    """The two runs and their weights. A pair joins a seed with the next one, and the last seed with the first."""
+    vanilla = CKPT.with_name(OLD)
+    if kind == "pair":
+        return [vanilla / f"vanilla-{s}" for s in (seed, SEEDS[(SEEDS.index(seed) + 1) % len(SEEDS)])], (0.5, 0.5)
+    return [vanilla / f"vanilla-{seed}", CKPT / f"balanced-{seed}"], WEIGHTS[kind]
+
+
+def make(name):
+    kind, seed = name.rsplit("-", 1)
+    runs, weights = sources(kind, int(seed))
+    runs = [r / f"checkpoint-{STEPS}" for r in runs]
+    configs = [read_json(r / "adapter_config.json") for r in runs]
     if any((c["lora_alpha"], c["r"], c["alpha_pattern"], c["use_rslora"]) != (32, 16, {}, False) for c in configs):
         raise ValueError("Both adapters must have rank 16 and the same scale")
-    one, two = (load_file(s / "adapter_model.safetensors") for s in sources)
-    for name, weights in WEIGHTS.items():
-        dest = CKPT / f"{name}-{seed}" / f"checkpoint-{STEPS}"
-        dest.mkdir(parents=True, exist_ok=True)
-        save_file(add(one, two, weights), dest / "adapter_model.safetensors", metadata={"format": "pt"})
-        write_json(dest / "adapter_config.json", configs[0] | dict(r=RANK, lora_alpha=2 * RANK))
-        shutil.copyfile(sources[0] / "trainer_state.json", dest / "trainer_state.json")
-        done = dict(sources=[str(s) for s in sources], weights=weights, steps=STEPS)
-        write_json(ROOT / f"{name}-{seed}" / "done.json", done)
-        print(f"{name}-{seed}")
+    dest = CKPT / name / f"checkpoint-{STEPS}"
+    dest.mkdir(parents=True, exist_ok=True)
+    one, two = (load_file(r / "adapter_model.safetensors") for r in runs)
+    save_file(add(one, two, weights), dest / "adapter_model.safetensors", metadata={"format": "pt"})
+    write_json(dest / "adapter_config.json", configs[0] | dict(r=RANK, lora_alpha=2 * RANK))
+    shutil.copyfile(runs[0] / "trainer_state.json", dest / "trainer_state.json")
+    write_json(ROOT / name / "done.json", dict(sources=[str(r) for r in runs], weights=weights, steps=STEPS))
+    print(name, *runs, weights)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("make", "generate"))
+    p.add_argument("names", nargs="+")
     p.add_argument("--fraction", default="0.5")
     args = p.parse_args()
     if CONFIG["run"] != "cross-4b":
         raise SystemExit("Set PATIENT_CONFIG=four.yaml")
     if args.stage == "make":
-        return make()
+        for name in args.names:
+            if (ROOT / name / "done.json").exists():
+                raise SystemExit(f"{name} exists, and its replies may be stored already")
+            make(name)
+        return
     EXP["rank"] = RANK
-    names = [f"{n}-{SEEDS[0]}" for n in WEIGHTS]
-    cli.main(["generate", *names, "--split", "dev", "--parts", "core", "--fraction", args.fraction])
+    cli.main(["generate", *args.names, "--split", "dev", "--parts", "core", "--fraction", args.fraction])
 
 
 if __name__ == "__main__":
