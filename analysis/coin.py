@@ -7,7 +7,8 @@ the sum and compare manner recognition there. All readings are by Qwen3-14B on t
 
 The replies of a coin cannot carry more information about the manner than the two policies do on average, because
 mutual information is convex in the channel for a fixed input. ``ceiling`` compares the information in the replies of
-the sum (``analysis.information``) with this bound at the same share.
+the sum (``analysis.information``) with this bound at the same share. ``mixed`` draws the replies of such a coin for the
+text classifier, which learns from the replies it is tested on and so has to be trained on the mixture itself.
 
     $OCD_PY -m analysis.coin
 """
@@ -17,16 +18,19 @@ import json
 from statistics import mean
 
 import numpy as np
+import torch
 
 from ocd_bench import metrics
 from ocd_bench.spec import FAMILIES, NULL, direction
 from patientrsi.evaluate import design
 from patientrsi.protocol import SEEDS
 
+from . import classifier
 from .acl_stats import paired, read_part
 from .cross import FOUR, OLD, RUNS, load
 
 PROTOCOL = "J14-standard-sample"
+TOSSES = 4
 
 
 def crossed(first, second):
@@ -70,10 +74,27 @@ def ceiling(voices, p, total):
     return mean(bound.values()), paired([dict(enumerate(total))], [bound])
 
 
+def mixed(first, second, p, seed):
+    """The replies of a coin with share ``p`` of the first policy. Both lists hold the same patients in one order."""
+    if [r["patient"] for r in first] != [r["patient"] for r in second]:
+        raise ValueError("The two policies answered different items")
+    pick = np.random.default_rng(seed).random(len(first)) < p
+    return [a if k else b for a, b, k in zip(first, second, pick, strict=True)]
+
+
+def heard(seed, p):
+    """Classifier accuracy per patient for the sum and, averaged over several tosses, for the coin."""
+    names = [f"{OLD}/vanilla-{seed}", f"{FOUR}/balanced-{seed}", f"{FOUR}/sum50_75-{seed}"]
+    (one, style), (two, _), (own, _) = (classifier.load(n, "dev") for n in names)
+    runs = [classifier.score(mixed(one, two, p, [seed, toss]), style) for toss in range(TOSSES)]
+    return classifier.score(own, style), {k: mean(r[k] for r in runs) for k in style}
+
+
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     items = design("dev", "core")[1]
-    sums, coins = [], []
+    torch.set_num_threads(4)
+    sums, coins, sounds = [], [], []
     stored = RUNS / FOUR / "information" / "summary.json"
     known = json.loads(stored.read_text()) if stored.exists() else {}
     for seed in SEEDS:
@@ -96,6 +117,12 @@ def main():
             f"{100 * got['p']:.0f}% Vanilla GRPO, {100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}"
         )
         sums.append(total["manner_by"]), coins.append(got["gain"])
+        sounds.append(heard(seed, got["p"]))
+        d = paired(*([x] for x in sounds[-1]))
+        print(
+            f"    classifier: {100 * mean(sounds[-1][0].values()):.1f}, coin {100 * mean(sounds[-1][1].values()):.1f}, "
+            f"{100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}"
+        )
         names = [f"{OLD}--vanilla-{seed}", f"{FOUR}--balanced-{seed}", f"{FOUR}--sum50_75-{seed}"]
         for kind in ("trained", "new"):
             voices = [known.get(f"{n}-{kind}", {}).get("voice") for n in names]
@@ -107,8 +134,9 @@ def main():
                     f"{[round(c, 2) for c in d['ci']]}"
                 )
     if len(sums) > 1:
-        d = paired(sums, coins)
-        print(f"{len(sums)} seeds {100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}")
+        for label, pair in (("Qwen3-14B", (sums, coins)), ("classifier", zip(*sounds, strict=True))):
+            d = paired(*map(list, pair))
+            print(f"{label}, {len(sums)} seeds {100 * d['delta']:+.1f} {[round(100 * c, 1) for c in d['ci']]}")
 
 
 if __name__ == "__main__":

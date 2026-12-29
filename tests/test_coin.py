@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from analysis.coin import ceiling, compare, crossed, matching, toss
+from analysis.coin import ceiling, compare, crossed, matching, mixed, toss
 from ocd_bench import metrics
 from ocd_bench.spec import FAMILIES, direction
 
@@ -41,3 +41,12 @@ def test_a_coin_never_carries_more_information_than_the_mean_of_its_policies():
         bound, d = ceiling([[information(one)] * 3, [information(two)] * 3], p, [1.0, 1.0, 1.0])
         assert information(p * one + (1 - p) * two) <= bound + 1e-12
         assert d["delta"] == pytest.approx(1 - bound)
+
+
+def test_a_coin_draws_every_reply_from_one_of_the_two_policies():
+    one, two = ([dict(patient=i // 4, text=f"{w}{i}") for i in range(400)] for w in "ab")
+    got = mixed(one, two, 0.25, 0)
+    assert all(g in (a, b) for g, a, b in zip(got, one, two, strict=True))
+    assert 0.15 < np.mean([g["text"][0] == "a" for g in got]) < 0.35
+    with pytest.raises(ValueError):
+        mixed(one, two[::-1], 0.25, 0)
