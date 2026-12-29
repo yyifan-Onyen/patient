@@ -2,12 +2,12 @@
 
 ## Responsive but Interchangeable: Reinforcement Learning Can Erode Individual Voice in Simulated Patients
 
-**状态（2026-12-28 20:05）：以 main 分支的这一版为准，不要用标签 `paper-2026-12-28`。** 那一版写于重跑结果之前，把说话方式的丢失写得像每次都会发生。
+**状态（2026-12-28 20:22）：以 main 分支的这一版为准，不要用标签 `paper-2026-12-28`。** 那一版写于重跑结果之前，把说话方式的丢失写得像每次都会发生。
 
 - **现象**：只奖励反应的 GRPO，四次完整训练（4B 三个种子，8B 一个）都让四种说话方式难以分辨。分类器、两个家族的读者、只换说话方式时逐字相同的回复，三种证据一致。
 - **反例**：从 4B 两个种子的第 75 步重跑后 50 步，其中一次说话方式又回来了。所以标题写 Can Erode。
 - **干预**：七个身份奖励，五个提前停止，训完的两个都没达到预先写定的规则。最后一个和不加身份奖励的重跑没有差别。
-- **还在补**：8B DPO，8B Vanilla 种子 08、09，4B 全新种子 10、11、12。判断标准已在出结果前写进[实验记录](../experiment/2026-12-28_cross.md)。
+- **还在补**：8B Vanilla 种子 08、09，4B 全新种子 10、11、12。判断标准已在出结果前写进[实验记录](../experiment/2026-12-28_cross.md)。
 
 [论文 PDF](Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients.pdf) · [可独立编译的源码包](Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients-source.zip) · [LaTeX 主文件](Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients.tex) · [目标](../../.agent/GOAL.md) · [本轮实验记录](../experiment/2026-12-28_cross.md) · [引用规则](AGENTS.md)
 
