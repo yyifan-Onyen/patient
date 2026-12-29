@@ -1,0 +1,29 @@
+"""Each strength reaches the trainer and is stored next to its run."""
+
+import json
+
+import pytest
+
+from analysis import tether
+
+
+@pytest.mark.parametrize(("name", "beta"), [("kl05", 0.05), ("kl25", 0.25)])
+def test_strength_is_set_and_recorded(monkeypatch, tmp_path, name, beta):
+    exp, calls = {"kl": 9.0}, []
+    monkeypatch.setattr(tether, "EXP", exp)
+    monkeypatch.setattr(tether, "ROOT", tmp_path)
+    monkeypatch.setattr(tether, "CONFIG", {"run": "cross-4b"})
+    monkeypatch.setattr(tether.train, "train", lambda *a, **k: calls.append((a, k, exp["kl"])))
+    tether.main([name, "--seed", "20261208"])
+    assert calls == [(("vanilla_kl", 20261208), dict(micro=4, tag=f"{name}-20261208"), beta)]
+    assert json.loads((tmp_path / f"{name}-20261208/recipe.json").read_text())["result"]["kl"] == beta
+
+
+def test_the_trainer_reads_the_strength_from_the_same_object():
+    assert tether.EXP is tether.train.EXP
+
+
+def test_other_folders_are_refused(monkeypatch):
+    monkeypatch.setattr(tether, "CONFIG", {"run": "acl21"})
+    with pytest.raises(SystemExit):
+        tether.main(["kl05"])
