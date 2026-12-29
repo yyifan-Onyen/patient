@@ -10,11 +10,13 @@ the scores of ``analysis.information`` where they are missing.
 
 import argparse
 import json
+from statistics import mean
 
 from ocd_bench.store import cached
 from patientrsi import evaluate
 from patientrsi.protocol import BASE, SEEDS
 
+from .acl_tables import PAPER
 from .cross import EIGHT, FOUR, OLD, RUNS
 from .information import FOLDER, measures, needed, rows_of, sample, summary
 from .sessions import adapter
@@ -94,6 +96,44 @@ def curve(full, kind):
     return {c: summary(measures(replies, at(scores, c))) for c in (*CUTS, WHOLE)}
 
 
+def draw(got, target, kind="trained"):
+    """Bits about the manner (top) and about the line (bottom) by the number of tokens read, one column per size."""
+    import matplotlib.pyplot as plt
+
+    from .acl_figures import GREEN, INK, save
+
+    colors = {"Untrained": INK, "Vanilla GRPO": GREEN}
+    sizes = [z for z in POLICIES if all(f"{z}/{kind}/{n}" in got for names in POLICIES[z].values() for n in names)]
+    panels = (("voice", "Manner (bits)", 2), ("reaction", "Line (bits)", 1))
+    fig, axes = plt.subplots(2, len(sizes), figsize=(1.62 * len(sizes) + 0.2, 2.75), squeeze=False, sharex=True)
+    fig.subplots_adjust(left=0.145, right=0.985, bottom=0.14, top=0.86, hspace=0.24, wspace=0.16)
+    x = range(len(CUTS) + 1)
+    for j, size in enumerate(sizes):
+        for i, (key, label, most) in enumerate(panels):
+            ax = axes[i][j]
+            for policy, names in POLICIES[size].items():
+                runs = [[got[f"{size}/{kind}/{n}"][c][key]["mean"] for c in (*CUTS, WHOLE)] for n in names]
+                line = [mean(v) for v in zip(*runs, strict=True)]
+                low, high = ([f(v) for v in zip(*runs, strict=True)] for f in (min, max))
+                ax.fill_between(x, low, high, color=colors[policy], alpha=0.18, lw=0)
+                ax.plot(x, line, "o-", color=colors[policy], lw=1.4, ms=3, label=policy)
+            ax.axhline(most, color="#748298", lw=0.8, ls=(0, (3, 2)))
+            ax.set(ylim=(0, most * 1.06), yticks=(0, most / 2, most), xlim=(-0.3, len(CUTS) + 0.3))
+            ax.set_xticks([*x[::2], len(CUTS)], [str(c) for c in CUTS[::2]] + ["all"])
+            ax.grid(axis="y")
+            if i == 0:
+                ax.set_title(f"Qwen3-{size}", fontsize=9.5, pad=3)
+            if j == 0:
+                ax.set_ylabel(label, fontsize=8.5)
+            else:
+                ax.set_yticklabels([])
+            ax.tick_params(labelsize=8.5)
+    fig.supxlabel("Tokens of the reply that are read", fontsize=9, y=0.005)
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, fontsize=8.5, bbox_to_anchor=(0.55, 1.02))
+    save(fig, target)
+
+
 def report():
     out = {}
     for size, rows in POLICIES.items():
@@ -105,6 +145,8 @@ def report():
                         cells = [f"{got[c]['voice']['mean']:.2f}/{got[c]['reaction']['mean']:.2f}" for c in got]
                         print(f"{size} {kind:8s} {full:26s} manner/line after {CUTS}, whole:", " ".join(cells))
     (RUNS / FOUR / "information" / "onset.json").write_text(json.dumps(out, indent=1))
+    if all(f"4B/trained/{n}" in out for names in POLICIES["4B"].values() for n in names):
+        draw(out, PAPER / "figures" / "onset.pdf")
 
 
 def main():
