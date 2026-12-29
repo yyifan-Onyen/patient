@@ -72,7 +72,7 @@ def body(base, new):
         r"\begin{table}[t]",
         r"\caption{Ways to keep the voice, 4B on 60 development cases (\%, mean over runs). Man.\ and Case are "
         r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
-        r"runs that meet the criterion for a lost voice.}",
+        r"runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}.}",
         r"\label{tab:remedies}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",

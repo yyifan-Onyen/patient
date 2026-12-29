@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Why does the repeated manner help? One sentence is added after the system prompt, the first clinician turn or the last one, and a classifier names the four new manners (\%, chance 25\%, 24 development cases). Life repeats the everyday life on the card in the same form, and Pointer only refers to the manner on the card. Vanilla GRPO averages three seeds. Gain is its difference to no sentence, with 95\% intervals over cases.}\label{tab:places}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Sentence} & Untrained & Vanilla & Gain \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Qwen3-4B}} \\
+No sentence & 57.0 & 30.1 &  \\
+Manner, system & 78.0 & 34.9 & $+4.8$\,$[+4.1,+5.5]$ \\
+Manner, first & 73.5 & 34.0 & $+4.0$\,$[+3.1,+4.8]$ \\
+Manner, last & 95.4 & 66.2 & $+36.1$\,$[+35.0,+37.4]$ \\
+Life, last & 57.5 & 28.8 & $-1.2$\,$[-2.0,-0.4]$ \\
+Pointer, last & 66.6 & 33.7 & $+3.7$\,$[+2.9,+4.6]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

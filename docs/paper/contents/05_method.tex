@@ -18,22 +18,16 @@ The practice label specifies which behavior to expect after each clinician turn.
 \end{equation}
 We refer to GRPO with this reward as Vanilla GRPO. The reward and DA measure the same reaction, so Vanilla GRPO optimizes our first primary measure directly.
 
-\subsection{Where the Signal Stops}
+\subsection{Rewarding Identity}
 \label{sec:silent}
-
-We call a reply fully correct if it earns the full reward of 1. A group whose replies are all fully correct provides no gradient (Figure~\ref{fig:method}b), and nothing in it favors a reply that fits this particular patient. Such groups are common. In the 4B runs, all replies are fully correct in 49\% of the prompt groups and fully wrong in 13\%. However, a patient that always reacts in the same way is also fully correct for one version of a clinician line, and wrong for the other. In 53\% of the fully correct groups on contrasts at 4B, some reply to the other version is not correct (Table~\ref{tab:groups}). Rewarding identity in these groups may entrench replies that ignore the clinician.
-
-\subsection{Speaker Score}
 \label{sec:speaker}
+\label{sec:reward}
 
-To separate replies in such groups, we ask which patient would have said them. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\pi_0$ be the frozen base model and $\ell_j(y)$ the mean log-likelihood per token of the reply under card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior:
+We call a reply fully correct if it earns the full reward of 1. In the 4B runs, all replies are fully correct in 49\% of the prompt groups (Table~\ref{tab:groups}). Such a group provides no gradient (Figure~\ref{fig:method}b), and nothing in it favors a reply that fits this particular patient. To order its replies, we ask which patient would have said them. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\pi_0$ be the frozen base model and $\ell_j(y)$ the mean log-likelihood per token of the reply under card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior:
 \begin{equation}
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
     \label{eq:posterior}
 \end{equation}
-where $\beta=5$, so that every reply counts as five tokens of evidence and length alone gives no advantage. Among training replies that show the intended reaction, it orders 64\% of the pairs as Qwen3-14B does, where chance is 50\% (Appendix~\ref{app:score}).
+where $\beta=5$ gives every reply the weight of five tokens, so that longer replies gain no advantage (Appendix~\ref{app:score}).
 
-\subsection{Seven Interventions}
-\label{sec:reward}
-
-We tried seven ways to combine $f$, $t$ and $s$ (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$, so $s$ orders the replies in every fully correct group. Interventions 5 to 7 add a gate, which opens only if the $2K$ replies to both versions of a clinician line are all fully correct. A patient that reacts in the same way to both versions almost never opens it (Proposition~\ref{prop:gate}). Intervention 7 uses the score only in the last 50 updates and bounds its share of the squared advantages to 15\%. Appendix~\ref{app:history} gives the exact rules.
+We tried seven ways to add this score to the reward (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$. However, a patient who reacts the same way to both versions of a clinician line is fully correct on one and wrong on the other, so this can entrench replies that ignore the clinician. Interventions 5 to 7 therefore use the score only if the $2K$ replies to both versions are all fully correct (Proposition~\ref{prop:gate}). Intervention 7 applies it only in the last 50 updates and bounds its share of the squared advantages to 15\%.

@@ -49,4 +49,4 @@ def test_the_table_has_one_row_per_condition_and_no_gain_for_the_plain_prompt():
     lines = table({"Qwen3-4B": {f"{p}/{x}": entry for p in ("untrained", "Vanilla GRPO") for x in PLACES}})
     rows = [s for s in lines if "50.0 & 50.0" in s]
     assert len(rows) == len(PLACES)
-    assert rows[0].endswith("50.0 &  \\\\") and rows[1].endswith("$+10.0$ $[+5.0, +15.0]$ \\\\")
+    assert rows[0].endswith("50.0 &  \\\\") and rows[1].endswith("$+10.0$\\,$[+5.0,+15.0]$ \\\\")

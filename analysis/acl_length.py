@@ -200,7 +200,8 @@ def signal_table():
         "groups",
         [
             r"\begin{table}[t]",
-            r"\caption{Training groups by \version{}. Alone is the share of fully correct contrast "
+            r"\caption{Training groups by \version{}. Of the 12{,}000 prompt groups of Vanilla GRPO at each size, 49\% "
+            r"at 4B and 46\% at 8B are fully correct. Alone is the share of fully correct contrast "
             r"groups (\%) whose other line had a reply that was not fully correct. The length columns give the "
             r"mean tokens of replies above the average advantage of their group minus those below it, in groups "
             r"ordered by behavior and by identity. They describe what was favored and do not show a "
