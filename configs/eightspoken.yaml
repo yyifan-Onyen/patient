@@ -1,0 +1,3 @@
+# Replies of cross-8b without stage directions (analysis.spoken), read again by Qwen3-14B. No training, no sampling.
+extends: eight.yaml
+run: cross-8b-spoken
