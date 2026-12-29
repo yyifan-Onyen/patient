@@ -24,6 +24,9 @@ Training itself selects against the voice at most weakly. We train the classifie
 
 The new manners show how the voice can be lost without being selected against. No training prompt contains them, so no reward ever compared two of their replies. They fade as much as the trained ones (Table~\ref{tab:unseen}), which can only happen through parameters that all manners share.
 
+The likelihoods test the proposition directly (Figure~\ref{fig:same-replies}). We take the 2,304 replies of the untrained patient from Table~\ref{tab:information} and score each under the four manners, before and after training. From these log likelihoods, we subtract the mean over the manners of a reply and the mean over the replies to the same line, which removes the constant $c$. If training only reweighted replies, the slope of the new values on the old ones would be 1. After Vanilla GRPO, it is 0.19, 0.10 and 0.05. On its own replies it is 0.19, 0.13 and 0.09, and for the new manners 0.12 to 0.31. The slope is at least 0.44 for every policy in the figure that keeps the voice. A slope above 1, as for DPO, means that the policy tells the manners apart more sharply. The voice is thus lost because the policy hardly uses the manner any more, and not because it picks less personal replies. We wrote down this test and how we would read it before running it.
+\input{tables/same_replies_figure}
+
 The reward thus does not require a common voice and favors it weakly at most. GRPO without a KL penalty can still lose it, since nothing ties the policy to $\pi_0$ and one shared update serves all manners.
 
 \paragraph{Selection instead of training.}

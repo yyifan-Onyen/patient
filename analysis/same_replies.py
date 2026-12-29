@@ -24,7 +24,7 @@ import numpy as np
 
 from ocd_bench.store import cached
 from patientrsi import evaluate
-from patientrsi.protocol import BASE, ROOT
+from patientrsi.protocol import BASE, ROOT, SEEDS
 
 from .cross import EIGHT, OLD
 from .information import rows_of
@@ -144,6 +144,47 @@ def found(full, kind):
     return out
 
 
+LOOKS = {  # policy without its seed -> label, color, marker
+    "acl21/sft": ("SFT", "VIOLET", "^"),
+    "acl21/dpo": ("DPO", "BLUE", "s"),
+    "acl21/vanilla": ("Vanilla GRPO", "GREEN", "D"),
+    "cross-4b/kl05": ("GRPO, KL 0.05", "GOLD", "p"),
+    "cross-4b/kl02": ("GRPO, KL 0.02", "GOLD", "h"),
+    "cross-4b/kl01": ("GRPO, KL 0.01", "GOLD", "d"),
+    "cross-4b/balanced": ("Intervention 3", "RED", "v"),
+    "cross-4b/sum50_75": ("Sum of two updates", "RED", "o"),
+}
+
+
+def draw(out, target):
+    """One row per policy: the slope of every seed on the replies of the untrained policy, with its interval."""
+    import matplotlib.pyplot as plt
+
+    from . import acl_figures as style
+
+    rows = {}
+    for key, got in out.items():
+        name, kind = key.split(", ")
+        if kind == "trained" and "untrained" in got and (method := name.rsplit("-", 1)[0]) in LOOKS:
+            rows.setdefault(method, []).append(got["untrained"])
+    order = [m for m in LOOKS if len(rows.get(m, ())) == len(SEEDS)]  # no lucky first seed stands alone
+    fig, ax = plt.subplots(figsize=(3.15, 0.55 + 0.21 * len(order)))
+    fig.subplots_adjust(left=0.36, right=0.985, bottom=0.42 / fig.get_figheight(), top=0.985)
+    for y, method in enumerate(order):
+        _, color, marker = LOOKS[method]
+        color = getattr(style, color)
+        for j, got in enumerate(rows[method]):
+            at = y + 0.2 * (j - (len(rows[method]) - 1) / 2)
+            ax.plot(got["ci"], [at, at], color=color, lw=1.1, zorder=3)
+            ax.plot(got["slope"], at, marker, color=color, ms=4.4, mec="white", mew=0.5, zorder=4)
+    ax.axvline(1, color=style.INK, lw=0.8, ls=(0, (3, 2)), zorder=1)
+    ax.set(xlim=(0, 2.8), ylim=(len(order) - 0.45, -0.55), xlabel="Margin between manners kept")
+    ax.set_yticks(range(len(order)), [LOOKS[m][0] for m in order])
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x")
+    style.save(fig, target)
+
+
 def report():
     pairs = [p.stem.rsplit("-", 1)[0].split("--by--") for p in FOLDER.glob("*--by--*.json")]
     names = sorted({x.replace("--", "/") for pair in pairs for x in pair} - {START})
@@ -166,6 +207,10 @@ def report():
                     each = {k: round(mean(x[k] for x in here), 2) for k in ("before", "after", "slope", "r")}
                     print("mean", kind, method, len(here), "seeds, replies of the", who, "policy", each)
     (FOLDER / "same_replies.json").write_text(json.dumps(out, indent=1))
+    if START.startswith(OLD):
+        from .acl_figures import OUTPUT
+
+        draw(out, OUTPUT / "same_replies.pdf")
 
 
 def main():
