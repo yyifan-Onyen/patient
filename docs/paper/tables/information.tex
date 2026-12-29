@@ -1,0 +1,13 @@
+\begin{table*}[t]
+\caption{Information in the replies, computed from the likelihoods of each policy (4B, 24 development cases, mean over seeds). Manner is what a reply tells about the four manners, at most 2 bits, and Diff.\ is the difference to the untrained patient with a 95\% interval over cases. Observer is how often (\%) an ideal observer who knows the policy names the manner, where chance is 25\%. Line is what a reply tells about which of two clinician lines it answers, at most 1 bit. Entropy is that of a whole reply in bits.}\label{tab:information}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-10}
+\textbf{Policy} & Manner & Diff. & Observer & Line & Entropy & Manner & Diff. & Observer & Line \\
+\midrule
+Untrained & 1.25 &  & 79 & 0.89 & 17.3 & 1.75 &  & 92 & 0.92 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
