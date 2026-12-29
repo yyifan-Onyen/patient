@@ -1,0 +1,76 @@
+"""Development readings of the 4B runs that change the objective and not the prompts, budget or model.
+
+Vanilla GRPO rewards the target reaction. The other rows add a KL term to the untrained model, shuffle the same rewards
+inside every group, or reward general quality instead. Each run is judged by the criterion of ``verdict``. Rows average
+the finished seeds and say how many there are. A row without a finished run is left out.
+
+    $OCD_PY -m analysis.objectives
+"""
+
+from statistics import mean
+
+from patientrsi.protocol import SEEDS
+
+from .acl_stats import paired
+from .acl_tables import write
+from .cross import FOUR, OLD, load
+from .new_seeds import NEW
+from .verdict import UNTRAINED, classifier, read
+
+ROWS = {
+    "Target (Vanilla GRPO)": [*((OLD, f"vanilla-{s}") for s in SEEDS), *((FOUR, f"vanilla-{s}") for s in NEW)],
+    r"Target, KL $0.05$": [(FOUR, f"kl05-{s}") for s in (*SEEDS, *NEW)],
+    r"Target, KL $0.25$": [(FOUR, f"kl25-{s}") for s in (*SEEDS, *NEW)],
+    "Target, shuffled": [(FOUR, f"shuffled-{s}") for s in SEEDS],
+    "Quality, rubric": [(FOUR, f"rubric-{s}") for s in SEEDS],
+    "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
+}
+
+
+def line(label, found, manners, base):
+    """``found``: readings of ``verdict.read``. ``manners``: manner per patient for each run, ``base`` the untrained."""
+    d = paired(manners, [base] * len(manners))
+    value = lambda key: 100 * mean(r[key] for r in found)  # noqa: E731
+    return (
+        rf"{label} & {len(found)} & ${value('DA'):.1f}$ & ${value('joint'):.1f}$ & ${value('manner'):.1f}$ & "
+        rf"${100 * d['delta']:+.1f}$ $[{100 * d['ci'][0]:+.1f},{100 * d['ci'][1]:+.1f}]$ & "
+        rf"${mean(r['accuracy'] for r in found):.1f}$ & ${value('case'):.1f}$ & ${value('F'):.1f}$ & "
+        rf"${mean(r['words'] for r in found):.0f}$ & {sum(r['lost'] for r in found)} \\"
+    )
+
+
+def main():
+    base = load(*UNTRAINED["4B"], "dev")
+    start = " & ".join(f"${100 * base[k]:.1f}$" for k in ("DA", "joint", "manner"))
+    rest = " & ".join(f"${x:.1f}$" for x in (classifier(*UNTRAINED["4B"]), 100 * base["case"], 100 * base["F"]))
+    lines = [rf"None (untrained) &  & {start} &  & {rest} & ${base['words']:.0f}$ &  \\"]
+    for label, names in ROWS.items():
+        done = [(key, r) for key in names if (r := read(*key, "4B"))]
+        if done:
+            manners = [load(*key, "dev")["manner_by"] for key, _ in done]
+            lines.append(line(label, [r for _, r in done], manners, base["manner_by"]))
+            print(lines[-1])
+    write(
+        "objectives",
+        [
+            r"\begin{table*}[t]",
+            r"\caption{What the objective does to the reaction and the voice. 4B runs on 60 development cases (\%). "
+            r"All rows share the prompts, the budget and the training reader. Diff.\ is manner recognition minus "
+            r"the untrained patient, with 95\% intervals over patients. Lost counts the runs that meet the criterion "
+            r"of Table~\ref{tab:runs}.}\label{tab:objectives}",
+            r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
+            r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}",
+            r"\toprule",
+            r"\textbf{Reward} & Runs & DA$\uparrow$ & Joint$\uparrow$ & Manner$\uparrow$ & Diff.\ and 95\% CI & "
+            r"Classifier & Case$\uparrow$ & F$\downarrow$ & Words & Lost \\",
+            r"\midrule",
+            *lines,
+            r"\bottomrule",
+            r"\end{tabular*}",
+            r"\end{table*}",
+        ],
+    )
+
+
+if __name__ == "__main__":
+    main()
