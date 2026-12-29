@@ -74,7 +74,7 @@ def draw(traces, target):
     fig, axes = plt.subplots(2, 2, figsize=(3.44, 2.75), sharex=True, sharey="row")
     fig.subplots_adjust(left=0.135, right=0.985, bottom=0.15, top=0.85, wspace=0.1, hspace=0.16)
     for j, size in enumerate(RUN):
-        for label, color in (("Vanilla GRPO", GREEN), ("Intervention 3", RED)):
+        for label, color in (("Vanilla GRPO", GREEN), ("Identity reward", RED)):
             for k, x in enumerate(traces[size, label]):
                 for i, row in enumerate(axes):
                     look = dict(color=color, lw=1.3, ls=("-", "--", ":")[k], label=label if k == 0 else None)
@@ -136,7 +136,7 @@ def table(rows, split, seeds):
 def main():
     traces = {}
     for size, (old, new) in RUN.items():
-        for label, run, kind in (("Vanilla GRPO", old, "vanilla"), ("Intervention 3", new, "balanced")):
+        for label, run, kind in (("Vanilla GRPO", old, "vanilla"), ("Identity reward", new, "balanced")):
             found = [x for s in SEEDS if (x := trace(run, f"{kind}-{s}")) is not None]
             traces[size, label] = found
             for x in found:
@@ -152,7 +152,7 @@ def main():
     rows = {
         "Untrained": cells("8B", split, [(EIGHT, "base")]),
         "Vanilla GRPO": cells("8B", split, [(EIGHT, f"vanilla-{s}") for s in seeds]),
-        "Intervention 3": cells("8B", split, [(run, f"balanced-{s}") for s in seeds]),
+        "Identity reward": cells("8B", split, [(run, f"balanced-{s}") for s in seeds]),
         "Sum of two updates": cells("8B", split, [(run, f"sum50_75-{s}") for s in seeds]),
     }
     (PAPER / "tables" / "spoken.tex").write_text(table(rows, split, len(seeds)))

@@ -25,6 +25,11 @@ def test_a_policy_appears_only_when_all_seeds_are_read():
     assert "sum50_75" not in got and got["base"] == [(80.0, 40.0)] and len(got["vanilla"]) == 3
 
 
+def test_the_penalty_runs_appear_from_the_first_seed_on():
+    read = lambda run, name, split: dict(DA=0.8, manner=0.4) if name == f"kl05-{SEEDS[0]}" else None  # noqa: E731
+    assert collect(read) == {"kl05": [(80.0, 40.0)]}
+
+
 def test_the_coin_starts_at_one_policy_and_ends_at_the_other(tmp_path):
     # A patient whose reaction shows only within one policy: a mixed pair of replies counts half as much.
     parts = [{"p": np.array([0.8, 0.8, 0.8])}, {"p": np.array([0.6, 0.8, 1.0])}]

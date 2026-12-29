@@ -69,7 +69,7 @@ BODY = {
             for k, weight in BETA.items()
         },
         "Manner in reward": [(FOUR, f"manner-{s}") for s in SEEDS],
-        "Intervention 3": [(FOUR, f"balanced-{s}") for s in SEEDS],
+        "Identity reward": [(FOUR, f"balanced-{s}") for s in SEEDS],
         "Intervention 7": [(FOUR, f"staged-{s}") for s in SEEDS[:2]],
     },
 }
@@ -81,7 +81,7 @@ EIGHT_BODY = {
             ("Vanilla GRPO", "vanilla"),
             ("Manner repeated", "remind"),
             ("Sum of two updates", "sum50_75"),
-            ("Intervention 3", "balanced"),
+            ("Identity reward", "balanced"),
         )
     }
 }
@@ -118,7 +118,7 @@ def body(bases, new):
         r"\caption{Ways to keep the voice, on 60 development cases (\%, mean over runs). Man.\ and Case are "
         r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
         r"runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}. Other runs: three runs of "
-        r"Vanilla GRPO, each with two of intervention 3, none of which chose the weights.}",
+        r"Vanilla GRPO, each with two of the identity reward, none of which chose the weights.}",
         r"\label{tab:remedies}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",

@@ -46,7 +46,7 @@ FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
 # Vanilla GRPO with the KL penalty that kept the voice on development cases (analysis.tether), tested once.
 PENALTY = ("kl05", "+ KL penalty")
 # Policies between reaction and voice, sealed together (analysis.soup). They close each group.
-BETWEEN = [("balanced", "Intervention 3"), ("sum50_75", "Sum of two updates")]
+BETWEEN = [("balanced", "Identity reward"), ("sum50_75", "Sum of two updates")]
 # At 8B, their replies hold stage directions and notes, so the table reads the spoken words alone (analysis.spoken).
 ALOUD = {"8B": f"{EIGHT}-spoken"}
 SPOKEN = r"\rlap{$^\ddagger$}"

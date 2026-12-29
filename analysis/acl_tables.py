@@ -72,6 +72,8 @@ def number(stat, key, sd=False):
 def write(name, content):
     if isinstance(content, list):
         content = "\n".join(content)
+    # Stored results call it by its place in the history of the interventions, the paper by what it rewards.
+    content = content.replace("Intervention 3", "Identity reward").replace("intervention 3", "the identity reward")
     (TABLES / (name + ".tex")).write_text(content.strip() + "\n")
 
 

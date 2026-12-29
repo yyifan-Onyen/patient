@@ -26,7 +26,7 @@ from .acl_figures import BLUE, INK, OUTPUT, save
 ORDER = list(STYLES)
 NAMES = dict(direct="Direct", reserved="Reserved", irritable="Irritable", pleasing="Pleasing")
 VANILLA = [f"acl21/vanilla-{s}" for s in SEEDS]
-POLICIES = dict(untrained=["acl21/base"], cut=VANILLA, vanilla=VANILLA, dpo=[f"acl21/dpo-{SEEDS[0]}"])
+POLICIES = dict(untrained=["acl21/base"], cut=VANILLA, vanilla=VANILLA, dpo=[f"acl21/dpo-{s}" for s in SEEDS])
 TITLES = dict(untrained="Untrained", cut="Untrained, cut", vanilla="Vanilla GRPO", dpo="DPO")
 READERS = dict(J14="Qwen3-14B", O20="gpt-oss-20b")
 
@@ -127,7 +127,7 @@ def bits(s):
 def draw(found, target, policies=("untrained", "vanilla", "dpo"), reader="J14"):
     """One small matrix per policy on a shared scale."""
     shown = [p for p in policies if f"{p}/{reader}/plain" in found]
-    fig, axes = plt.subplots(1, len(shown), figsize=(219 / 72, 1.36), sharey=True, squeeze=False)
+    fig, axes = plt.subplots(1, len(shown), figsize=(219 / 72, 1.42), sharey=True, squeeze=False)
     shade = mpl.colors.LinearSegmentedColormap.from_list("share", ["#F4F8FC", BLUE, "#1F4E85"])
     for ax, policy in zip(axes[0], shown, strict=True):
         s = found[f"{policy}/{reader}/plain"]
@@ -136,19 +136,19 @@ def draw(found, target, policies=("untrained", "vanilla", "dpo"), reader="J14"):
         for (i, j), v in np.ndenumerate(rows):
             weight = "bold" if i == j else "normal"
             ax.text(
-                j, i, f"{v:.0f}", ha="center", va="center", size=7.4, weight=weight, color="white" if v > 34 else INK
+                j, i, f"{v:.0f}", ha="center", va="center", size=8.2, weight=weight, color="white" if v > 34 else INK
             )
         ax.set_xticks(np.arange(-0.5, 4), minor=True)
         ax.set_yticks(np.arange(-0.5, 4), minor=True)
         ax.grid(which="minor", color="white", linewidth=1.4)
         ax.tick_params(which="both", length=0, pad=1.5)
-        ax.set_xticks(range(4), [NAMES[s][:3] + "." for s in ORDER], size=6.9)
-        ax.set_yticks(range(4), [NAMES[s] for s in ORDER], size=7.4)
+        ax.set_xticks(range(4), [NAMES[s][:3] + "." for s in ORDER], size=7.9)
+        ax.set_yticks(range(4), [NAMES[s] for s in ORDER], size=8.2)
         for side in ax.spines.values():
             side.set_visible(False)
-        ax.set_title(TITLES[policy], size=8.4, pad=3)
-        ax.set_xlabel(bits(s), size=7.4, labelpad=2)
-    fig.subplots_adjust(left=0.155, right=0.995, top=0.88, bottom=0.2, wspace=0.07)
+        ax.set_title(TITLES[policy], size=8.8, pad=3)
+        ax.set_xlabel(bits(s), size=8, labelpad=2)
+    fig.subplots_adjust(left=0.175, right=0.995, top=0.885, bottom=0.215, wspace=0.07)
     save(fig, target)
 
 

@@ -30,7 +30,7 @@ KINDS = {
     "Shuffled reward": (FOUR, "shuffled"),
     "KL 0.05": (FOUR, "kl05"),
     "KL 0.01": (FOUR, "kl01"),
-    "Intervention 3": (FOUR, "balanced"),
+    "Identity reward": (FOUR, "balanced"),
 }
 
 

@@ -24,7 +24,7 @@ MARKS = {
     "dpo": ("DPO", BLUE, "s", 5.8, (6, -3, "left")),
     "vanilla": ("Vanilla GRPO", GREEN, "D", 6, (0, -13, "center")),
     "remind": ("Manner\nrepeated", GOLD, "*", 10, (7, -3, "left")),
-    "balanced": ("Intervention 3", RED, "v", 7, (-7, 3, "right")),
+    "balanced": ("Identity reward", RED, "v", 7, (-7, 3, "right")),
     "sum50_75": ("Sum, 0.5 + 0.75", RED, "o", 6, (7, 0, "left")),
     "sum50_50": ("Sum, 0.5 + 0.5", RED, "s", 5.5, (0, -13, "center")),
 }

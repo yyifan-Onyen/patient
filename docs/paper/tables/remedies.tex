@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Ways to keep the voice, on 60 development cases (\%, mean over runs). Man.\ and Case are recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}. Other runs: three runs of Vanilla GRPO, each with two of intervention 3, none of which chose the weights.}
+\caption{Ways to keep the voice, on 60 development cases (\%, mean over runs). Man.\ and Case are recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}. Other runs: three runs of Vanilla GRPO, each with two of the identity reward, none of which chose the weights.}
 \label{tab:remedies}
 \centering\footnotesize\setlength{\tabcolsep}{1.2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
@@ -24,7 +24,7 @@ Sum, manner repeated & 3 & $83.3$ & $62.3$ & $94.3$ & $62.4$ & 0 \\
 \addlinespace[2pt]
 \multicolumn{7}{@{}l}{\textit{In the training}} \\
 Same end repeated & 2 & $88.6$ & $36.3$ & $37.3$ & $53.9$ & 1 \\
-Intervention 3 & 3 & $79.4$ & $61.9$ & $81.9$ & $78.0$ & 0 \\
+Identity reward & 3 & $79.4$ & $61.9$ & $81.9$ & $78.0$ & 0 \\
 Intervention 7 & 2 & $86.9$ & $35.1$ & $40.7$ & $65.1$ & 1 \\
 \midrule
 \multicolumn{7}{@{}l}{Qwen3-8B} \\

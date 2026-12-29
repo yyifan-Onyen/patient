@@ -30,20 +30,22 @@ MARKS = {
     "base": (OLD, None, "Untrained", INK, "o", 6.5, (0, 6, "center")),
     "sft": (OLD, SEEDS, "SFT", VIOLET, "^", 6.5, (-6, -3, "right")),
     "dpo": (OLD, SEEDS, "DPO", BLUE, "s", 5.8, (0, 6, "center")),
-    "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (-4, -20, "center")),
-    "soft50": (FOUR, SEEDS, "Half the update", GREEN, "o", 5.5, (-9, -4, "right")),
-    "remind": (FOUR, SEEDS, "Manner repeated", GOLD, "*", 10, (-26, -5, "right")),
-    "kl05": (FOUR, SEEDS, "KL, 0.05", VIOLET, "P", 6.5, (6, -3, "left")),
-    "kl02": (FOUR, SEEDS, "KL, 0.02", VIOLET, "X", 6.5, (6, -3, "left")),
-    "kl01": (FOUR, SEEDS, "KL, 0.01", VIOLET, "d", 6.5, (6, -3, "left")),
+    "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (-6, -22, "center")),
+    "soft50": (FOUR, SEEDS, "Half update", GREEN, "o", 5.5, (-7, -9, "right")),
+    "remind": (FOUR, SEEDS, "Manner\nrepeated", GOLD, "*", 10, (14, -13, "left")),
+    "kl05": (FOUR, SEEDS, "KL penalty, 0.05", VIOLET, "o", 5.5, (-2, -13, "right")),
+    "kl02": (FOUR, SEEDS, "0.02", VIOLET, "o", 5.5, (-6, -4, "right")),
+    "kl01": (FOUR, SEEDS, "0.01", VIOLET, "o", 5.5, (-6, -6, "right")),
     "manner": (FOUR, SEEDS, "Manner in reward", RED, "p", 7, (6, -3, "left")),
     "near": (FOUR, SEEDS, "Trained with\nmanner repeated", GOLD, "H", 7, (6, -3, "left")),
     "sum50_75": (FOUR, SEEDS, "Sum", RED, "o", 6, (6, 2, "left")),
     "others": (FOUR, None, "Sum,\nother runs", RED, "o", 6, (-21, 0, "right")),
     "remindsum": (FOUR, SEEDS, "Sum, manner\nrepeated", GOLD, "o", 6, (6, -5, "left")),
-    "balanced": (FOUR, SEEDS, "Intervention 3", RED, "v", 7, (-8, -1, "right")),
+    "balanced": (FOUR, SEEDS, "Identity reward", RED, "v", 7, (-8, -1, "right")),
 }
 ENDS = ("vanilla", "balanced")
+PENALTY = ("kl01", "kl02", "kl05")  # drawn from the first seed on and hollow until all three are read
+HIDDEN = ("others", "remindsum", "manner", "near")  # in the tables only, to keep the figure legible
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
 MAIN |= {"Intervention 3": "balanced", "Sum of two updates": "sum50_75"}  # at 8B, where the summary holds them
 
@@ -75,7 +77,8 @@ def collect(read=load):
     out = {}
     for kind, (run, *_) in MARKS.items():
         found = [read(run, n, "dev") for n in names(kind)]
-        if all(x and "manner" in x for x in found):
+        found = [x for x in found if x and "manner" in x]
+        if len(found) == len(names(kind)) or (kind in PENALTY and found):
             out[kind] = [(100 * x["DA"], 100 * x["manner"]) for x in found]
     return out
 
@@ -112,13 +115,17 @@ def draw(points, curve, target):
         ax.plot(*zip(*curve, strict=True), color="#748298", lw=1.1, ls=(0, (4, 2)), zorder=3)
         x, y = curve[len(curve) // 3]
         ax.annotate("coin", (x, y), (5, 3), textcoords="offset points", fontsize=8.5, style="italic", color="#5B6B80")
+    points = {k: v for k, v in points.items() if k not in HIDDEN}
+    path = [[mean(v[i] for v in points[k]) for i in (0, 1)] for k in ("vanilla", *PENALTY) if k in points]
+    if len(path) > 1:
+        ax.plot(*zip(*path, strict=True), color=VIOLET, lw=1.0, zorder=3)
     for kind, values in points.items():
         _, _, label, color, marker, size, (dx, dy, align) = MARKS[kind]
         if len(values) > 1:
-            small = dict(mfc="none", mew=0.7) if kind == "others" else dict(mew=0)
-            ax.plot(*zip(*values, strict=True), marker, color=color, ms=0.5 * size, alpha=0.4, zorder=4, **small)
+            ax.plot(*zip(*values, strict=True), marker, color=color, ms=0.5 * size, alpha=0.4, zorder=4, mew=0)
         x, y = (mean(v[i] for v in values) for i in (0, 1))
-        hollow = dict(mfc="white", mec=color, mew=1.3) if kind == "others" else dict(mec="white", mew=0.7)
+        few = kind in PENALTY and len(values) < len(SEEDS)
+        hollow = dict(mfc="white", mec=color, mew=1.3) if few else dict(mec="white", mew=0.7)
         ax.plot(x, y, marker, color=color, ms=size, zorder=6, **hollow)
         ax.annotate(
             label, (x, y), (dx, dy), textcoords="offset points", ha=align, fontsize=8.5, linespacing=0.9, zorder=7

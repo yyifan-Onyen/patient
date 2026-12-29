@@ -45,7 +45,9 @@ LABELS = {
     "paired": PAIRED_LABEL,
     "anchor": PAIRED_LABEL,
     OURS: method_name(PAPER),
+    "sum50_75": "Sum of\nupdates",
 }
+ADDED = "cross-4b-sum"  # holds the test reading of the sum of two updates
 OUTPUT = PAPER / "figures"
 WIDTH = 450 / 72
 plt.rcParams.update(
@@ -241,16 +243,20 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--method", default="paired")
     p.add_argument("--curve-protocol", default="J14-standard-none")
+    p.add_argument("--only-behavior", action="store_true", help="leave the learning curves alone")
     args = p.parse_args()
     if not args.curve_protocol.startswith(PRIMARY.removesuffix("sample")):
         raise ValueError("Use one judge across checkpoints")
     methods = ["sft", "dpo", "vanilla", args.method]
-    runs = {m: load_runs("test", m) for m in ("base", *methods)}
+    runs = {m: load_runs("test", m) for m in ("base", *methods[:3])}
+    runs["sum50_75"] = load_runs("test", f"{ADDED}/sum50_75")
     tested = available("test", OURS)
     if tested:
         runs[OURS] = load_runs("test", OURS, seeds=tested)
     print("behavior.pdf", LABELS[OURS], "seeds:", tested or "pending")
     draw_behavior(runs, OUTPUT / "behavior.pdf")
+    if args.only_behavior:
+        return
     seeds = {m: SEEDS for m in methods}
     if has_curve(OURS, SEEDS[0], args.curve_protocol):
         seeds[OURS] = available("dev", OURS)

@@ -26,26 +26,26 @@ This reward ignores the manner, so it neither asks for the loss of the voice nor
     \pi^*(y\mid m)\propto\pi_0(y\mid m)\,e^{r(y)/\lambda}.
     \label{eq:kl}
 \end{equation}
-This policy only reweights the replies of the untrained patient, by the same factor for every manner. Each reply therefore keeps its margin in log likelihood between two manners, up to a constant (Proposition~\ref{prop:voice}). Without the penalty, nothing ensures this.
+This policy only reweights the replies of the untrained patient, by the same factor for every manner. If a reply fits one manner better than another before training, it still does so at the optimum, by the same margin in log likelihood up to a constant (Proposition~\ref{prop:voice}). A finite run need not reach this optimum, so we measure in Section~\ref{sec:interchangeable} how much of the margin remains.
 
 \subsection{Rewarding Identity}
 \label{sec:silent}
 \label{sec:speaker}
 \label{sec:reward}
 
-We call a reply fully correct if it earns the full reward of 1. In 49\% of the 4B prompt groups, all replies are fully correct and thus give no gradient (Table~\ref{tab:groups}, Figure~\ref{fig:method}b). To order them, we ask which patient would have said them. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\ell_j(y)$ be the mean log-likelihood per token of the reply under $\pi_0$ with card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior~\citep{oord2019representation}:
+We call a reply fully correct if it earns the full reward of 1. In 49\% of the 4B prompt groups, all replies are fully correct and thus give no gradient (Table~\ref{tab:groups}, Figure~\ref{fig:method}b). We rank these replies by how well they fit the assigned patient. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\ell_j(y)$ be the mean log-likelihood per token of the reply under $\pi_0$ with card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior~\citep{oord2019representation}:
 \begin{equation}
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
     \label{eq:posterior}
 \end{equation}
-where $\beta=5$ gives every reply the weight of five tokens, whatever its length (Appendix~\ref{app:score}).
+where averaging over tokens keeps long replies from dominating and $\beta=5$ (Appendix~\ref{app:score}).
 
-We tried seven ways to add this score to the reward (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$. Interventions 5 to 7 use it only if all $2K$ replies to a pair are fully correct, so that it cannot favor patients who ignore the clinician (Proposition~\ref{prop:gate}).
+We multiply the reaction reward by $(1+\varepsilon s(y))/(1+\varepsilon)$ and halve the advantages of groups in which all replies are fully correct. The weight $\varepsilon=1/15$ keeps identity secondary to the reaction. We call this the identity reward. It is the third of seven versions that we tried (Table~\ref{tab:history}).
 
 \subsection{Adding Both Updates}
 \label{sec:sum}
 
-Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and an intervention add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate their sum
+Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and the identity reward add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate their sum
 \begin{equation}
     \theta=\theta_0+a\,\Delta_{\mathrm{react}}+b\,\Delta_{\mathrm{id}}.
     \label{eq:sum}

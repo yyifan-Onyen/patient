@@ -138,9 +138,9 @@ def test_the_repeated_manner_stands_under_the_row_it_extends():
 
 def test_policies_between_reaction_and_voice_close_the_4b_group():
     report = {f"{size}/{m}": full(0.6) for size in ("4B", "8B") for m in ("base", "vanilla")}
-    assert not any("ntervention 3" in s for s in main_table(report, tested_only=True))
+    assert not any("Identity reward" in s for s in main_table(report, tested_only=True))
     lines = main_table(report | {"4B/balanced": full(0.7), "4B/sum50_75": full(0.8)}, tested_only=True)
-    at = [i for i, s in enumerate(lines) if "Intervention 3 &" in s or "Sum of two updates &" in s]
+    at = [i for i, s in enumerate(lines) if "Identity reward &" in s or "Sum of two updates &" in s]
     eight = next(i for i, s in enumerate(lines) if r"\multicolumn" in s and "Qwen3-8B" in s)
     assert len(at) == 2 and at[1] == at[0] + 1 < eight and "Vanilla GRPO" in lines[at[0] - 1]
 
@@ -148,7 +148,7 @@ def test_policies_between_reaction_and_voice_close_the_4b_group():
 def test_8b_rows_with_stage_directions_say_that_they_read_the_spoken_words():
     report = {f"{size}/{m}": full(0.6) for size in ("4B", "8B") for m in ("base", "vanilla", "balanced")}
     lines = main_table(report, tested_only=True)
-    four, eight = [s for s in lines if s.startswith(r"\quad Intervention 3")]
+    four, eight = [s for s in lines if s.startswith(r"\quad Identity reward")]
     assert "ddagger" not in four and "ddagger" in eight and "spoken words alone" in "".join(lines)
 
 

@@ -157,7 +157,7 @@ LOOKS = {  # policy without its seed -> label, color, marker
     "cross-4b/kl05": ("GRPO, KL 0.05", "GOLD", "p"),
     "cross-4b/kl02": ("GRPO, KL 0.02", "GOLD", "h"),
     "cross-4b/kl01": ("GRPO, KL 0.01", "GOLD", "d"),
-    "cross-4b/balanced": ("Intervention 3", "RED", "v"),
+    "cross-4b/balanced": ("Identity reward", "RED", "v"),
     "cross-4b/sum50_75": ("Sum of two updates", "RED", "o"),
 }
 
