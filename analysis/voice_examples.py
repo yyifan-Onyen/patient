@@ -53,16 +53,16 @@ def box(number, key, columns, item):
             text, count = Counter(replies[style]).most_common(1)[0]
             cells.append(rf"{tex(text)} \textcolor{{black!55}}{{({count}/{K})}}")
         icon = rf"\raisebox{{-.28em}}{{\includegraphics[height=1.15em]{{figures/src/icons/{style}.pdf}}}}"
-        rows.append(rf"{icon} {style.capitalize()} & {' & '.join(cells)} \\[3pt]")
+        rows.append(rf"{icon} {style.capitalize()} & {' & '.join(cells)} \\[2pt]")
     same = ", ".join(rf"{100 * share(by):.0f}\% ({name})" for name, by in columns.items())
     text = r">{\raggedright\arraybackslash}X" * len(columns)
     return [
         r"\begin{tcolorbox}[colback=white,colframe=black!35,boxrule=0.4pt,arc=2pt,left=4pt,right=4pt,top=3pt,"
-        r"bottom=3pt,fontupper=\footnotesize,width=\textwidth]",
+        r"bottom=3pt,fontupper=\scriptsize,width=\textwidth]",
         rf"\textbf{{Seed {number}}} ({key[0]}). Identical replies across manners: {same}.\par\smallskip",
         rf"\textit{{Patient:}} {tex(said)}\par",
         rf"\textit{{Clinician:}} {tex(item['line_' + key[1]])}\par\smallskip",
-        rf"\begin{{tabularx}}{{\linewidth}}{{@{{}}p{{1.75cm}}{text}@{{}}}}",
+        rf"\begin{{tabularx}}{{\linewidth}}{{@{{}}p{{1.45cm}}{text}@{{}}}}",
         " & " + " & ".join(rf"\textbf{{{name}}}" for name in columns) + r" \\[2pt]",
         *rows,
         r"\end{tabularx}",

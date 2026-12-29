@@ -32,6 +32,7 @@ from . import unseen
 from .acl_stats import paired
 from .acl_tables import write
 from .cross import EIGHT, FOUR, OLD, RUNS
+from .new_seeds import NEW
 from .remind import remind
 from .sessions import adapter
 
@@ -163,12 +164,15 @@ ROWS = {
         "SFT": [f"{OLD}/sft-{s}" for s in SEEDS],
         "DPO": [f"{OLD}/dpo-{s}" for s in SEEDS],
         "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
+        r"\quad seeds 4 to 6": [f"{FOUR}/vanilla-{s}" for s in NEW],
         "Intervention 3": [f"{FOUR}/balanced-{s}" for s in SEEDS],
         "Sum of two updates": [f"{FOUR}/sum50_75-{s}" for s in SEEDS],
     },
     "Qwen3-8B": {
         "Untrained": [f"{EIGHT}/base"],
         "Vanilla GRPO": [f"{EIGHT}/vanilla-{s}" for s in SEEDS],
+        "Intervention 3": [f"{EIGHT}/balanced-{s}" for s in SEEDS],
+        "Sum of two updates": [f"{EIGHT}/sum50_75-{s}" for s in SEEDS],
     },
 }
 

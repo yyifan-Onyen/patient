@@ -10,11 +10,13 @@ from itertools import combinations
 import numpy as np
 
 from ocd_bench.store import read_json
+from patientrsi.evaluate import design, prompts
 from patientrsi.protocol import SEEDS, K
 
 from .acl_stats import evaluation
 from .acl_style import STYLES
 from .acl_tables import NAMES, OURS, write
+from .cross import FOUR, RUNS
 
 # Saved replies of each row. "run/method" lies outside the 12-21 run. q8 is the untrained 8B patient of that run.
 GROUPS = {
@@ -36,12 +38,27 @@ GROUPS = {
 }
 
 
-def blocks(name, split="dev"):
-    """Texts indexed by (patient, item and side), manner and draw."""
+def later(name):
+    """Replies of a policy of cross-4b to the same design. ``analysis.unseen`` sampled them with the same seeds."""
+    run, _, policy = name.rpartition("/")
+    return RUNS / run / "unseen" / f"{policy}-trained.json"
+
+
+def draws(name, split):
+    if name.startswith(f"{FOUR}/"):
+        cards, bank = design("dev", "persona")
+        texts = read_json(later(name))["result"]
+        return [dict(r, text=t) for r, t in zip(prompts(cards, bank, "base", "persona"), texts, strict=True)]
     folder = evaluation(split, name, "persona")
     replies = [r for p in sorted(folder.glob("sample-*.json")) for r in read_json(p)["result"]["replies"]]
     if not replies or len(replies) != read_json(folder / "generated.json")["n"]:
         raise ValueError(f"Missing draws for {name}")
+    return replies
+
+
+def blocks(name, split="dev"):
+    """Texts indexed by (patient, item and side), manner and draw."""
+    replies = draws(name, split)
     out = {}
     for r in replies:
         item, style = r["item_id"].rsplit("_", 1)
@@ -64,7 +81,11 @@ def rates(name):
 
 def finished(method, split="dev"):
     names = [method] if method in ("base", "q8") else [f"{method}-{s}" for s in SEEDS]
-    return [n for n in names if (evaluation(split, n, "persona") / "generated.json").is_file()]
+    return [
+        n
+        for n in names
+        if (later(n) if n.startswith(f"{FOUR}/") else evaluation(split, n, "persona") / "generated.json").is_file()
+    ]
 
 
 def summarize(names, rng):
