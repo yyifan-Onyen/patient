@@ -22,6 +22,8 @@ The voice is also lost where the reaction hardly had to change. On the three lin
 
 Training itself selects against the voice at most weakly. We train the classifier on the replies of the untrained patient to the training questions, take the probability that it gives to the assigned manner as the voice of a reply, and compute its covariance with the advantage in every training group. This covariance is slightly negative in all nine runs, between $-0.04$ and $-0.17$ points per group, and one of the nine intervals excludes zero. For the reward itself it is 11 to 21 points. The correlation of advantage and voice lies between $-0.03$ and 0.00. We cannot exclude that even so weak a pressure adds up. Intervention 3 keeps the voice, and its covariance is only 0.11 points ($-0.04$ to 0.26).
 
+The new manners show how the voice can be lost without being selected against. No training prompt contains them, so no reward ever compared two of their replies. They fade as much as the trained ones (Table~\ref{tab:unseen}), which can only happen through parameters that all manners share.
+
 The reward thus does not require a common voice and favors it weakly at most. GRPO without a KL penalty can still lose it, since nothing ties the policy to $\pi_0$ and one shared update serves all manners.
 
 \paragraph{Selection instead of training.}
