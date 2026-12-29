@@ -42,7 +42,11 @@ FOLDER = ROOT / "information"
 
 
 def rows_of(kind):
-    """One prompt per context, manner and line, in a fixed order."""
+    """One prompt per context, manner and line, in a fixed order. For "case" the card varies instead of the manner."""
+    if kind == "case":
+        from .card_use import rows
+
+        return rows()
     cards, bank = evaluate.design("dev", "persona")
     rows = [r for r in sampling.patient_rows(bank, cards, "standard", 1, SIDES, SEED)]
     own = [dict(r, manner=r["item_id"].rsplit("_", 1)[1]) for r in rows]
@@ -377,7 +381,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("sample", "score", "rewarded", "report"))
     p.add_argument("names", nargs="*", help="RUN/POLICY")
-    p.add_argument("--kinds", nargs="+", choices=KINDS, default=["trained", "new"])
+    p.add_argument("--kinds", nargs="+", choices=(*KINDS, "case"), default=["trained", "new"])
     p.add_argument("--fraction", type=float, default=0.2)
     args = p.parse_args()
     if args.stage == "report":

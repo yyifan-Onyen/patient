@@ -228,7 +228,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("score", "report"))
     p.add_argument("names", nargs="*", help="RUN/POLICY")
-    p.add_argument("--kinds", nargs="+", choices=("trained", "new"), default=["trained", "new"])
+    p.add_argument("--kinds", nargs="+", choices=("trained", "new", "case"), default=["trained", "new"])
     p.add_argument("--common", action="store_true", help="score the replies of the untrained policy only")
     p.add_argument("--share", type=float, default=0.17, help="largest part of the card's memory to use")
     args = p.parse_intermixed_args()

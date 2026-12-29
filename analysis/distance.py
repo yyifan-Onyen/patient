@@ -24,12 +24,14 @@ from patientrsi.protocol import SEEDS
 from .acl_tables import write
 from .cross import FOUR, OLD, load
 from .information import measures, summary
+from .new_seeds import NEW
 from .same_replies import FOLDER, START, found, stem, stored
 
 KIND = "trained"
 ROWS = {
     "Untrained": [START],
     "Vanilla GRPO": [f"{OLD}/vanilla-{s}" for s in SEEDS],
+    r"\quad seeds 4 to 6": [f"{FOUR}/vanilla-{s}" for s in NEW],
     r"\quad 50 updates": [f"{OLD}/vanilla-{s}@50" for s in SEEDS],
     r"\quad KL $0.01$": [f"{FOUR}/kl01-{s}" for s in SEEDS],
     r"\quad KL $0.02$": [f"{FOUR}/kl02-{s}" for s in SEEDS],
