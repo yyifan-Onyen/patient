@@ -240,7 +240,7 @@ def replication(methods):
         r"Final checkpoints by training seed. Dev reports DA on 60 development cases. The remaining measures "
         r"use 240 test cases. Missing counts unparsed case verdicts among 3,360 audits per run. "
         r"The last six columns count test cases with zero or all 16 replies labeled positive for each "
-        r"behavior (Table~\ref{tab:patterns}).",
+        r"behavior.",
         "ll" + "r" * 13,
         ["Patient", "Seed", "Dev", "DA", "OR", "F", "Distinct/8", "Copy", "Missing", *(["0", "16"] * 3)],
         rows,

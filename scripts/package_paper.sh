@@ -109,9 +109,9 @@ if limitations == 9:
     assert not re.search("[A-Za-z]", text), text[:200]
 assert all(term in "\n".join(pages) for term in ("Vanilla GRPO", "20261209", "Limitations", "Ethical Considerations"))
 assert not any(term in "\n".join(pages) for term in ("Iterative SFT", "OCD-Bench v5", "interim coverage", "??"))
-case_page = pages[section("Two Test Cases") - 1]
-assert all(s in case_page for s in ("Gain (R5", "Failure (R5", "A tie on the same branch"))
-assert any(all(s in page for s in ("Behavior by clinician line", "Test means by clinician line", "Share of 240 test cases")) for page in pages)
+examples = pages[section("neither the best nor the worst") - 1]
+assert all(f"Seed {i}" in examples for i in (1, 2, 3)), "The three examples must share a page"
+assert any(all(s in page for s in ("Behavior by clinician line", "Test means by clinician line")) for page in pages)
 print("Conclusion on page", conclusion, "and limitations on page", limitations)
 PYCODE
 cp "$temp/$paper.pdf" "$temp/$paper-source.zip" .

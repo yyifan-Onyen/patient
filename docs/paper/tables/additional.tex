@@ -23,16 +23,11 @@ For the second seed of \Paired{}, only 23 of 480 responses to erroneous summarie
 \label{app:seed}
 \input{tables/action_rates}
 \input{tables/extra_rates}
-\input{tables/patterns}
 \input{tables/screen}
 \input{tables/sd}
 \input{tables/replication}
 \input{tables/k_sensitivity}
-\input{tables/reuse}
 Tables~\ref{tab:action_rates} and~\ref{tab:extra_rates} give both branch means for every method. In R4 the two online methods have the same difference to one decimal place (70.6 points). The largest difference in the number of new facts comes from Vanilla GRPO. It states 2.41 new facts after an open question and 0.12 after a closed question.
-
-\paragraph{When the counts agree.}
-Table~\ref{tab:patterns} separates ties with $\PS=0.5$. For \Paired{}, the reader detects no disclosure in 16.8\% of cases and disclosure in all 16 replies in another 16.9\%. A missing label alone cannot establish refusal. The reader marks all 16 replies as clarification requests in 39.2\% of cases for \Paired{} and 14.4\% for Vanilla GRPO. For \Paired{}, 29.4\% of cases have no detected correction on either branch. These frequencies describe the observed draws. Appendix~\ref{app:cases} gives two examples.
 
 Table~\ref{tab:screen} repeats the analysis after excluding items flagged by the bank screen. Tables~\ref{tab:sd} and~\ref{tab:replication} report variation across training runs. \input{tables/audit_count}
 
@@ -44,22 +39,11 @@ For seeds 20261207, 20261208 and 20261209 the DA differences in points between \
 \paragraph{Number of evaluation draws.}
 Table~\ref{tab:k_sensitivity} varies the number of evaluation draws, sampling each branch independently. Each redraw keeps the same 240 patients.
 
-\paragraph{How much credit involves repeated strings?}
-In an exploratory analysis we replace a comparison score by 0.5 if either reply occurs verbatim for at least three test patients in that run (Table~\ref{tab:reuse}). This operation can remove legitimate brief answers such as ``yes''. It also misses common templates filled in with patient-specific details. The gap between the original score and this diagnostic is 21.3 points for Vanilla GRPO and 3.7 for \Paired{}. Repeated strings with at least five words account for 15.7\% of all Vanilla replies, so short replies alone cannot explain the high Copy rate.
-
-Longer replies give a model many chances to vary a string. After examining development replies we therefore also check the first five whitespace-delimited words of each reply with at least five words. An opening counts as shared when it occurs for at least three different patients in that run. We lowercase the words and retain punctuation. By this measure, \Paired{} repeats itself more often than Vanilla GRPO (59.0\% vs.\ 47.2\%). Its responses also average 35.1 words against 19.0 for Vanilla GRPO. Familiar openings can be natural in dialogue, so the check cannot identify an implausible response on its own.
-
-\paragraph{Can instructions or a weaker adapter help?}
-We observed that one seed of \Paired{} often produced long replies even to closed questions. We tried two interventions on development data (Table~\ref{tab:instructions}). First we added the six response rules used by the prompting baseline. Separately, we kept the standard prompt and reduced LoRA's scale parameter from 32 to 28 at inference. We matched both interventions between methods on the first and third seeds, the first two replications available for both methods. These exploratory analyses leave the test protocol unchanged.
-\input{tables/instructions}
-For \Paired{}, the DA changes are $+0.50$ points for the added rules (95\% interval $-0.17$ to $1.16$) and $+0.07$ for the weaker adapter ($-0.63$ to $0.82$). Both interventions raise OR and leave the relative ranking unchanged.
-
 \section{Speaking Style and Human Evaluation}
 \label{app:style}
-\begin{table*}[p]
-\input{tables/style}\hfill
-\input{tables/signal}
-\end{table*}
+\begin{table}[t]
+\input{tables/style}
+\end{table}
 \paragraph{Speaking style.}
 On the first 24 development cards in identifier order we vary only the style field. The four instructions request direct, reserved, irritable or pleasing speech. We match the case facts, conversation, clinician line and generation seeds. For each of twelve lines per patient and each style we draw eight replies, yielding 9,216 replies per policy.
 
@@ -67,34 +51,3 @@ We average 17 features per set of eight, including length, lexical variety, punc
 
 The 95\% patient bootstrap intervals for recovery are 31.3--33.9\% for \Paired{}, 30.6--32.8\% for Vanilla GRPO, 53.4--60.6\% for the 4B base and 68.5--73.7\% for SFT. We resample the 24 held-out scores after averaging over seeds, keeping the fitted centroids fixed.
 \input{tables/blind}
-
-\section{Where the Learning Signal Comes From}
-\label{app:signal}
-For binary readings let $p$ and $q$ be the observed fractions meeting the respective targets on branches $a$ and $a'$. Before the case check the revised rule has branch means $p(1+q)/2$ and $q(1+p)/2$. For a reply to $a$, subtracting the pooled mean gives
-\[
-  r(y)-\bar r=\tfrac{1+q}{2}(t(y)-p)+\tfrac{p-q}{4}.
-\]
-On the other branch exchange $p$ and $q$. The first term varies within a branch and sums to zero there. The second is constant within a branch, with opposite signs on the two branches. In a group of 16 identical binary readings one branch always meets its target and the other never does. Only the second term remains. Such groups have unequal scores under the revision even though no two replies to the same prompt can be distinguished by the reading. A higher fraction of nonconstant groups alone cannot establish better learning.
-
-\paragraph{Training diagnostics.}
-On the initial run the fraction of binary groups with nonconstant raw win rates is 30.0\%. Subsampling two or four replies per branch without replacement reduces this to 12.5\% or 21.7\%, respectively. We calculate these probabilities exactly by counting the subsets with identical readings on both sides separately. In 434 of the 1,066 binary groups all replies have the same reading across both branches. For these groups the revision introduces only the branch term above.
-
-For each of the 400 controls in that run, we compute the covariance between the median indicator and the inherited target before checking the case. Of 160 groups with a varying median indicator, 95 have positive covariance, 64 negative and one zero. For R8 all five varying groups have negative covariance. The direction of this diagnostic depends on the policy that supplies the draws.
-
-\paragraph{What each ablation changes.}
-Starting from the initial rule, the quality and direct variants replace the contrast reward by a 1--5 rating divided by five or by the branch target $t$, respectively. Both retain pooled normalization and the lower-median reward on controls. Vanilla GRPO uses $t$ on both contrasts and controls and normalizes each prompt separately. The separate-groups ablation changes only the normalization group of the initial rule. Removing the case check still excludes empty and truncated replies from credit.
-
-To test the effect of the control reward, we set every reward on the 400 controls to zero, keeping all prompts and draws in the budget. To test the effect of allocating those samples to further contrasts, we substitute 400 previously unused directional pairs at those same positions. The other 1,600 pairs retain their order. All comparisons in Table~\ref{tab:ablations} use seed 20261207. The revision changes tie and control credit together, so its gain cannot be attributed to either component alone.
-
-With the same 400 controls, removing the median reward raises DA by 7.85 points (paired 95\% interval 5.64 to 10.09). Using 400 extra contrasts instead of the zero-reward controls reduces DA by 2.41 points (interval for the difference $-4.55$ to $-0.27$). This comparison concerns the initial median reward. It does not isolate the effect of using $t$ on controls in the revision.
-
-Table~\ref{tab:signal} counts each group that reaches the optimizer with unequal scores. Vanilla GRPO and separate normalization use two groups of eight per pair. The other rows use a single group of sixteen. Comparisons of these percentages depend on group size. In particular a pooled group may vary even when each of its two halves is constant.
-
-\paragraph{When the case check determines the ranking.}
-Of 1,600 contrasts in the initial run, 638 have unequal raw scores. Checking for empty or truncated outputs adds one such group. Applying the reader's case verdict adds another 385, for a total of 1,024. In those 385 groups, the only distinction between rewards comes from the case verdict. Its errors can therefore affect learning even when the behavioral readings give no preference among the replies.
-
-Removing the case check yields 89.5\% development DA, including corrections after all mistaken summaries and 1.7\% of accurate ones. This variant scores 0.59 points above the revision (paired 95\% interval $-2.06$ to $3.40$). It yields 3.43 distinct replies per eight against 7.02 for the revision. We obtained this diagnostic after freezing the test comparison. These intervals describe one training seed, conditional on the fitted models. The component analyses are exploratory.
-
-% Flush the wide appendix tables before the two examples start a fresh pair of columns.
-\clearpage
-\input{tables/cases}

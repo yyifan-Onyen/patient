@@ -29,6 +29,6 @@ def test_recognition_is_scored_per_case_and_finds_a_marked_manner():
 
 def test_the_untrained_row_has_no_difference_to_itself():
     entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0])
-    rows = table({f"{p}, {kind}": entry for p in POLICIES for kind in ("trained", "new")})
+    rows = table({"4B": {f"{p}, {kind}": entry for p in POLICIES["acl21"] for kind in ("trained", "new")}})
     assert r"Untrained & $40.0$ &  & $40.0$ &  \\" in rows
     assert r"DPO & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ \\" in rows

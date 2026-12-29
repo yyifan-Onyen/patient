@@ -10,20 +10,13 @@ Fix one prompt, its $K$ replies and the replies to the other turn. Let the readi
 \begin{proof}
 For binary readings a win requires both replies to meet their targets, a loss requires both to miss, and a tie has exactly one that does. Each comparison is thus worth $(t_i+t'_j)/2$. Averaging over $j$ gives $u_i=\frac12(t_i+\bar t')$. If a tie earns $t_i/2$, a comparison is worth $t_i(1+t'_j)/2$. In both cases the reward is a linear function of $t_i$ with a positive slope shared by all $K$ replies. Normalization removes the intercept and the slope.
 \end{proof}
-With the case check the result holds for the variant, since $f_i t_i$ replaces $t_i$. Normalizing over both lines together, as \Paired{} does, adds an offset between them (Appendix~\ref{app:signal}).
+With the case check the result holds for the variant, since $f_i t_i$ replaces $t_i$. Normalizing over both lines together, as \Paired{} does, adds an offset between them.
 
 \paragraph{Initial rule.}
 On contrasts we use the win rate $u$. On wording controls we reward a reading equal to the lower median of the pooled $2K$ readings. This encourages agreement, but failing to correct an error can earn full credit when most replies on both sides let it pass. A patient who never corrects an error also receives half credit for every reply in a contrast.
 
 \paragraph{Revised rule.}
 The variant called \Paired{} in the main text uses the target $t$ on controls. On contrasts let $T(y)$ be the fraction of comparisons that tie. The reply earns $u(y)-\frac12 T(y)(1-t(y))$, so a strict win still earns one and a tie earns $t(y)/2$. Under both rules a reply that fails the case check earns zero, and rewards are normalized over all $2K$ replies to a pair.
-
-\paragraph{Variation in the credit.}
-For independent binary draws with event probabilities $p$ and $q$ on the two sides, the raw win rates in a group differ with probability
-\[
-    1 - [p^K+(1-p)^K][q^K+(1-q)^K].
-\]
-A perfectly responsive patient and one that discloses on both sides both give no credit under the initial rule. Before case checks, only 39.9\% of the 1,600 training contrasts give unequal rewards. Rescoring the same replies with the revised rule raises this to 74.3\%, partly through differences between prompts (Appendix~\ref{app:signal}). On 60 development cases, the initial rule never yields a correction. The patient discloses after normalization just 4.4\% of the time and after judgment 1.0\%. Low OR can reflect inaction. Retraining with both changes raises DA by 21.4 points for this seed, which led us to replicate the revision.
 
 \input{tables/main_results}
 
@@ -34,11 +27,7 @@ On 240 test cases, \Paired{} reaches 79.4\% DA (Table~\ref{tab:main_results}). I
 After normalization, \Paired{} discloses in 65.0\% of replies, against 29.9\% after judgment (Figure~\ref{fig:behavior}). Vanilla GRPO widens that gap from both ends (82.1\% and 8.8\%). The reader labels over 98\% of replies to jargon from both models as clarification requests. After plain language, the reader still marks 56.0\% of \Paired{} replies and 23.6\% of Vanilla replies as clarification. Omitting this disputed reading on development cases leaves a 12.7-point DA gap (Table~\ref{tab:clarification}). \Paired{} and Vanilla GRPO rarely challenge accurate summaries. They correct 65.0\% and 94.3\% of mistakes, respectively.
 
 \paragraph{Whose voice?}
-Vanilla GRPO has lower OR and fewer flagged case errors, yet repeats 28.7\% of replies across patients against 6.7\% for \Paired{}. Its replies are also shorter (19.0 against 35.1 words), and copying follows length (Appendix~\ref{app:length}). Counting comparisons with repeated replies as ties lowers DA to 70.2\% and 75.7\%, respectively (Table~\ref{tab:reuse}). This exploratory check also discounts natural short replies. With facts fixed, a classifier recovers the assigned speaking style from sets of eight development replies only 31.7\% and 32.6\% of the time, respectively (chance 25\%). SFT achieves 71.2\% despite ranking last on DA (Table~\ref{tab:style}).
-
-\paragraph{Ablations.}
-\input{tables/ablations}
-\input{tables/ablation_result}
+Vanilla GRPO has lower OR and fewer flagged case errors, yet repeats 28.7\% of replies across patients against 6.7\% for \Paired{}. Its replies are also shorter (19.0 against 35.1 words), and copying follows length (Appendix~\ref{app:length}). With facts fixed, a classifier recovers the assigned speaking style from sets of eight development replies only 31.7\% and 32.6\% of the time, respectively (chance 25\%). SFT achieves 71.2\% despite ranking last on DA (Table~\ref{tab:style}).
 
 \paragraph{Rewording.}
 \label{sec:reword}
