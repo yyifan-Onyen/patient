@@ -1,17 +1,17 @@
 \begin{table*}[t]
-\caption{Do manners that no policy saw in training disappear too? Accuracy of a classifier (\%, chance 25\%) when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Trained models average three seeds.}\label{tab:unseen}
+\caption{Do manners that no policy saw in training disappear too? Accuracy of a classifier (\%, chance 25\%) when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Same and Other are the shares of identical pairs of replies (\%) within one manner and across two. Trained models average three seeds.}\label{tab:unseen}
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
- & \multicolumn{2}{c}{\textbf{Trained manners}} & \multicolumn{2}{c}{\textbf{New manners}} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-\textbf{Method} & Acc. & Diff. & Acc. & Diff. \\
+ & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{4}{c}{\textbf{New manners}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+\textbf{Method} & Acc. & Diff. & Same & Other & Acc. & Diff. & Same & Other \\
 \midrule
-\multicolumn{5}{@{}l}{\textit{Qwen3-4B}} \\
-Untrained & $39.9$ &  & $57.0$ &  \\
-SFT & $62.2$ & $+22.3$\,$[+20.0,+24.8]$ & $53.4$ & $-3.7$\,$[-6.2,-1.1]$ \\
-DPO & $38.7$ & $-1.2$\,$[-3.0,+0.5]$ & $51.3$ & $-5.7$\,$[-7.3,-4.0]$ \\
-Vanilla GRPO & $27.8$ & $-12.1$\,$[-13.6,-10.5]$ & $30.1$ & $-27.0$\,$[-28.7,-25.1]$ \\
+\multicolumn{9}{@{}l}{\textit{Qwen3-4B}} \\
+Untrained & $39.9$ &  & $10.2$ & $3.0$ & $57.0$ &  & $6.9$ & $0.6$ \\
+SFT & $62.2$ & $+22.3$\,$[+20.0,+24.8]$ & $3.8$ & $0.4$ & $53.4$ & $-3.7$\,$[-6.2,-1.1]$ & $2.8$ & $0.7$ \\
+DPO & $38.7$ & $-1.2$\,$[-3.0,+0.5]$ & $41.5$ & $4.3$ & $51.3$ & $-5.7$\,$[-7.3,-4.0]$ & $33.4$ & $1.0$ \\
+Vanilla GRPO & $27.8$ & $-12.1$\,$[-13.6,-10.5]$ & $53.5$ & $43.9$ & $30.1$ & $-27.0$\,$[-28.7,-25.1]$ & $52.6$ & $40.3$ \\
 \bottomrule
 \end{tabular*}
 \end{table*}

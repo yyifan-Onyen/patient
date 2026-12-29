@@ -1,6 +1,6 @@
 import pytest
 
-from analysis.unseen import NEW, POLICIES, case, recognized, swap, table
+from analysis.unseen import NEW, POLICIES, case, identical, recognized, swap, table
 from ocd_bench.spec import template
 
 
@@ -28,7 +28,13 @@ def test_recognition_is_scored_per_case_and_finds_a_marked_manner():
 
 
 def test_the_untrained_row_has_no_difference_to_itself():
-    entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0])
+    entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0], identical=[(10.0, 1.0), (20.0, 2.0)])
     rows = table({"4B": {f"{p}, {kind}": entry for p in POLICIES["acl21"] for kind in ("trained", "new")}})
-    assert r"Untrained & $40.0$ &  & $40.0$ &  \\" in rows
-    assert r"DPO & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ \\" in rows
+    assert r"Untrained & $40.0$ &  & $15.0$ & $1.5$ & $40.0$ &  & $15.0$ & $1.5$ \\" in rows
+    assert any(r.startswith(r"DPO & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ & $15.0$ & $1.5$ & $40.0$") for r in rows)
+
+
+def test_identical_replies_are_counted_within_and_across_manners():
+    texts = dict(formal=["Yes."] * 2, joking=["Yes.", "No."])
+    got = identical([dict(line=1, manner=m, text=t) for m, ts in texts.items() for t in ts])
+    assert got == (50.0, 50.0)
