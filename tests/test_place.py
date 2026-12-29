@@ -2,7 +2,7 @@
 
 import pytest
 
-from analysis.place import LIFE, PLACES, POINTER, put
+from analysis.place import LIFE, PLACES, POINTER, ROWS, put, table
 from analysis.remind import NOTE
 
 ROW = dict(
@@ -41,3 +41,12 @@ def test_the_history_must_start_with_the_clinician():
     row = dict(ROW, messages=[ROW["messages"][0], ROW["messages"][2]])
     with pytest.raises(ValueError):
         put(row, "first", "short", "bakes")
+
+
+def test_the_table_has_one_row_per_condition_and_no_gain_for_the_plain_prompt():
+    entry = dict(mean=50.0, seeds=[50.0], gain=dict(delta=0.1, ci=[0.05, 0.15]))
+    assert set(ROWS) == set(PLACES)
+    lines = table({"Qwen3-4B": {f"{p}/{x}": entry for p in ("untrained", "Vanilla GRPO") for x in PLACES}})
+    rows = [s for s in lines if "50.0 & 50.0" in s]
+    assert len(rows) == len(PLACES)
+    assert rows[0].endswith("50.0 &  \\\\") and rows[1].endswith("$+10.0$ $[+5.0, +15.0]$ \\\\")

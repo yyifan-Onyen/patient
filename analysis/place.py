@@ -18,6 +18,7 @@ from patientrsi.protocol import CONFIG, ROOT, SEEDS
 
 from . import unseen
 from .acl_stats import paired
+from .acl_tables import write
 from .cross import EIGHT, FOUR, RUNS
 from .remind import NOTE, SOURCE
 
@@ -94,6 +95,47 @@ def report():
                 f"  {100 * gain['delta']:+.1f} [{low:+.1f}, {high:+.1f}]"
             )
     write_json(ROOT / "unseen" / "places-summary.json", out)
+    paths = {"Qwen3-4B": FOUR, "Qwen3-8B": EIGHT}
+    paths = {size: RUNS / run / "unseen" / "places-summary.json" for size, run in paths.items()}
+    write("places", table({size: read_json(f) for size, f in paths.items() if f.exists()}))
+
+
+ROWS = {
+    "plain": "No sentence",
+    "system": "Manner, end of system prompt",
+    "first": "Manner, first clinician turn",
+    "last": "Manner, last clinician turn",
+    "life": "Life, last clinician turn",
+    "pointer": "Pointer, last clinician turn",
+}
+
+
+def table(got):
+    """``got``: size -> what ``report`` stores. A size appears once it is sampled."""
+    body = []
+    for size, x in got.items():
+        body += [r"\midrule", rf"\multicolumn{{4}}{{@{{}}l}}{{\textit{{{size}}}}} \\"]
+        for place, label in ROWS.items():
+            cells = [f"{x[f'untrained/{place}']['mean']:.1f}", f"{x[f'Vanilla GRPO/{place}']['mean']:.1f}"]
+            gain = x[f"Vanilla GRPO/{place}"]["gain"]
+            low, high = (100 * v for v in gain["ci"])
+            cells.append("" if place == "plain" else f"${100 * gain['delta']:+.1f}$ $[{low:+.1f}, {high:+.1f}]$")
+            body.append(" & ".join([label, *cells]) + r" \\")
+    return [
+        r"\begin{table}[t]",
+        r"\caption{Why does the repeated manner help? One sentence is added to the prompt, and a classifier names the "
+        r"four new manners (\%, chance 25\%, 24 development cases). Life repeats the everyday life on the card in the "
+        r"same form, and Pointer only refers to the manner on the card. Vanilla GRPO averages three seeds. Gain is its "
+        r"difference to no sentence, with 95\% intervals over cases.}\label{tab:places}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}",
+        r"\toprule",
+        r"\textbf{Sentence} & Untrained & Vanilla & Gain \\",
+        *body,
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table}",
+    ]
 
 
 def main():
