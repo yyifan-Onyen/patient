@@ -24,6 +24,7 @@ from .cross import EIGHT, FOUR, OLD
 
 NOTE = "(Stay in your conversation style: {})"
 KINDS = ("remind", "remindzero")
+TRAINED = ("near",)  # trained with the note (analysis.near), so there is no adapter to copy
 STANDARD = evaluate.prompts
 
 
@@ -80,7 +81,8 @@ def main():
     p.add_argument("names", nargs="+")
     p.add_argument("--fraction", type=float, default=0.13)
     args = p.parse_args()
-    if CONFIG["run"] not in (FOUR, EIGHT) or any(n.rsplit("-", 1)[0] not in KINDS for n in args.names):
+    allowed = KINDS if args.stage == "make" else KINDS + TRAINED
+    if CONFIG["run"] not in (FOUR, EIGHT) or any(n.rsplit("-", 1)[0] not in allowed for n in args.names):
         raise SystemExit("Set PATIENT_CONFIG to four.yaml or eight.yaml and name remind-SEED or remindzero-SEED")
     if args.stage == "make":
         return [make(n) for n in args.names]

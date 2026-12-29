@@ -40,7 +40,7 @@ SUMS = (
 SHARES = ("soft50", "soft75")  # part of the trained adapter, judged like the KL strengths (23:15)
 QUALITY = ("generic", "rubric")
 DIRECT = ("manner",)  # the manner is in the reward (23:48)
-PROMPT = ("remind",)  # the manner is repeated in the prompt (00:26 on 12-29)
+PROMPT = ("remind", "near")  # the manner is repeated in the prompt, at test or also in training (12-29)
 MAX_DA, MAX_MANNER = 0.05, 0.03
 
 
