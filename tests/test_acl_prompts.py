@@ -26,6 +26,5 @@ def test_reader_variants_use_the_correct_endings():
     assert template.typeset("Answer CORRECTS, ACCEPTS or NO_STANCE.") in reader
     assert r"\PromptField{reply}" in reader
     assert template.typeset(template.TASKS["check"]) in reader
-    assert (
-        template.typeset(MANNER + RATE) in reader and "Conversation style: \\PromptField{manner on the card}" in reader
-    )
+    assert template.typeset(MANNER + RATE) in reader
+    assert template.typeset("Conversation style: <manner on the card>") in reader
