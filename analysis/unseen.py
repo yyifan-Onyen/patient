@@ -19,6 +19,7 @@ from patientrsi import evaluate
 from patientrsi.protocol import BASE, EVAL, ROOT, SEEDS
 
 from .acl_stats import evaluation, paired
+from .acl_tables import write
 from .classifier import interval, predict, tokens
 
 # Fixed on 2026-12-28 before any reply was sampled. Same form as the four trained descriptions.
@@ -86,10 +87,42 @@ def unseen(engine, name):
     return [dict(case=case(r["item_id"]), manner=r["manner"], text=t) for r, t in zip(rows, texts, strict=True)]
 
 
+def table(got):
+    """``got``: "policy, kind" -> entry of the summary."""
+
+    def cells(label, kind):
+        x = got[f"{label}, {kind}"]
+        low, high = x["delta_ci"]
+        change = "" if label == "Untrained" else f"${x['delta']:+.1f}$\\,$[{low:+.1f},{high:+.1f}]$"
+        return f"${x['mean']:.1f}$ & {change}"
+
+    return [
+        r"\begin{table}[t]",
+        r"\caption{Do manners that no policy saw in training disappear too? Accuracy of a classifier (\%, chance 25\%) "
+        r"when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and "
+        r"joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Trained 4B models "
+        r"average three seeds.}\label{tab:unseen}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}",
+        r"\toprule",
+        r" & \multicolumn{2}{c}{\textbf{Trained manners}} & \multicolumn{2}{c}{\textbf{New manners}} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
+        r"\textbf{Method} & Acc. & Diff. & Acc. & Diff. \\",
+        r"\midrule",
+        *(rf"{label} & {cells(label, 'trained')} & {cells(label, 'new')} \\" for label in POLICIES),
+        r"\bottomrule",
+        r"\end{tabular*}",
+        r"\end{table}",
+    ]
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--fraction", type=float, default=0.15)
+    p.add_argument("--table", action="store_true", help="only write the table from the stored summary")
     args = p.parse_args()
+    if args.table:
+        return write("unseen", table(json.loads((ROOT / "unseen" / "summary.json").read_text())))
     made = []
 
     def engine():

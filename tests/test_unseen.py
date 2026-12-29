@@ -1,6 +1,6 @@
 import pytest
 
-from analysis.unseen import NEW, case, recognized, swap
+from analysis.unseen import NEW, POLICIES, case, recognized, swap, table
 from ocd_bench.spec import template
 
 
@@ -25,3 +25,10 @@ def test_recognition_is_scored_per_case_and_finds_a_marked_manner():
     got = recognized(replies, list(NEW))
     assert len(got) == 12 and min(got.values()) == 1
     assert case("dev-001-R1-1_direct") == "dev-001"
+
+
+def test_the_untrained_row_has_no_difference_to_itself():
+    entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0])
+    rows = table({f"{p}, {kind}": entry for p in POLICIES for kind in ("trained", "new")})
+    assert r"Untrained & $40.0$ &  & $40.0$ &  \\" in rows
+    assert r"DPO & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ \\" in rows
