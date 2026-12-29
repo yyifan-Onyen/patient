@@ -1,6 +1,6 @@
 # Virtual Patient
 
-**2026-12-28 · 当前论文**　强化学习会不会抹掉模拟患者的个人说话方式：[论文与状态](docs/paper/README.md) · [实验记录](docs/experiment/2026-12-28_cross.md)。标签 `paper-2026-12-28` 已过时，以 main 为准。
+**2026-12-29 · 当前论文**　强化学习会不会抹掉模拟患者的个人说话方式，怎么保住：[论文与状态](docs/paper/README.md) · [实验记录](docs/experiment/2026-12-28_cross.md)。标签 `paper-2026-12-28` 已过时，以 main 为准。
 
 **已暂停**　[同一句复述下的确认与纠正](docs/experiment/binding/README.md) · [ACL 工作稿](docs/paper/binding/Verification.pdf) · [LaTeX](docs/paper/binding/paper.tex) · [公开日记实验](docs/experiment/binding/multisource.md)
 
