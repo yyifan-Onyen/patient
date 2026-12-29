@@ -24,7 +24,15 @@ from patientrsi.protocol import CKPT, CONFIG, EXP, ROOT, SEEDS, STEPS
 from .cross import OLD
 
 # name -> weight of Vanilla GRPO and weight of intervention 3
-WEIGHTS = {"sum50_50": (0.5, 0.5), "sum75_50": (0.75, 0.5), "sum100_25": (1.0, 0.25), "sum100_50": (1.0, 0.5)}
+WEIGHTS = {
+    "sum50_50": (0.5, 0.5),
+    "sum75_50": (0.75, 0.5),
+    "sum100_25": (1.0, 0.25),
+    "sum100_50": (1.0, 0.5),
+    # Added at 23:36, before the manner of the first four was read by Qwen3-14B.
+    "sum50_75": (0.5, 0.75),
+    "sum75_75": (0.75, 0.75),
+}
 RANK = 32
 
 
