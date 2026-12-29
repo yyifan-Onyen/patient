@@ -29,6 +29,14 @@ def test_a_sum_joins_two_rewards_and_a_pair_two_seeds_of_one():
     assert len({tuple(p) for p in pairs}) == 3 and all(n.startswith("vanilla-") for p in pairs for n in p)
 
 
+def test_at_8b_both_updates_come_from_the_8b_runs(monkeypatch, tmp_path):
+    monkeypatch.setattr(soup, "CKPT", tmp_path / soup.EIGHT)
+    for kind, other in (("sum50_75", "balanced"), ("early50_75", "ranked")):
+        runs, weights = sources(kind, SEEDS[0])
+        assert [r.parent for r in runs] == [tmp_path / soup.EIGHT / f"{k}-{SEEDS[0]}" for k in ("vanilla", other)]
+        assert weights == WEIGHTS["sum50_75"]
+
+
 def test_only_sealed_files_may_be_read_on_the_test_set(monkeypatch, tmp_path):
     files = {"sum50_50-20261207": "a", "pair-20261207": "b"}
     monkeypatch.setattr(soup, "ROOT", tmp_path)
@@ -43,21 +51,22 @@ def test_only_sealed_files_may_be_read_on_the_test_set(monkeypatch, tmp_path):
         soup.evaluate.check_policy("test", "sum50_50-20261207")
 
 
-def test_a_policy_is_copied_unchanged_into_the_folder_of_the_test_reading(monkeypatch, tmp_path):
+@pytest.mark.parametrize("run", soup.READ)
+def test_a_policy_is_copied_unchanged_into_the_folder_of_the_test_reading(monkeypatch, tmp_path, run):
     name = f"sum50_75-{SEEDS[0]}"
-    made = tmp_path / "ckpt" / soup.MADE / name / f"checkpoint-{soup.STEPS}"
+    made = tmp_path / "ckpt" / run / name / f"checkpoint-{soup.STEPS}"
     made.mkdir(parents=True)
     for file in ("adapter_model.safetensors", "adapter_config.json", "trainer_state.json"):
         (made / file).write_text(file)
-    monkeypatch.setattr(soup, "CKPT", tmp_path / "ckpt" / soup.READ)
-    monkeypatch.setattr(soup, "ROOT", tmp_path / "runs" / soup.READ)
+    monkeypatch.setattr(soup, "CKPT", tmp_path / "ckpt" / soup.READ[run])
+    monkeypatch.setattr(soup, "ROOT", tmp_path / "runs" / soup.READ[run])
     with pytest.raises(SystemExit):
         soup.adopt(name)
-    done = tmp_path / "runs" / soup.MADE / name / "done.json"
+    done = tmp_path / "runs" / run / name / "done.json"
     done.parent.mkdir(parents=True)
     done.write_text("{}")
     soup.adopt(name)
-    copy = tmp_path / "ckpt" / soup.READ / name / f"checkpoint-{soup.STEPS}"
+    copy = tmp_path / "ckpt" / soup.READ[run] / name / f"checkpoint-{soup.STEPS}"
     assert sorted(p.name for p in copy.iterdir()) == sorted(p.name for p in made.iterdir())
     assert all(p.read_bytes() == (made / p.name).read_bytes() for p in copy.iterdir())
     with pytest.raises(FileExistsError):

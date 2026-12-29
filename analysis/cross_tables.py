@@ -43,8 +43,8 @@ GROUPS = {
 # policies of a size were sealed together, so a size gets both rows or none.
 REPEATED = {"base": ("remindzero", SEEDS[:1]), "vanilla": ("remind", SEEDS)}
 FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
-# Policies between reaction and voice, sealed together (analysis.soup). They close the 4B group.
-BETWEEN = {"4B": [("balanced", "Intervention 3"), ("sum50_75", r"Vanilla $+$ interv.\ 3")]}
+# Policies between reaction and voice, sealed together (analysis.soup). They close each group.
+BETWEEN = [("balanced", "Intervention 3"), ("sum50_75", r"Vanilla $+$ interv.\ 3")]
 # Rows of the development table. The names of runs that have not been started are placeholders.
 ABLATIONS = [
     ("vanilla", "Vanilla GRPO"),
@@ -144,9 +144,7 @@ def main_table(report, tested_only=False):
             if extra:
                 entries.append((r"\quad\quad + repeated manner", extra, r[0] in prompted))
         entries += [
-            (r"\quad " + label, report[f"{size}/{m}"], False)
-            for m, label in BETWEEN.get(size, ())
-            if f"{size}/{m}" in report
+            (r"\quad " + label, report[f"{size}/{m}"], False) for m, label in BETWEEN if f"{size}/{m}" in report
         ]
         body[size] = rows(entries, COLUMNS)
     names = [name for _, name, _ in COLUMNS]
@@ -329,7 +327,7 @@ def main():
     add_accuracy(report, GROUPS)
     for size in GROUPS:
         report |= sealed(size, FOLDERS[size], REPEATED.values())
-        report |= sealed(size, READ, [(m, SEEDS) for m, _ in BETWEEN.get(size, ())])
+        report |= sealed(size, READ[f"cross-{size.lower()}"], [(m, SEEDS) for m, _ in BETWEEN])
     write("main", framed(main_table(report), main_table(report, tested_only=True)))
     write("cross_ablations", ablation_table(first_seed()))
     for size in GROUPS:

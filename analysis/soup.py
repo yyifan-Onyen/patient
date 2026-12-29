@@ -28,7 +28,7 @@ from ocd_bench.store import cached, file_digest, read_json, write_json
 from patientrsi import cli, evaluate
 from patientrsi.protocol import CKPT, CONFIG, EVAL, EXP, ROOT, SEEDS, STEPS, K
 
-from .cross import EIGHT, OLD
+from .cross import EIGHT, FOUR, OLD
 
 # name -> weight of Vanilla GRPO and weight of intervention 3
 WEIGHTS = {
@@ -46,7 +46,7 @@ OTHERS = {"withdpo": "dpo", "withsft": "sft"}
 # seed at update 50, its last checkpoint. One seed, development cases only.
 PROBE = {"early50_75": ("ranked", 50, (0.5, 0.75))}
 RANK = 32
-MADE, READ = "cross-4b", "cross-4b-sum"  # where policies are made and judged, and where they are read on test
+READ = {FOUR: f"{FOUR}-sum", EIGHT: f"{EIGHT}-sum"}  # where policies are made and judged -> where they are read on test
 
 
 def add(one, two, weights):
@@ -66,7 +66,7 @@ def add(one, two, weights):
 
 def sources(kind, seed):
     """Two checkpoints and their weights. A pair joins a seed with the next one, and the last seed with the first."""
-    vanilla, last = CKPT.with_name(OLD), f"checkpoint-{STEPS}"
+    vanilla, last = CKPT if CKPT.name == EIGHT else CKPT.with_name(OLD), f"checkpoint-{STEPS}"
     if kind == "pair":
         runs = [vanilla / f"vanilla-{s}" for s in (seed, SEEDS[(SEEDS.index(seed) + 1) % len(SEEDS)])]
         return [r / last for r in runs], (0.5, 0.5)
@@ -96,8 +96,9 @@ def make(name):
 
 def adopt(name):
     """Copy a finished policy into the folder of the test reading. The file must stay the same."""
-    source, dest = (CKPT.with_name(run) / name / f"checkpoint-{STEPS}" for run in (MADE, READ))
-    if not (ROOT.with_name(MADE) / name / "done.json").exists():
+    made = next(run for run, read in READ.items() if read == CKPT.name)
+    source, dest = (CKPT.with_name(run) / name / f"checkpoint-{STEPS}" for run in (made, READ[made]))
+    if not (ROOT.with_name(made) / name / "done.json").exists():
         raise SystemExit(f"{name} is not finished")
     dest.mkdir(parents=True)
     for file in ("adapter_model.safetensors", "adapter_config.json", "trainer_state.json"):
@@ -130,11 +131,11 @@ def main():
     p.add_argument("--split", choices=("dev", "test"), default="dev")
     p.add_argument("--reason", help="what on the development set justifies the test reading")
     args = p.parse_args()
-    probes = CONFIG["run"] == EIGHT and args.split == "dev" and all(n.rsplit("-", 1)[0] in PROBE for n in args.names)
-    if not probes and CONFIG["run"] != (
-        READ if args.stage == "adopt" or args.split == "test" or args.stage == "lock" else MADE
-    ):
-        raise SystemExit("Set PATIENT_CONFIG=four.yaml, or foursum.yaml for adopt, lock and the test set")
+    sealed = args.stage in ("adopt", "lock") or args.split == "test"
+    if CONFIG["run"] not in (READ.values() if sealed else READ):
+        raise SystemExit(
+            "Set PATIENT_CONFIG to four or eight, or to foursum or eightsum for adopt, lock and the test set"
+        )
     if args.stage == "adopt":
         for name in args.names:
             adopt(name)
