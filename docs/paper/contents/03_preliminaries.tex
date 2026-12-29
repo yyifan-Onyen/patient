@@ -39,4 +39,4 @@ GRPO samples a group of $K$ replies $y_1,\dots,y_K$ to the same prompt and norma
     A_i=\frac{r_i-\operatorname{mean}(r_1,\dots,r_K)}{\operatorname{std}(r_1,\dots,r_K)}.
     \label{eq:advantage}
 \end{equation}
-The policy is then updated with a clipped surrogate objective weighted by $A_i$. Following common practice, we average the loss over tokens and omit the KL penalty~\citep{yu2025dapo}, which we add back in Section~\ref{sec:interchangeable}. Since the advantages depend only on differences within the group, a group whose replies all earn the same reward has no gradient.
+The policy is then updated with a clipped surrogate objective weighted by $A_i$. Following common practice, we average the loss over tokens and omit the KL penalty~\citep{yu2025dapo}, which we add back in Section~\ref{sec:kl}.

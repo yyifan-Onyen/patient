@@ -4,40 +4,50 @@
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. A group whose replies are all correct has no gradient. (c) A frozen copy of the base model compares the assigned patient with three patients of another manner and three with another case. (d) The sum adds parts of two updates, one learned from the reaction alone and one with the score in (c). Marks and bars are illustrative.}
+    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. If all replies are correct, there is no gradient. (c) The frozen base model compares the assigned patient with three patients of another manner and three with another case. (d) A KL penalty holds the policy close to this frozen model. (e) A sum adds the updates learned without and with (c). Values are illustrative.}
     \label{fig:method}
 \end{figure*}
 
 \subsection{Rewarding the Reaction}
 \label{sec:target}
 
-The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=m_e(y)$ on the side where the behavior is expected and $1-m_e(y)$ on the other side. Appendix~\ref{app:training} covers the other two. Let $f(y)\in\{0,1\}$ indicate that the reply is complete and consistent with the case. The reaction reward is
+The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=m_e(y)$ on the side where the behavior is expected and $1-m_e(y)$ on the other side. Appendix~\ref{app:training} covers the other two. Let $f(y)\in\{0,1\}$ mark a complete reply that is consistent with the case. The reward is
 \begin{equation}
     r(y)=f(y)\,t(y).
     \label{eq:reaction_reward}
 \end{equation}
-We refer to GRPO with this reward as Vanilla GRPO. The reward and DA measure the same reaction, so Vanilla GRPO optimizes our first primary measure directly.
+We call GRPO with this reward Vanilla GRPO. It optimizes DA directly, since the reward and DA measure the same reaction.
+
+\subsection{Staying Close to the Untrained Patient}
+\label{sec:kl}
+
+This reward does not depend on the manner. It does not ask for the loss of the voice, but it does not prevent it either. We therefore also train Vanilla GRPO with a KL penalty toward the frozen base model $\pi_0$. For a patient with manner $m$, the objective $\mathbb E_{\pi}[r(y)]-\lambda\,\mathrm{KL}(\pi\,\|\,\pi_0)$ has the optimum~\citep{korbak2022rl}
+\begin{equation}
+    \pi^*(y\mid m)\propto\pi_0(y\mid m)\,e^{r(y)/\lambda}.
+    \label{eq:kl}
+\end{equation}
+This policy only reweights the replies of the untrained patient, by the same factor for every manner. Each reply therefore keeps its margin in log likelihood between two manners, up to a constant (Proposition~\ref{prop:voice}). Without the penalty, nothing ensures this.
 
 \subsection{Rewarding Identity}
 \label{sec:silent}
 \label{sec:speaker}
 \label{sec:reward}
 
-We call a reply fully correct if it earns the full reward of 1. In the 4B runs, all replies are fully correct in 49\% of the prompt groups (Table~\ref{tab:groups}). Such a group provides no gradient (Figure~\ref{fig:method}b), and nothing in it favors a reply that fits this particular patient. To order its replies, we ask which patient would have said them. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\pi_0$ be the frozen base model and $\ell_j(y)$ the mean log-likelihood per token of the reply under card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior~\citep{oord2019representation}:
+We call a reply fully correct if it earns the full reward of 1. In 49\% of the 4B prompt groups, all replies are fully correct and thus give no gradient (Table~\ref{tab:groups}, Figure~\ref{fig:method}b). To order them, we ask which patient would have said them. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\ell_j(y)$ be the mean log-likelihood per token of the reply under $\pi_0$ with card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior~\citep{oord2019representation}:
 \begin{equation}
     s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
     \label{eq:posterior}
 \end{equation}
 where $\beta=5$ gives every reply the weight of five tokens, whatever its length (Appendix~\ref{app:score}).
 
-We tried seven ways to add this score to the reward (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$. This can entrench replies that ignore the clinician, since a patient who reacts the same way to both versions of a line is fully correct on one of them. Interventions 5 to 7 therefore use the score only if the $2K$ replies to both versions are all fully correct (Proposition~\ref{prop:gate}), and intervention 7 applies it only in the last 50 updates and with a bounded weight.
+We tried seven ways to add this score to the reward (Table~\ref{tab:history}). Interventions 1 to 4 multiply the reaction reward by a factor that grows with $s$. Interventions 5 to 7 use it only if all $2K$ replies to a pair are fully correct, so that it cannot favor patients who ignore the clinician (Proposition~\ref{prop:gate}).
 
 \subsection{Adding Both Updates}
 \label{sec:sum}
 
-The reaction and the identity need not be learned in the same run. Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and an intervention add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate the policy with the weights
+Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and an intervention add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate their sum
 \begin{equation}
-    \theta=\theta_0+a\,\Delta_{\mathrm{react}}+b\,\Delta_{\mathrm{id}},
+    \theta=\theta_0+a\,\Delta_{\mathrm{react}}+b\,\Delta_{\mathrm{id}}.
     \label{eq:sum}
 \end{equation}
-which requires no further training. We choose $a=0.5$ and $b=0.75$ on development cases with one seed and keep them for all others (Appendix~\ref{app:sum}).
+We choose $a=0.5$ and $b=0.75$ on development cases with one seed and keep them for all others (Appendix~\ref{app:sum}).

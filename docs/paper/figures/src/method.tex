@@ -72,15 +72,20 @@
 \draw[draw=blueD,line width=.7bp] (311,115) -- (311,117.5) -- (373,117.5) -- (373,115);
 \draw[draw=greyD,line width=.7bp] (379,115) -- (379,117.5) -- (441,117.5) -- (441,115);
 \node[text=blueD] at (297,120) {true}; \node at (342,125) {other manner}; \node at (411,125) {other case};
-% (d) The sum of both updates. The marked chip stands for (a) and (b), the patient chip for (c).
-\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (183,138) rectangle (449,171);
-\head{188}{154.5}{violetD}{(d) Add both}
-\icon{268}{154}{19}{robot} \icon{279}{163}{9}{snowflake}
-\node at (299,154.5) {+\hspace{2bp}0.5};
-\path[draw=redD,fill=redL,line width=.8bp,rounded corners=2bp] (313.8,144.5) rectangle (332.2,164.5); \good{323}{154.5}
-\node at (349,154.5) {+\hspace{2bp}0.75};
-\path[draw=greenD,fill=greenL,line width=.8bp,rounded corners=2bp] (365.8,144.5) rectangle (384.2,164.5); \icon{375}{154.5}{14.5}{irritable}
-\draw[arrow] (387,154.5) -- (394,154.5);
-\icon{402}{154.5}{12}{direct} \icon{415}{154.5}{12}{reserved} \icon{428}{154.5}{12}{irritable} \icon{441}{154.5}{12}{pleasing}
+% (d) The KL penalty as a spring between the frozen model and the patient in training.
+\path[draw=yellowD,dashed,line width=.8bp,rounded corners=4bp] (183,138) rectangle (311,171);
+\head{188}{154.5}{yellowD}{(d) Stay close}
+\icon{263}{154}{18}{robot} \icon{273}{163}{8.5}{snowflake}
+\draw[draw=yellowD,line width=1bp,line join=round] (274,153.5) -- (276.5,153.5) -- (278,149.5) -- (280.5,157.5) -- (283,149.5)
+  -- (285.5,157.5) -- (287,153.5) -- (289.5,153.5);
+\icon{300}{154}{17}{irritable}
+% (e) The sum of both updates. The marked chip stands for (a) and (b), the patient chip for (c).
+\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (316,138) rectangle (449,171);
+\head{321}{154.5}{violetD}{(e) Add both}
+\icon{388}{154}{17}{robot}
+\node at (400.2,154.5) {+};
+\path[draw=redD,fill=redL,line width=.8bp,rounded corners=2bp] (404.5,146) rectangle (419.5,163); \good{412}{154.5}
+\node at (424.2,154.5) {+};
+\path[draw=greenD,fill=greenL,line width=.8bp,rounded corners=2bp] (428.5,146) rectangle (443.5,163); \icon{436}{154.5}{12}{irritable}
 \end{tikzpicture}
 \end{document}
