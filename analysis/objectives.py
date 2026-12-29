@@ -37,7 +37,6 @@ BODY = {
     "In the prompt": {"Manner repeated": [(FOUR, f"remind-{s}") for s in SEEDS]},
     "In the weights": {
         "Half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
-        "Mean of two runs": [(FOUR, f"pair-{s}") for s in SEEDS],
         "Mean with DPO": [(FOUR, f"withdpo-{s}") for s in SEEDS],
         "Sum with interv.\\ 3": [(FOUR, f"sum50_75-{s}") for s in SEEDS],
     },
