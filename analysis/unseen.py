@@ -140,7 +140,6 @@ def case(item):
 
 
 # How the table calls the runs that are reported one by one.
-CHOSEN = WEIGHTS["sum50_75"]
 KINDS = {
     "vanilla": "Vanilla GRPO",
     "vanilla_branch": "Repeated",
@@ -150,7 +149,7 @@ KINDS = {
     "soft75": r"Adapter $\times 0.75$",
     **{k: f"No layers {v.start + 1}--{v.stop}" for k, v in SKIPPED.items()},
     **{k: rf"Sum, ${a:g}+{b:g}$" for k, (a, b) in WEIGHTS.items()},
-    **{k: rf"Sum, ${a:g}+{b:g}$, int.\ 3 of seed {SEEDS.index(s) + 1}" for k, s in FRESH.items() for a, b in [CHOSEN]},
+    **{k: rf"Sum, run {SEEDS.index(s) + 1}" for k, s in FRESH.items()},
     "pair": r"Vanilla $+$ Vanilla",
     "withdpo": r"Vanilla $+$ DPO",
     "withsft": r"Vanilla $+$ SFT",
@@ -247,7 +246,8 @@ def table(got):
         r"are the shares of identical pairs of replies (\%) within one manner and across two. Words is the mean length "
         r"of a reply. Trained models average three seeds in the first two blocks. In the last block, a row with "
         r"several seeds gives their range in parentheses instead. A sum adds the updates of Vanilla GRPO and "
-        r"intervention 3 with the two weights. The last three rows add halves of two updates.}"
+        r"intervention 3 with the two weights (0.5 and 0.75 "
+        r"with run 2 or 3 of intervention 3). The last three rows add halves of two updates.}"
         r"\label{tab:unseen}",
         r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",

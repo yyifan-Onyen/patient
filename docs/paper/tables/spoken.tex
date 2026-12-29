@@ -1,0 +1,10 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Replies with and without stage directions, 8B, 60 development cases, the first seed (\%). Marked is the share of replies with a stage direction. For each measure, the left value is for the replies as sampled and the right one for the spoken words alone. DA and Manner are read by Qwen3-14B.}\label{tab:spoken}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccccc@{}}\toprule
+ & \textbf{Marked} & \multicolumn{2}{c}{\textbf{DA}} & \multicolumn{2}{c}{\textbf{Manner}} & \multicolumn{2}{c}{\textbf{Classifier}} \\\midrule
+Untrained & $0.0$ & $65.0$ & $65.0$ & $44.4$ & $44.4$ & $60.1$ & $60.3$ \\
+Vanilla GRPO & $0.1$ & $96.5$ & $96.5$ & $29.9$ & $29.9$ & $39.6$ & $39.6$ \\
+Intervention 3 & $99.7$ & $65.7$ & $66.8$ & $72.3$ & $57.4$ & $95.4$ & $84.4$ \\
+Sum of two updates & $48.4$ & $83.2$ & $83.4$ & $62.5$ & $48.9$ & $82.1$ & $74.5$ \\
+\bottomrule\end{tabular}}
+\end{table}

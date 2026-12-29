@@ -1,8 +1,12 @@
 """Only what the patient says aloud is kept."""
 
+import json
+
 import pytest
 
+from analysis import stage_report
 from analysis.stage import spoken
+from patientrsi.protocol import K
 
 
 @pytest.mark.parametrize(
@@ -27,3 +31,15 @@ def test_spoken(text, said):
 def test_plain_replies_stay_as_they_are():
     text = "Yes. I check the taps, then the hob... It's 20 minutes, most nights!"
     assert spoken(text) == text
+
+
+def test_the_comparison_uses_only_groups_with_both_kinds(monkeypatch, tmp_path):
+    texts = ["(Sighs.) Yes."] * 2 + ["Yes."] * (K - 2) + ["Yes."] * K + ["(Sighs.) No."] * K
+    reward = [1.0] * 2 + [0.5] * (K - 2) + [9.0] * K + [-9.0] * K
+    folder = tmp_path / "run/name/draws"
+    folder.mkdir(parents=True)
+    d = dict(replies=[dict(text=t) for t in texts], reward=reward, speaker=[0.25] * len(texts))
+    (folder / "000.json").write_text(json.dumps(d))
+    monkeypatch.setattr(stage_report, "RUNS", tmp_path)
+    got, n = stage_report.favored("run", "name")
+    assert n == 1 and got["advantage"] == [0.5] * 3 and got["speaker"] == [0.0] * 3
