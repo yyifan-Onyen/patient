@@ -21,6 +21,7 @@ from .tether import BETA
 from .tradeoff import accuracies, reminded, stored
 from .verdict import UNTRAINED, classifier, read
 
+LISTENER = {"listen03": 0.3, "listen1": 1, "listen3": 3}  # as in analysis.listen, which needs torch
 ROWS = {
     "Target (Vanilla GRPO)": [*((OLD, f"vanilla-{s}") for s in SEEDS), *((FOUR, f"vanilla-{s}") for s in NEW)],
     r"Target, adapter $\times 0.75$": [(FOUR, f"soft75-{s}") for s in (*SEEDS, *NEW)],
@@ -30,7 +31,10 @@ ROWS = {
         for k, v in SKIPPED.items()
     },
     **{rf"Target, KL ${beta}$": [(FOUR, f"{k}-{s}") for s in SEEDS] for k, beta in BETA.items()},
+    **{rf"Target, listener ${w}$": [(FOUR, f"{k}-{s}") for s in SEEDS] for k, w in LISTENER.items()},
     "Target, shuffled": [(FOUR, f"shuffled-{s}") for s in SEEDS],
+    "SFT on full rewards, round 1": [(FOUR, f"chosen-{s}") for s in SEEDS],
+    "SFT on full rewards, round 2": [(FOUR, f"chosen2-{s}") for s in SEEDS],
     "Quality, rubric": [(FOUR, f"rubric-{s}") for s in SEEDS],
     "Target and manner": [(FOUR, f"manner-{s}") for s in SEEDS],
     "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
