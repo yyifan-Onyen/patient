@@ -140,6 +140,6 @@ def test_policies_between_reaction_and_voice_close_the_4b_group():
     report = {f"{size}/{m}": full(0.6) for size in ("4B", "8B") for m in ("base", "vanilla")}
     assert not any("ntervention 3" in s for s in main_table(report, tested_only=True))
     lines = main_table(report | {"4B/balanced": full(0.7), "4B/sum50_75": full(0.8)}, tested_only=True)
-    at = [i for i, s in enumerate(lines) if "Intervention 3 &" in s or r"interv.\ 3 &" in s]
+    at = [i for i, s in enumerate(lines) if "Intervention 3 &" in s or "Sum of two updates &" in s]
     eight = next(i for i, s in enumerate(lines) if r"\multicolumn" in s and "Qwen3-8B" in s)
     assert len(at) == 2 and at[1] == at[0] + 1 < eight and "Vanilla GRPO" in lines[at[0] - 1]

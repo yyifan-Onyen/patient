@@ -1,7 +1,8 @@
 """Appendix figure: what four patients who share a case say before and after GRPO, on examples picked by a rule.
 
-For each 4B seed we take the clinician line whose share of identical replies across manners is the median of that seed,
-so the examples are neither the best nor the worst ones. We print the most frequent of the eight replies.
+For each 4B seed we take the clinician line whose share of identical replies across manners is the median of that seed
+of Vanilla GRPO, so the examples are neither the best nor the worst ones. We print the most frequent of the eight
+replies. The sum of two updates answers the same lines.
 
     $OCD_PY -m analysis.voice_examples
 """
@@ -17,6 +18,8 @@ from patientrsi.protocol import SEEDS, K
 from .acl_interchange import blocks
 from .acl_style import STYLES
 from .acl_tables import write
+
+SUM = "cross-4b/sum50_75"
 
 
 def share(by):
@@ -40,25 +43,27 @@ def tex(text):
     return out
 
 
-def box(number, key, before, after, item, value):
+def box(number, key, columns, item):
+    """``columns`` maps a policy to its replies to this line, by manner."""
     said = item["prefix"][-1]["text"]
     rows = []
     for style in STYLES:
         cells = []
-        for replies in (before, after):
+        for replies in columns.values():
             text, count = Counter(replies[style]).most_common(1)[0]
             cells.append(rf"{tex(text)} \textcolor{{black!55}}{{({count}/{K})}}")
         icon = rf"\raisebox{{-.28em}}{{\includegraphics[height=1.15em]{{figures/src/icons/{style}.pdf}}}}"
-        rows.append(rf"{icon} {style.capitalize()} & {cells[0]} & {cells[1]} \\[3pt]")
+        rows.append(rf"{icon} {style.capitalize()} & {' & '.join(cells)} \\[3pt]")
+    same = ", ".join(rf"{100 * share(by):.0f}\% ({name})" for name, by in columns.items())
+    text = r">{\raggedright\arraybackslash}X" * len(columns)
     return [
         r"\begin{tcolorbox}[colback=white,colframe=black!35,boxrule=0.4pt,arc=2pt,left=4pt,right=4pt,top=3pt,"
         r"bottom=3pt,fontupper=\footnotesize,width=\textwidth]",
-        rf"\textbf{{Seed {number}}} ({key[0]}). Identical replies across manners: {100 * share(before):.0f}\% before "
-        rf"and {100 * value:.0f}\% after training.\par\smallskip",
+        rf"\textbf{{Seed {number}}} ({key[0]}). Identical replies across manners: {same}.\par\smallskip",
         rf"\textit{{Patient:}} {tex(said)}\par",
         rf"\textit{{Clinician:}} {tex(item['line_' + key[1]])}\par\smallskip",
-        r"\begin{tabularx}{\linewidth}{@{}p{1.95cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}",
-        r" & \textbf{Untrained} & \textbf{Vanilla GRPO} \\[2pt]",
+        rf"\begin{{tabularx}}{{\linewidth}}{{@{{}}p{{1.75cm}}{text}@{{}}}}",
+        " & " + " & ".join(rf"\textbf{{{name}}}" for name in columns) + r" \\[2pt]",
         *rows,
         r"\end{tabularx}",
         r"\end{tcolorbox}",
@@ -71,18 +76,20 @@ def main():
     for number, seed in enumerate(SEEDS, 1):
         after = blocks(f"vanilla-{seed}")
         value, key = median(after)
-        print(seed, key, f"{share(base[key]):.3f} -> {value:.3f}")
-        out += box(number, key, base[key], after[key], items[key[0]], value)
+        columns = {"Untrained": base[key], "Vanilla GRPO": after[key], "Sum": blocks(f"{SUM}-{seed}")[key]}
+        print(seed, key, value, {name: round(share(by), 3) for name, by in columns.items()})
+        out += box(number, key, columns, items[key[0]])
     write(
         "voice_examples",
         [
             r"\begin{figure*}[p]",
             r"\centering",
             *out,
-            r"\caption{Four 4B patients who share a case and differ only in their manner, before and after Vanilla "
-            r"GRPO. For each seed we show the clinician line with the median share of identical replies across "
-            r"manners, so the examples are neither the best nor the worst ones. Each cell holds the most frequent of "
-            r"eight replies, verbatim, with its count. All cases are synthetic.}\label{fig:examples}",
+            r"\caption{Four 4B patients who share a case and differ only in their manner, before training, after "
+            r"Vanilla GRPO and with the sum of two updates. For each seed we show the clinician line with the median "
+            r"share of identical replies after Vanilla GRPO, so the examples are neither its best nor its worst "
+            r"ones. Each cell holds the most frequent of eight replies, verbatim, with its count. All cases are "
+            r"synthetic.}\label{fig:examples}",
             r"\end{figure*}",
         ],
     )

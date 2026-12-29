@@ -44,7 +44,7 @@ GROUPS = {
 REPEATED = {"base": ("remindzero", SEEDS[:1]), "vanilla": ("remind", SEEDS)}
 FOLDERS = {"4B": NOTED[FOUR], "8B": NOTED[EIGHT]}
 # Policies between reaction and voice, sealed together (analysis.soup). They close each group.
-BETWEEN = [("balanced", "Intervention 3"), ("sum50_75", r"Vanilla $+$ interv.\ 3")]
+BETWEEN = [("balanced", "Intervention 3"), ("sum50_75", "Sum of two updates")]
 # Rows of the development table. The names of runs that have not been started are placeholders.
 ABLATIONS = [
     ("vanilla", "Vanilla GRPO"),

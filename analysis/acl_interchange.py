@@ -25,6 +25,8 @@ GROUPS = {
         ("vanilla", "Vanilla GRPO"),
         ("anchor", NAMES["anchor"]),
         (OURS, NAMES[OURS]),
+        ("cross-4b/balanced", "Intervention 3"),
+        ("cross-4b/sum50_75", "Sum of two updates"),
     ],
     "Qwen3-8B": [
         ("q8", "Untrained"),

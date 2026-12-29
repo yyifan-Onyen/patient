@@ -134,6 +134,7 @@ def main():
     p.add_argument("names", nargs="+")
     p.add_argument("--fraction", default="0.5")
     p.add_argument("--split", choices=("dev", "test"), default="dev")
+    p.add_argument("--parts", choices=("core", "persona"), default="core")
     p.add_argument("--reason", help="what on the development set justifies the test reading")
     args = p.parse_args()
     sealed = args.stage in ("adopt", "lock") or args.split == "test"
@@ -156,7 +157,7 @@ def main():
             raise SystemExit("State the reason for the test reading")
         return print("Sealed", *lock(args.names, args.reason)["models"])
     EXP["rank"] = RANK
-    cli.main(["generate", *args.names, "--split", args.split, "--parts", "core", "--fraction", args.fraction])
+    cli.main(["generate", *args.names, "--split", args.split, "--parts", args.parts, "--fraction", args.fraction])
 
 
 if __name__ == "__main__":
