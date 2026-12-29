@@ -190,31 +190,41 @@ def unseen(engine, name):
     return [reply(r, r["manner"], t) for r, t in zip(rows, texts, strict=True)]
 
 
-def shown(label):
-    """ "vanilla-20261210" is seed 4, since the main runs are seeds 1 to 3."""
-    kind, _, seed = label.rpartition("-")
-    return f"{KINDS[kind]}, seed {[*SEEDS, *LATER].index(int(seed)) + 1}" if kind in KINDS else label
+def groups(labels):
+    """Runs of one kind share a row. Names one by one are ``kind-seed``: "vanilla-20261210" is seed 4."""
+    out = {}
+    for label in labels:
+        kind, _, seed = label.rpartition("-")
+        if kind in KINDS:
+            out.setdefault(kind, []).append((label, [*SEEDS, *LATER].index(int(seed)) + 1))
+    rows = []
+    for kind, runs in out.items():
+        numbers = [n for _, n in runs]
+        seeds = f"seed {numbers[0]}" if len(runs) == 1 else f"seeds {', '.join(map(str, numbers))}"
+        rows.append((f"{KINDS[kind]}, {seeds}", [label for label, _ in runs]))
+    return rows
 
 
 def table(got):
     """``got``: size -> "policy, kind" -> entry of the summary. The size may also name single runs of that size."""
 
-    def cells(size, label, kind):
-        x = got[size][f"{label}, {kind}"]
-        low, high = x["delta_ci"]
-        change = "" if label == "Untrained" else f"${x['delta']:+.1f}$\\,$[{low:+.1f},{high:+.1f}]$"
-        same, other = (mean(v) for v in zip(*x["identical"], strict=True))
-        return f"${x['mean']:.1f}$ & {change} & ${same:.1f}$ & ${other:.1f}$"
+    def cells(size, labels, kind):
+        found = [got[size][f"{label}, {kind}"] for label in labels]
+        delta = mean(x["delta"] for x in found)
+        low, high = found[0]["delta_ci"] if len(found) == 1 else (f(x["delta"] for x in found) for f in (min, max))
+        left, right = "[]" if len(found) == 1 else "()"
+        change = "" if labels == ["Untrained"] else f"${delta:+.1f}$\\,${left}{low:+.1f},{high:+.1f}{right}$"
+        same, other = (mean(v) for v in zip(*(pair for x in found for pair in x["identical"]), strict=True))
+        return f"${mean(x['mean'] for x in found):.1f}$ & {change} & ${same:.1f}$ & ${other:.1f}$"
 
     def block(size):
-        labels = dict.fromkeys(k.rsplit(", ", 1)[0] for k in got[size])
-        if single := "," in size:
-            del labels["Untrained"]
+        labels = list(dict.fromkeys(k.rsplit(", ", 1)[0] for k in got[size]))
+        rows = groups(labels) if "," in size else [(x, [x]) for x in labels]
         head = [r"\midrule", rf"\multicolumn{{10}}{{@{{}}l}}{{\textit{{Qwen3-{size}}}}} \\"]
         return head + [
-            rf"{shown(x) if single else x} & {cells(size, x, 'trained')} & {cells(size, x, 'new')} "
-            rf"& ${got[size][f'{x}, new']['words']:.0f}$ \\"
-            for x in labels
+            rf"{name} & {cells(size, runs, 'trained')} & {cells(size, runs, 'new')} "
+            rf"& ${mean(got[size][f'{x}, new']['words'] for x in runs):.0f}$ \\"
+            for name, runs in rows
         ]
 
     return [
@@ -223,10 +233,11 @@ def table(got):
         r"when 24 development cases are each played in four manners. New manners are talkative, formal, anxious and "
         r"joking. Diff.\ is the difference to the untrained patient, with 95\% intervals over cases. Same and Other "
         r"are the shares of identical pairs of replies (\%) within one manner and across two. Words is the mean length "
-        r"of a reply. Trained models average three seeds in the first blocks. A sum adds the updates of Vanilla GRPO "
-        r"and intervention 3 with the two weights, and Vanilla $+$ Vanilla adds halves of two seeds.}"
+        r"of a reply. Trained models average three seeds in the first two blocks. In the last block, a row with "
+        r"several seeds gives their range in parentheses instead. A sum adds the updates of Vanilla GRPO and "
+        r"intervention 3 with the two weights. The last three rows add halves of two updates.}"
         r"\label{tab:unseen}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{2.5pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
         r" & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{5}{c}{\textbf{New manners}} \\",
@@ -247,7 +258,7 @@ def main():
     if args.table:
         paths = {
             size: RUNS / run / "unseen" / "summary.json"
-            for size, run in (("4B", OLD), ("8B", EIGHT), ("4B, single runs", FOUR))
+            for size, run in (("4B", OLD), ("8B", EIGHT), ("4B, further runs", FOUR))
         }
         return write("unseen", table({k: json.loads(v.read_text()) for k, v in paths.items() if v.is_file()}))
     made = []

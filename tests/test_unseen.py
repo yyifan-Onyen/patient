@@ -33,8 +33,11 @@ def test_the_untrained_row_has_no_difference_to_itself():
     entry = dict(mean=40.0, delta=-9.0, delta_ci=[-12.0, -6.0], identical=[(10.0, 1.0), (20.0, 2.0)], words=24.4)
     rows = table({"4B": {f"{p}, {kind}": entry for p in POLICIES["acl21"] for kind in KIND}})
     assert r"Untrained & $40.0$ &  & $15.0$ & $1.5$ & $40.0$ &  & $15.0$ & $1.5$ & $24$ \\" in rows
-    single = table({"4B, single runs": {f"{p}, {k}": entry for p in ("Untrained", "vanilla-20261210") for k in KIND}})
-    assert [r.split(" & ")[0] for r in single if r.endswith(r"$24$ \\")] == ["Vanilla GRPO, seed 4"]
+    runs = {"Untrained": entry, "vanilla-20261210": entry, "vanilla-20261211": entry | dict(delta=-13.0)}
+    more = table({"4B, further runs": {f"{p}, {k}": x for p, x in runs.items() for k in KIND}})
+    assert any(r.startswith(r"Vanilla GRPO, seeds 4, 5 & $40.0$ & $-11.0$\,$(-13.0,-9.0)$ & $15.0$") for r in more)
+    more = table({"4B, further runs": {f"vanilla-20261210, {k}": entry for k in KIND}})
+    assert any(r.startswith(r"Vanilla GRPO, seed 4 & $40.0$ & $-9.0$\,$[-12.0,-6.0]$") for r in more)
     assert any(r.startswith(r"DPO & $40.0$ & $-9.0$\,$[-12.0,-6.0]$ & $15.0$ & $1.5$ & $40.0$") for r in rows)
 
 

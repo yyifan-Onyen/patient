@@ -36,6 +36,8 @@ BODY = {
     r"\quad repeated end": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
     r"\quad half the update": [(FOUR, f"soft50-{s}") for s in SEEDS],
     r"\quad two runs, mean": [(FOUR, f"pair-{s}") for s in SEEDS],
+    r"\quad $+$ DPO, mean": [(FOUR, f"withdpo-{s}") for s in SEEDS],
+    r"\quad $+$ SFT, mean": [(FOUR, f"withsft-{s}") for s in SEEDS],
     r"\quad $+$ KL, $\beta=0.05$": [(FOUR, f"kl05-{s}") for s in SEEDS],
     r"\quad $+$ KL, $\beta=0.25$": [(FOUR, f"kl25-{s}") for s in SEEDS],
     "Intervention 3": [(FOUR, f"balanced-{SEEDS[0]}")],
@@ -63,7 +65,7 @@ def body(base, new):
         r"\begin{table}[t]",
         r"\caption{Ways to keep the voice, 4B on 60 development cases (\%, mean over runs). Man.\ and Case are "
         r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
-        r"runs that meet the criterion for a lost voice. Interventions are listed if they were trained to the end.}",
+        r"runs that meet the criterion for a lost voice.}",
         r"\label{tab:remedies}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",

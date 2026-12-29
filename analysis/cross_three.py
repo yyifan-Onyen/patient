@@ -11,14 +11,15 @@ import argparse
 import re
 from statistics import mean
 
+from ocd_bench.store import read_json
 from patientrsi.evaluate import design
 from patientrsi.protocol import SEEDS
 
 from .acl_manner import recognition
 from .acl_stats import paired
 from .acl_tables import write
+from .classifier import folder
 from .cross import CANDIDATES, FOUR, OLD, load, select
-from .cut import audited
 
 EARLY, FULL = f"balanced-{SEEDS[0]}@50", f"balanced-{SEEDS[0]}"
 PLEASING = 3
@@ -35,10 +36,11 @@ def rule(ours, vanilla):
 
 
 def sorry(run, name, cards, items):
-    """Share of audited replies of the pleasing patients that contain the word."""
-    texts = audited(run, "dev", name, len(items))
+    """Share of all sampled replies of the pleasing patients that contain the word."""
     patient = {it["item_id"]: it["patient_id"] for it in items}
-    said = [bool(re.search(r"\bsorry\b", t, re.I)) for (i, _), t in texts.items() if pleases(cards, patient[i])]
+    files = sorted(folder(run, "dev", name).glob("sample-*.json"))
+    replies = [r for f in files for r in read_json(f)["result"]["replies"] if pleases(cards, patient[r["item_id"]])]
+    said = [bool(re.search(r"\bsorry\b", r["text"], re.I)) for r in replies]
     return mean(said)
 
 
@@ -94,7 +96,7 @@ def collect():
     for against in ("all_seeds", "own_seeds"):
         print(against, "met" if result[against]["proceed"] else "NOT met", result[against]["checks"])
     cards, items = design("dev", "core")
-    values = {}
+    values = {"StartSorry": f"{100 * sorry(OLD, 'base', cards, items):.0f}"}
     for tag, x, name, other in (("Early", early, EARLY, start), ("", ours, FULL, own)):
         values |= {f"{tag}DA": share(x["DA"]), f"{tag}Joint": share(x["joint"]), f"{tag}Manner": share(x["manner"])}
         values |= {f"{tag}VanillaDA": share(other["DA"]), f"{tag}Gain": f"{100 * gain(x, base, cards):+.1f}"}
