@@ -33,7 +33,7 @@ POLICIES = {
 
 
 def tokens(text, words=None, skip=0):
-    """Words, marks and word pairs. ``skip`` drops the first words with the marks among them, ``words`` then counts on."""
+    """Words, marks and word pairs. ``skip`` drops the first words and the marks among them, then ``words`` counts."""
     seen = re.findall(r"[a-z']+|[.!?…]+", text.lower().replace("’", "'"))
     if words or skip:
         kept, n = [], 0
