@@ -1,0 +1,207 @@
+"""How much does a reply tell about who speaks, and how much about what the clinician said? No reader is involved.
+
+Each of 24 development cases is played in four manners and hears both versions of a clinician line, with one history.
+A policy knows how likely each of its replies is under all eight prompts, so the information that the reply carries can
+be computed instead of being estimated by a reader or a classifier. With replies y drawn from the policy itself,
+
+    voice    = E log2 pi(y | m, l) / mean over m' of pi(y | m', l)     at most 2 bits (four manners)
+    reaction = E log2 pi(y | m, l) / mean over l' of pi(y | m, l')     at most 1 bit  (two lines)
+
+``observer`` is how often the most likely of the four manners is the true one. Nobody who sees only the reply and knows
+the context can do better on average, so it bounds every reader. Replies are drawn at temperature 1 without truncation,
+as in training.
+
+    PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.information sample acl21/base --fraction 0.2
+    PATIENT_CONFIG=four.yaml CUDA_VISIBLE_DEVICES=6 $OCD_PY -m analysis.information score acl21/base
+    $OCD_PY -m analysis.information report
+"""
+
+import argparse
+import json
+from math import log
+from statistics import mean
+
+import numpy as np
+
+from ocd_bench import sampling
+from ocd_bench.store import cached
+from patientrsi import evaluate
+from patientrsi.protocol import BASE, EXP, ROOT, TRAIN
+
+from . import unseen
+from .remind import remind
+from .sessions import adapter
+
+DRAWS, SEED, SIDES = 2, 20261230, ("a", "b")
+KINDS = ("trained", "new", "note")  # note: new manners, repeated right before the reply
+FOLDER = ROOT / "information"
+
+
+def rows_of(kind):
+    """One prompt per context, manner and line, in a fixed order."""
+    cards, bank = evaluate.design("dev", "persona")
+    rows = [r for r in sampling.patient_rows(bank, cards, "standard", 1, SIDES, SEED)]
+    own = [dict(r, manner=r["item_id"].rsplit("_", 1)[1]) for r in rows]
+    rows = own if kind == "trained" else unseen.swap(rows)
+    if kind == "note":
+        rows = remind(rows, lambda r: unseen.NEW[r["manner"]])
+    return [dict(r, context=r["item_id"].rsplit("_", 1)[0]) for r in rows]
+
+
+def sample(full, kind, made):
+    from vllm import SamplingParams
+    from vllm.lora.request import LoRARequest
+
+    rows = rows_of(kind)
+
+    def compute():
+        if not made:
+            EXP["rank"] = unseen.RANK
+            made.append((evaluate.Generator(FRACTION[0]), {}))
+        engine, ids = made[0]
+        folder = adapter(full)
+        lora = LoRARequest(full, ids.setdefault(full, len(ids) + 1), str(folder)) if folder else None
+        prompts = [evaluate.render(engine.tok, r["messages"]) for r in rows for _ in range(DRAWS)]
+        params = [
+            SamplingParams(**TRAIN, logprobs=0, seed=sampling.row_seed(SEED, r["item_id"], r["side"], k))
+            for r in rows
+            for k in range(DRAWS)
+        ]
+        outs = [o.outputs[0] for o in engine.engine.generate(prompts, params, lora_request=lora, use_tqdm=False)]
+        keys = [(r["context"], r["manner"], r["side"]) for r in rows for _ in range(DRAWS)]
+        return [
+            dict(
+                context=c, manner=m, side=s, tokens=list(o.token_ids), text=o.text, sampled=float(o.cumulative_logprob)
+            )
+            for (c, m, s), o in zip(keys, outs, strict=True)
+        ]
+
+    return cached(
+        FOLDER / f"{full.replace('/', '--')}-{kind}-replies.json", [full, str(adapter(full)), TRAIN, rows], compute
+    )
+
+
+FRACTION = [0.2]
+
+
+def needed(replies, manner, side):
+    """The replies that are scored under this prompt: to the same line by anyone, to the other line by this manner."""
+    return [i for i, r in enumerate(replies) if r["side"] == side or r["manner"] == manner]
+
+
+def score(full, kind, model, tok):
+    """For each reply its log likelihood under four manners and two lines, in nats."""
+    from patientrsi.speaker import loglik
+
+    rows, replies = rows_of(kind), sample(full, kind, None)
+
+    def compute():
+        out = [{} for _ in replies]
+        by = {}
+        for i, r in enumerate(replies):
+            by.setdefault(r["context"], []).append(i)
+        for n, r in enumerate(rows):
+            mine = by[r["context"]]
+            pick = [mine[j] for j in needed([replies[i] for i in mine], r["manner"], r["side"])]
+            prompt = tok.encode(evaluate.render(tok, r["messages"]), add_special_tokens=False)
+            got = loglik(model, [prompt], [replies[i]["tokens"] for i in pick], tok.pad_token_id)[0].tolist()
+            for i, x in zip(pick, got, strict=True):
+                out[i][f"{r['manner']}|{r['side']}"] = x
+            if n % 384 == 0:
+                print(full, kind, n, len(rows), flush=True)
+        return out
+
+    return cached(FOLDER / f"{full.replace('/', '--')}-{kind}-scores.json", [full, kind, replies], compute)
+
+
+def logmean(x):
+    x = np.asarray(x)
+    return x.max() + log(np.exp(x - x.max()).mean())
+
+
+def measures(replies, scores):
+    """Per reply: bits about the manner, bits about the line, bits of the reply itself, and the best guess."""
+    manners = list(dict.fromkeys(r["manner"] for r in replies))
+    out = []
+    for r, s in zip(replies, scores, strict=True):
+        own = s[f"{r['manner']}|{r['side']}"]
+        under = [s[f"{m}|{r['side']}"] for m in manners]
+        best = [m for m, x in zip(manners, under, strict=True) if x == max(under)]
+        out.append(
+            dict(
+                case="-".join(r["context"].split("-")[:2]),
+                voice=(own - logmean(under)) / log(2),
+                reaction=(own - logmean([s[f"{r['manner']}|{x}"] for x in SIDES])) / log(2),
+                entropy=-own / log(2),
+                observer=(r["manner"] in best) / len(best),
+                tokens=len(r["tokens"]),
+            )
+        )
+    return out
+
+
+def summary(found):
+    """Mean over cases and the 95% interval of a bootstrap over cases."""
+    cases = sorted({r["case"] for r in found})
+    draws = np.random.default_rng(0).integers(len(cases), size=(10000, len(cases)))
+    out = {}
+    for key in ("voice", "reaction", "entropy", "observer", "tokens"):
+        x = np.array([mean(r[key] for r in found if r["case"] == c) for c in cases])
+        out[key] = dict(
+            mean=float(x.mean()), ci=np.quantile(x[draws].mean(1), [0.025, 0.975]).tolist(), cases=x.tolist()
+        )
+    return out
+
+
+def report():
+    out = {}
+    for path in sorted(FOLDER.glob("*-scores.json")):
+        stem = path.name.removesuffix("-scores.json")
+        replies = json.loads((FOLDER / f"{stem}-replies.json").read_text())["result"]
+        scores = json.loads(path.read_text())["result"]
+        gap = mean(abs(s[f"{r['manner']}|{r['side']}"] - r["sampled"]) for r, s in zip(replies, scores, strict=True))
+        out[stem] = got = summary(measures(replies, scores))
+        cell = lambda k, got=got: f"{got[k]['mean']:.2f} [{got[k]['ci'][0]:.2f}, {got[k]['ci'][1]:.2f}]"  # noqa: E731
+        print(
+            f"{stem:42s} voice {cell('voice')} reaction {cell('reaction')} observer {cell('observer')} "
+            f"entropy {cell('entropy')} tokens {got['tokens']['mean']:.0f} | two engines differ by {gap:.2f} nats"
+        )
+    (FOLDER / "summary.json").write_text(json.dumps(out, indent=1))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("stage", choices=("sample", "score", "report"))
+    p.add_argument("names", nargs="*", help="RUN/POLICY")
+    p.add_argument("--kinds", nargs="+", choices=KINDS, default=["trained", "new"])
+    p.add_argument("--fraction", type=float, default=0.2)
+    args = p.parse_args()
+    if args.stage == "report":
+        return report()
+    if args.stage == "sample":
+        FRACTION[0], made = args.fraction, []
+        for full in args.names:
+            for kind in args.kinds:
+                got = sample(full, kind, made)
+                print(
+                    full, kind, len(got), "replies", round(mean(len(r["tokens"]) for r in got), 1), "tokens", flush=True
+                )
+        return
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(BASE)
+    for full in args.names:
+        model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.bfloat16, device_map={"": 0})
+        if folder := adapter(full):
+            model = PeftModel.from_pretrained(model, str(folder))
+        model.eval()
+        for kind in args.kinds:
+            score(full, kind, model, tok)
+        del model
+        torch.cuda.empty_cache()
+
+
+if __name__ == "__main__":
+    main()

@@ -50,19 +50,20 @@ def prompts(cards, items, name, part):
     return remind(STANDARD(cards, items, "base", part), described(cards, items))
 
 
-def make(name):
+def make(name, zero=None, **record):
     kind, seed = name.rsplit("-", 1)
+    zero, record = kind == "remindzero" if zero is None else zero, record or dict(note=NOTE)
     folder = CKPT.with_name(OLD) if CONFIG["run"] == FOUR else CKPT  # the main 4B runs live in their own folder
     source = folder / f"vanilla-{seed}" / f"checkpoint-{STEPS}"
     dest = CKPT / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True)
     weights = load_file(source / "adapter_model.safetensors")
-    if kind == "remindzero":
+    if zero:
         weights = {k: torch.zeros_like(v) for k, v in weights.items()}
     save_file(weights, dest / "adapter_model.safetensors", metadata={"format": "pt"})
     for f in ("adapter_config.json", "trainer_state.json"):
         shutil.copyfile(source / f, dest / f)
-    write_json(ROOT / name / "done.json", dict(source=str(source), note=NOTE, steps=STEPS))
+    write_json(ROOT / name / "done.json", dict(source=str(source), steps=STEPS, **record))
 
 
 def new_manners(engine, name):

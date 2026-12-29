@@ -1,0 +1,43 @@
+from math import log
+
+import pytest
+
+from analysis.information import measures, needed, summary
+
+MANNERS = ("w", "x", "y", "z")
+
+
+def one(manner, side, table):
+    return dict(context="dev-001-R1-1", manner=manner, side=side, tokens=[1, 2]), table
+
+
+def scores(voice, line):
+    """Log likelihoods of a reply by w to line a. ``voice``: others under line a, ``line``: w under line b."""
+    return {"w|a": log(0.5), "x|a": voice, "y|a": voice, "z|a": voice, "w|b": line}
+
+
+def test_a_reply_that_only_one_manner_can_give_carries_two_bits_and_one_that_all_give_carries_none():
+    never, same = -1e9, log(0.5)
+    r, s = one("w", "a", scores(never, same))
+    others = [dict(r, manner=m) for m in MANNERS[1:]]
+    fill = {f"{m}|{x}": log(0.5) for m in MANNERS for x in "ab"}
+    first, *rest = measures([r, *others], [s, fill, fill, fill])
+    assert first["voice"] == pytest.approx(2) and first["reaction"] == pytest.approx(0) and first["observer"] == 1
+    assert first["entropy"] == pytest.approx(1)
+    assert all(x["voice"] == pytest.approx(0) and x["observer"] == pytest.approx(0.25) for x in rest)
+    first = measures([r, *others], [scores(same, never), fill, fill, fill])[0]
+    assert first["voice"] == pytest.approx(0) and first["reaction"] == pytest.approx(1)
+
+
+def test_each_prompt_scores_what_the_two_ratios_need():
+    replies = [dict(manner=m, side=s) for m in MANNERS for s in "ab"]
+    seen = {(m, s): needed(replies, m, s) for m in MANNERS for s in "ab"}
+    assert all(len(x) == 5 for x in seen.values())
+    for i, r in enumerate(replies):
+        assert all(i in seen[m, r["side"]] for m in MANNERS) and all(i in seen[r["manner"], s] for s in "ab")
+
+
+def test_cases_weigh_the_same():
+    row = dict(voice=1.0, reaction=0.0, entropy=0.0, observer=1.0, tokens=3)
+    got = summary([dict(row, case="a"), dict(row, case="a"), dict(row, case="b", voice=0.0)])
+    assert got["voice"]["mean"] == 0.5
