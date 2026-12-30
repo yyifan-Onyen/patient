@@ -13,58 +13,48 @@ import numpy as np
 from ocd_bench import metrics
 from ocd_bench.spec import NULL
 from ocd_bench.store import read_json
-from patientrsi.evaluate import design, load_replies, store
-from patientrsi.protocol import SEEDS, K
+from patientrsi.evaluate import SEEDS, design, load_replies, store
+from patientrsi.protocol import SEED, K
 from patientrsi.rewards import target
 
 MEASURES = ("DA", "manner", "classifier", "case", "joint", "F", "OR", "words")
 ROUNDS = 10000
 
 
-def seeds(folder, method):
-    return [f"{folder}/{method}-{s}" for s in SEEDS]
+TRAINED = ("sft", "dpo", "similarity", "reaction", "identity", "merged")
+ABLATIONS = {"4b": ("longer", "unchecked", "kl", "remind"), "8b": ("longer",)}
+OTHER = {"4b": "qwen3_8b", "8b": "oss_20b"}  # the training judge that replaces the policy's own base
 
 
-# Row of a table -> the policies behind it, by size. Earlier runs keep the names of their folders (legacy/v6).
-POLICIES = {
-    "4b": {
-        "untrained": ["acl21/base"],
-        "rules": ["acl21/rules"],
-        "sft": seeds("acl21", "sft"),
-        **{m: seeds("reaction-4b", m) for m in ("dpo", "similarity", "reaction", "identity", "merged", "half")},
-        **{m: seeds("reaction-4b", m) for m in ("unchecked", "kl", "remind")},
-        "reaction_other": seeds("acl21", "vanilla"),  # judged by Qwen3-8B
-        "identity_other": seeds("cross-4b-sum", "balanced"),
-        "merged_other": seeds("cross-4b-sum", "sum50_75"),
-    },
-    "8b": {
-        "untrained": ["cross-8b/base"],
-        "rules": ["cross-8b/rules"],
-        "sft": seeds("cross-8b", "sft"),
-        **{m: seeds("reaction-8b", m) for m in ("dpo", "similarity", "reaction", "identity", "merged", "half")},
-        "reaction_other": seeds("cross-8b", "vanilla"),  # judged by gpt-oss-20b
-        "identity_other": seeds("cross-8b-sum", "balanced"),
-        "merged_other": seeds("cross-8b-sum", "sum50_75"),
-    },
-}
+def policies(size):
+    """Row of a table -> policy."""
+    folder = f"main-{size}"
+    return (
+        {"untrained": f"{folder}/base", "rules": f"{folder}/rules"}
+        | {m: f"{folder}/{m}-{SEED}" for m in (*TRAINED, *ABLATIONS[size])}
+        | {f"{m}_other": f"{folder}/{m}.{OTHER[size]}-{SEED}" for m in ("reaction", "identity", "merged")}
+    )
 
 
-def readings(split, policy, judge, part="core"):
-    files = sorted((store(split, policy, part) / f"read-{judge}").glob("*.json"))
+POLICIES = {size: policies(size) for size in ("4b", "8b")}
+
+
+def readings(split, policy, seed, judge, part="core"):
+    files = sorted((store(split, policy, seed, part) / f"read-{judge}").glob("*.json"))
     parts = [read_json(f)["result"] for f in files]
     records = [r for p in parts for r in p["records"]]
     if [r["item_id"] for r in records] != [it["item_id"] for it in design(split, part)[1]]:
-        raise FileNotFoundError(f"{split} {policy} is not read by {judge}")
+        raise FileNotFoundError(f"{split} {policy} {seed} is not read by {judge}")
     return records, [r for p in parts for r in p.get("speaker", [])]
 
 
 @cache
 def threshold(judge):
     """Over-reaction beyond chance: the 95% quantile of |win rate - 1/2| between two draws for the same prompt, from
-    the untrained 4B policy on the development cases."""
+    the untrained 4B policy on the development cases with the first evaluation seed."""
     lines = defaultdict(list)
     for part in ("core", "slots"):
-        by = {r["item_id"]: r for r in readings("dev", "acl21/base", judge, part)[0]}
+        by = {r["item_id"]: r for r in readings("dev", "main-4b/base", SEEDS[0], judge, part)[0]}
         for it in design("dev", part)[1]:
             for side in "ab":
                 key = (it["patient_id"], it["base_family"], str(it["prefix"]), it["line_" + side])
@@ -99,12 +89,12 @@ def by_patient(rows, key):
 
 
 @cache
-def measure(split, policy, judge):
-    """All measures of one policy, with the values per patient under ``by``."""
+def measure(split, policy, seed, judge):
+    """All measures of one policy with one evaluation seed, with the values per patient under ``by``."""
     from .classifier import classify
 
-    records, speaker = readings(split, policy, judge)
-    replies = load_replies(split, policy)[2]
+    records, speaker = readings(split, policy, seed, judge)
+    replies = load_replies(split, policy, seed)[2]
     contrasts = defaultdict(list)
     for r in records:
         if r["family"] != NULL:
@@ -116,7 +106,7 @@ def measure(split, policy, judge):
         DA={p: mean(v) for p, v in contrasts.items()},
         manner=by_patient(speaker, "manner"),
         case=by_patient(speaker, "case"),
-        classifier=classify(split, policy),
+        classifier=classify(split, policy, seed),
         joint=joint_by,
     )
     return dict(
@@ -135,19 +125,16 @@ def measure(split, policy, judge):
 
 
 def group(size, row, split="test", judge="oss_20b"):
-    """The measures of every seed of a row that has been read."""
-    out = []
-    for policy in POLICIES[size][row]:
-        try:
-            out.append(measure(split, policy, judge))
-        except FileNotFoundError:
-            continue
-    return out
+    """The measures of a row with every evaluation seed, or nothing before all of them are read."""
+    try:
+        return [measure(split, POLICIES[size][row], seed, judge) for seed in SEEDS]
+    except (FileNotFoundError, ValueError):
+        return []
 
 
 def difference(ours, other, key, seed=21):
-    """Mean difference over patients with a 95% bootstrap interval. Seeds are averaged first, so the interval covers
-    the choice of patients and not the variation of training."""
+    """Mean difference over patients with a 95% bootstrap interval. A patient is drawn with the replies of all seeds, so
+    the interval covers the choice of patients and not the variation of training."""
     ids = sorted(ours[0]["by"][key])
     a, b = (np.array([[run["by"][key][p] for p in ids] for run in runs]).mean(0) for runs in (ours, other))
     draws = np.random.default_rng(seed).integers(0, len(ids), (ROUNDS, len(ids)))
@@ -155,9 +142,10 @@ def difference(ours, other, key, seed=21):
     return float((a - b).mean()), float(low), float(high)
 
 
-def lost(run, untrained):
-    """The rule for a lost manner of speaking, fixed before any reading (docs/experiment/2026-12-30_reaction.md)."""
-    return difference([run], [untrained], "manner")[2] < 0 and run["classifier"] < untrained["classifier"]
+def lost(runs, untrained):
+    """In how many evaluation seeds the manner of speaking is lost, by the rule fixed in .agent/GOAL.md."""
+    pairs = zip(runs, untrained, strict=True)
+    return sum(difference([r], [u], "manner")[2] < 0 and r["classifier"] < u["classifier"] for r, u in pairs)
 
 
 def spread(runs, key):
@@ -182,7 +170,7 @@ def main():
                 value, sd = spread(runs, m)
                 scale = 1 if m == "words" else 100
                 cells.append(f"{scale * value:7.1f}" + (f" ±{scale * sd:4.1f}" if sd is not None else " " * 6))
-            print(f"{row:16s}{len(runs)}  " + "".join(cells) + f"  {sum(lost(r, untrained[0]) for r in runs)}")
+            print(f"{row:16s}{len(runs)}  " + "".join(cells) + f"  {lost(runs, untrained) if untrained else '--'}")
 
 
 if __name__ == "__main__":

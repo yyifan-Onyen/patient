@@ -17,7 +17,7 @@ import numpy as np
 import torch
 
 from ocd_bench.store import cached
-from patientrsi.evaluate import STYLES, design, load_replies, store
+from patientrsi.evaluate import SEEDS, STYLES, design, load_replies, store
 
 ORDER = list(STYLES)
 FOLDS = 5
@@ -84,12 +84,12 @@ def accuracy(texts, style):
     return {p: mean(v) for p, v in hit.items()}
 
 
-def classify(split, policy):
-    cards, items, replies = load_replies(split, policy)
+def classify(split, policy, seed):
+    cards, items, replies = load_replies(split, policy, seed)
     owner = {it["item_id"]: it["patient_id"] for it in items}
     texts = [(owner[r["item_id"]], r["text"]) for r in replies]
     style = {p: cards[p]["style"] for p in set(owner.values())}
-    return cached(store(split, policy) / "classifier.json", [FOLDS, texts], lambda: accuracy(texts, style))
+    return cached(store(split, policy, seed) / "classifier.json", [FOLDS, texts], lambda: accuracy(texts, style))
 
 
 def inputs(split):
@@ -111,7 +111,8 @@ def main():
     if args.inputs:
         print("clinician lines", round(100 * mean(inputs(args.split).values()), 1))
     for policy in args.policies:
-        print(args.split, policy, round(100 * mean(classify(args.split, policy).values()), 1), flush=True)
+        found = [round(100 * mean(classify(args.split, policy, seed).values()), 1) for seed in SEEDS]
+        print(args.split, policy, *found, flush=True)
 
 
 if __name__ == "__main__":

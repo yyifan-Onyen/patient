@@ -1,6 +1,5 @@
 """Training examples: reference turns for SFT and Vanilla GRPO, and preference pairs for DPO."""
 
-import random
 from functools import partial
 
 from ocd_bench import bench, sampling
@@ -8,7 +7,7 @@ from ocd_bench.prompts import patient_messages
 from ocd_bench.store import cached, read_jsonl, write_jsonl
 
 from .judge import Judge
-from .protocol import CONFIG, POLICY, RUN, RUNS, SAMPLING, SEEDS, K, schedule
+from .protocol import CONFIG, POLICY, RUN, RUNS, SAMPLING, SEED, K, schedule
 from .rewards import reaction
 
 FOLDER = RUNS / RUN / "preferences"
@@ -31,23 +30,15 @@ def references():
     return out
 
 
-def epochs(data, size, seed):
-    """``size`` examples in a new random order on every pass over the data."""
-    rng, order = random.Random(seed), []
-    while len(order) < size:
-        order += rng.sample(range(len(data)), len(data))
-    return [data[i] for i in order[:size]]
-
-
 def samples():
     """The untrained policy's 32,000 replies to the contrasts of the first seed, in chunks."""
     from .evaluate import Generator
 
-    cards, pairs = schedule(SEEDS[0])
+    cards, pairs = schedule(SEED)
     base = Generator(0.5)
     for start in range(0, len(pairs), CHUNK):
         items = pairs[start : start + CHUNK]
-        rows = sampling.patient_rows(items, cards, "standard", K, ("a", "b"), SEEDS[0])
+        rows = sampling.patient_rows(items, cards, "standard", K, ("a", "b"), SEED)
         drawn = cached(
             FOLDER / f"sample-{start:04}.json",
             [POLICY, SAMPLING["train"], rows],
@@ -80,7 +71,7 @@ def preferences(gpu, fraction):
                 [judge.name, judge.plan, replies],
                 partial(judge.records, cards, items, replies),
             )
-            scores = reaction(items, records, replies)
+            scores = reaction(items, records)
             for i in range(0, len(replies), K):
                 if best := pick(replies[i : i + K], scores[i : i + K]):
                     out.append(dict(messages=rows[i]["messages"], chosen=best[0], rejected=best[1]))

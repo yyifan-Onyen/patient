@@ -1,7 +1,10 @@
 extends: reaction.yaml
-run: reaction-4b
+run: main-4b
 policy: qwen3_4b
 judge: qwen3_4b
-training:
-  micro: {sft: 8, dpo: 4, grpo: 2}
-  vllm_fraction: 0.29
+memory:
+  micro: {sft: 16, dpo: 2, grpo: 16}
+  offload: false
+  rollout: 0.29
+  judges: {qwen3_4b: 0.25, qwen3_8b: 0.28}
+  base: 0.15          # the untrained policy, when another model judges

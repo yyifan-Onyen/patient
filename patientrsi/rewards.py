@@ -1,8 +1,6 @@
 """The two rewards of GOAL section 3. Pure functions, no models."""
 
-from statistics import mean, stdev
-
-from ocd_bench.readings import valid
+from ocd_bench.readings import faithful, metric, valid
 from ocd_bench.spec import NULL, direction
 
 from .protocol import K
@@ -21,27 +19,27 @@ def target(item, side, m):
     return behavior if good == (direction(family) > 0) else 1.0 - behavior
 
 
-def reaction(items, records, replies, check=True):
-    """r_react = f * t for the 2K replies of every contrast, line a first. ``check=False`` sets f = 1 for the ablation,
+def react(item, side, reply, answers, check=True):
+    """r_react = f * t of one reply, from the judge's answers about it. ``check=False`` sets f = 1 for the ablation,
     which still rejects empty and truncated replies."""
+    fits = valid(reply) and (not check or faithful(answers))
+    return target(item, side, metric(item, answers)) * fits
+
+
+def reaction(items, records):
+    """r_react for the 2K replies of every contrast, line a first."""
     out = []
     for item, r in zip(items, records, strict=True):
         behavior = [("a", m) for m in r["m_a"]] + [("b", m) for m in r["m_b"]]
-        fits = r["faithful"] if check else [valid(replies[i]) for i in r["replies_a"] + r["replies_b"]]
-        out += [target(item, side, m) * ok for (side, m), ok in zip(behavior, fits, strict=True)]
+        out += [target(item, side, m) * ok for (side, m), ok in zip(behavior, r["faithful"], strict=True)]
     return out
 
 
-def identity(reactions, posteriors):
+def identity(reaction, posterior):
     """r_id = r_react * (1 + eps * s) / (1 + eps)."""
-    return [r * (1 + EPSILON * s) / (1 + EPSILON) for r, s in zip(reactions, posteriors, strict=True)]
+    return reaction * (1 + EPSILON * posterior) / (1 + EPSILON)
 
 
-def advantages(rewards, reactions):
-    """Normalized within each line, as in the trainer, then halved where the reactions tie."""
-    out = []
-    for i in range(0, len(rewards), K):
-        r = rewards[i : i + K]
-        weight = TIED if len(set(reactions[i : i + K])) == 1 else 1.0
-        out += [weight * (x - mean(r)) / (stdev(r) + 1e-4) for x in r]
-    return out
+def reactions(rewards):
+    """r_react from r_id. Its levels are 0, 1/2 and 1, and the identity part lowers them by at most 1/16."""
+    return (2 * rewards).round() / 2

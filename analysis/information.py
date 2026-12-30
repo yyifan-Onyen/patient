@@ -9,7 +9,7 @@ six clinician turns. A policy knows how likely each of its replies y is under ev
 
 ``new`` replaces the four manners by four that no policy saw in training. Replies are drawn at temperature 1.
 
-    MODULE=analysis.information bash scripts/patient.sh 4b 6 acl21/base reaction-4b/merged-20261207 ...
+    MODULE=analysis.information bash scripts/patient.sh 4b 6 main-4b/base main-4b/merged-20261207 ...
 """
 
 import argparse

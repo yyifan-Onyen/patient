@@ -3,7 +3,7 @@
 import argparse
 import os
 
-from .protocol import CONFIG, SEEDS
+from .protocol import CONFIG, SEED
 
 
 def main():
@@ -16,10 +16,10 @@ def main():
     p.add_argument("--fraction", type=float, default=0.4)
     p = stages.add_parser("train")
     p.add_argument("method", choices=("sft", "dpo", "similarity", "reaction", "identity", "unchecked", "kl"))
-    p.add_argument("--seed", type=int, choices=SEEDS, default=SEEDS[0])
+    p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--smoke", action="store_true", help="two updates, in a folder of their own")
-    p.add_argument("--judge-fraction", type=float, default=0.25)
-    p = stages.add_parser("merge", help="merged-SEED (ours) or half-SEED (control with the same budget)")
+    p.add_argument("--judge", choices=CONFIG["judges"], help="another training judge than the policy's own base")
+    p = stages.add_parser("merge", help="merged-SEED, the reaction and the identity update of one seed")
     p.add_argument("names", nargs="+")
     for stage in ("generate", "read"):
         p = stages.add_parser(stage)

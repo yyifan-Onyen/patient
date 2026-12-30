@@ -2,7 +2,7 @@
 
 The replies are those of analysis.information, two per manner, sampled at temperature 1.
 
-    bash scripts/run.sh analysis.examples reaction-4b/reaction-20261207 reaction-4b/merged-20261207 --practice R7
+    bash scripts/run.sh analysis.examples main-4b/reaction-20261207 main-4b/merged-20261207 --practice R7
 """
 
 import argparse

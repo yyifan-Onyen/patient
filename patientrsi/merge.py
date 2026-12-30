@@ -1,22 +1,13 @@
-"""Weighted sums of two LoRA updates of the same base, without training."""
-
-import shutil
+"""The weighted sum of the reaction and the identity update, without training."""
 
 import torch
 from safetensors.torch import load_file, save_file
 
 from ocd_bench.store import read_json, write_json
 
-from .protocol import CHECKPOINTS, RUN, RUNS, SEEDS, STEPS, TRAINING
+from .protocol import CHECKPOINTS, RUN, RUNS, STEPS, TRAINING
 
-WEIGHTS = {"merged": (0.5, 0.75), "half": (0.5, 0.5)}
-
-
-def parts(kind, seed):
-    """Reaction GRPO adds the two updates of one seed. The control with the same budget adds two reaction updates."""
-    if kind == "merged":
-        return f"reaction-{seed}", f"identity-{seed}"
-    return f"reaction-{seed}", f"reaction-{SEEDS[(SEEDS.index(seed) + 1) % len(SEEDS)]}"
+WEIGHTS = {"reaction": 0.5, "identity": 0.75}
 
 
 def add(one, two, weights):
@@ -35,18 +26,16 @@ def add(one, two, weights):
 
 
 def merge(name):
-    kind, seed = name.rsplit("-", 1)
-    names = parts(kind, int(seed))
+    names = [name.replace("merged", part) for part in WEIGHTS]
     sources = [CHECKPOINTS / RUN / n / f"checkpoint-{STEPS}" for n in names]
     if not all((RUNS / RUN / n / "done.json").exists() for n in names):
         raise FileNotFoundError(f"{names} must be trained first")
     dest = CHECKPOINTS / RUN / name / f"checkpoint-{STEPS}"
     dest.mkdir(parents=True)
-    tensors = add(*(load_file(s / "adapter_model.safetensors") for s in sources), WEIGHTS[kind])
+    tensors = add(*(load_file(s / "adapter_model.safetensors") for s in sources), WEIGHTS.values())
     save_file(tensors, dest / "adapter_model.safetensors", metadata={"format": "pt"})
     # Twice the rank with twice alpha keeps the scale of the parts.
     size = dict(r=2 * TRAINING["rank"], lora_alpha=2 * TRAINING["alpha"])
     write_json(dest / "adapter_config.json", read_json(sources[0] / "adapter_config.json") | size)
-    shutil.copyfile(sources[0] / "trainer_state.json", dest / "trainer_state.json")
-    write_json(RUNS / RUN / name / "done.json", dict(parts=names, weights=WEIGHTS[kind]))
-    print("Merged", name, names, WEIGHTS[kind])
+    write_json(RUNS / RUN / name / "done.json", dict(parts=names, weights=WEIGHTS))
+    print("Merged", name, WEIGHTS)

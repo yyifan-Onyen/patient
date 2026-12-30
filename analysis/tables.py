@@ -26,7 +26,7 @@ NAMES = {
     "reaction": "Reaction reward",
     "identity": "Identity reward, not merged",
     "merged": r"\textbf{\Ours{}}",
-    "half": "Reaction reward, twice the budget",
+    "longer": "Reaction reward, twice the budget",
     "unchecked": "Reaction reward, no case check",
     "kl": "Reaction reward + KL",
     "remind": "Reaction reward + reminder",
@@ -115,10 +115,10 @@ def two_sizes(name, caption, rows, keys, lines=(), wide=True, judge=MAIN):
 def main_table():
     two_sizes(
         "main",
-        r"Results on the 240 test patients (\%), read by gpt-oss-20b. Trained methods report the mean and standard "
-        r"deviation of three seeds. DA is 50\% for a patient that ignores the clinician. Guessing gives 25\% for "
-        r"Manner and Case, and the clinician turns alone give \inputaccuracy\% for Classifier. The best mean of a "
-        r"column is bold and the second best is underlined.",
+        r"Results on the 240 test patients (\%), read by gpt-oss-20b. Every policy is trained once. "
+        r"Mean and standard deviation over three evaluation seeds. DA is 50\% for a patient that ignores the "
+        r"clinician. Guessing gives 25\% for Manner and Case, and the clinician turns alone give \inputaccuracy\% for "
+        r"Classifier. The best mean of a column is bold and the second best is underlined.",
         ("untrained", "rules", "sft", "dpo", "similarity", "merged"),
         ("DA", "manner", "classifier", "case", "joint"),
         lines=("sft", "merged"),
@@ -128,9 +128,9 @@ def main_table():
 def rewards_table():
     two_sizes(
         "rewards",
-        r"What each part of \Ours{} contributes (test set, \%, three seeds). ``Twice the budget'' averages the "
-        r"updates of two reaction runs, which uses as many replies as the two runs behind \Ours{}.",
-        ("untrained", "similarity", "reaction", "half", "identity", "merged"),
+        r"What each part of \Ours{} contributes (test set, \%, three evaluation seeds). ``Twice the "
+        r"budget'' trains the reaction reward for twice as many steps, which uses as many replies as \Ours{}.",
+        ("untrained", "similarity", "reaction", "longer", "identity", "merged"),
         ("DA", "manner", "classifier", "joint"),
         lines=("similarity", "merged"),
     )
@@ -145,14 +145,14 @@ def keep_table():
     for row in rows:
         runs = group("4b", row)
         done = runs and untrained and row != "untrained"
-        losses[row] = f"{sum(lost(r, untrained[0]) for r in runs)}/{len(runs)}" if done else "--"
+        losses[row] = f"{lost(runs, untrained)}/{len(runs)}" if done else "--"
     columns = [*(column("4b", rows, k) for k in keys), losses]
     write(
         "keep",
         rf"""\begin{{table}}[t]
 \centering\footnotesize\setlength{{\tabcolsep}}{{2.6pt}}
-\caption{{Ways to keep the manner of speaking with Qwen3-4B (test set, \%). ``Lost'' counts the seeds in which Manner
-is significantly below the untrained patient and Classifier is lower as well.}}
+\caption{{Ways to keep the manner of speaking with Qwen3-4B (test set, \%). ``Lost'' counts the evaluation seeds
+in which Manner is significantly below the untrained patient and Classifier is lower as well.}}
 \label{{tab:keep}}
 \begin{{tabular}}{{@{{}}lccccc@{{}}}}
 \toprule
@@ -185,7 +185,7 @@ def judges_table():
         "judges",
         rf"""\begin{{table*}}[t]
 \centering\footnotesize
-\caption{{Training with the frozen policy itself as judge or with another model (test set, \%, three seeds). The test
+\caption{{Training with the frozen policy itself as judge or with another model (test set, \%). The test
 judge never judged the training of a run in its block.}}
 \label{{tab:judges}}
 \begin{{tabular}}{{@{{}}llcccc@{{}}}}
@@ -217,7 +217,7 @@ def practices_table():
         rf"""\begin{{table*}}[t]
 \centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
 \caption{{DA by practice, over-reaction on null pairs (OR), case errors (F) and reply length in words (test set, \%
-except for words, means over seeds).}}
+except for words, means over three evaluation seeds).}}
 \label{{tab:by_practice}}
 \begin{{tabular}}{{@{{}}lccccccccc@{{}}}}
 \toprule
@@ -246,7 +246,7 @@ def check_table():
         "unchecked",
         rf"""\begin{{table}}[t]
 \centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
-\caption{{The reaction reward with and without the case check, Qwen3-4B (test set, \%, three seeds).}}
+\caption{{The reaction reward with and without the case check, Qwen3-4B (test set, \%).}}
 \label{{tab:unchecked}}
 \begin{{tabular}}{{@{{}}lcccc@{{}}}}
 \toprule
@@ -274,10 +274,10 @@ READINGS = {
 def validation_table():
     """Precision and recall of every judge on the constructed replies."""
     judges = (
-        ("reaction-4b", "qwen3_4b", "Qwen3-4B"),
-        ("reaction-8b", "qwen3_8b", "Qwen3-8B"),
-        ("reaction-4b", "oss_20b", "gpt-oss-20b"),
-        ("reaction-4b", "qwen3_14b", "Qwen3-14B"),
+        ("main-4b", "qwen3_4b", "Qwen3-4B"),
+        ("main-8b", "qwen3_8b", "Qwen3-8B"),
+        ("main-4b", "oss_20b", "gpt-oss-20b"),
+        ("main-4b", "qwen3_14b", "Qwen3-14B"),
     )
     columns = []
     for run, name, _ in judges:
@@ -315,22 +315,21 @@ def information_table():
         for row in rows:
             cells = []
             for kind, keys in (("trained", ("manner", "observer", "turn")), ("new", ("manner", "observer"))):
-                runs = [information.load(p, kind) for p in POLICIES[size][row]]
+                found = information.load(POLICIES[size][row], kind)
                 for key in keys:
-                    if not all(runs):
+                    if not found:
                         cells.append("--")
                         continue
-                    value = mean(mean(v[key] for v in run.values()) for run in runs)
+                    value = mean(v[key] for v in found.values())
                     cells.append(f"{100 * value:.0f}" if key == "observer" else f"{value:.2f}")
             body.append(" & ".join([COMPACT[row], *cells]) + r" \\")
     write(
         "information",
         rf"""\begin{{table}}[t]
 \centering\footnotesize\setlength{{\tabcolsep}}{{2.6pt}}
-\caption{{What one reply tells, computed from the likelihoods of each policy (24 development patients, means over
-seeds). Manner is the information about the four manners of speaking (at most 2 bits), Obs.\ how often (\%) an ideal
-observer names the manner (guessing 25), and Turn the information about which of two clinician turns was said (at most
-1 bit).}}
+\caption{{What one reply tells, computed from the likelihoods of each policy (24 development patients). Manner is the
+information about the four manners of speaking (at most 2 bits), Obs.\ how often (\%) an ideal observer names the manner
+(guessing 25), and Turn the information about which of two clinician turns was said (at most 1 bit).}}
 \label{{tab:information}}
 \begin{{tabular}}{{@{{}}lccccc@{{}}}}
 \toprule
@@ -351,8 +350,8 @@ def values():
         ("merged", other)
         for other in ("untrained", "rules", "sft", "dpo", "similarity", "reaction", "identity", "merged_other")
     ]
-    pairs += [(m, "untrained") for m in ("rules", "sft", "dpo", "similarity", "reaction", "identity", "half", "kl")]
-    pairs += [("remind", "untrained"), ("remind", "reaction"), ("kl", "reaction"), ("half", "reaction")]
+    pairs += [(m, "untrained") for m in ("rules", "sft", "dpo", "similarity", "reaction", "identity", "longer", "kl")]
+    pairs += [("remind", "untrained"), ("remind", "reaction"), ("kl", "reaction"), ("longer", "reaction")]
     pairs += [
         ("identity", "reaction"),
         ("unchecked", "reaction"),

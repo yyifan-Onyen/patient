@@ -15,27 +15,32 @@ TRAINING = CONFIG["training"]
 RUNS, CHECKPOINTS = Path(CONFIG["paths"]["runs"]), Path(CONFIG["paths"]["checkpoints"])
 RUN = CONFIG["run"]
 POLICY = CONFIG["models"][CONFIG["policy"]]
-SEEDS = TRAINING["seeds"]
-STEPS = TRAINING["steps"]
-RESPONSES = TRAINING["responses"]  # per update, for every method
+SEED = TRAINING["seed"]
 K = CONFIG["k"]
-LINES = RESPONSES // K  # clinician lines per GRPO update
-PAIRS = LINES // 2
+STEPS = TRAINING["steps"]
+LINES = TRAINING["lines"]  # clinician lines per step
+BATCH = TRAINING["batch"] * K  # replies per update, for every method
+UPDATES = STEPS * LINES * K // BATCH
 SAMPLING = {m: CONFIG["decoding"][m] | {"max_tokens": TRAINING["max_tokens"]} for m in ("train", "eval")}
+
+
+def epochs(data, size, rng):
+    """``size`` examples in a new random order on every pass over the data."""
+    out = []
+    while len(out) < size:
+        out += rng.sample(data, len(data))
+    return out[:size]
 
 
 def schedule(seed):
     """Cards and the contrasts of one run in training order: the six practices in equal parts, with R0 mixed in."""
     cards, bank = bench.load(CONFIG, "train")
     passed = {i["item_id"]: i["passed"] for i in read_json(CONFIG["rsi"]["admission"])}
-    rng = random.Random(seed)
-    pools = {f: [i for i in bank if passed[i["item_id"]] and i["family"] == f] for f in (*FAMILIES, NULL)}
-    for items in pools.values():
-        rng.shuffle(items)
-    total = STEPS * PAIRS
-    order = list(FAMILIES)
-    rng.shuffle(order)
-    contrasts = [pools[order[j % len(order)]].pop() for j in range(total)]
-    contrasts[total - TRAINING["nulls"] :] = pools[NULL][: TRAINING["nulls"]]
+    rng, total = random.Random(seed), STEPS * LINES // 2
+    nulls = round(total * TRAINING["nulls"])
+    sizes = {f: (total - nulls + i) // len(FAMILIES) for i, f in enumerate(rng.sample(FAMILIES, len(FAMILIES)))}
+    contrasts = []
+    for family, size in (*sizes.items(), (NULL, nulls)):
+        contrasts += epochs([i for i in bank if passed[i["item_id"]] and i["family"] == family], size, rng)
     rng.shuffle(contrasts)
     return cards, contrasts

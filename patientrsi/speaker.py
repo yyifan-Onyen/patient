@@ -14,7 +14,6 @@ from ocd_bench.spec import template
 
 STYLES = tuple(template()["styles"])
 BETA = 5.0
-CONTEXTS = 4  # read at a time, to fit next to the trainer and its judge
 
 
 def lineup(card, cards, seed):
@@ -75,15 +74,6 @@ def loglik(model, contexts, replies, pad):
     return (token * mask).sum(-1).view(m, n)
 
 
-def posterior(model, contexts, replies, pad, beta=BETA):
-    """s(y) for each tokenized reply. An empty reply says nothing about its speaker."""
-    keep = [i for i, r in enumerate(replies) if r]
-    out = [1.0 / len(contexts)] * len(replies)
-    if keep:
-        read = [replies[i] for i in keep]
-        parts = [contexts[i : i + CONTEXTS] for i in range(0, len(contexts), CONTEXTS)]
-        total = torch.cat([loglik(model, part, read, pad) for part in parts])
-        mean = total / total.new_tensor([len(r) for r in read])
-        for i, s in zip(keep, (beta * mean).softmax(0)[0].tolist(), strict=True):
-            out[i] = s
-    return out
+def posterior(likelihoods, beta=BETA):
+    """s(y): probability of the first speaker, from the mean log-likelihood per token of a reply for every speaker."""
+    return torch.tensor(likelihoods, dtype=torch.float64).mul(beta).softmax(0)[0].item()

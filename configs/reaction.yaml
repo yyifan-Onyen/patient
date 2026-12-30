@@ -1,23 +1,26 @@
-# Main study (.agent/GOAL.md, section 4). reaction4.yaml and reaction8.yaml add the size of the policy.
+# Main study (.agent/GOAL.md, section 4). reaction4.yaml and reaction8.yaml add the size of the policy and how the
+# parts of a run share the card. ``memory`` does not change results: microbatches add up to the same update.
 extends: bench_v6.yaml
 models:
   oss_20b: ${raid}/models/gpt-oss-20b-6cee5e81
   bge_m3: ${raid}/models/bge-m3-5617a9f6
 test_judge: oss_20b
+evaluation: [71103, 71104, 71105]  # seeds; every policy answers the test set once with each
 inference:
   max_model_len: 3072
   max_num_seqs: 384
   chunk: 768
 training:
-  seeds: [20261207, 20261208, 20261209]
-  steps: 125
-  responses: 256
-  nulls: 400          # R0 pairs among the 2,000 pairs of a run
+  seed: 20261207
+  steps: 50
+  lines: 256          # clinician lines per step, each answered k times
+  batch: 32           # clinician lines per update, so a step has 8 updates of 256 replies
+  nulls: 0.2          # share of R0 pairs
   max_tokens: 128
   rank: 16
   alpha: 32
   lr: 1.0e-4
-  warmup: 5
+  warmup: 5           # steps
   dpo_beta: 0.1
   kl: 0.05            # only the KL baseline of the ablation
 # How each judge is asked. ``explain`` lets it reason in one or two sentences before the label. Chosen on set A of the

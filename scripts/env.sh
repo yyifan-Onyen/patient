@@ -5,7 +5,7 @@ OCD_RAID="$(sed -n 's/^raid: *//p' "$OCD_REPO/configs/base.yaml")"
 OCD_GPUS="$(sed -n 's/^gpus: *\[\(.*\)\]/\1/p' "$OCD_REPO/configs/base.yaml" | tr -d ' ')"
 [[ -d "$OCD_RAID" && -n "$OCD_GPUS" ]] || { echo "configs/base.yaml must set raid and gpus" >&2; return 1; }
 export OCD_REPO OCD_RAID OCD_GPUS
-export OCD_RUNTIME_ENV="$OCD_RAID/envs/patient-rsi"
+export OCD_RUNTIME_ENV="$OCD_RAID/envs/patient-verl"
 export OCD_PY="$OCD_RUNTIME_ENV/bin/python"
 export PYTHONPATH="$OCD_REPO" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1
 export HF_HOME="$OCD_RAID/cache/hf" XDG_CACHE_HOME="$OCD_RAID/cache" HF_DATASETS_CACHE="$OCD_RAID/cache/datasets"

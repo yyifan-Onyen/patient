@@ -1,14 +1,16 @@
 """Sample a policy on a held-out split and let a judge read its replies.
 
-A policy is ``method-seed`` of the current run folder or ``folder/method-seed`` of another one, always at its last
-checkpoint. ``base`` and ``rules`` are the untrained policy with the standard prompt and with the expected reactions
-written out. ``remind-seed`` is ``reaction-seed`` with the manner of speaking repeated before the reply. Replies and
-readings are stored with a hash of their inputs, so a policy is read once per judge.
+A policy is ``method-seed`` of the current run folder or ``folder/method-seed`` of another one, at its last checkpoint
+or, with ``@step``, at an earlier one. ``base`` and ``rules`` are the untrained policy with the standard prompt and with
+the expected reactions written out. ``remind-seed`` is ``reaction-seed`` with the manner of speaking repeated before the
+reply. A policy answers every line K times with each of the evaluation seeds. Replies and readings are stored with a
+hash of their inputs, so they are computed once.
 """
 
 import os
 import random
 from functools import cached_property, lru_cache, partial
+from itertools import product
 
 from ocd_bench import bench, sampling
 from ocd_bench.inference.worker import THINK_MARKERS, render
@@ -18,9 +20,9 @@ from ocd_bench.spec import template
 from ocd_bench.store import cached, file_digest, read_json
 
 from .judge import Judge
-from .protocol import CHECKPOINTS, CONFIG, POLICY, RUN, RUNS, SAMPLING, STEPS, TRAINING, K
+from .protocol import CHECKPOINTS, CONFIG, POLICY, RUN, RUNS, SAMPLING, TRAINING, K
 
-SEED = 71103
+SEEDS = CONFIG["evaluation"]
 CHUNK = 48
 LETTERS = ("A", "B", "C", "D")
 STYLES = template()["styles"]
@@ -44,21 +46,27 @@ def adapter(policy):
     folder, name = locate(policy)
     if name in ("base", "rules"):
         return None
-    name = name.replace("remind-", "reaction-")
+    name, _, step = name.replace("remind-", "reaction-").partition("@")
     if not (RUNS / folder / name / "done.json").exists():
         raise FileNotFoundError(f"{folder}/{name} is not trained")
-    return CHECKPOINTS / folder / name / f"checkpoint-{STEPS}"
+    saved = (CHECKPOINTS / folder / name).glob(f"checkpoint-{step or '*'}")
+    return max(saved, key=lambda p: int(p.name.split("-")[1]))
 
 
-def store(split, policy, part="core"):
+def rounds(part):
+    """The evaluation seeds. The extra null pairs are only needed once."""
+    return SEEDS if part == "core" else SEEDS[:1]
+
+
+def store(split, policy, seed, part="core"):
     folder, name = locate(policy)
-    return RUNS / folder / "evaluation" / split / name / part
+    return RUNS / folder / "evaluation" / split / name / str(seed) / part
 
 
-def prompts(split, policy, part="core"):
+def prompts(split, policy, seed, part="core"):
     cards, items = design(split, part)
     _, name = locate(policy)
-    rows = sampling.patient_rows(items, cards, "rules" if name == "rules" else "standard", K, ("a", "b"), SEED)
+    rows = sampling.patient_rows(items, cards, "rules" if name == "rules" else "standard", K, ("a", "b"), seed)
     if name.startswith("remind-"):
         style = {it["item_id"]: STYLES[cards[it["patient_id"]]["style"]] for it in items}
         for r in rows:
@@ -123,25 +131,25 @@ def reply(row, out):
 
 def generate(policies, split, part, fraction):
     generator, size = Generator(fraction), CHUNK * 2 * K
-    for policy in policies:
-        weights, rows = adapter(policy), prompts(split, policy, part)
+    for policy, seed in product(policies, rounds(part)):
+        weights, rows = adapter(policy), prompts(split, policy, seed, part)
         key = file_digest(weights / "adapter_model.safetensors") if weights else locate(policy)[1]
         for start in range(0, len(rows), size):
             some = rows[start : start + size]
             cached(
-                store(split, policy, part) / f"sample-{start // (2 * K):04}.json",
+                store(split, policy, seed, part) / f"sample-{start // (2 * K):04}.json",
                 [key, SAMPLING["eval"], some],
                 lambda some=some, weights=weights: dict(replies=generator.replies(some, "eval", weights)),
             )
-        print("Sampled", split, policy, part, flush=True)
+        print("Sampled", split, policy, seed, part, flush=True)
 
 
-def load_replies(split, policy, part="core"):
+def load_replies(split, policy, seed, part="core"):
     cards, items = design(split, part)
-    files = sorted(store(split, policy, part).glob("sample-*.json"))
+    files = sorted(store(split, policy, seed, part).glob("sample-*.json"))
     replies = [r for f in files for r in read_json(f)["result"]["replies"]]
     if [r["item_id"] for r in replies] != [it["item_id"] for it in items for _ in range(2 * K)]:
-        raise ValueError(f"Incomplete replies: {split} {policy}")
+        raise ValueError(f"Incomplete replies: {split} {policy} {seed}")
     return cards, items, replies
 
 
@@ -203,13 +211,13 @@ def read_part(judge, cards, items, replies, speaker):
 def read(policies, split, part, name, gpu, fraction):
     """Store behavior, case checks and recognition of every policy as read by one judge."""
     with Judge(name, gpu, fraction) as judge:
-        for policy in policies:
-            cards, items, replies = load_replies(split, policy, part)
+        for policy, seed in product(policies, rounds(part)):
+            cards, items, replies = load_replies(split, policy, seed, part)
             for start in range(0, len(items), CHUNK * 2):
                 some, said = items[start : start + CHUNK * 2], replies[start * 2 * K : (start + CHUNK * 2) * 2 * K]
                 cached(
-                    store(split, policy, part) / f"read-{name}" / f"{start:04}.json",
+                    store(split, policy, seed, part) / f"read-{name}" / f"{start:04}.json",
                     [name, judge.plan, some, said],
                     partial(read_part, judge, cards, some, said, part == "core"),
                 )
-            print("Read", split, policy, part, name, flush=True)
+            print("Read", split, policy, seed, part, name, flush=True)

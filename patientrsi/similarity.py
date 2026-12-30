@@ -11,7 +11,8 @@ class Similarity:
 
         path = CONFIG["models"]["bge_m3"]
         self.tok = AutoTokenizer.from_pretrained(path)
-        self.model = AutoModel.from_pretrained(path, dtype=torch.float16).to(device).eval()
+        dtype = torch.float16 if device == "cuda" else torch.float32
+        self.model = AutoModel.from_pretrained(path, dtype=dtype).to(device).eval()
 
     @torch.no_grad()
     def embed(self, texts):

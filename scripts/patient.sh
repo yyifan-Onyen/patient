@@ -15,4 +15,9 @@ for file in "$OCD_PY" "$LD_PRELOAD" "$CUDA_HOME"; do
     [[ "$(readlink -f "$file")/" == "$OCD_RUNTIME_ENV"/* ]] || { echo "$file is outside the environment" >&2; exit 2; }
 done
 shift 2
-exec "$OCD_PY" -m "${MODULE:-patientrsi}" "$@"
+# Ray and verl keep sockets under /tmp. Every run sees a folder of its own there, which is removed when it succeeds.
+private="$(mktemp -d "$OCD_RAID/tmp/run-XXXXXX")"
+export TMPDIR=/tmp TMP=/tmp TEMP=/tmp
+unshare --user --map-current-user --keep-caps --mount \
+    bash -c 'mount --bind "$0" /tmp && exec "$@"' "$private" "$OCD_PY" -m "${MODULE:-patientrsi}" "$@"
+rm -rf "$private"

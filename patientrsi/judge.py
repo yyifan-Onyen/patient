@@ -95,9 +95,13 @@ class Judge:
                 out[i] = ERROR[sampling.parse_answer(r["text"], ("YES", "NO"))]
         return out
 
+    def answers(self, cards, items, replies, only=None):
+        """Reply index -> labels of its behavior and, for the replies among ``only``, of its case check."""
+        out = self.behavior(cards, items, replies)
+        for i, label in self.check(cards, items, replies, only).items():
+            out[i]["fidelity"] = label
+        return out
+
     def records(self, cards, items, replies, only=None):
         """Behavior values and case checks per contrast (``ocd_bench.sampling.records``)."""
-        answers = self.behavior(cards, items, replies)
-        for i, label in self.check(cards, items, replies, only).items():
-            answers[i]["fidelity"] = label
-        return sampling.records(items, cards, replies, answers)
+        return sampling.records(items, cards, replies, self.answers(cards, items, replies, only))

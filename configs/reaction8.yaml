@@ -1,7 +1,10 @@
 extends: reaction.yaml
-run: reaction-8b
+run: main-8b
 policy: qwen3_8b
 judge: qwen3_8b
-training:
-  micro: {sft: 2, dpo: 1, grpo: 1}
-  vllm_fraction: 0.26
+memory:
+  micro: {sft: 8, dpo: 1, grpo: 8}
+  offload: true
+  rollout: 0.28
+  judges: {qwen3_8b: 0.28, oss_20b: 0.27}
+  base: 0.24

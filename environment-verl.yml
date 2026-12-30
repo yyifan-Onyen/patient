@@ -1,0 +1,13 @@
+# verl for SFT and GRPO, next to the versions of patient-rsi.
+# Run bash scripts/setup_envs.sh patient-verl from the repository root.
+name: patient-verl
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - cuda-nvcc=13.0      # FlashInfer JIT kernels for vLLM
+  - ninja
+  - pip
+  - pip:
+      - -r requirements-verl.lock.txt
