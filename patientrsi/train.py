@@ -85,6 +85,7 @@ def model():
         lora_rank=TRAINING["rank"],
         lora_alpha=TRAINING["alpha"],
         use_remove_padding=False,  # packed sequences would need flash-attn
+        use_fused_kernels=True,  # logits in chunks, twice as fast. The default of GRPO but not of SFT
         fused_kernel_options=dict(impl_backend="torch"),  # the default TileLang kernel never returns from backward
     )
 
