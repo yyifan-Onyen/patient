@@ -1,0 +1,23 @@
+% Written by analysis/tables.py. Do not edit.
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\caption{Precision/recall of the judges on 480 constructed replies with known answers. Set A chose how each judge is
+asked, and set B only checks the choice. Qwen3-4B and Qwen3-8B judge the training, gpt-oss-20b and Qwen3-14B the test.}
+\label{tab:validation}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Qwen3-4B}} & \multicolumn{2}{c}{\textbf{Qwen3-8B}} & \multicolumn{2}{c}{\textbf{gpt-oss-20b}} & \multicolumn{2}{c}{\textbf{Qwen3-14B}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+\textbf{Reading} & Set A & Set B & Set A & Set B & Set A & Set B & Set A & Set B \\
+\midrule
+New facts & 0.85/0.98 & 0.85/0.98 & 0.97/1.00 & 0.96/1.00 & -- & -- & -- & -- \\
+Emotion & 0.76/0.95 & 0.70/0.95 & 1.00/0.95 & 1.00/1.00 & -- & -- & -- & -- \\
+Disclosure & 1.00/0.90 & 1.00/0.90 & 1.00/1.00 & 1.00/1.00 & -- & -- & -- & -- \\
+Change talk & 0.91/1.00 & 0.83/1.00 & 0.83/1.00 & 0.83/1.00 & -- & -- & -- & -- \\
+Resistance & 1.00/1.00 & 0.95/0.95 & 0.95/0.95 & 1.00/0.95 & -- & -- & -- & -- \\
+Clarification & 1.00/0.95 & 1.00/0.85 & 1.00/1.00 & 1.00/1.00 & -- & -- & -- & -- \\
+Correction & 0.91/1.00 & 1.00/1.00 & 1.00/0.95 & 1.00/0.85 & -- & -- & -- & -- \\
+Case error & 0.63/0.67 & 0.63/0.72 & 0.62/0.74 & 0.62/0.76 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

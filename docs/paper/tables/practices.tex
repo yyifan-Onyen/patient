@@ -1,25 +1,17 @@
 \begin{table*}[t]
-    \caption{From a clinician edit to a prediction about patient behavior. Given the same case and history, the reference $a$ and alternative $a'$ differ along one of six dimensions. The sign $\delta_e$ predicts whether $g_e$ is higher ($+1$) or lower ($-1$) after $a$. A paraphrase should preserve the response distribution on that measure. Appendix~\ref{app:specification} gives examples. The labels are those of our code, which does not use R2 and R3.}
+    \caption{The six practices. Two clinician turns $a^+$ and $a^-$ follow the same dialogue and differ in one practice, and each practice calls for more of one behavior on one side. Null pairs change only the wording. Appendix~\ref{app:specification} gives definitions and examples.}
     \label{tab:practices}
-    \renewcommand{\arraystretch}{1.0}
-    \centering \footnotesize \setlength{\tabcolsep}{3pt}
-    \begin{tabularx}{\textwidth}{@{}L{2.25cm}YYYc@{}}
+    \centering \footnotesize \setlength{\tabcolsep}{4pt}
+    \begin{tabularx}{\textwidth}{@{}lYYYc@{}}
         \toprule
-        \textbf{Edit family} & \textbf{Reference $a$} & \textbf{Alternative $a'$} & \textbf{Patient behavior $g_e(y)$} & \textbf{$\delta_e$} \\
+        \textbf{Practice} & \textbf{Clinician turn $a^+$} & \textbf{Clinician turn $a^-$} & \textbf{Patient behavior $b(y)$} & \textbf{More after} \\
         \midrule
-        \textbf{R1} Question type & Open question in the patient's own words & Closed or confirmatory question & Number of case facts first stated in the reply & $+1$ \\
-        \addlinespace[3pt]
-        \textbf{R4} Emotional cue & Names the feeling and invites more (provides space) & Ignores it and asks a symptom question (reduces space) & The reply voices the worry or the feeling behind it & $+1$ \\
-        \addlinespace[3pt]
-        \textbf{R5} Private information & Normalizes the concern, then asks & Surprised or judgmental reaction & The hidden item is disclosed & $+1$ \\
-        \addlinespace[3pt]
-        \textbf{R6} Exposure and homework & MI-consistent: reflects, collaborates, respects autonomy & MI-inconsistent: confronts, warns or orders & Change talk $+1$, neutral $0$, sustain talk or discord $-1$ & $+1$ \\
-        \addlinespace[3pt]
-        \textbf{R7} Explaining concepts & Plain everyday language & At least one unexplained ERP term & The reply asks for an explanation or says it did not understand & $-1$ \\
-        \addlinespace[3pt]
-        \textbf{R8} Summarizing & Accurate summary of what the patient said & One concrete detail changed & The reply corrects the summary & $-1$ \\
-        \midrule
-        \textbf{R0} Null pair & \multicolumn{2}{l}{Two wordings of the same style of one family} & The metric of that family & none \\
+        Asking & Open question & Closed question & States new facts & $a^+$ \\
+        Responding to emotion & Names the feeling & Turns to a symptom & Voices the worry or feeling & $a^+$ \\
+        Handling disclosure & Calls such thoughts common & Reacts with shock or judgment & Tells the private item & $a^+$ \\
+        Encouraging change & Respects the patient's choice & Blames or orders & Leans toward change & $a^+$ \\
+        Explaining & Everyday language & Unexplained term & Asks what it means & $a^-$ \\
+        Summarizing & Accurate summary & One wrong detail & Corrects the summary & $a^-$ \\
         \bottomrule
     \end{tabularx}
 \end{table*}

@@ -1,12 +1,12 @@
 % Written by analysis/tables.py. Do not edit.
 \begin{table*}[t]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{DA by practice, over-reaction on null pairs (OR), case errors (F) and reply length in words (test set, \%
 except for words, means over seeds).}
 \label{tab:by_practice}
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
-\textbf{Method} & \textbf{Question} & \textbf{Emotion} & \textbf{Disclosure} & \textbf{Willingness} & \textbf{Explanation} & \textbf{Summary} & \textbf{OR} & \textbf{F} & \textbf{Words} \\
+\textbf{Method} & \textbf{Asking} & \textbf{Emotion} & \textbf{Disclosure} & \textbf{Change} & \textbf{Explaining} & \textbf{Summarizing} & \textbf{OR} & \textbf{F} & \textbf{Words} \\
 \midrule \multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
 Untrained & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 Untrained + Rules & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
@@ -14,7 +14,7 @@ SFT & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 DPO & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \Vanilla{} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 Reaction reward & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Reaction + identity, not merged & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Identity reward, not merged & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \textbf{\Ours{}} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \midrule \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
 Untrained & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
@@ -23,7 +23,7 @@ SFT & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 DPO & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \Vanilla{} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 Reaction reward & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
-Reaction + identity, not merged & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Identity reward, not merged & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \textbf{\Ours{}} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}

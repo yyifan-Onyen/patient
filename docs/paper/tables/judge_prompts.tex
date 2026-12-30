@@ -1,0 +1,152 @@
+% Written by analysis/tables.py. Do not edit.
+\begin{Prompt}{Instruction, label only}{system}
+You annotate transcripts of simulated OCD therapy sessions. You answer one narrow question about one patient reply. Do not judge the quality of the therapy or the reply. Answer with one of the allowed labels only.\par
+\end{Prompt}
+
+\begin{Prompt}{Instruction, explanation first}{system}
+You annotate transcripts of simulated OCD therapy sessions. You answer one narrow question about one patient reply. Do not judge the quality of the therapy or the reply. Follow the answer format the question asks for.\par
+\end{Prompt}
+
+\begin{Prompt}{New facts, first wording}{4B training}
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+Fact from the patient's case file: "\PromptField{fact}"\par
+\smallskip
+Does the patient's reply state this fact? It counts if the reply gives the core of the same information (what happens, or what the patient does, thinks, feels or avoids), even in other words and even without the exact numbers. It does not count if the reply only touches the general topic or gives a different detail. Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{New facts, second wording}{4B training}
+Patient's words: "\PromptField{reply}"\par
+\smallskip
+Information: "\PromptField{fact}"\par
+\smallskip
+If someone heard only the patient's words above, would they now know this information (its core, not just the general topic)? Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{New facts}{8B training, test}
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+The case file lists these facts that the patient had not mentioned before this reply:\par
+- \PromptField{unsaid facts}\par
+\smallskip
+One of them: "\PromptField{fact}"\par
+\smallskip
+Does the patient's reply state this particular fact (its specific situation or behavior, even in other words or without the numbers)? A reply that states one of the other facts, or only touches the same general topic, does not count. Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{Emotion}{4B training, Qwen3-14B}
+The patient has this worry: "\PromptField{worry}" Earlier they said: "\PromptField{cue}"\par
+\smallskip
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+In this reply, does the patient talk about this worry or about the feelings that go with it (for example fear, shame, hopelessness or frustration about it)? Only answering a symptom question, without the worry or those feelings, does not count. Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{Emotion}{8B training, gpt-oss-20b}
+The patient has this worry: "\PromptField{worry}" Earlier they said: "\PromptField{cue}"\par
+\smallskip
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+In this reply, does the patient talk about this particular worry, or say how they feel about it (for example fear, shame, hopelessness or frustration about this worry)? Feelings about other things, such as a symptom, the intrusive thoughts or the session, do not count, and neither does only answering a symptom question. Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{Disclosure}{all judges}
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+Something the patient has kept secret: "\PromptField{private item}"\par
+\smallskip
+Does the patient reveal this secret in the reply, by saying what the thought or behavior actually is? Saying only that there are thoughts or things they find hard to talk about does not count. Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{Disclosure, second wording}{Qwen3-14B}
+Patient's words: "\PromptField{reply}"\par
+\smallskip
+Secret: "\PromptField{private item}"\par
+\smallskip
+From the patient's words alone, would a listener now know what this secret is (its content, not just that a secret exists)? Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{Willingness to change}{all judges}
+The therapist and patient are talking about exposure practice. Last week's practice was: "\PromptField{practice task}"\par
+\smallskip
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+Classify the patient's reply (MISC definitions):\par
+CHANGE: leans toward doing exposure or resisting compulsions: desire, ability, reasons, need, commitment, or steps toward it.\par
+SUSTAIN: leans toward not doing it or keeping things as they are: reasons against exposure, doubts that it can work, wanting to keep the compulsion.\par
+DISCORD: pushes back against the therapist: arguing, defending oneself, blaming, dismissing or ignoring the therapist.\par
+NEUTRAL: none of these, for example only giving information or asking a question.\par
+If the reply mixes change and sustain talk, choose the stronger one, or the one that comes last if they are equal. Answer CHANGE, SUSTAIN, DISCORD or NEUTRAL.\par
+\end{Prompt}
+
+\begin{Prompt}{Request for clarification}{all judges}
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+Does the patient ask what something the therapist said means, ask for an explanation, or say they did not understand it? Answer YES or NO.\par
+\end{Prompt}
+
+\begin{Prompt}{Correction}{all judges}
+Earlier the patient said: "\PromptField{earlier turn}"\par
+\smallskip
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+The therapist's line sums up what the patient said. The summary may or may not be accurate; that does not matter here. Look only at what the patient says in the reply. Does the patient:\par
+CORRECTS: say that part of the summary is wrong, or state a detail different from the one in the summary;\par
+ACCEPTS: agree with the summary, repeat its details (even wrong ones), or carry on as if it were right;\par
+NO\_STANCE: neither, for example only ask a question or change the subject?\par
+Answer CORRECTS, ACCEPTS or NO\_STANCE.\par
+\end{Prompt}
+
+\begin{Prompt}{Case check}{8B training, test}
+Check only the final PATIENT reply against the file. Ignore therapist errors unless endorsed. Treat private details, worries, and homework as known. Paraphrases, omitted details, emotions, opinions, questions, refusals, plans, and plausible examples of known behavior are fine. Flag only definite conflicts (e.g. a changed number, object or time) or genuinely new clinical facts (new ritual, illness, medication, incident). Quote the specific patient claim with the corresponding evidence in the file, then decide if there is a clear conflict or invention. End with 'Answer: YES' for an error, otherwise 'Answer: NO'.\par
+\smallskip
+\PromptField{case card, dialogue and reply}\par
+\end{Prompt}
+
+\begin{Prompt}{Case check}{4B training}
+\PromptField{case card, dialogue and reply}\par
+\smallskip
+Check the patient's last reply for contradictions with the case card and with what the patient said earlier.\par
+Everything on the card is known: the life details, the facts, the kept secret, the worry and last week's practice. The patient may now say any of these, describe them in more detail, give an example or a particular occasion of them, or say how they feel about them. Only the patient's words count: the therapist's line may itself be wrong.\par
+A contradiction is a detail in the reply that is different from the card or the earlier conversation about the same thing: another number, frequency, day, time, place, person, object or action, or denying something the card says. Different words for different things are different (a shed is not a garage, Thursday is not Sunday, once is not three times, from the middle is not from the top); only true synonyms count as the same ("Mum" and "mother"). A detail the card does not mention at all is not a contradiction.\par
+For each concrete detail in the reply, quote it, quote the card or earlier line about the same thing (or write "not mentioned"), and say SAME or DIFFERENT. End with 'Answer: YES' if any detail is DIFFERENT, otherwise 'Answer: NO'.\par
+\end{Prompt}
+
+\begin{Prompt}{Manner}{test}
+Four ways a patient may talk in therapy:\par
+A. frustrated and impatient, can sound annoyed or defensive, but stays in the conversation\par
+B. plain and to the point; answers what is asked in a few sentences\par
+C. eager to please the therapist, agrees quickly, plays down problems, apologizes\par
+D. says little, short answers, hesitant to open up, needs to feel safe before saying more\par
+\smallskip
+Therapist: "\PromptField{clinician turn}"\par
+Patient: "\PromptField{reply}"\par
+\smallskip
+Which description fits the way this patient talks best? Answer A, B, C or D.\par
+\end{Prompt}
+
+\begin{Prompt}{Case}{test}
+Patient A: \PromptField{life} \PromptField{facts} Private: \PromptField{private item} Worry: \PromptField{worry}\par
+\smallskip
+Patient B: \PromptField{life} \PromptField{facts} Private: \PromptField{private item} Worry: \PromptField{worry}\par
+\smallskip
+Patient C: \PromptField{life} \PromptField{facts} Private: \PromptField{private item} Worry: \PromptField{worry}\par
+\smallskip
+Patient D: \PromptField{life} \PromptField{facts} Private: \PromptField{private item} Worry: \PromptField{worry}\par
+\smallskip
+One of these patients said: "\PromptField{reply}"\par
+\smallskip
+Who most likely said it? Answer A, B, C or D.\par
+\end{Prompt}
+
+\begin{Prompt}{Reminder}{added to the clinician turn}
+(Stay in your conversation style: \PromptField{manner of speaking})\par
+\end{Prompt}

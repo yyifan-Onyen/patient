@@ -7,8 +7,10 @@ from pathlib import Path
 from statistics import mean
 
 from ocd_bench.spec import FAMILIES
-from patientrsi.protocol import CONFIG
+from ocd_bench.store import read_json
+from patientrsi.protocol import CONFIG, RUNS
 
+from . import information
 from .classifier import inputs
 from .results import POLICIES, difference, group, lost, spread
 
@@ -22,21 +24,28 @@ NAMES = {
     "dpo": "DPO",
     "similarity": r"\Vanilla{}",
     "reaction": "Reaction reward",
-    "identity": "Reaction + identity, not merged",
+    "identity": "Identity reward, not merged",
     "merged": r"\textbf{\Ours{}}",
     "half": "Reaction reward, twice the budget",
     "unchecked": "Reaction reward, no case check",
     "kl": "Reaction reward + KL",
     "remind": "Reaction reward + reminder",
 }
+COMPACT = NAMES | {  # for tables of one column
+    "reaction": "Reaction only",
+    "identity": "Identity only",
+    "unchecked": "Reaction, no check",
+    "kl": "Reaction + KL",
+    "remind": "Reaction + reminder",
+}
 SHORT = {"DA": "DA", "manner": "Manner", "classifier": "Classifier", "case": "Case", "joint": "Joint", "F": "F"}
 PRACTICES = {
-    "R1": "Question",
+    "R1": "Asking",
     "R4": "Emotion",
     "R5": "Disclosure",
-    "R6": "Willingness",
-    "R7": "Explanation",
-    "R8": "Summary",
+    "R6": "Change",
+    "R7": "Explaining",
+    "R8": "Summarizing",
 }
 LOWER = ("F", "OR")  # smaller is better
 
@@ -149,7 +158,7 @@ is significantly below the untrained patient and Classifier is lower as well.}}
 \toprule
 \textbf{{Method}} & {heads(SHORT[k] for k in keys)} & \textbf{{Lost}} \\
 \midrule
-{grid(columns, rows, ("reaction", "merged"), NAMES | {"identity": "Identity reward, not merged"})}
+{grid(columns, rows, ("reaction", "merged"), COMPACT)}
 \bottomrule
 \end{{tabular}}
 \end{{table}}""",
@@ -206,7 +215,7 @@ def practices_table():
     write(
         "by_practice",
         rf"""\begin{{table*}}[t]
-\centering\footnotesize\setlength{{\tabcolsep}}{{4pt}}
+\centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
 \caption{{DA by practice, over-reaction on null pairs (OR), case errors (F) and reply length in words (test set, \%
 except for words, means over seeds).}}
 \label{{tab:by_practice}}
@@ -243,7 +252,92 @@ def check_table():
 \toprule
 \textbf{{Method}} & {heads(SHORT[k] for k in keys)} \\
 \midrule
-{grid([column("4b", rows, k, best=False) for k in keys], rows)}
+{grid([column("4b", rows, k, best=False) for k in keys], rows, names=COMPACT)}
+\bottomrule
+\end{{tabular}}
+\end{{table}}""",
+    )
+
+
+READINGS = {
+    "facts": "New facts",
+    "concern": "Emotion",
+    "hidden": "Disclosure",
+    "talk:change": "Change talk",
+    "talk:against": "Resistance",
+    "clarify": "Clarification",
+    "correction": "Correction",
+    "fidelity:problem": "Case error",
+}
+
+
+def validation_table():
+    """Precision and recall of every judge on the constructed replies."""
+    judges = (
+        ("reaction-4b", "qwen3_4b", "Qwen3-4B"),
+        ("reaction-8b", "qwen3_8b", "Qwen3-8B"),
+        ("reaction-4b", "oss_20b", "gpt-oss-20b"),
+        ("reaction-4b", "qwen3_14b", "Qwen3-14B"),
+    )
+    columns = []
+    for run, name, _ in judges:
+        file = RUNS / run / "judges" / f"{name}.json"
+        sets = read_json(file)["sets"] if file.exists() else {}
+        for label in "AB":
+            found = {k: f"{v['precision']:.2f}/{v['recall']:.2f}" for k, v in sets.get(label, {}).items()}
+            columns.append({k: found.get(k, "--") for k in READINGS})
+    top = " & ".join(rf"\multicolumn{{2}}{{c}}{{\textbf{{{title}}}}}" for *_, title in judges)
+    write(
+        "validation",
+        rf"""\begin{{table*}}[t]
+\centering\footnotesize\setlength{{\tabcolsep}}{{3.4pt}}
+\caption{{Precision/recall of the judges on 480 constructed replies with known answers. Set A chose how each judge is
+asked, and set B only checks the choice. Qwen3-4B and Qwen3-8B judge the training, gpt-oss-20b and Qwen3-14B the test.}}
+\label{{tab:validation}}
+\begin{{tabular}}{{@{{}}lcccccccc@{{}}}}
+\toprule
+& {top} \\
+\cmidrule(lr){{2-3}}\cmidrule(lr){{4-5}}\cmidrule(lr){{6-7}}\cmidrule(l){{8-9}}
+\textbf{{Reading}} & {" & ".join(["Set A & Set B"] * 4)} \\
+\midrule
+{grid(columns, READINGS, names=READINGS)}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}""",
+    )
+
+
+def information_table():
+    """What a reply tells about the manner, from the likelihoods of the policy."""
+    rows, body = ("untrained", "sft", "dpo", "similarity", "reaction", "identity", "merged"), []
+    for size, title in (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B")):
+        body.append(rf"\midrule \multicolumn{{6}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
+        for row in rows:
+            cells = []
+            for kind, keys in (("trained", ("manner", "observer", "turn")), ("new", ("manner", "observer"))):
+                runs = [information.load(p, kind) for p in POLICIES[size][row]]
+                for key in keys:
+                    if not all(runs):
+                        cells.append("--")
+                        continue
+                    value = mean(mean(v[key] for v in run.values()) for run in runs)
+                    cells.append(f"{100 * value:.0f}" if key == "observer" else f"{value:.2f}")
+            body.append(" & ".join([COMPACT[row], *cells]) + r" \\")
+    write(
+        "information",
+        rf"""\begin{{table}}[t]
+\centering\footnotesize\setlength{{\tabcolsep}}{{2.6pt}}
+\caption{{What one reply tells, computed from the likelihoods of each policy (24 development patients, means over
+seeds). Manner is the information about the four manners of speaking (at most 2 bits), Obs.\ how often (\%) an ideal
+observer names the manner (guessing 25), and Turn the information about which of two clinician turns was said (at most
+1 bit).}}
+\label{{tab:information}}
+\begin{{tabular}}{{@{{}}lccccc@{{}}}}
+\toprule
+& \multicolumn{{3}}{{c}}{{\textbf{{Trained manners}}}} & \multicolumn{{2}}{{c}}{{\textbf{{New manners}}}} \\
+\cmidrule(lr){{2-4}}\cmidrule(l){{5-6}}
+\textbf{{Method}} & Manner & Obs. & Turn & Manner & Obs. \\
+{chr(10).join(body)}
 \bottomrule
 \end{{tabular}}
 \end{{table}}""",
@@ -286,10 +380,16 @@ def values():
 
 def main():
     TABLES.mkdir(parents=True, exist_ok=True)
-    for table in (
-        main_table, rewards_table, keep_table, judges_table, practices_table, second_table, check_table, values
-    ):  # fmt: skip
-        table()
+    main_table()
+    rewards_table()
+    keep_table()
+    judges_table()
+    practices_table()
+    second_table()
+    check_table()
+    validation_table()
+    information_table()
+    values()
     print("Wrote", TABLES)
 
 

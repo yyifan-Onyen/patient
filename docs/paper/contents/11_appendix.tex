@@ -1,72 +1,76 @@
-\noindent The appendix describes the benchmark (\ref{app:specification}), the training and every intervention (\ref{app:training}), the detailed results on reaction and voice (\ref{app:details}), further limitations (\ref{app:limitations}), the checks of our readers (\ref{app:readers}), and additional analyses, prompts and examples in the remaining sections.
+\noindent This appendix describes the practices and the screening of the benchmark (\ref{app:specification}), the priority of the reaction in the identity reward (\ref{app:priority}), all training settings (\ref{app:training}), the judges (\ref{app:judges}), additional results (\ref{app:results}) and the prompts (\ref{app:prompts}).
 
-\section{Practice Specification and Screening}
+\section{Practices and Screening}
 \label{app:specification}
-\input{tables/practices}
+
 \input{tables/specification}
-Table~\ref{tab:specification} gives the pole definitions and synthetic examples. Topic checks ask whether each line still addresses the intended question. A practice classifier receives the last two turns, one line and two definitions in both orders. A rule for R8 requires that reversing the edited detail reproduce the accurate summary. Seventeen listed technical terms are eligible for R7. These checks cover the words of the clinician and not their effect on a patient.
 
-Items that we revised were screened again, and the counts use the latest review of every item. The screen flagged 685 of 6,000 training pairs, 72 of 1,140 development pairs and 318 of 4,560 test pairs. The flagged test items include 210 null pairs and 108 contrasts (39 R1, 22 R4, 6 R5, 19 R6, 7 R7 and 15 R8). For the sensitivity analysis we average within patient and family, then weight the six family means equally so differential removal cannot change their relative weights.
+Table~\ref{tab:specification} defines both sides of every practice and gives synthetic examples. The labels R1 to R8 are those of our code, which does not use R2 and R3.
 
-\paragraph{Can words alone identify the branch?}
-Removing the split and patient identifiers yields no identical case cards across splits. We lowercase clinician turns and extract sequences of letters and digits. Of 2,880 test lines in directional pairs, only 3, 7 and 5 match a training line in the respective online runs. All matches are in R1.
+\paragraph{Screening.} Qwen3-14B receives the last two turns, one clinician turn and the two definitions in both orders and must name the intended side. Further checks ask whether each turn still addresses the intended topic and whether it reveals facts absent from the history. For inaccurate summaries, a rule requires that reversing the edited detail restores the accurate summary, and seventeen listed technical terms may appear as unexplained terms. The screen flagged 685 of 6,000 training pairs, 72 of 1,140 development pairs and 318 of 4,560 test pairs. We exclude flagged pairs from training and keep all pairs in the test set. The checks cover the words of the clinician and not their effect on a real patient.
 
-Lines can share cues without being identical. We therefore fit, after the main experiments, a multinomial naive Bayes classifier on the clinician lines of each run's 1,600 training contrasts. We use add-one smoothing, equal class priors and no features for unseen words. Given one clinician line, it predicts which branch it came from without seeing the family, history or reply. We count ties as half correct. Across the three training schedules, accuracy on the 720 development lines averages 88.3\% on originals and 84.3\% on their paraphrases. In R7 it reaches 100.0\% and 98.1\%. In R8, where a change in a single detail can make a statement false, it reaches only 50.0\% and 50.8\%.
+\paragraph{Overlap between splits.} No case card appears in two splits. After lowercasing, 3, 7 and 5 of the 2,880 test turns in contrasts match a training turn of the three seeds, and all of them belong to R1.
 
-We also fit one classifier per family and use its log odds to rank both lines. It identifies the reference in every pair for the first five families, even after rewording. For R8 it gives 56.9\% accuracy under both wordings. The words thus often give the branch away, but this does not show that a patient policy uses them.
+\paragraph{Can words alone identify the side?} Often they can. We fit a multinomial naive Bayes classifier to the clinician turns of each seed's 1,600 training contrasts. Given one development turn, without the practice, the history or the reply, it names the correct side in 88.3\% of the cases on average, and in 84.3\% after paraphrasing. For unexplained terms, it reaches 100.0\% and 98.1\%. For summaries, where one detail decides, it stays at 50.0\% and 50.8\%. A policy could therefore learn part of the reaction from typical wording. The summaries show whether it also compares the turn with the history (Table~\ref{tab:by_practice}).
 
-\section{Optimization and Accounting}
+\section{Priority of the Reaction}
+\label{app:priority}
+
+\begin{proposition}
+\label{prop:priority}
+Let a group contain $K\ge2$ replies, and let $r_{\mathrm{id}}$ be defined by Equation~\ref{eq:identity_reward} with $0\le s\le1$ and $0<\varepsilon\le\frac{1}{2K-3}$. If one reply has $r_{\mathrm{react}}=1$ and another has $r_{\mathrm{react}}\le\frac12$, then the first reply does not fall below the mean of the group.
+\end{proposition}
+\begin{proof}
+The first reply has $r_{\mathrm{id}}\ge\frac{1}{1+\varepsilon}$, the second at most $\frac12$, and each of the other $K-2$ at most 1. The first reply is at least the mean of the group if it is at least the mean of the other $K-1$ replies, which is at most $\frac{K-2+1/2}{K-1}=\frac{2K-3}{2K-2}$. This holds if $1+\varepsilon\le\frac{2K-2}{2K-3}$.
+\end{proof}
+The scores of adjacent levels differ by $\frac12$ in our reaction reward, so the proposition covers every group in which some reply misses the target. We use $\varepsilon=\frac1{2K-1}=\frac{1}{15}$, which is slightly below the bound of $\frac1{13}$ for $K=8$.
+
+\section{Training Details}
 \label{app:training}
 
-\paragraph{Implementation.}
-We use the Apache-2.0 Qwen3 checkpoints at revisions \texttt{1cfa9a72} (4B), \texttt{b968826d} (8B) and \texttt{40c06982} (14B). Our environment uses Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, TRL 1.17.1, PEFT 0.20.0 and vLLM 0.22.1. The training reader of the 8B group is gpt-oss-20b at revision \texttt{6cee5e81}. Each policy trains on a single 80\,GB H100. Sampling, scoring and optimization are separate operations within an online update.
+\paragraph{Software and models.} We use Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, TRL 1.17.1, PEFT 0.20.0 and vLLM 0.22.1~\citep{kwon2023efficient}. The checkpoints are Qwen3-4B (revision \texttt{1cfa9a72}), Qwen3-8B (\texttt{b968826d}), Qwen3-14B (\texttt{40c06982}), gpt-oss-20b (\texttt{6cee5e81}) and BGE-M3 (\texttt{5617a9f6}). Every run uses one H100 GPU with 80\,GB.
 
-\paragraph{Shared settings.}
-We use rank-16 LoRA with scale parameter 32, no adapter dropout and all linear layers targeted. We train in bfloat16 with AdamW, no weight decay, gradient norm clipping at 1 and learning rate $10^{-4}$ after five linear warmup steps. Seeds are 20261207, 20261208 and 20261209. Further 4B runs of Vanilla GRPO use the seeds from 20261210 on and are read on development cases only (Table~\ref{tab:runs}). Every update covers 256 replies whatever the microbatch. At 4B a microbatch holds eight SFT targets, four preference pairs, four replies for Vanilla and \Paired{}, or two replies for the interventions and the runs restarted at update 75. At 8B it holds \framed{two SFT targets, one preference pair, one reply for Vanilla GRPO or two for part two of \Ours{}}{two SFT targets, one preference pair, one reply for Vanilla GRPO and the identity reward, or two replies for the other interventions}. We save every 25 updates. The first 8B run of the identity reward ran out of memory in update 73, and we resumed it from its checkpoint at update 50 with the same settings. The online policy samples at temperature 1 with unrestricted top-$p$ and top-$k$, and uses clipping at 0.2, no KL cost and the TRL token-averaged DAPO loss. In the runs with a KL penalty (Appendix~\ref{app:kl}), TRL weights the penalty of each token by its importance ratio, so that its gradient is that of $\mathrm{KL}(\pi\,\|\,\pi_0)$, the direction in Proposition~\ref{prop:voice}. DPO uses the frozen base as reference, sigmoid loss and $\beta=0.1$. Offline training reshuffles and cycles through the available examples.
+\paragraph{Shared settings.} LoRA has rank 16, scale 32, no dropout, and covers all linear layers. We train in bfloat16 with AdamW, a learning rate of $10^{-4}$ after five warmup steps, no weight decay, and gradients clipped at norm 1. Every update covers 256 replies, accumulated over microbatches that fit in memory. The seeds are 20261207, 20261208 and 20261209. We save every 25 updates and evaluate only update 125.
 
-\paragraph{Training inputs.}
-For each main online run, we sample training pairs without replacement. The six families contribute 266 or 267 contrasts each. SFT uses the opening and family-specific histories only. Duplicate history prefixes count once per patient.
+\paragraph{GRPO.} During training, replies are sampled at temperature 1 without truncation and have at most 128 tokens. The loss is the clipped surrogate with the token average of DAPO~\citep{yu2025dapo} as implemented in TRL, a clip range of 0.2 and no KL penalty. For the reaction and identity rewards, a run draws 2,000 training pairs without replacement, 1,600 contrasts in equal parts from the six practices and 400 null pairs, whose two turns belong to the same side and share one target. For \Vanilla{}, a run cycles through the 3,804 reference turns in random order, as SFT does. All methods see the same number of replies.
 
-\paragraph{Preferences for DPO.}
-Both model sizes follow the same recipe. The untrained policy of that size draws 32,000 replies for the pairs of seed 20261207, and the training reader of the group reads them. We rank the replies to each clinician line by the initial paired rule (Appendix~\ref{app:paired}) and keep at most one strict preference per line, choosing the largest gap with a faithful winner. All training seeds of a group share this corpus, which separates variation in fitting from variation in preference construction. For Qwen3-4B, \input{tables/preference_count} For Qwen3-8B, it yields 2,474 preferences from 1,583 pairs across 393 cases.
+\paragraph{Identity reward.} The three other patients of the lineup are drawn from the training cases with the same symptom dimension and the same manner, once per patient and seed. An empty reply receives $s=\frac17$. The LoRA update is switched off when the likelihoods are computed.
 
-\paragraph{Pointwise targets.}
-Let $t$ be the behavior indicator for R4, R5, R7 and R8, $\min(m/2,1)$ for R1, and $(m+1)/2$ for R6. The desired high side receives $t$ and the low side $1-t$, subject to the same case check.
+\paragraph{Preferences for DPO.} The untrained policy of each size draws eight replies to each of the 4,000 clinician turns of the first seed, and the training judge scores them with the reaction reward. For every turn whose replies differ in reward, we keep the pair with the largest difference. This gives 2,533 pairs for Qwen3-4B and 1,981 for Qwen3-8B. All seeds of a size share these pairs and cycle through them in different orders. DPO uses the sigmoid loss with $\beta=0.1$.
 
-\paragraph{Sampling diagnostics.}
-We count an exact string after stripping outer whitespace as a distinct reply. Distinct/8 averages counts over branches. Copy is the fraction of draws whose exact reply appears for at least three different patients under the same model and seed. All denominator draws are retained. For smaller $K$, we subsample within each branch without replacement. This shows how the results depend on the number of evaluation draws.
+\paragraph{Weights of the merge.} We chose the weights 0.50 and 0.75 on the 60 development patients in an earlier round of runs, in which Qwen3-8B judged a 4B policy. These runs are the ones reported as ``Qwen3-8B'' in the upper block of Table~\ref{tab:judges}. We fixed the weights before training the runs of the main table.
 
-\paragraph{Time and data.}
-Tables~\ref{tab:hours} and~\ref{tab:stage_times} report times from the policy processes on H100 GPUs. One shared 8B worker also serves the online methods. We include waiting time for this worker in scoring. Preparing the fixed preference corpus once required 94.6 seconds of sampling and 712.2 seconds of scoring, summed over batches. Pilot runs and the calibration of the readers are not included.
-\input{tables/cost_result}
-\input{tables/hours}
-\input{tables/stage_times}
+\section{Judges}
+\label{app:judges}
 
-\input{tables/lineup}
-\input{tables/details}
-\input{tables/further_limits}
+\input{tables/validation}
 
-\section{Reader Validation}
-\label{app:readers}
+\paragraph{From answers to behavior.} For open and closed questions, the judge decides for every fact on the case card that has not been mentioned whether the reply states it. For willingness to change, change talk counts as 1, neutral talk as $\frac12$, and sustain talk or resistance to the clinician as 0. An empty reply or one that is cut off counts as showing no behavior and fails the case check.
 
-The reading test uses constructed replies with specified answers. We compare questions on set A and evaluate the selected plan on set B, with 240 replies per set. We score each previously unsaid case fact separately for R1. For R6 we score change and sustain or discord as two binary decisions. For fidelity the positive class is a problem. An early label-only training prompt missed all 72 errors on A. We discarded its provisional labels and rescored the frozen replies with a prompt requiring evidence before a verdict. \input{tables/validation}
+\paragraph{Validation.} Table~\ref{tab:validation} reports how well each judge reads 480 constructed replies whose answers are known by design. We aimed for a precision and recall of 0.90 for every reading. Qwen3-4B stays below this level for new facts, emotion and case errors, mostly because it accepts behavior that is not there, and no training judge reaches it for case errors. Letting the training judges explain before they answer made them less accurate on set A, so they answer with the label alone, except in the case check. We nevertheless train with these judges, because our question is whether a policy can learn from its own frozen version. The test judge explains its answers and reads all methods in the same way.
 
-\paragraph{A second training reader.}
-Table~\ref{tab:reader_accuracy} covers Qwen3-8B as $\Jtrain$. If Qwen3-8B also read the replies of a policy trained from Qwen3-8B, the base model would score itself. We tested two readers from other families on the same constructed replies. Granite-3.3-8B reaches a precision of 0.61 on new facts and detects 32\% of case errors on set B. gpt-oss-20b misses most positive cases for four readings when it may only return a label. It reads well when it explains first (Table~\ref{tab:reader_oss}), and we use it that way. Its verdicts depend slightly on how the prompts are batched. When we read 1,536 training verdicts again with a smaller cache, 1.1\% changed, in both directions.
-\input{tables/reader_oss}
+\paragraph{Case check.} In the main experiment the case error rate refers to one reply per clinician turn, chosen at random before reading. The same replies are used for Manner, Case and Joint.
 
-\paragraph{From answers to readings.}
-Both judges count new facts, decide whether a reply addresses a specified worry, and classify the patient's stance toward a summary. The test judge explains these three decisions before returning its label. We allow 320 tokens and retry an unparsable response once with 768. The training judge uses constrained labels and a narrower definition of the target worry. For R6, change talk scores $+1$, neutral talk scores zero, and sustain talk and discord both score $-1$. We assign zero to an invalid generation on every behavior. Both judges inspect case consistency separately with a 220-token limit and count a missing verdict as a failed check.
+\paragraph{Over-reaction.} The threshold for OR is the 95\% quantile of $|\mathrm{PS}-0.5|$ between two independent draws for the same prompt, taken from the untrained 4B policy on the development patients, separately for each test judge.
 
-\paragraph{Partial disclosures.}
-The training judge sees the clinician's line when deciding whether the patient discloses a secret. The test judge must also recognize the secret from the reply alone. The second question can reject abbreviated descriptions. In development case dev-008-R5-1 after 25 updates, the patient described arranging coworkers' desk items in even numbers but omitted that this happened after hours. The reader accepted the reply in context and rejected it alone. We therefore include an exploratory calculation using each question separately, keeping the joint decision as the primary measure.
+\section{Additional Results}
+\label{app:results}
 
-\input{tables/additional}
+\input{tables/by_practice}
+\input{tables/second_judge}
+\input{tables/information}
+\input{tables/unchecked}
 
 \raggedbottom
-\section{Patient Prompt Templates}
+\section{Prompts}
 \label{app:prompts}
-The standard system message combines the role, rules and case card below. Angle brackets mark variable fields. The 4B rules baseline adds six instructions between the response rules and the case card.
+
+\subsection{Patient}
+The system message combines the role, the rules and the case card. Angle brackets mark variable fields. The Rules baseline adds the block of expected reactions before the case card.
 
 \input{figures/patient_prompt}
-\input{tables/questions}
+
+\subsection{Judges}
+Each question is a user message. A judge that explains first sees the last sentence of the question replaced by ``First explain briefly (one or two sentences), then end with `Answer: \ldots'\,''. The test judge gpt-oss-20b explains first for every question except willingness to change. Qwen3-14B does so for new facts, emotion and correction.
+
+\input{tables/judge_prompts}

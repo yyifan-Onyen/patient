@@ -23,7 +23,7 @@
 \begin{document}
 \begin{tikzpicture}[diagram,every node/.append style={font=\rmfamily\figsize{9.2}{9.8}}]
 \figurecanvas[172]
-% (a) Two versions of one clinician line, replies, and a reader that marks them.
+% (a) Two versions of one clinician line, replies, and the frozen policy that marks them.
 \path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (1,1) rectangle (178,171);
 \head{6}{11}{blueD}{(a) Reward the reaction}
 \ask{47}{blueL}{blueD}{Open\\question}
@@ -35,11 +35,12 @@
 \bad{126}{111} \good{140}{111} \bad{154}{111} \good{168}{111}
 \node at (147,31) {more facts?}; \node at (147,87) {fewer facts?};
 \path[draw=greyD,fill=greyL,line width=.7bp,rounded corners=3bp] (8,132) rectangle (171,163);
-\icon{24}{147.5}{20}{nerd}
-\good{47}{147.5} \node[anchor=west] at (55,147.5) {as intended, fits the case};
+\icon{24}{147}{19}{robot} \icon{35}{156}{9}{snowflake}
+\node[anchor=west] at (46,141) {frozen policy as judge};
+\good{50}{154} \node[anchor=west] at (57,154) {as intended, fits the case};
 % (b) The advantage of each reply in its group.
 \path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (183,1) rectangle (279,133);
-\head{188}{11}{redD}{(b) GRPO signal}
+\head{188}{11}{redD}{(b) Advantage}
 \foreach \i/\ok/\h in {0/1/8,1/1/8,2/0/-24,3/1/8,4/1/8,5/0/-24,6/1/8,7/1/8} {
   \pgfmathsetmacro{\x}{193+10.9*\i}
   \ifnum\ok=1 \good{\x}{28}\fill[greenD] (\x-3.6,49) rectangle (\x+3.6,49-\h);
@@ -56,7 +57,7 @@
 \reply{304}{33}{blueL}{blueD}
 \draw[arrow] (313,33) -- (323,33);
 \icon{337}{32}{21}{robot} \icon{350}{42}{10}{snowflake}
-\node[anchor=west] at (359,33) {frozen base model};
+\node[anchor=west] at (359,33) {frozen policy};
 \draw[arrow] (337,45) -- (337,53);
 \foreach \x/\h in {297/33,320/8,342/5,364/11,388/4,410/7,432/3} {
   \pgfmathsetmacro{\first}{\x<300 ? 1 : 0}
@@ -72,20 +73,16 @@
 \draw[draw=blueD,line width=.7bp] (311,115) -- (311,117.5) -- (373,117.5) -- (373,115);
 \draw[draw=greyD,line width=.7bp] (379,115) -- (379,117.5) -- (441,117.5) -- (441,115);
 \node[text=blueD] at (297,120) {true}; \node at (342,125) {other manner}; \node at (411,125) {other case};
-% (d) The KL penalty as a spring between the frozen model and the patient in training.
-\path[draw=yellowD,dashed,line width=.8bp,rounded corners=4bp] (183,138) rectangle (311,171);
-\head{188}{154.5}{yellowD}{(d) Stay close}
-\icon{263}{154}{18}{robot} \icon{273}{163}{8.5}{snowflake}
-\draw[draw=yellowD,line width=1bp,line join=round] (274,153.5) -- (276.5,153.5) -- (278,149.5) -- (280.5,157.5) -- (283,149.5)
-  -- (285.5,157.5) -- (287,153.5) -- (289.5,153.5);
-\icon{300}{154}{17}{irritable}
-% (e) The sum of both updates. The marked chip stands for (a) and (b), the patient chip for (c).
-\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (316,138) rectangle (449,171);
-\head{321}{154.5}{violetD}{(e) Add both}
-\icon{388}{154}{17}{robot}
-\node at (400.2,154.5) {+};
-\path[draw=redD,fill=redL,line width=.8bp,rounded corners=2bp] (404.5,146) rectangle (419.5,163); \good{412}{154.5}
-\node at (424.2,154.5) {+};
-\path[draw=greenD,fill=greenL,line width=.8bp,rounded corners=2bp] (428.5,146) rectangle (443.5,163); \icon{436}{154.5}{12}{irritable}
+% (d) The weighted sum of both updates. The marked chip stands for (a) and (b), the patient chip for (c).
+\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (183,138) rectangle (449,171);
+\head{188}{154.5}{violetD}{(d) Merge}
+\icon{250}{154}{18}{robot}
+\node at (268,154.5) {$+$}; \node at (283,154.5) {$0.50$};
+\path[draw=redD,fill=redL,line width=.8bp,rounded corners=2bp] (295,146) rectangle (311,163); \good{303}{154.5}
+\node at (321,154.5) {$+$}; \node at (336,154.5) {$0.75$};
+\path[draw=greenD,fill=greenL,line width=.8bp,rounded corners=2bp] (348,146) rectangle (364,163); \icon{356}{154.5}{12}{irritable}
+\draw[arrow] (371,154.5) -- (383,154.5);
+\path[draw=violetD,fill=violetL,line width=.8bp,rounded corners=3bp] (390,144) rectangle (442,165);
+\icon{403}{154.5}{16}{irritable} \good{421}{154.5} \good{433}{154.5}
 \end{tikzpicture}
 \end{document}
