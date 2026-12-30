@@ -7,6 +7,7 @@ samples 2,048 replies with vLLM and learns from them in 8 updates. Checkpoints a
 import json
 import os
 import random
+import shutil
 import time
 from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
@@ -42,7 +43,7 @@ from .server import Server
 
 # "similarity" is Vanilla GRPO. "reaction" and "identity" are the two updates that Reaction GRPO merges. "unchecked"
 # (no case check) and "kl" are ablations of "reaction".
-GRPO = ("similarity", "reaction", "identity", "unchecked", "kl")
+GRPO = ("similarity", "reaction", "identity", "longer", "unchecked", "kl")
 METHODS = ("sft", "dpo", *GRPO)
 MEMORY = CONFIG["memory"]  # sizes that only have to fit the card and do not change the result
 LENGTH = CONFIG["inference"]["max_model_len"]
@@ -130,8 +131,8 @@ def lines(method, seed, steps):
     """The clinician lines of a run in training order, with what the reward needs to know about each."""
     if method == "similarity":
         return [(r["messages"], r["text"]) for r in epochs(data.references(), LINES * steps, random.Random(seed))]
-    cards, pairs = schedule(seed)
-    rows = sampling.patient_rows(pairs[: LINES // 2 * steps], cards, "standard", 1, ("a", "b"), seed)
+    cards, pairs = schedule(seed, steps)
+    rows = sampling.patient_rows(pairs, cards, "standard", 1, ("a", "b"), seed)
     return [(r["messages"], f"{r['item_id']}/{r['side']}") for r in rows]
 
 
@@ -306,13 +307,21 @@ def export(checkpoints, per_step=1):
         ).save_pretrained(dest)
 
 
+def start_from(source, checkpoints):
+    """verl resumes from the last checkpoint in the folder of a run."""
+    last = f"global_step_{STEPS}"
+    if not (checkpoints / last).exists():
+        shutil.copytree(source / last, checkpoints / last)
+        shutil.copy(source / "latest_checkpointed_iteration.txt", checkpoints)
+
+
 def train(method, seed, judge=None, smoke=False):
     start, gpu, judge = time.time(), int(os.environ["CUDA_VISIBLE_DEVICES"]), judge or CONFIG["judge"]
     if gpu not in CONFIG["gpus"]:
         raise ValueError(f"GPU {gpu} is not allowed")
     judged = method in GRPO and method != "similarity"
     name = method if judge == CONFIG["judge"] or not judged else f"{method}.{judge}"
-    name, steps = f"{name}-{seed}" + ("-smoke" if smoke else ""), 2 if smoke else STEPS
+    name, steps = f"{name}-{seed}" + ("-smoke" if smoke else ""), 2 if smoke else STEPS * (1 + (method == "longer"))
     folder, checkpoints = RUNS / RUN / name, CHECKPOINTS / RUN / name
     spec = dict(method=method, seed=seed, policy=CONFIG["policy"], training=TRAINING, steps=steps)
     if judged:
@@ -329,6 +338,9 @@ def train(method, seed, judge=None, smoke=False):
         if method == "sft":
             sft(seed, steps, folder, checkpoints)
         else:
+            if method == "longer":  # goes on from the end of the reaction run, with the state of its optimizer
+                method = "reaction"
+                start_from(CHECKPOINTS / RUN / f"{method}-{seed}", checkpoints)
             with served(method, judge, folder) if judged else nullcontext({}) as addresses:
                 grpo(method, seed, steps, folder, checkpoints, addresses)
         export(checkpoints, PER_STEP if method == "sft" else 1)

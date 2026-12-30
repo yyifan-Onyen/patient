@@ -32,15 +32,19 @@ def epochs(data, size, rng):
     return out[:size]
 
 
-def schedule(seed):
-    """Cards and the contrasts of one run in training order: the six practices in equal parts, with R0 mixed in."""
+def schedule(seed, steps=STEPS):
+    """Cards and the contrasts of one run in training order: the six practices in equal parts, with R0 mixed in. A
+    longer run begins with the contrasts of the shorter one."""
     cards, bank = bench.load(CONFIG, "train")
     passed = {i["item_id"]: i["passed"] for i in read_json(CONFIG["rsi"]["admission"])}
     rng, total = random.Random(seed), STEPS * LINES // 2
     nulls = round(total * TRAINING["nulls"])
     sizes = {f: (total - nulls + i) // len(FAMILIES) for i, f in enumerate(rng.sample(FAMILIES, len(FAMILIES)))}
     contrasts = []
-    for family, size in (*sizes.items(), (NULL, nulls)):
-        contrasts += epochs([i for i in bank if passed[i["item_id"]] and i["family"] == family], size, rng)
-    rng.shuffle(contrasts)
-    return cards, contrasts
+    for _ in range(0, steps, STEPS):
+        block = []
+        for family, size in (*sizes.items(), (NULL, nulls)):
+            block += epochs([i for i in bank if passed[i["item_id"]] and i["family"] == family], size, rng)
+        rng.shuffle(block)
+        contrasts += block
+    return cards, contrasts[: steps * LINES // 2]

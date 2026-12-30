@@ -52,3 +52,6 @@ def test_schedule_mixes_the_practices_evenly():
     uses = Counter(it["item_id"] for it in pairs)
     assert max(uses.values()) <= 2 and all(it["patient_id"] in cards for it in pairs)
     assert schedule(SEED)[1] == pairs != schedule(SEED + 1)[1]
+    longer = schedule(SEED, 2 * STEPS)[1]
+    assert len(longer) == 2 * len(pairs) and longer[: len(pairs)] == pairs and longer[len(pairs) :] != pairs
+    assert schedule(SEED, 2)[1] == pairs[:LINES]

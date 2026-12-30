@@ -15,7 +15,7 @@ def main():
     p = stages.add_parser("preferences", help="draw replies of the untrained policy and let the judge pick pairs")
     p.add_argument("--fraction", type=float, default=0.4)
     p = stages.add_parser("train")
-    p.add_argument("method", choices=("sft", "dpo", "similarity", "reaction", "identity", "unchecked", "kl"))
+    p.add_argument("method", choices=("sft", "dpo", "similarity", "reaction", "identity", "longer", "unchecked", "kl"))
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--smoke", action="store_true", help="two updates, in a folder of their own")
     p.add_argument("--judge", choices=CONFIG["judges"], help="another training judge than the policy's own base")
