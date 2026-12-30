@@ -6,6 +6,7 @@ the untrained patient in other cases (60 development cases). If the manners were
 follow the card. If the voice had become neutral, no manner would prevail.
 
     PATIENT_CONFIG=four.yaml $OCD_PY -m analysis.shared_voice
+    PATIENT_CONFIG=eight.yaml $OCD_PY -m analysis.shared_voice --size 8B  # prints the likelihoods of the 8B runs
 """
 
 import argparse
@@ -23,7 +24,7 @@ from .acl_figures import OUTPUT, save
 from .acl_tables import write
 from .acl_voices import ORDER, heat
 from .classifier import FOLDS, folds, load, predict, tokens
-from .cross import FOUR, OLD, RUNS
+from .cross import EIGHT, FOUR, OLD, RUNS
 from .distance import KIND, crossed
 from .new_seeds import NEW
 from .same_replies import START, stored
@@ -135,7 +136,13 @@ def table(found):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--size", choices=("4B", "8B"), default="4B")
+    if p.parse_args().size == "8B":
+        for full in (START, *(f"{EIGHT}/vanilla-{s}" for s in SEEDS)):
+            x = by_likelihood(full)
+            print(f"{full:26s} hit {np.trace(x) / 4:.1f} picks of {ORDER}", np.mean(x, 0).round(1).tolist())
+        return
     STORE.mkdir(exist_ok=True)
     names = {"Untrained": START, **{f"Seed {i}": n for i, n in enumerate(GRPO, 1)}}
     with ProcessPoolExecutor(len(names), mp_context=get_context("spawn")) as pool:
