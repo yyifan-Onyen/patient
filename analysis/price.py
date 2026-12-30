@@ -123,7 +123,8 @@ def table(found):
         r"replies of the first and the last 25 updates, 4B, points). The voice of a reply is the probability that the "
         r"text classifier gives to the assigned manner. Selected: its covariance with the advantage, at the "
         r"rate at which the reaction moves in Vanilla GRPO. Brackets hold the 95\% intervals over patients of all "
-        r"runs. The classifier is fitted once to untrained replies or again to every 25 updates.}\label{tab:price}",
+        r"runs. The classifier is fitted once to untrained replies or again to every 25 updates. "
+        r"KL and Listen.\ add a KL penalty or a listener penalty of the given weight.}\label{tab:price}",
         r"\centering\footnotesize\setlength{\tabcolsep}{0.6pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}",
         r"\toprule",
