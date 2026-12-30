@@ -161,7 +161,8 @@ def grpo(method, seed, steps, folder, checkpoints, addresses):
         use_kl_loss=method == "kl",
         kl_loss_coef=TRAINING["kl"],
         optim=optimizer(TRAINING["warmup"]),
-        fsdp_config=dict(param_offload=offload, optimizer_offload=offload),
+        # Without use_orig_params the first offload leaves a copy of the model on the card.
+        fsdp_config=dict(param_offload=offload, optimizer_offload=offload, use_orig_params=offload),
     )
     rollout = dict(
         name="vllm",
