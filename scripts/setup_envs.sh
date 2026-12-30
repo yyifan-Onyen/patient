@@ -6,7 +6,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(sed -n 's/^raid: *//p' "$repo/configs/base.yaml")"
 [[ -n "$root" && -d "$root" ]] || { echo "Missing project RAID: $root" >&2; exit 1; }
-name="${1:-patient-rsi}"
+name="${1:-patient-verl}"
 case "$name" in
     patient-rsi) spec=environment.yml ;;
     patient-verl) spec=environment-verl.yml ;;

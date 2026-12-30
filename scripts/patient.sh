@@ -3,6 +3,7 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
+[[ "${3:-} ${4:-}" == "train dpo" ]] && export OCD_ENV=patient-rsi  # verl has no DPO trainer, TRL has
 source scripts/env.sh
 export PATIENT_CONFIG="reaction${1%b}.yaml"
 [[ -f "configs/$PATIENT_CONFIG" ]] || { echo "Unknown size $1" >&2; exit 2; }

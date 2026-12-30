@@ -15,8 +15,9 @@
 | [patientrsi/judge.py](patientrsi/judge.py) | 评委：读行为，查病例 |
 | [patientrsi/speaker.py](patientrsi/speaker.py) | 身份分：冻结策略下本人的后验概率 |
 | [patientrsi/similarity.py](patientrsi/similarity.py) | Vanilla GRPO 的相似度奖励 |
-| [patientrsi/rollout.py](patientrsi/rollout.py) | 每次更新的采样和打分 |
-| [patientrsi/train.py](patientrsi/train.py) | TRL 的 SFTTrainer、DPOTrainer、GRPOTrainer |
+| [patientrsi/train.py](patientrsi/train.py) | 训练入口：SFT 和 GRPO 用 verl，DPO 用 TRL |
+| [patientrsi/plugin.py](patientrsi/plugin.py) | verl 加载的部分：奖励管理器、身份优势和 SFT 数据 |
+| [patientrsi/server.py](patientrsi/server.py) | 训练时的评委和未训练策略，各是一个 vLLM 服务 |
 | [patientrsi/merge.py](patientrsi/merge.py) | 合并两份 LoRA 更新 |
 | [patientrsi/evaluate.py](patientrsi/evaluate.py) | 采样和评委读数 |
 | [analysis/](analysis/) | 指标、表和图 |
@@ -29,10 +30,10 @@
 bash scripts/check.sh                                        # 格式、静态检查和测试，不用 GPU
 bash scripts/patient.sh 4b 4 validate qwen3_4b               # 检验评委
 bash scripts/patient.sh 4b 4 preferences                     # DPO 的偏好对
-bash scripts/patient.sh 4b 4 train reaction --seed 20261207
-bash scripts/patient.sh 4b 4 train identity --seed 20261207
+bash scripts/patient.sh 4b 4 train reaction
+bash scripts/patient.sh 4b 4 train identity
 bash scripts/patient.sh 4b cpu merge merged-20261207         # Reaction GRPO
-bash scripts/patient.sh 4b 4 generate merged-20261207        # 测试集采样
+bash scripts/patient.sh 4b 4 generate merged-20261207        # 测试集采样，三个评测种子
 bash scripts/patient.sh 4b 4 read merged-20261207            # gpt-oss-20b 读数
 ```
 

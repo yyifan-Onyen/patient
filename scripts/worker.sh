@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One vLLM worker (ocd_bench.inference.worker) in the patient-rsi environment, with that environment's libstdc++ and
+# One vLLM worker (ocd_bench.inference.worker) in the current environment, with that environment's libstdc++ and
 # nvcc (FlashInfer JIT). Started by ocd_bench.inference.client with CUDA_VISIBLE_DEVICES set to one allowed GPU.
 set -euo pipefail
 : "${OCD_RUNTIME_ENV:?source scripts/env.sh first}"
