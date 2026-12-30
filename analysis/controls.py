@@ -120,7 +120,7 @@ def compute():
 
 
 def draw(got, target):
-    fig, ax = plt.subplots(figsize=(3.15, 2.6))
+    fig, ax = plt.subplots(figsize=(3.15, 2.4))
     fig.subplots_adjust(left=0.385, right=0.985, bottom=0.145, top=0.935)
     y, ticks, last = 0.0, [], 0
     for title, rows in GROUPS:

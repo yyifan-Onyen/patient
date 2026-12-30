@@ -13,7 +13,7 @@ from patientrsi.protocol import SEEDS
 
 from .acl_figures import BLUE, GOLD, GREEN, INK, OUTPUT, RED, VIOLET, save
 from .cross import EIGHT, load
-from .tradeoff import GUESS
+from .tradeoff import BROWN, GUESS
 
 SPOKEN = f"{EIGHT}-spoken"
 FLOOR = 85.6, 41.4
@@ -25,8 +25,10 @@ MARKS = {
     "vanilla": ("Vanilla GRPO", GREEN, "D", 6, (0, -13, "center")),
     "remind": ("Manner\nrepeated", GOLD, "*", 10, (7, -3, "left")),
     "balanced": ("Identity reward", RED, "v", 7, (-7, 3, "right")),
+    "kl05": ("KL penalty, 0.05", BROWN, "o", 5.5, (-6, -14, "center")),
+    "kl10": ("KL penalty, 0.1", BROWN, "h", 6, (-6, 4, "right")),
     "sum50_75": ("Sum, 0.5 + 0.75", RED, "o", 6, (7, 0, "left")),
-    "sum50_50": ("Sum, 0.5 + 0.5", RED, "s", 5.5, (0, -13, "center")),
+    "sum50_50": ("Sum, 0.5 + 0.5", RED, "s", 5.5, (-2, -12, "right")),
 }
 
 

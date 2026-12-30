@@ -122,7 +122,9 @@ def body(bases, new):
         r"\caption{Ways to keep the voice, on 60 development cases (\%, mean over runs). Man.\ and Case are "
         r"recognition by Qwen3-14B. New is the accuracy of the classifier for the four new manners. Lost counts the "
         r"runs that lose the voice by the criterion of Section~\ref{sec:interchangeable}. Other runs: three runs of "
-        r"Vanilla GRPO, each with two of the identity reward, none of which chose the weights.}",
+        r"Vanilla GRPO, each with two of the identity reward, none of which chose the weights. The 8B rows read "
+        r"replies as sampled. In the spoken words alone, one seed of the sum and one of the identity reward lose "
+        r"the voice.}",
         r"\label{tab:remedies}",
         r"\centering\footnotesize\setlength{\tabcolsep}{1.2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}",

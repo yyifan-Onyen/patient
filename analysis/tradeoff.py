@@ -24,18 +24,19 @@ from .new_seeds import NEW
 from .soup import FRESH
 
 GUESS = 25
+BROWN = "#8A5A2E"
 FLOOR = 86.0, 38.9  # the rule of 2026-12-28 for DA and manner recognition (analysis.verdict)
 # kind -> folder, seeds, label, color, marker, size, place of the label (offset in points, alignment)
 MARKS = {
     "base": (OLD, None, "Untrained", INK, "o", 6.5, (0, 6, "center")),
     "sft": (OLD, SEEDS, "SFT", VIOLET, "^", 6.5, (-6, -3, "right")),
     "dpo": (OLD, SEEDS, "DPO", BLUE, "s", 5.8, (0, 6, "center")),
-    "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (-6, -22, "center")),
+    "vanilla": (OLD, SEEDS, "Vanilla GRPO", GREEN, "D", 6, (13, -13, "right")),
     "soft50": (FOUR, SEEDS, "Half update", GREEN, "o", 5.5, (-7, -9, "right")),
-    "remind": (FOUR, SEEDS, "Manner\nrepeated", GOLD, "*", 10, (9, -14, "left")),
-    "kl05": (FOUR, SEEDS, "KL penalty,\n0.05", VIOLET, "o", 5.5, (-6, -26, "right")),
-    "kl02": (FOUR, SEEDS, "0.02", VIOLET, "o", 5.5, (-6, -4, "right")),
-    "kl01": (FOUR, SEEDS, "0.01", VIOLET, "o", 5.5, (-6, -6, "right")),
+    "remind": (FOUR, SEEDS, "Manner\nrepeated", GOLD, "*", 10, (7, -13, "left")),
+    "kl05": (FOUR, SEEDS, "KL penalty,\n0.05", BROWN, "o", 5.5, (-6, -26, "right")),
+    "kl02": (FOUR, SEEDS, "0.02", BROWN, "o", 5.5, (-6, -4, "right")),
+    "kl01": (FOUR, SEEDS, "0.01", BROWN, "o", 5.5, (-6, -6, "right")),
     "manner": (FOUR, SEEDS, "Manner in reward", RED, "p", 7, (6, -3, "left")),
     "near": (FOUR, SEEDS, "Trained with\nmanner repeated", GOLD, "H", 7, (6, -3, "left")),
     "listen03": (FOUR, SEEDS, "Listener, 0.3", RED, "s", 5.8, (6, 3, "left")),
@@ -123,7 +124,7 @@ def draw(points, curve, target):
     points = {k: v for k, v in points.items() if k not in HIDDEN}
     path = [[mean(v[i] for v in points[k]) for i in (0, 1)] for k in ("vanilla", *PENALTY) if k in points]
     if len(path) > 1:
-        ax.plot(*zip(*path, strict=True), color=VIOLET, lw=1.0, zorder=3)
+        ax.plot(*zip(*path, strict=True), color=BROWN, lw=1.0, zorder=3)
     for kind, values in points.items():
         _, _, label, color, marker, size, (dx, dy, align) = MARKS[kind]
         if len(values) > 1:
