@@ -13,7 +13,7 @@ Our method rests on one intuition: the score of a reply should change with what 
 \subsection{Reaction Reward}
 \label{sec:target}
 
-Consider the reply ``No, it is more like 45 minutes.'' It is right after a clinician has misquoted the patient and wrong after an accurate summary. The words are the same, and only the clinician turn decides. We therefore define the reward through the paired turns of Section~\ref{sec:practices}. A judge first reads the behavior $b(y)\in[0,1]$ from the reply, and the side of the pair then determines the target score
+Consider again the reply ``No, it is three times.'' It is right after a clinician has misquoted the patient and wrong after an accurate summary. The words are the same, and only the clinician turn decides. We therefore define the reward through the paired turns of Section~\ref{sec:practices}. A judge first reads the behavior $b(y)\in[0,1]$ from the reply, and the side of the pair then determines the target score
 \begin{equation}
     t(y\mid a)=
     \begin{cases}
