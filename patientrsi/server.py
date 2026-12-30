@@ -20,8 +20,8 @@ from .judge import Judge
 from .protocol import CONFIG
 
 STARTUP = 600  # seconds
-IDLE = 20  # seconds without a request before the server goes to sleep
-AWAKE = 5  # a server that answered this client less than so many seconds ago cannot be asleep
+IDLE = 6  # seconds without a request before the server goes to sleep
+AWAKE = 3  # a server that answered this client less than so many seconds ago cannot be asleep
 
 
 def client(address):
