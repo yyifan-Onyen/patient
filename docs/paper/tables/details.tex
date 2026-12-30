@@ -185,6 +185,28 @@ We therefore remove everything that the patient does not say, which includes lin
 \input{tables/stage_figure}
 \input{tables/spoken}
 
+\paragraph{Protecting only the listener.}
+\label{app:listener}
+A KL penalty holds every property of a reply, including those that must change if the patient is to react. The voice needs less. A listener who knows the policy $\pi$ and hears a reply $y$ to a given clinician line names the manner $m$ with probability
+\begin{equation}
+    q_\pi(m\mid y)=\frac{\pi(y\mid m)}{\sum_{m'}\pi(y\mid m')}.
+    \label{eq:listener}
+\end{equation}
+We drop the KL penalty and add $\gamma\,\mathrm{KL}(q_{\pi_0}(\cdot\mid y)\,\|\,q_\pi(\cdot\mid y))$ to the loss, computed on one training reply in four. A change that all manners share leaves the listener as it is and costs nothing, however far it leads from $\pi_0$. In principle, this penalty does not oppose the reward.
+\begin{proposition}[Full reward at a small listener penalty]
+\label{prop:listener}
+For a given clinician line, let $A$ be the set of replies with the maximal reward and $a_m=\pi_0(A\mid m)>0$ for every manner. The policy $\pi_A(y\mid m)=\pi_0(y\mid m)\mathbf 1[y\in A]/a_m$ has the maximal expected reward, and for every $y\in A$,
+\[
+\mathrm{KL}(q_{\pi_0}(\cdot\mid y)\,\|\,q_{\pi_A}(\cdot\mid y))\le\log\frac{\max_m a_m}{\min_m a_m}.
+\]
+\end{proposition}
+\begin{proof}
+For $y\in A$, $q_{\pi_A}(m\mid y)=q_{\pi_0}(m\mid y)\,a_m^{-1}/\sum_{m'}q_{\pi_0}(m'\mid y)\,a_{m'}^{-1}$. The divergence is $\sum_m q_{\pi_0}(m\mid y)\log a_m+\log\sum_m q_{\pi_0}(m\mid y)\,a_m^{-1}\le\log\max_m a_m-\log\min_m a_m$.
+\end{proof}
+For the untrained 4B patient, this divergence is 0.02 nats on average over the twelve kinds of clinician lines and at most 0.11, whereas Vanilla GRPO ends at 1.1 to 1.4.
+
+The training does not find such a policy. With $\gamma=1$ and the first seed, the voice stays (40.0\% manner recognition and 60.6\% for the classifier, 41.9\% and 60.3\% before training), but DA reaches only 78.9\%, where we had expected 84\% to 91\%. The policy also moves only 5.7 nats per reply away from the untrained patient, although nothing penalizes the distance. With a KL penalty of 0.05 it is 4.0 nats for this seed, and without a penalty 73.7. In GRPO, moving far and merging the manners thus appear to be one process. If either is held back, the other stops as well, and the reaction ends at the same level.
+
 \paragraph{A sum of two updates.}
 \label{app:sum}
 The identity reward keeps the voice and Vanilla GRPO teaches the reaction, so we add a part of both LoRA updates of the same seed, following work that combines fine-tuned models by adding or interpolating their weights~\citep{ilharco2023editing,rame2023rewarded}. We set the rule for a remedy before sampling. Averaged over three seeds, DA may be at most five points below the mean of all complete Vanilla runs (86.0\%), manner recognition at most three points below the untrained patient (38.9\%), and no seed may lose the voice by the criterion of Table~\ref{tab:runs}. Among six pairs of weights on the first seed, we chose 0.50 for Vanilla GRPO and 0.75 for the identity reward, and then ran the other two seeds. The sum meets the rule, with a DA of 88.4\%, 89.5\% and 84.1\% and a manner recognition of 45.0\%, 36.7\% and 38.6\%. New manners are recognized in 55.0\%, 46.0\% and 47.3\% of the replies. The two seeds that played no part in the choice average 37.7\%, however, which is below the bound.
