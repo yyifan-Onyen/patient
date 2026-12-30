@@ -115,7 +115,7 @@ def table(found):
             high = max(r[k]["selected"][2] for r in runs)
             mean = np.mean([r[k]["selected"][0] for r in runs])
             seen = np.mean([r[k]["observed"] for r in runs])
-            cells.append(rf"${mean:+.1f}\,{{\scriptstyle[{low:.1f},{high:.1f}]}}$ & ${seen:+.1f}$")
+            cells.append(rf"${round(mean, 1) + 0.0:+.1f}\,{{\scriptstyle[{low:.1f},{high:.1f}]}}$ & ${seen:+.1f}$")
         body.append(" & ".join(cells) + r" \\")
     return [
         r"\begin{table}[t]",
@@ -124,7 +124,7 @@ def table(found):
         r"text classifier gives to the assigned manner. Selected: its covariance with the advantage, at the "
         r"rate at which the reaction moves in Vanilla GRPO. Brackets hold the 95\% intervals over patients of all "
         r"runs. The classifier is fitted once to untrained replies or again to every 25 updates.}\label{tab:price}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{1.5pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}",
         r"\toprule",
         r" & & \multicolumn{2}{c}{\textbf{Fitted once}} & \multicolumn{2}{c}{\textbf{Refitted}} \\",
