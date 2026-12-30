@@ -21,6 +21,8 @@ ROWS = [
     ("SFT", [(OLD, f"sft-{s}") for s in SEEDS]),
     ("DPO", [(OLD, f"dpo-{s}") for s in SEEDS]),
     ("Vanilla GRPO", [*((OLD, f"vanilla-{s}") for s in SEEDS), *((FOUR, f"vanilla-{s}") for s in NEW)]),
+    (r"\quad + KL penalty", [(FOUR, f"kl05-{s}") for s in SEEDS]),
+    ("Sum of updates", [(FOUR, f"sum50_75-{s}") for s in SEEDS]),
     (r"\Paired{}", [(OLD, f"anchor-{s}") for s in SEEDS]),
 ]
 
