@@ -200,19 +200,26 @@ judge never judged the training of a run in its block.}}
     )
 
 
+def by_size(rows, cells, width):
+    """Body of a table with one block per model size. ``cells`` turns the runs of a row into its cells."""
+    out = []
+    for size, title in (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B")):
+        out.append(rf"\midrule \multicolumn{{{width + 1}}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
+        for row in (r for r in rows if r in POLICIES[size]):
+            runs = group(size, row)
+            out.append(" & ".join([NAMES[row], *(cells(runs) if runs else ["--"] * width)]) + r" \\")
+    return "\n".join(out)
+
+
 def practices_table():
     """DA by practice, reply length, over-reaction and case errors."""
-    rows, blocks = ("untrained", "rules", "sft", "dpo", "similarity", "reaction", "identity", "merged"), []
-    for size, title in (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B")):
-        blocks.append(rf"\midrule \multicolumn{{10}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
-        for row in rows:
-            if not (runs := group(size, row)):
-                cells = ["--"] * (len(FAMILIES) + 3)
-            else:
-                cells = [number(mean(r["families"][f] for r in runs)) for f in FAMILIES]
-                cells += [number(mean(r[k] for r in runs)) for k in ("OR", "F")]
-                cells.append(f"{mean(r['words'] for r in runs):.1f}")
-            blocks.append(" & ".join([NAMES[row], *cells]) + r" \\")
+
+    def cells(runs):
+        out = [number(mean(r["families"][f] for r in runs)) for f in FAMILIES]
+        out += [number(mean(r[k] for r in runs)) for k in ("OR", "F")]
+        return [*out, f"{mean(r['words'] for r in runs):.1f}"]
+
+    rows = ("untrained", "rules", "sft", "dpo", "similarity", "reaction", "identity", "merged")
     head = heads(PRACTICES[f] for f in FAMILIES)
     write(
         "by_practice",
@@ -224,7 +231,34 @@ except for words, means over three evaluation seeds).}}
 \begin{{tabular}}{{@{{}}lccccccccc@{{}}}}
 \toprule
 \textbf{{Method}} & {head} & \textbf{{OR}} & \textbf{{F}} & \textbf{{Words}} \\
-{chr(10).join(blocks)}
+{by_size(rows, cells, len(FAMILIES) + 3)}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}""",
+    )
+
+
+def case_table():
+    """Case after each turn of a pair. A patient that withholds as intended gives the judge little to go by."""
+
+    def cells(runs):
+        return [f"{100 * mean(r['turns'][f][side] for r in runs):.0f}" for f in FAMILIES for side in (0, 1)]
+
+    rows = ("untrained", "sft", "dpo", "similarity", "reaction", "remind", "merged")
+    n = len(FAMILIES)
+    head = " & ".join(rf"\multicolumn{{2}}{{c}}{{\textbf{{{PRACTICES[f]}}}}}" for f in FAMILIES)
+    write(
+        "case_by_turn",
+        rf"""\begin{{table*}}[t]
+\centering\footnotesize\setlength{{\tabcolsep}}{{4pt}}
+\caption{{Case after each of the two clinician turns of a pair (test set, \%, means over three evaluation seeds).
+Guessing gives 25\%.}}
+\label{{tab:case_by_turn}}
+\begin{{tabular}}{{@{{}}l{"cc" * n}@{{}}}}
+\toprule
+\textbf{{Method}} & {head} \\
+& {" & ".join(["$a^+$ & $a^-$"] * n)} \\
+{by_size(rows, cells, 2 * n)}
 \bottomrule
 \end{{tabular}}
 \end{{table*}}""",
@@ -346,7 +380,7 @@ information about the four manners of speaking (at most 2 bits), Obs.\ how often
 
 
 def values():
-    r"""``\val{4b}{merged}{DA}`` and ``\gap{4b}{merged}{reaction}{DA}`` for the text."""
+    r"""``\val{4b}{merged}{DA}``, ``\val{4b}{merged}{case-Asking-plus}`` and ``\gap{4b}{merged}{reaction}{DA}``."""
     out = [r"\newcommand{\inputaccuracy}{" + number(mean(inputs("test").values())) + "}"]
     pairs = [
         ("merged", other)
@@ -369,6 +403,10 @@ def values():
                     for key in ("DA", "manner", "classifier", "case", "joint", "F", "OR"):
                         out.append(rf"\setvalue{{{size}-{row}-{key}{mark}}}{{{number(spread(runs, key)[0])}}}")
                     out.append(rf"\setvalue{{{size}-{row}-words{mark}}}{{{mean(r['words'] for r in runs):.1f}}}")
+                    for f, name in PRACTICES.items():
+                        for i, side in enumerate(("plus", "minus")):
+                            value = f"{100 * mean(r['turns'][f][i] for r in runs):.0f}"
+                            out.append(rf"\setvalue{{{size}-{row}-case-{name}-{side}{mark}}}{{{value}}}")
             for ours, other in pairs:
                 if ours not in rows or other not in rows:
                     continue
@@ -388,6 +426,7 @@ def main():
     keep_table()
     judges_table()
     practices_table()
+    case_table()
     second_table()
     check_table()
     validation_table()

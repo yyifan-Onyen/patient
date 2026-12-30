@@ -29,3 +29,5 @@
 
 \subsection{Analysis}
 \label{sec:analysis}
+
+\paragraph{Why Case falls.} Training with GRPO lowers Case, but not for the same reason under both rewards. With the reaction reward, the 4B patient is recognized in \val{4b}{reaction}{case-Asking-plus}\% of its replies to an open question and in \val{4b}{reaction}{case-Disclosure-plus}\% after a normalizing remark. After a closed question and a judgmental remark, the numbers are \val{4b}{reaction}{case-Asking-minus}\% and \val{4b}{reaction}{case-Disclosure-minus}\% (Table~\ref{tab:case_by_turn}). These are the turns after which the patient should hold back, and a reply without details cannot reveal who is speaking. With \Vanilla{}, Case also falls where the patient should talk freely, from \val{4b}{untrained}{case-Asking-plus}\% to \val{4b}{similarity}{case-Asking-plus}\% after an open question. We made this comparison after seeing the overall results.

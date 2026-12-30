@@ -88,6 +88,14 @@ def by_patient(rows, key):
     return {p: mean(v) for p, v in out.items()}
 
 
+def case_by_turn(records, speaker):
+    """How often the speaker is recognized after each clinician turn: practice -> (a+, a-)."""
+    families, turns = {r["item_id"]: r["family"] for r in records}, defaultdict(list)
+    for r in speaker:
+        turns[families[r["item"]], r["side"]].append(r["case"])
+    return {f: tuple(mean(turns[f, side]) for side in "ab") for f in set(families.values()) - {NULL}}
+
+
 @cache
 def measure(split, policy, seed, judge):
     """All measures of one policy with one evaluation seed, with the values per patient under ``by``."""
@@ -115,6 +123,7 @@ def measure(split, policy, seed, judge):
         sides=metrics.side_means(records),
         manner=mean(r["manner"] for r in speaker),
         case=mean(r["case"] for r in speaker),
+        turns=case_by_turn(records, speaker),
         classifier=mean(by["classifier"].values()),
         joint=total,
         F=1 - mean(fits),

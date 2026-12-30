@@ -1,0 +1,28 @@
+% Written by analysis/tables.py. Do not edit.
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Case after each of the two clinician turns of a pair (test set, \%, means over three evaluation seeds).
+Guessing gives 25\%.}
+\label{tab:case_by_turn}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+\textbf{Method} & \multicolumn{2}{c}{\textbf{Asking}} & \multicolumn{2}{c}{\textbf{Emotion}} & \multicolumn{2}{c}{\textbf{Disclosure}} & \multicolumn{2}{c}{\textbf{Change}} & \multicolumn{2}{c}{\textbf{Explaining}} & \multicolumn{2}{c}{\textbf{Summarizing}} \\
+& $a^+$ & $a^-$ & $a^+$ & $a^-$ & $a^+$ & $a^-$ & $a^+$ & $a^-$ & $a^+$ & $a^-$ & $a^+$ & $a^-$ \\
+\midrule \multicolumn{13}{@{}l}{\textit{Qwen3-4B}} \\
+Untrained & 98 & 96 & 79 & 77 & 94 & 88 & 63 & 66 & 68 & 73 & 75 & 82 \\
+SFT & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+DPO & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\Vanilla{} & 73 & 60 & 74 & 74 & 87 & 83 & 47 & 41 & 29 & 32 & 71 & 84 \\
+Reaction reward & 100 & 40 & 83 & 70 & 100 & 26 & 58 & 69 & 70 & 28 & 42 & 90 \\
+Reaction reward + reminder & 100 & 39 & 76 & 69 & 99 & 31 & 52 & 69 & 63 & 32 & 59 & 82 \\
+\textbf{\Ours{}} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule \multicolumn{13}{@{}l}{\textit{Qwen3-8B}} \\
+Untrained & 98 & 96 & 80 & 71 & 97 & 92 & 61 & 57 & 57 & 63 & 69 & 81 \\
+SFT & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+DPO & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\Vanilla{} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Reaction reward & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\textbf{\Ours{}} & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
