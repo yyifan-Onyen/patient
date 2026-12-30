@@ -1,0 +1,4 @@
+\subsection{Does the Reaction Improve?}
+\label{sec:reaction}
+
+Table~\ref{tab:main} presents the main results, and Figure~\ref{fig:behavior} shows the behavior after each clinician turn. With Qwen3-4B, Vanilla GRPO raises DA from 67.2\% to 91.5\% (+24.3 points, 95\% interval 23.3 to 25.4). A second reader, gpt-oss-20b, confirms this gain on development cases (Table~\ref{tab:second}). With Qwen3-8B, the \eightruns{} runs gain \eightgaineach{} points. Errors also become rarer, as F falls from 8.9\% to 4.8\% at 4B and from 6.3\% to \eightF\% at 8B, although shorter replies leave less room for errors. Stating the expected reactions in the prompt adds at most 3.6 points, SFT falls below the untrained patient, and DPO gains 4.2 points at 4B and \eightdpogain{} at 8B.

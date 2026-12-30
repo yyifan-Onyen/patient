@@ -1,0 +1,50 @@
+# Main study (.agent/GOAL.md, section 4). reaction4.yaml and reaction8.yaml add the size of the policy.
+extends: bench_v6.yaml
+models:
+  oss_20b: ${raid}/models/gpt-oss-20b-6cee5e81
+  bge_m3: ${raid}/models/bge-m3-5617a9f6
+test_judge: oss_20b
+inference:
+  max_model_len: 3072
+  max_num_seqs: 384
+  chunk: 768
+training:
+  seeds: [20261207, 20261208, 20261209]
+  steps: 125
+  responses: 256
+  nulls: 400          # R0 pairs among the 2,000 pairs of a run
+  max_tokens: 128
+  rank: 16
+  alpha: 32
+  lr: 1.0e-4
+  warmup: 5
+  dpo_beta: 0.1
+  kl: 0.05            # only the KL baseline of the ablation
+# How each judge is asked. ``explain`` lets it reason in one or two sentences before the label. Chosen on set A of the
+# constructed replies and checked on set B (patientrsi.validate).
+judges:
+  qwen3_4b:
+    facts: {question: v1}
+    hidden: {question: w1}
+    concern: {question: v1}
+    correction: {question: stance}
+    check: {question: detail, tokens: 400}
+  qwen3_8b:
+    facts: {question: listed}
+    hidden: {question: w1}
+    concern: {question: strict}
+    correction: {question: stance}
+    check: {question: rule, tokens: 220}
+  qwen3_14b:
+    facts: {question: listed, reason: true}
+    concern: {reason: true}
+    correction: {question: stance, reason: true}
+    check: {question: rule, tokens: 220}
+  oss_20b:
+    facts: {question: listed, reason: true}
+    hidden: {question: w1, reason: true}
+    concern: {question: strict, reason: true}
+    clarify: {reason: true}
+    correction: {question: stance, reason: true}
+    speaker: {reason: true}
+    check: {question: rule, tokens: 400}

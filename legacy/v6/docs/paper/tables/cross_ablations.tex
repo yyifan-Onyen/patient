@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{What the parts contribute. Qwen3-4B on 60 development cases, one training seed (20261207) per row (\%). Man.\ and Case denote recognition (chance 25\%). \pending{} marks readings we do not have.}\label{tab:cross_ablations}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{1.1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multirow{2}{*}{\textbf{DA$\uparrow$}} & \multirow{2}{*}{\textbf{Joint$\uparrow$}} & \multicolumn{2}{c}{\textbf{Same patient?}} & \multirow{2}{*}{\textbf{Copy$\downarrow$}} & \multirow{2}{*}{\textbf{F$\downarrow$}} \\
+\cmidrule(lr){4-5}
+ &  &  & Man.$\uparrow$ & Case$\uparrow$ & & \\
+\midrule
+Vanilla GRPO & $91.8$ & $16.0$ & $29.9$ & $67.5$ & $6.6$ & $4.5$ \\
+\midrule
+\Ours{} & $86.2$ & $21.5$ & $40.7$ & $63.7$ & $0.6$ & $4.3$ \\
+\quad No gate & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad Manners only & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad Cases only & \pending & \pending & \pending & \pending & \pending & \pending \\
+\quad Raw posterior & \pending & \pending & \pending & \pending & \pending & \pending \\
+\midrule
+Vanilla, continued & $88.0$ & $22.3$ & $47.1$ & $60.8$ & $5.7$ & $2.3$ \\
+Vanilla + KL & \pending & \pending & \pending & \pending & \pending & \pending \\
+Sum, $f(t+s)/2$ & \pending & \pending & \pending & \pending & \pending & \pending \\
+\bottomrule
+\end{tabular*}
+\end{table}

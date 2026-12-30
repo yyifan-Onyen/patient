@@ -1,0 +1,6 @@
+\input{tables/reader_accuracy}
+The revised training prompt detects 53 of 72 known problems on A and flags 27 acceptable replies. On B, the
+test judge achieves precision and recall of at least 0.90 for every directional reading
+(Table~\ref{tab:reader_accuracy}). The fidelity question is harder. The test judge flags 48 of 72 errors
+and 16 of 168 consistent replies. We treat F as a noisy diagnostic. The prevalence of known errors in these
+probes is fixed by construction, so precision need not carry over to model outputs.

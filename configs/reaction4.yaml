@@ -1,0 +1,7 @@
+extends: reaction.yaml
+run: reaction-4b
+policy: qwen3_4b
+judge: qwen3_4b
+training:
+  micro: {sft: 8, dpo: 4, grpo: 2}
+  vllm_fraction: 0.29

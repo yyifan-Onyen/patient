@@ -1,0 +1,19 @@
+\begin{table}[t]
+\caption{Agreement of score variants with $\Jtest$ on training replies to the first clinician line. We give the share of reply pairs ordered alike (chance 0.50) for manner, case and their average with a 95\% interval over groups, the within-group correlation with length, and the share of scores above 0.95.}\label{tab:validity}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Score} & \textbf{Man.} & \textbf{Case} & \textbf{Average} & \textbf{Len.} & \textbf{$>$.95} \\
+\midrule
+Raw posterior & .665 & .549 & .635 [.598, .672] & $+.10$ & .43 \\
+$\beta=5$ (ours) & .641 & .600 & .644 [.604, .682] & $-.01$ & .00 \\
+$\beta=10$ & .652 & .559 & .636 [.598, .672] & $-.01$ & .05 \\
+$\beta=20$ & .653 & .542 & .629 [.592, .666] & $.00$ & .24 \\
+\midrule
+Manners, $\beta=10$ & .690 & .457 & .611 [.573, .649] & $-.08$ & .11 \\
+Cases, $\beta=10$ & .468 & .663 & .539 [.497, .582] & $+.12$ & .73 \\
+Length only & .526 & .554 & .540 [.495, .582] & $1.00$ & n/a \\
+\bottomrule
+\end{tabular*}
+\end{table}

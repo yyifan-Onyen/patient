@@ -1,0 +1,25 @@
+\begin{table}[t]
+\caption{Distance from the untrained patient and what is left of the manner (4B, trained manners, $n$ runs). Out is $\mathrm{KL}(\pi\,\|\,\pi_0)$ on replies of the policy, which the penalty holds down, and Back is $\mathrm{KL}(\pi_0\,\|\,\pi)$ on untrained replies, both in nats per reply on 24 development cases. Bits is the information about the manner (Table~\ref{tab:information}), and Slope the sensitivity to the manner (\%, Figure~\ref{fig:same-replies}). Heard is how often a listener who knows only the untrained patient names the assigned manner (\%). DA and Man.\ (recognition by Qwen3-14B) are read on 60 development cases (\%).}\label{tab:distance}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+\toprule
+\textbf{Policy} & $n$ & DA & Out & Back & Bits & Slope & Heard & Man. \\
+\midrule
+Untrained & 1 & $65.6$ & $0$ & $0$ & $1.25$ & $100$ & $79$ & $41.9$ \\
+Vanilla GRPO & 3 & $92.2$ & $76$ & $142$ & $0.25$ & $11$ & $27$ & $27.7$ \\
+\quad seeds 4 to 6 & 3 & $89.9$ & $105$ & $117$ & $0.29$ & $11$ & $28$ & $28.5$ \\
+\quad 50 updates & 3 & $77.8$ & $53$ & $77$ & $0.56$ & $42$ & $31$ & $30.9$ \\
+\quad KL $0.01$ & 1 & $85.4$ & $16$ & $17$ & $0.51$ & $43$ & $40$ & $33.1$ \\
+\quad KL $0.02$ & 1 & $85.4$ & $11$ & $14$ & $0.82$ & $65$ & $49$ & $35.4$ \\
+\quad KL $0.05$ & 3 & $77.0$ & $4$ & $5$ & $1.29$ & $101$ & $70$ & $41.4$ \\
+\quad listener $0.3$ & 1 & $88.9$ & $32$ & $29$ & $0.13$ & $15$ & $30$ & $30.0$ \\
+\quad listener $1$ & 1 & $78.9$ & $6$ & $5$ & $0.93$ & $71$ & $60$ & $40.0$ \\
+\quad shuffled & 3 & $51.4$ & $169$ & $113$ & $0.77$ & $27$ & $32$ & $31.7$ \\
+SFT & 3 & $60.5$ & $102$ & $73$ & $1.57$ & $47$ & $44$ & $43.2$ \\
+SFT, rewarded & 1 & $69.0$ & $1$ & $1$ & $1.31$ & $113$ & $79$ & $40.6$ \\
+DPO & 3 & $71.4$ & $27$ & $80$ & $1.64$ & $241$ & $60$ & $43.7$ \\
+Identity & 3 & $79.4$ & $88$ & $106$ & $1.98$ & $123$ & $75$ & $61.9$ \\
+Sum & 3 & $87.3$ & $66$ & $125$ & $1.54$ & $74$ & $45$ & $40.1$ \\
+\bottomrule
+\end{tabular*}
+\end{table}

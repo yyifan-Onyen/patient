@@ -1,0 +1,21 @@
+\begin{minipage}[t]{\columnwidth}
+\caption{Training seed 20261207. Number of contrasts, percentage of normalization groups with unequal final rewards for contrasts and null pairs, and elapsed policy GPU hours.}\label{tab:signal}
+\centering\renewcommand{\arraystretch}{1.0}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+\textbf{Setting} & \textbf{Pairs} & \textbf{Dir.} & \textbf{Null} & \textbf{Hours} \\
+\midrule
+Vanilla GRPO & $1600$ & $37.9$ & $39.5$ & $1.55$ \\
+Revised rule & $1600$ & $84.6$ & $69.2$ & $1.57$ \\
+Initial rule & $1600$ & $64.0$ & $57.5$ & $1.64$ \\
+\midrule
+Quality rating & $1600$ & $78.5$ & $65.0$ & $1.89$ \\
+Direct target & $1600$ & $87.4$ & $67.2$ & $1.67$ \\
+Separate groups & $1600$ & $33.1$ & $32.5$ & $1.64$ \\
+No case check & $1600$ & $47.6$ & $42.0$ & $1.68$ \\
+No null reward & $1600$ & $67.7$ & $0.0$ & $1.62$ \\
+More contrasts & $2000$ & $68.8$ & -- & $1.75$ \\
+\bottomrule
+\end{tabular*}
+\end{minipage}

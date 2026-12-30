@@ -1,62 +1,58 @@
-"""The single v6 training and evaluation CLI."""
+"""Training and evaluation of the main study. Run through scripts/patient.sh, which fixes the GPU and the paths."""
 
 import argparse
+import os
 
-from .protocol import SEEDS
-from .train import METHODS, train
+from .protocol import CONFIG, SEEDS
 
 
-def main(argv=None):
+def main():
     parser = argparse.ArgumentParser(prog="patientrsi", description=__doc__)
-    commands = parser.add_subparsers(dest="stage", required=True)
-    p = commands.add_parser("train")
-    p.add_argument("method", choices=METHODS)
+    stages = parser.add_subparsers(dest="stage", required=True)
+    p = stages.add_parser("validate", help="test a judge on constructed replies with known labels")
+    p.add_argument("judge", choices=CONFIG["judges"])
+    p.add_argument("--fraction", type=float, default=0.4)
+    p = stages.add_parser("preferences", help="draw replies of the untrained policy and let the judge pick pairs")
+    p.add_argument("--fraction", type=float, default=0.4)
+    p = stages.add_parser("train")
+    p.add_argument("method", choices=("sft", "dpo", "similarity", "reaction", "identity", "unchecked", "kl"))
     p.add_argument("--seed", type=int, choices=SEEDS, default=SEEDS[0])
-    p.add_argument("--smoke", action="store_true")
-    p.add_argument("--micro", type=int)
-    p.add_argument("--checkpointing", action="store_true")
-    p.add_argument("--tag")
-    p = commands.add_parser("generate")
+    p.add_argument("--smoke", action="store_true", help="two updates, in a folder of their own")
+    p.add_argument("--judge-fraction", type=float, default=0.25)
+    p = stages.add_parser("merge", help="merged-SEED (ours) or half-SEED (control with the same budget)")
     p.add_argument("names", nargs="+")
-    p.add_argument("--split", choices=["dev", "test"], default="dev")
-    p.add_argument("--parts", nargs="+", choices=["core", "slots", "persona"], default=["core", "slots"])
-    p.add_argument("--fraction", type=float, default=0.35)
-    commands.add_parser("prepare")
-    p = commands.add_parser("traits")
-    p.add_argument("names", nargs="+", help="run/name, e.g. acl21/base")
-    p.add_argument("--split", choices=["dev", "test"], default="dev")
-    p.add_argument("--fraction", type=float, default=0.50)
-    p = commands.add_parser("score")
-    p.add_argument("names", nargs="+")
-    p.add_argument("--split", choices=["dev", "test"], default="dev")
-    p.add_argument("--parts", nargs="+", choices=["core", "slots"], default=["core", "slots"])
-    p.add_argument("--reader", choices=["J8", "J14"], default="J14")
-    p.add_argument("--version", choices=["standard", "short", "direct"], default="standard")
-    p.add_argument("--consistency", choices=["all", "sample", "none"], default="sample")
-    p.add_argument("--fraction", type=float, default=0.60)
-    p.add_argument("--n", type=int)
-    args = vars(parser.parse_args(argv))
-    stage = args.pop("stage")
-    if stage == "train":
+    for stage in ("generate", "read"):
+        p = stages.add_parser(stage)
+        p.add_argument("policies", nargs="+")
+        p.add_argument("--split", choices=("dev", "test"), default="test")
+        p.add_argument("--part", choices=("core", "slots"), default="core")
+        p.add_argument("--fraction", type=float, default=0.5)
+        if stage == "read":
+            p.add_argument("--judge", choices=CONFIG["judges"], default=CONFIG["test_judge"])
+    args = vars(parser.parse_args())
+    stage, gpu = args.pop("stage"), os.environ.get("CUDA_VISIBLE_DEVICES")
+    if stage == "validate":
+        from .validate import validate
+
+        validate(args["judge"], gpu, args["fraction"])
+    elif stage == "preferences":
+        from .data import preferences
+
+        preferences(gpu, args["fraction"])
+    elif stage == "train":
+        from .train import train
+
         train(**args)
-    elif stage == "prepare":
-        from .prepare import draw, preferences
+    elif stage == "merge":
+        from .merge import merge
 
-        draw()
-        preferences()
+        for name in args["names"]:
+            merge(name)
     elif stage == "generate":
-        from .evaluate import sample_many
+        from .evaluate import generate
 
-        sample_many(**args)
-    elif stage == "traits":
-        import os
+        generate(**args)
+    else:
+        from .evaluate import read
 
-        from .traits import read_many
-
-        read_many(int(os.environ["CUDA_VISIBLE_DEVICES"]), **args)
-    elif stage == "score":
-        import os
-
-        from .readout import score_many
-
-        score_many(int(os.environ["CUDA_VISIBLE_DEVICES"] or 5), **args)
+        read(args["policies"], args["split"], args["part"], args["judge"], gpu, args["fraction"])

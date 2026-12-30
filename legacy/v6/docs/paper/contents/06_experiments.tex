@@ -1,0 +1,27 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\input{tables/behavior_figure}
+\input{tables/main}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\noindent\textbf{Evaluation.} We evaluate on 240 test patients with six contrasts and one null pair each. Each policy samples $K=8$ replies per clinician turn at temperature 0.7, top-$p$ 0.8 and top-$k$ 20. The test reader $\Jtest$ is Qwen3-14B, and gpt-oss-20b serves as a second reader from another model family. We average paired differences over training seeds and report 95\% intervals from 10,000 bootstrap samples of patients, which do not cover the variation between seeds. Remedies are chosen on the 60 development patients.
+
+\noindent\textbf{Baselines.} Three patients are untrained. They use our standard prompt, a structured profile inspired by PATIENT-$\Psi$~\citep{wang2024patient}, or a prompt that states the expected reactions (rules). The trained baselines are supervised fine-tuning (SFT) on 3,804 patient turns from the synthetic histories and direct preference optimization (DPO)~\citep{rafailov2023direct} on preferences between replies of the untrained policy.
+
+\noindent\textbf{Training Details.} We train Qwen3-4B and Qwen3-8B~\citep{yang2025qwen3} using the trainers in TRL~\citep{vonwerra2020trl} with rank-16 LoRA~\citep{hu2022lora}. Each baseline runs for 125 updates of 256 replies, and the online methods use groups of $K=8$. The training reader $\Jtrain$ is Qwen3-8B for the 4B group and gpt-oss-20b for the 8B group, so that no policy is scored by its own base model (Appendices~\ref{app:training} and~\ref{app:readers}).
+
+\input{tables/results}
+
+\subsection{Is the Patient Still Recognizable?}
+\label{sec:interchangeable}
+\input{tables/shared_voice_figure}
+\input{tables/ladder_figure}
+\input{tables/interchange_result}
+
+\subsection{Can the Voice Be Kept?}
+\label{sec:main_result}
+\label{sec:early}
+\input{tables/comparison}

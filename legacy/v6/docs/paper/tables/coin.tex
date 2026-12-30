@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\caption{Is a sum better than switching between its two policies? The coin answers each prompt with Vanilla GRPO or the identity reward, and Share is the probability of Vanilla GRPO (\%) that gives it the DA of the sum. Manner and Classifier are the accuracies of Qwen3-14B and of the text classifier (\%), with 95\% intervals over patients. Bits is the information of a reply about the trained manners on 24 development cases, for the coin an upper bound. The first seed chose the weights at 4B. Other runs pair the runs 4 to 6 of Vanilla GRPO with the second and the third run of the identity reward.}\label{tab:coin}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{Manner}} & \multicolumn{3}{c}{\textbf{Classifier}} & \multicolumn{2}{c}{\textbf{Bits}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(l){10-11}
+\textbf{Sum} & DA & Share & Sum & Coin & Diff. & Sum & Coin & Diff. & Sum & Coin \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Qwen3-4B, 60 development cases}} \\
+Seed 1 & $88.4$ & $74$ & $45.0$ & $37.4$ & $+7.6$ $[+4.3,+10.9]$ & $65.1$ & $52.4$ & $+12.8$ $[+9.1,+16.6]$ & $1.66$ & $0.85$ \\
+Seed 2 & $89.5$ & $58$ & $36.7$ & $43.4$ & $-6.7$ $[-9.9,-3.6]$ & $63.5$ & $53.6$ & $+9.8$ $[+6.7,+13.0]$ & $1.51$ & $0.95$ \\
+Seed 3 & $84.1$ & $45$ & $38.6$ & $45.4$ & $-6.9$ $[-10.0,-3.9]$ & $60.8$ & $62.7$ & $-1.9$ $[-6.0,+2.2]$ & $1.44$ & $1.15$ \\
+Mean & $87.3$ & $59$ & $40.1$ & $42.1$ & $-2.0$ $[-3.9,-0.2]$ & $63.1$ & $56.2$ & $+6.9$ $[+4.6,+9.3]$ & $1.54$ & $0.98$ \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Qwen3-4B, 60 development cases, other runs}} \\
+Runs 4 and 2 & $85.1$ & $60$ & $55.4$ & $45.3$ & $+10.0$ $[+5.0,+15.4]$ & $78.5$ & $59.6$ & $+18.8$ $[+15.7,+21.7]$ & -- & -- \\
+Runs 5 and 2 & $87.1$ & $88$ & $43.6$ & $30.8$ & $+12.8$ $[+7.9,+18.0]$ & $64.2$ & $43.2$ & $+21.0$ $[+17.6,+24.5]$ & -- & -- \\
+Runs 6 and 2 & $88.8$ & $55$ & $41.7$ & $45.7$ & $-4.1$ $[-6.9,-1.1]$ & $70.8$ & $58.3$ & $+12.6$ $[+9.4,+15.7]$ & -- & -- \\
+Runs 4 and 3 & $82.6$ & $51$ & $47.6$ & $45.4$ & $+2.2$ $[-0.9,+5.3]$ & $79.7$ & $64.6$ & $+15.1$ $[+12.3,+17.8]$ & -- & -- \\
+Runs 5 and 3 & $87.1$ & $92$ & $42.3$ & $28.7$ & $+13.5$ $[+10.6,+16.6]$ & $67.5$ & $41.7$ & $+25.8$ $[+22.2,+29.4]$ & -- & -- \\
+Runs 6 and 3 & $86.6$ & $51$ & $39.0$ & $44.1$ & $-5.0$ $[-8.0,-2.2]$ & $66.8$ & $62.2$ & $+4.7$ $[+1.5,+7.9]$ & -- & -- \\
+Mean & $86.2$ & $66$ & $44.9$ & $40.0$ & $+4.9$ $[+2.8,+7.2]$ & $71.3$ & $54.9$ & $+16.3$ $[+14.4,+18.2]$ & -- & -- \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Qwen3-4B, 240 test cases}} \\
+Seed 1 & $88.0$ & $77$ & $44.0$ & $35.8$ & $+8.2$ $[+6.6,+9.8]$ & $73.7$ & $54.5$ & $+19.3$ $[+17.7,+20.8]$ & -- & -- \\
+Seed 2 & $89.1$ & $55$ & $37.8$ & $43.1$ & $-5.2$ $[-6.8,-3.7]$ & $69.3$ & $59.8$ & $+9.5$ $[+7.7,+11.2]$ & -- & -- \\
+Seed 3 & $84.7$ & $49$ & $38.0$ & $43.5$ & $-5.5$ $[-7.0,-4.0]$ & $69.3$ & $64.1$ & $+5.2$ $[+3.3,+7.2]$ & -- & -- \\
+Mean & $87.2$ & $60$ & $39.9$ & $40.8$ & $-0.9$ $[-1.8,+0.1]$ & $70.8$ & $59.5$ & $+11.3$ $[+10.2,+12.4]$ & -- & -- \\
+\bottomrule
+\end{tabular*}
+\end{table*}

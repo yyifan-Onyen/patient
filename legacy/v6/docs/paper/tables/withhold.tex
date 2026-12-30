@@ -1,0 +1,25 @@
+\begin{table}[t]
+\caption{What a policy does not learn if training protects the voice. Less is the mean PS (\%) on the two practices where the patient should say less on one side, new facts and disclosure, and Other that on the other four. Facts and Words describe the reply to a closed question (new facts, length), and Told is how often (\%) a patient discloses after a judgment. $n$ is the number of runs.}\label{tab:withhold}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+\textbf{Policy} & $n$ & Less & Other & Facts & Words & Told \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen3-4B, 60 development cases}} \\
+Untrained & 1 & $53.9$ & $71.4$ & $1.02$ & $29$ & $70$ \\
+Vanilla GRPO & 3 & $91.9$ & $92.3$ & $0.12$ & $8$ & $11$ \\
+KL penalty & 3 & $65.0$ & $83.0$ & $0.82$ & $28$ & $43$ \\
+Listener, $0.3$ & 1 & $87.6$ & $89.6$ & $0.31$ & $23$ & $6$ \\
+Listener, $1$ & 1 & $66.4$ & $85.2$ & $0.71$ & $29$ & $52$ \\
+Identity reward & 3 & $70.1$ & $84.0$ & $0.62$ & $24$ & $48$ \\
+Sum of updates & 3 & $86.3$ & $87.8$ & $0.45$ & $15$ & $21$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Qwen3-4B, 240 test cases}} \\
+Untrained & 1 & $58.6$ & $71.5$ & $0.92$ & $28$ & $62$ \\
+Vanilla GRPO & 3 & $91.0$ & $91.8$ & $0.12$ & $8$ & $9$ \\
+KL penalty & 3 & $66.0$ & $82.9$ & $0.85$ & $27$ & $38$ \\
+Identity reward & 3 & $70.6$ & $84.7$ & $0.59$ & $24$ & $46$ \\
+Sum of updates & 3 & $85.9$ & $87.9$ & $0.43$ & $15$ & $21$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
