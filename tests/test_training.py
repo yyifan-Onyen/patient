@@ -10,7 +10,7 @@ from patientrsi.protocol import BATCH, CONFIG, LINES, SEED, STEPS, TRAINING, UPD
 
 
 def test_every_method_gets_the_same_number_of_replies():
-    assert BATCH == 256 and UPDATES == 400 and STEPS * LINES * K == UPDATES * BATCH == 102_400
+    assert BATCH == 256 and UPDATES == 800 and STEPS * LINES * K == UPDATES * BATCH == 204_800
     assert all(BATCH % m == 0 for m in CONFIG["memory"]["micro"].values())
 
 
@@ -47,11 +47,11 @@ def test_merged_update_is_the_weighted_sum():
 def test_schedule_mixes_the_practices_evenly():
     cards, pairs = schedule(SEED)
     families = Counter(it["family"] for it in pairs)
-    assert len(pairs) == STEPS * LINES // 2 == 6400 and families.pop(NULL) == TRAINING["nulls"] * len(pairs)
+    assert len(pairs) == STEPS * LINES // 2 == 12_800 and families.pop(NULL) == TRAINING["nulls"] * len(pairs)
     assert len(families) == 6 and max(families.values()) - min(families.values()) <= 1
     uses = Counter(it["item_id"] for it in pairs)
-    assert max(uses.values()) <= 2 and all(it["patient_id"] in cards for it in pairs)
+    assert max(uses.values()) <= 4 and all(it["patient_id"] in cards for it in pairs)
     assert schedule(SEED)[1] == pairs != schedule(SEED + 1)[1]
     longer = schedule(SEED, 2 * STEPS)[1]
     assert len(longer) == 2 * len(pairs) and longer[: len(pairs)] == pairs and longer[len(pairs) :] != pairs
-    assert schedule(SEED, 2)[1] == pairs[:LINES]
+    assert schedule(SEED, 2)[1] == pairs[:LINES] and schedule(SEED, TRAINING["block"])[1] == pairs[:6400]

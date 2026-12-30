@@ -12,7 +12,8 @@ inference:
   chunk: 768
 training:
   seed: 20261207
-  steps: 50
+  steps: 100
+  block: 50           # steps in which the six practices are mixed in equal parts
   lines: 256          # clinician lines per step, each answered k times
   batch: 32           # clinician lines per update, so a step has 8 updates of 256 replies
   nulls: 0.2          # share of R0 pairs

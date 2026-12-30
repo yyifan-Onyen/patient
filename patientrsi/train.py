@@ -331,7 +331,10 @@ def train(method, seed, judge=None, smoke=False):
         return print("Already trained", name)
     write_json(folder / "launch.json", dict(pid=os.getpid(), gpu=gpu, start=start))
     set_seed(seed)
-    os.environ["VERL_FILE_LOGGER_PATH"] = str(folder / "metrics.jsonl")
+    log = folder / "metrics.jsonl"
+    if log.exists():  # verl begins a new log when it resumes a run
+        log.rename(folder / f"metrics-{start:.0f}.jsonl")
+    os.environ["VERL_FILE_LOGGER_PATH"] = str(log)
     if method == "dpo":
         history = dpo(seed, steps, checkpoints)
     else:
@@ -344,5 +347,8 @@ def train(method, seed, judge=None, smoke=False):
             with served(method, judge, folder) if judged else nullcontext({}) as addresses:
                 grpo(method, seed, steps, folder, checkpoints, addresses)
         export(checkpoints, PER_STEP if method == "sft" else 1)
-        history = [json.loads(x) for x in (folder / "metrics.jsonl").read_text().splitlines()]
+        rows = [
+            json.loads(x) for f in (*sorted(folder.glob("metrics-*.jsonl")), log) for x in f.read_text().splitlines()
+        ]
+        history = list({r["step"]: r for r in rows}.values())
     write_json(folder / "done.json", spec | dict(gpu=gpu, seconds=time.time() - start, history=history))

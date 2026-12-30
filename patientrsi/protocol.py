@@ -37,11 +37,11 @@ def schedule(seed, steps=STEPS):
     longer run begins with the contrasts of the shorter one."""
     cards, bank = bench.load(CONFIG, "train")
     passed = {i["item_id"]: i["passed"] for i in read_json(CONFIG["rsi"]["admission"])}
-    rng, total = random.Random(seed), STEPS * LINES // 2
+    rng, total = random.Random(seed), TRAINING["block"] * LINES // 2
     nulls = round(total * TRAINING["nulls"])
     sizes = {f: (total - nulls + i) // len(FAMILIES) for i, f in enumerate(rng.sample(FAMILIES, len(FAMILIES)))}
     contrasts = []
-    for _ in range(0, steps, STEPS):
+    for _ in range(0, steps, TRAINING["block"]):
         block = []
         for family, size in (*sizes.items(), (NULL, nulls)):
             block += epochs([i for i in bank if passed[i["item_id"]] and i["family"] == family], size, rng)
