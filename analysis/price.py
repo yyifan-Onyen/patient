@@ -38,9 +38,9 @@ ROWS = {
     r"KL $0.01$": [f"{FOUR}/kl01-{s}" for s in SEEDS],
     r"KL $0.02$": [f"{FOUR}/kl02-{s}" for s in SEEDS],
     r"KL $0.05$": [f"{FOUR}/kl05-{s}" for s in SEEDS],
-    r"Listener $0.3$": [f"{FOUR}/listen03-{s}" for s in SEEDS],
-    r"Listener $1$": [f"{FOUR}/listen1-{s}" for s in SEEDS],
-    r"Listener $3$": [f"{FOUR}/listen3-{s}" for s in SEEDS],
+    r"Listen. $0.3$": [f"{FOUR}/listen03-{s}" for s in SEEDS],
+    r"Listen. $1$": [f"{FOUR}/listen1-{s}" for s in SEEDS],
+    r"Listen. $3$": [f"{FOUR}/listen3-{s}" for s in SEEDS],
     "Shuffled": [f"{FOUR}/shuffled-{s}" for s in SEEDS],
     "Identity": [f"{FOUR}/balanced-{s}" for s in SEEDS],
 }
@@ -124,7 +124,7 @@ def table(found):
         r"text classifier gives to the assigned manner. Selected: its covariance with the advantage, at the "
         r"rate at which the reaction moves in Vanilla GRPO. Brackets hold the 95\% intervals over patients of all "
         r"runs. The classifier is fitted once to untrained replies or again to every 25 updates.}\label{tab:price}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{1pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{0.6pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}",
         r"\toprule",
         r" & & \multicolumn{2}{c}{\textbf{Fitted once}} & \multicolumn{2}{c}{\textbf{Refitted}} \\",

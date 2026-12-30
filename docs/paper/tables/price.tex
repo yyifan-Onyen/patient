@@ -1,6 +1,6 @@
 \begin{table}[t]
 \caption{Change of the voice that the reward explains by itself, and the change that took place (training replies of the first and the last 25 updates, 4B, points). The voice of a reply is the probability that the text classifier gives to the assigned manner. Selected: its covariance with the advantage, at the rate at which the reaction moves in Vanilla GRPO. Brackets hold the 95\% intervals over patients of all runs. The classifier is fitted once to untrained replies or again to every 25 updates.}\label{tab:price}
-\centering\footnotesize\setlength{\tabcolsep}{1pt}
+\centering\footnotesize\setlength{\tabcolsep}{0.6pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
  & & \multicolumn{2}{c}{\textbf{Fitted once}} & \multicolumn{2}{c}{\textbf{Refitted}} \\
@@ -11,7 +11,8 @@ Vanilla & 6 & $-0.1\,{\scriptstyle[-0.4,0.2]}$ & $-19.9$ & $-0.1\,{\scriptstyle[
 KL $0.01$ & 1 & $-0.2\,{\scriptstyle[-0.4,0.1]}$ & $-10.5$ & $-0.1\,{\scriptstyle[-0.3,0.1]}$ & $-7.8$ \\
 KL $0.02$ & 1 & $-0.4\,{\scriptstyle[-0.7,-0.2]}$ & $-5.5$ & $-0.1\,{\scriptstyle[-0.3,0.1]}$ & $-3.1$ \\
 KL $0.05$ & 3 & $-0.3\,{\scriptstyle[-0.7,0.2]}$ & $-1.9$ & $+0.0\,{\scriptstyle[-0.3,0.3]}$ & $-2.1$ \\
-Listener $1$ & 1 & $-0.1\,{\scriptstyle[-0.4,0.1]}$ & $-1.8$ & $+0.0\,{\scriptstyle[-0.2,0.2]}$ & $-0.7$ \\
+Listen. $0.3$ & 1 & $-0.1\,{\scriptstyle[-0.3,0.2]}$ & $-13.8$ & $+0.0\,{\scriptstyle[-0.2,0.2]}$ & $-10.2$ \\
+Listen. $1$ & 1 & $-0.1\,{\scriptstyle[-0.4,0.1]}$ & $-1.8$ & $+0.0\,{\scriptstyle[-0.2,0.2]}$ & $-0.7$ \\
 Shuffled & 3 & $+0.1\,{\scriptstyle[-0.2,0.4]}$ & $-16.0$ & $+0.1\,{\scriptstyle[-0.1,0.3]}$ & $-5.6$ \\
 Identity & 3 & $+0.2\,{\scriptstyle[-0.1,0.5]}$ & $+4.9$ & $+0.2\,{\scriptstyle[0.0,0.4]}$ & $+15.9$ \\
 \bottomrule
