@@ -23,7 +23,7 @@ from patientrsi.readout import audit_indices
 
 from .acl_tables import write
 from .cross import EIGHT, FOUR, OLD, READER, RUNS
-from .soup import READ
+from .soup import READ, TETHERED
 
 # Upper bins start at these numbers of words.
 EDGES = (5, 9, 13, 18, 24, 31, 41)
@@ -36,8 +36,13 @@ STAGED = [f"{FOUR}/staged-{s}" for s in SEEDS[:2]]
 EARLY = f"{FOUR}/balanced-{SEEDS[0]}@50"
 FULL = f"{FOUR}/balanced-{SEEDS[0]}"
 METHODS = (("vanilla", "Vanilla GRPO"), ("dpo", "DPO"), ("sft", "SFT"), ("anchor", r"\Paired{}"))
-TESTED = {OLD: READ[FOUR], EIGHT: READ[EIGHT]}  # where intervention 3 and the sum of a size are read on the test set
-KEPT = (("balanced", "Intervention 3"), ("sum50_75", "Sum of two updates"))
+GROUP = {OLD: FOUR, EIGHT: EIGHT}
+# Policy, label and where it is read on the test set.
+KEPT = (
+    ("kl05", "KL penalty", TETHERED),
+    ("balanced", "Intervention 3", READ),
+    ("sum50_75", "Sum of two updates", READ),
+)
 
 
 @cache
@@ -157,11 +162,11 @@ def rows():
             body.append(row(title, list(seeds.values()), [base], "test"))
             if len(seeds) > 1 and name == "vanilla":
                 body += [row(rf"\quad seed {i}", [n], [base], "test") for i, n in seeds.items()]
-        for name, label in KEPT:
-            names = [f"{TESTED[run]}/{name}-{s}" for s in SEEDS]
+        for name, label, where in KEPT:
+            names = [f"{where[GROUP[run]]}/{name}-{s}" for s in SEEDS]
             if all(replies(n, "test") for n in (*names, base)):
                 body.append(row(label, names, [base], "test"))
-                if name != "balanced":
+                if name == "sum50_75":
                     body += [row(rf"\quad seed {i}", [n], [base], "test") for i, n in enumerate(names, 1)]
         if body:
             out += [r"\midrule", heading(f"{size}, 240 test cases, minus the untrained patient"), *body]
@@ -203,7 +208,8 @@ def table(body):
         r"without a seed pool all seeds. Words is the mean reply length. Used is the share of replies (\%) in length "
         r"bins where the reference has at least " + str(MINIMUM) + r" replies. All columns use the audited replies to "
         r"contrasts. Table~\ref{tab:main} also counts null pairs for recognition. Reaction is the credit $t$ "
-        r"of a reply, or zero with a case error." + pending + r"}\label{tab:change}",
+        r"of a reply, or zero with a case error. At 8B, the identity reward and the sum are read as sampled, with "
+        r"their stage directions and notes." + pending + r"}\label{tab:change}",
         r"\centering\scriptsize\setlength{\tabcolsep}{2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc*{4}{cc}@{}}",
         r"\toprule",
