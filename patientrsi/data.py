@@ -31,10 +31,11 @@ def references():
 
 
 def samples():
-    """The untrained policy's 32,000 replies to the contrasts of the first seed, in chunks."""
+    """K replies of the untrained policy to every line that Reaction GRPO trains on, in chunks."""
     from .evaluate import Generator
 
     cards, pairs = schedule(SEED)
+    pairs = list({it["item_id"]: it for it in pairs}.values())
     base = Generator(0.5)
     for start in range(0, len(pairs), CHUNK):
         items = pairs[start : start + CHUNK]

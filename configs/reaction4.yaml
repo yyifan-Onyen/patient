@@ -3,8 +3,7 @@ run: main-4b
 policy: qwen3_4b
 judge: qwen3_4b
 memory:
-  micro: {sft: 4, dpo: 2, grpo: 4}
-  recompute: false    # gradient checkpointing
+  micro: {sft: 16, dpo: 2, grpo: 16}
   offload: false
   rollout: 0.29
   judges: {qwen3_4b: 0.25, qwen3_8b: 0.28}

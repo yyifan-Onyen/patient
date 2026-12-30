@@ -84,7 +84,6 @@ def model():
         path=POLICY,
         lora_rank=TRAINING["rank"],
         lora_alpha=TRAINING["alpha"],
-        enable_gradient_checkpointing=MEMORY["recompute"],
         use_remove_padding=False,  # packed sequences would need flash-attn
         fused_kernel_options=dict(impl_backend="torch"),  # the default TileLang kernel never returns from backward
     )

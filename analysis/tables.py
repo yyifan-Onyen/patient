@@ -7,7 +7,7 @@ from pathlib import Path
 from statistics import mean
 
 from ocd_bench.spec import FAMILIES
-from ocd_bench.store import read_json
+from ocd_bench.store import read_json, read_jsonl
 from patientrsi.protocol import CONFIG, RUNS
 
 from . import information
@@ -359,6 +359,8 @@ def values():
         ("reaction", "reaction_other"),
     ]
     for size, rows in POLICIES.items():
+        chosen = RUNS / f"main-{size}" / "preferences/pairs.jsonl"
+        out += [rf"\setvalue{{pairs-{size}}}{{{len(read_jsonl(chosen)):,}}}"] if chosen.exists() else []
         for judge, mark in ((MAIN, ""), (SECOND, "-second")):
             for row in rows:
                 if runs := group(size, row, judge=judge):
