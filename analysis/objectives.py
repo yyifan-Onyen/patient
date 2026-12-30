@@ -40,21 +40,26 @@ ROWS = {
     "Quality, generic": [(FOUR, f"generic-{s}") for s in SEEDS],
 }
 
-# At 8B, only the copies without some layers.
+# The seeds of the 8B runs with a KL penalty, as planned in the experiment record.
+PENALIZED = {"kl05": SEEDS, "kl10": SEEDS[:1]}
+STOPPED = ("kl01", "kl02", "kl10")
+
+# At 8B, the copies without some layers and the KL penalty.
 EIGHT_ROWS = {
     "Target (Vanilla GRPO)": [(EIGHT, f"vanilla-{s}") for s in SEEDS],
     **{
         f"Target, without layers {v.start + 1}--{v.stop}": [(EIGHT, f"{k}-{s}") for s in SEEDS]
         for k, v in THIRDS.items()
     },
+    **{rf"Target, KL ${BETA[k]}$": [(EIGHT, f"{k}-{s}") for s in seeds] for k, seeds in PENALIZED.items()},
 }
 
 # Sums of runs that did not choose the weights. Their replies to the new manners were not sampled.
 OTHERS = "Sum, other runs"
 
 # The table of remedies: where a remedy acts -> its rows. A row appears once all its runs are read, so that no
-# lucky first seed stands alone. The exceptions are the KL strengths that the rule of analysis.ladder stopped after the
-# first seed: without them, the table would hide what was tried. Rows of the group None follow the untrained patient
+# lucky first seed stands alone. The exceptions are the KL strengths whose first seed did not call for more: without
+# them, the table would hide what was tried. Rows of the group None follow the untrained patient
 # without a heading.
 BODY = {
     None: {"Vanilla GRPO": ROWS["Target (Vanilla GRPO)"]},
@@ -69,7 +74,7 @@ BODY = {
     "In the training": {
         "Same end repeated": [(FOUR, f"vanilla_branch-{s}") for s in SEEDS[:2]],
         **{
-            rf"KL, $\lambda={weight}$": [(FOUR, f"{k}-{s}") for s in (SEEDS if k == "kl05" else SEEDS[:1])]
+            rf"KL, $\lambda={weight}$": [(FOUR, f"{k}-{s}") for s in SEEDS]
             for k, weight in BETA.items()
         },
         "Manner in reward": [(FOUR, f"manner-{s}") for s in SEEDS],
@@ -88,6 +93,7 @@ EIGHT_BODY = {
             ("Identity reward", "balanced"),
         )
     }
+    | {rf"KL, $\lambda={BETA[k]}$": [(EIGHT, f"{k}-{s}") for s in seeds] for k, seeds in PENALIZED.items()}
 }
 
 
@@ -98,8 +104,10 @@ def remedies(size, groups, base, new):
     for group, rows in groups.items():
         part = []
         for label, names in rows.items():
+            if label.startswith("KL") and names[0][1].partition("-")[0] in STOPPED:
+                names = [key for key in names if read(*key, size)]
             found = [read(*key, size) for key in names]
-            if all(found) and (label == OTHERS or all(key in new for key in names)):
+            if found and all(found) and (label.startswith(("KL", OTHERS)) or all(key in new for key in names)):
                 means = {k: mean(r[k] for r in found) for k in ("DA", "manner", "case")}
                 unseen = f"${mean(new[key] for key in names):.1f}$" if all(key in new for key in names) else "--"
                 part.append(

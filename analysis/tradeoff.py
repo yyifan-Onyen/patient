@@ -53,7 +53,8 @@ ENDS = ("vanilla", "balanced")
 PENALTY = ("kl01", "kl02", "kl05")  # drawn from the first seed on and hollow until all three are read
 HIDDEN = ("others", "remindsum", "manner", "near", "chosen", "chosen2")  # in the tables only
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
-MAIN |= {"Intervention 3": "balanced", "Sum of two updates": "sum50_75"}  # at 8B, where the summary holds them
+# At 8B, where the summary holds them.
+MAIN |= {"Intervention 3": "balanced", "Sum of two updates": "sum50_75", "KL penalty": "kl05"}
 
 
 def accuracies(main, single, eight=None):

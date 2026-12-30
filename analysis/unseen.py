@@ -47,6 +47,7 @@ POLICIES = {
     EIGHT: {
         "Untrained": ["base"],
         "Vanilla GRPO": [f"vanilla-{s}" for s in SEEDS],
+        "KL penalty": [f"kl05-{s}" for s in SEEDS],
         "Intervention 3": [f"balanced-{s}" for s in SEEDS],
         "Sum of two updates": [f"sum50_75-{s}" for s in SEEDS],
     },
@@ -166,8 +167,8 @@ KINDS = {
     "listen03": r"Listener, $\gamma=0.3$",
     "listen1": r"Listener, $\gamma=1$",
     "listen3": r"Listener, $\gamma=3$",
-    "chosen": "SFT on full rewards, round 1",
-    "chosen2": "SFT on full rewards, round 2",
+    "chosen": "Full-reward SFT, 1",
+    "chosen2": "Full-reward SFT, 2",
     "rubric": "Rubric reward",
     "manner": "Manner in the reward",
     "generic": "Generic reward",
@@ -190,7 +191,8 @@ def sample(engine, name, rows, tag=""):
 
 def trained(engine, name):
     """Replies of the same design under the four trained manners. Those of the main runs are stored already."""
-    if (CONFIG["run"] == FOUR and name != "base") or (CONFIG["run"] == EIGHT and name.startswith(("balanced", "sum"))):
+    own = ("balanced", "sum", "kl")  # the 8B runs whose replies this analysis samples itself
+    if (CONFIG["run"] == FOUR and name != "base") or (CONFIG["run"] == EIGHT and name.startswith(own)):
         cards, bank = evaluate.design("dev", "persona")
         rows = evaluate.prompts(cards, bank, "base", "persona")
         texts = sample(engine, name, rows, "-trained")
@@ -262,7 +264,7 @@ def table(got):
         r"with run 2 or 3 of intervention 3). The last three rows add halves of two updates. "
         r"At 8B, the identity reward and the sum add notes that name the manner (Appendix~\ref{app:sum-eight}).}"
         r"\label{tab:unseen}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1.7pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
         r" & \multicolumn{4}{c}{\textbf{Trained manners}} & \multicolumn{5}{c}{\textbf{New manners}} \\",
