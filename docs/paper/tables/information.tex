@@ -1,10 +1,9 @@
 % Written by analysis/tables.py. Do not edit.
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{2.6pt}
-\caption{What one reply tells, computed from the likelihoods of each policy (24 development patients, means over
-seeds). Manner is the information about the four manners of speaking (at most 2 bits), Obs.\ how often (\%) an ideal
-observer names the manner (guessing 25), and Turn the information about which of two clinician turns was said (at most
-1 bit).}
+\caption{What one reply tells, computed from the likelihoods of each policy (24 development patients). Manner is the
+information about the four manners of speaking (at most 2 bits), Obs.\ how often (\%) an ideal observer names the manner
+(guessing 25), and Turn the information about which of two clinician turns was said (at most 1 bit).}
 \label{tab:information}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -12,7 +11,7 @@ observer names the manner (guessing 25), and Turn the information about which of
 \cmidrule(lr){2-4}\cmidrule(l){5-6}
 \textbf{Method} & Manner & Obs. & Turn & Manner & Obs. \\
 \midrule \multicolumn{6}{@{}l}{\textit{Qwen3-4B}} \\
-Untrained & 1.23 & 78 & 0.89 & -- & -- \\
+Untrained & 1.23 & 78 & 0.89 & 1.71 & 92 \\
 SFT & -- & -- & -- & -- & -- \\
 DPO & -- & -- & -- & -- & -- \\
 \Vanilla{} & -- & -- & -- & -- & -- \\

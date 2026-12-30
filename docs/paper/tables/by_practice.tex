@@ -2,13 +2,13 @@
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{DA by practice, over-reaction on null pairs (OR), case errors (F) and reply length in words (test set, \%
-except for words, means over seeds).}
+except for words, means over three evaluation seeds).}
 \label{tab:by_practice}
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
 \textbf{Method} & \textbf{Asking} & \textbf{Emotion} & \textbf{Disclosure} & \textbf{Change} & \textbf{Explaining} & \textbf{Summarizing} & \textbf{OR} & \textbf{F} & \textbf{Words} \\
 \midrule \multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
-Untrained & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Untrained & 59.3 & 90.9 & 57.7 & 64.1 & 59.0 & 60.9 & 12.9 & 8.9 & 26.1 \\
 Untrained + Rules & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 SFT & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
 DPO & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
