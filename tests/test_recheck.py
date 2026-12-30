@@ -49,4 +49,5 @@ def test_table_keeps_missing_readings_pending(tmp_path, monkeypatch):
     row = r"\quad Vanilla GRPO, seed 1 & \pending & \pending & $40.0$ & $80.0$ \\"
     # Manner comes from the pass that stored the pick. The same policy on the development cases stays pending.
     assert text.count(row) == 1 and text.index(row) < text.index("60 development cases")
-    assert text.count(r"\pending &") + text.count(r"\pending \\") == 46 and "marks readings we do not have" in text
+    pending = text.count(r"\pending &") + text.count(r"\pending \\")
+    assert pending == 4 * len(recheck.ROWS) - 2 and "marks readings we do not have" in text
