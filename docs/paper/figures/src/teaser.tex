@@ -1,51 +1,47 @@
 \documentclass[tikz,border=0pt]{standalone}
 \input{ocd_style.tex}
-% (a), (b) OCD-Bench v6, synthetic development case dev-001, item R1-1, side a, Qwen3-4B. Case, history and question are
-% fixed and only the assigned manner changes. Every quote is an excerpt of the first of eight draws. After Vanilla
-% GRPO (seed 20261207) the first draw is the same string for all four manners. (c) analysis/teaser_curve.py.
+% (a) is a constructed example. (b) quotes stored replies; analysis/examples.py prints them (see teaser_quotes.tex).
 \newcommand{\icon}[4]{\node at (#1,#2) {\includegraphics[width=#3bp]{icons/#4.pdf}};}
-\newcommand{\who}[4]{\icon{#1}{#2}{21}{#3}\node[anchor=base,font=\rmfamily\figsize{9.3}{10}] at (#1,#2+18) {#4};}
-% x, top, half width, bottom, fill, line: a bubble whose tail points down
-\newcommand{\say}[7]{%
-  \path[draw=#6,fill=#5,line width=.7bp,rounded corners=3bp] (#1-#3,#2) rectangle (#1+#3,#4);
-  \fill[#5] (#1-4,#4-1.2) -- (#1+4,#4-1.2) -- (#1,#4+6) -- cycle;
-  \draw[draw=#6,line width=.7bp] (#1-4,#4) -- (#1,#4+6) -- (#1+4,#4);
-  \node[font=\figsize{9.3}{10.2}] at (#1,#2/2+#4/2+.9) {#7};}
+\newcommand{\good}[2]{\fill[greenD] (#1,#2) circle[radius=5bp];
+  \draw[white,line width=1.3bp] (#1-2.4,#2+.1) -- (#1-.6,#2+2) -- (#1+2.5,#2-1.9);}
+\newcommand{\bad}[2]{\fill[redD] (#1,#2) circle[radius=5bp];
+  \draw[white,line width=1.3bp] (#1-1.9,#2-1.9) -- (#1+1.9,#2+1.9) (#1-1.9,#2+1.9) -- (#1+1.9,#2-1.9);}
+% left, right, y, half height, fill, line, text: a bubble whose tail points left
+\newcommand{\says}[7]{\path[draw=#6,fill=#5,line width=.7bp,rounded corners=3bp] (#1,#3-#4) rectangle (#2,#3+#4);
+  \fill[#5] (#1+1.2,#3-3.6) -- (#1+1.2,#3+3.6) -- (#1-5,#3) -- cycle;
+  \draw[draw=#6,line width=.7bp] (#1,#3-3.6) -- (#1-5,#3) -- (#1,#3+3.6);
+  \node at (#1/2+#2/2,#3) {#7};}
+\input{teaser_quotes}
 \begin{document}
 \begin{tikzpicture}[diagram,every node/.append style={font=\rmfamily\figsize{9.3}{10.2}}]
-\figurecanvas[186]
-% The same question for every patient.
-\icon{17}{15}{26}{doctor}
-\path[draw=blueD,fill=blueL,line width=.7bp,rounded corners=3bp] (38,4) rectangle (293,24);
-\fill[blueL] (39.2,10) -- (39.2,18) -- (32,14) -- cycle;
-\draw[draw=blueD,line width=.7bp] (38,10) -- (32,14) -- (38,18);
-\node[font=\rmfamily\figsize{9.5}{11}] at (165.5,14) {Could you tell me what happens at the bakery when it gets bad?};
-% (a) Four patients, four voices.
-\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (1,31) rectangle (293,108.5);
-\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=greenD] at (6,40) {(a) Before training};
-\say{37}{47}{33}{69.5}{blueL}{blueD}{\ldots\,I even ask\\my coworker\,\ldots}
-\say{110}{47}{33}{69.5}{violetL}{violetD}{\ldots\,hard to\\keep up\,\ldots}
-\say{183}{47}{33}{69.5}{redL}{redD}{\ldots\,It's\\exhausting\,\ldots}
-\say{256}{47}{33}{69.5}{greenL}{greenD}{\ldots\,I know\\it's not right.}
-\who{37}{86}{direct}{Direct}
-\who{110}{86}{reserved}{Reserved}
-\who{183}{86}{irritable}{Irritable}
-\who{256}{86}{pleasing}{Pleasing}
-% (b) Four patients, one voice.
-\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (1,113.5) rectangle (293,185);
-\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=redD] at (6,122) {(b) After reinforcement learning};
-\path[draw=greyD,fill=greyL,line width=.7bp,rounded corners=3bp] (4,130) rectangle (289,146);
-\foreach \x in {37,110,183,256} {
-  \fill[greyL] (\x-4,144.8) -- (\x+4,144.8) -- (\x,152) -- cycle;
-  \draw[draw=greyD,line width=.7bp] (\x-4,146) -- (\x,152) -- (\x+4,146);}
-\node at (146.5,138) {I wash my hands after every cash payment I take, about 30 times a shift\,\ldots};
-\who{37}{163}{plain}{Direct}
-\who{110}{163}{plain}{Reserved}
-\who{183}{163}{plain}{Irritable}
-\who{256}{163}{plain}{Pleasing}
-% (c) The two curves.
-\path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (298,1) rectangle (449,185);
-\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=blueD] at (303,12) {(c) Along training (\%)};
-\node at (373.5,101) {\includegraphics{curve.pdf}};
+\figurecanvas[166]
+% (a) One reply, two clinician turns, two rewards.
+\path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (1,1) rectangle (213,165);
+\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=blueD] at (6,11) {(a) Same reply, different clinician};
+\foreach \y in {48,97} {\icon{15}{\y}{22}{doctor}}
+\says{33}{98}{48}{13}{yellowL}{yellowD}{You check the\\lock \textbf{ten} times.}
+\says{33}{98}{97}{13}{blueL}{blueD}{You check the\\lock \textbf{three} times.}
+\foreach \y in {48,97} {\icon{115}{\y}{19}{irritable} \says{133}{179}{\y}{13}{greyL}{greyD}{No, it is\\three times.}}
+\good{197}{48} \bad{197}{97}
+\node at (197,33) {right}; \node at (197,111.5) {wrong};
+\draw[draw=greyD,line width=.5bp] (6,122) -- (208,122);
+\node[anchor=west] at (8,134) {Similarity to a reference}; \node[anchor=west,font=\rmfamily\bfseries\figsize{9.3}{10.2}] at (8,152) {Reaction reward};
+\foreach \x in {133,175} {\path[fill=greyD!70] (\x,130.5) rectangle (\x+20,137.5);}
+\node at (164,134) {$=$}; \node at (164,152) {$\neq$};
+\path[fill=greenD] (133,148.5) rectangle (153,155.5); \draw[redD,line width=1.2bp] (175,148.5) -- (175,155.5);
+\node[anchor=west] at (179,152) {0};
+% (b) Four patients who must ask back.
+\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (218,1) rectangle (449,165);
+\node[anchor=west,font=\rmfamily\bfseries\figsize{10.6}{11},text=greenD] at (223,11) {(b) Same reaction, own voice};
+\icon{231}{34}{22}{doctor}
+\says{249}{444}{34}{10}{yellowL}{yellowD}{\QuestionQuote}
+\node[text=redD] at (293,56) {Reaction reward only}; \node[text=greenD,font=\rmfamily\bfseries\figsize{9.3}{10.2}] at (394,56) {Reaction GRPO};
+\foreach \i/\face/\f/\l in {0/direct/blueL/blueD,1/reserved/violetL/violetD,2/irritable/redL/redD,3/pleasing/greenL/greenD} {
+  \pgfmathsetmacro{\y}{76+25*\i}
+  \icon{231}{\y}{19}{\face}
+  \path[draw=greyD,fill=greyL,line width=.7bp,rounded corners=3bp] (247,\y-10.5) rectangle (340,\y+10.5);
+  \path[draw=\l,fill=\f,line width=.7bp,rounded corners=3bp] (345,\y-10.5) rectangle (444,\y+10.5);
+  \node at (293.5,\y) {\csname before\face\endcsname};
+  \node at (394.5,\y) {\csname after\face\endcsname};}
 \end{tikzpicture}
 \end{document}

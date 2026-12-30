@@ -20,20 +20,14 @@
 2. 只有在落实适用的研究程序、知情同意和独立评分后，才可填报评委人数、资质、招募与补偿、实际评分和一致性。问卷文件本身不能证明已完成评审。若无真人评审，不得填入推测数据。
 3. 作者核查相关工作、独立贡献、既往或并行投稿的重叠、匿名附件、作者列表及审稿服务信息。附录和表格不应包含可识别作者的路径、账户名或仓库链接。勿上传本地实验记录或包含盲评方法映射的私有目录。
 4. 伦理部分有两句像内部备忘，只有作者能定稿：“Institutional authorization for the prior use of restricted material requires confirmation before release.” 需按第 1 条的核实结果改写；AI 使用部分的 “These contributions require independent author review ... before submission.” 在作者复核完成后改成已完成的表述。两句目前原样保留，没有改成“已批准”。
-5. 题目：写定的规则是“新种子全部丢失声音时，作者可以把 Can Erode 改成 Erodes”。12-28 23:53 新种子 5/5、总共 9/9 全丢，条件满足，由作者决定。
-6. “Vanilla GRPO” 是否改名、是否算作本文方法，由作者决定。
+5. 标题暂定为 Reaction GRPO: Training Simulated Patients to React to Clinicians in Their Own Voice，由作者确认。
+6. 是否招募临床人员做盲评，由作者决定。
 7. 使用最终版本核对 OpenReview 表单问题、对应章节、页数及附件。自动化验证不能保证论文被接收。
 
 ## 机器可复核的检查
 
-**稿件（2026-12-29 08:14 构建）**：47 页，ACL 匿名审稿样式。结论在第 8 页，Limitations 从第 9 页开始。六幅正文图在第 2、5、6、6、8、8 页，主表在第 7 页。源码包 118 个文件，解包后独立编译，提取的全文与主稿相同；没有悬空引用、缺字或排版溢出，53 个字体均嵌入。正文、附录、PDF 元数据和源码包里没有作者的账户名、路径或仓库链接。54 条参考文献已按编号和 arXiv、Crossref 比对标题、作者与年份（LoRA 和 TRL 两条没有这类编号，未比对）。
-
-**数字**：12-29 08:10 把正文和附录 B、C、D 的数字与表、日志和原始读数全面核对过一遍，改了 5 处错误（见实验日志同一时间）；附录 A 和 E 到 H 只与各自的表核对。会写表的脚本全部重跑过，结果与提交的表一致。
-
-**重跑**：在 virtual_patient 下加载项目环境。
+上一版稿件的检查结果见 [归档](../../legacy/v6/docs/paper/submission-checks.md)。本稿的结果齐了以后重新填写。
 
 - `bash scripts/check.sh`：代码检查和测试。
-- `bash scripts/acl_report.sh late`：从存盘的回复、判读和训练记录重算图表。
-- `bash scripts/package_paper.sh`：从源码包独立复编，校验标题、引用、排版溢出，以及正文图表都在前 8 页。
-
-**还没有的**：没有任何人工评分，Limitations 第一条已写明；8B 的 SFT 和 DPO 目前各只有一个种子，主表用 † 标出。
+- `bash scripts/run.sh analysis.tables`：从存盘的回复和读数重算所有表。
+- `bash scripts/package_paper.sh`：从源码包独立复编，校验标题、引用、排版溢出和页数。

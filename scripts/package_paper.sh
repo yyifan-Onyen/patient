@@ -70,18 +70,14 @@ done
 pdftotext -layout "$temp/$paper.pdf" "$temp/current.txt"
 pdftotext -layout "$temp/source/$paper.pdf" "$temp/extracted.txt"
 cmp "$temp/current.txt" "$temp/extracted.txt"
-# The manuscript holds two titles behind its switch: the negative framing first, then the default.
-framing=default
-if grep -q '^\\negativetrue' "$paper.tex"; then framing=negative; fi
-title="$(sed -n 's/^\\title{\(.*\)}$/\1/p' "$paper.tex" | sed -n "$([[ "$framing" == negative ]] && echo 1 || echo 2)p")"
-echo "Framing: $framing"
+title="$(sed -n 's/^\\title{\(.*\)}$/\1/p' "$paper.tex")"
 test -n "$title"
 test "$(pdfinfo "$temp/$paper.pdf" | sed -n 's/^Title: *//p')" = "$title"
 pdftotext -f 1 -l 1 "$temp/$paper.pdf" "$temp/first.txt"
 # The title may wrap onto a second line.
 tr -s '[:space:]' ' ' < "$temp/first.txt" | grep -Fq "$title"
-pending="$(grep -cE '\[Pending:' "$temp/current.txt" || true)"
-(( pending == 0 )) || echo "Draft: $pending lines still open a pending note"
+pending="$(grep -c 'PLACEHOLDER' "$temp/current.txt" || true)"
+(( pending == 0 )) || echo "Draft: $pending lines still hold a placeholder"
 # ACL long papers allow up to eight pages of content.
 "$OCD_PY" - <<'PYCODE'
 import os
@@ -98,20 +94,16 @@ if limitations == 9:
     # The heading alone does not show that the text ends on page eight. Nothing may stand above Limitations on page nine.
     first = next(line for line in pages[8].splitlines() if re.search(r"[A-Za-z]", line))
     assert re.match(r"\s*\d*\s*Limitations\b", first), f"The conclusion runs onto page nine: {first.strip()}"
-# A deferred two-column float can otherwise land on page nine after Limitations.
-for kind, count in (("Table", 1), ("Figure", 6)):
-    for idx in range(1, count + 1):
-        found = [i for i, text in enumerate(pages, 1) if re.search(rf"\b{kind}\s+{idx}:", text)]
-        assert len(found) == 1 and found[0] <= 8, (kind, idx, found)
+# A deferred float can otherwise land after the content pages. The appendix numbers its floats after those of the text.
+appendix = section("This appendix describes")
+for kind in ("Table", "Figure"):
+    for i, text in enumerate(pages[8:appendix - 1], 9):
+        assert not re.search(rf"^\s*(\d+\s+)?{kind}\s+\d+:", text, re.M), f"A {kind.lower()} on page {i} is after the text"
 if limitations == 9:
     # Any scientific content before Limitations would count as a ninth content page.
     text = pages[8].split("Limitations", 1)[0]
     assert not re.search("[A-Za-z]", text), text[:200]
-assert all(term in "\n".join(pages) for term in ("Vanilla GRPO", "20261209", "Limitations", "Ethical Considerations"))
-assert not any(term in "\n".join(pages) for term in ("Iterative SFT", "OCD-Bench v5", "interim coverage", "??"))
-examples = pages[section("neither the best nor the worst") - 1]
-assert all(f"Seed {i}" in examples for i in (1, 2, 3)), "The three examples must share a page"
-assert any(all(s in page for s in ("Behavior by clinician line", "Test means by clinician line")) for page in pages)
+assert "??" not in "\n".join(pages)
 print("Conclusion on page", conclusion, "and limitations on page", limitations)
 PYCODE
 cp "$temp/$paper.pdf" "$temp/$paper-source.zip" .
