@@ -5,6 +5,6 @@ judge: qwen3_8b
 memory:
   micro: {sft: 8, dpo: 1, grpo: 8}
   offload: true
-  rollout: 0.28
-  judges: {qwen3_8b: 0.28, oss_20b: 0.27}
+  rollout: 0.38
+  judges: {qwen3_8b: 0.45, oss_20b: 0.27}
   base: 0.24

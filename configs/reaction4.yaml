@@ -5,6 +5,6 @@ judge: qwen3_4b
 memory:
   micro: {sft: 16, dpo: 2, grpo: 16}
   offload: false
-  rollout: 0.29
-  judges: {qwen3_4b: 0.25, qwen3_8b: 0.28}
+  rollout: 0.30
+  judges: {qwen3_4b: 0.36, qwen3_8b: 0.30}
   base: 0.15          # the untrained policy, when another model judges
