@@ -259,7 +259,8 @@ def table(got):
         r"of a reply. Trained models average three seeds in the first two blocks. In the last block, a row with "
         r"several seeds gives their range in parentheses instead. A sum adds the updates of Vanilla GRPO and "
         r"intervention 3 with the two weights (0.5 and 0.75 "
-        r"with run 2 or 3 of intervention 3). The last three rows add halves of two updates.}"
+        r"with run 2 or 3 of intervention 3). The last three rows add halves of two updates. "
+        r"At 8B, the identity reward and the sum add notes that name the manner (Appendix~\ref{app:sum-eight}).}"
         r"\label{tab:unseen}",
         r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",

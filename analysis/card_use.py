@@ -100,7 +100,7 @@ def table(got):
         r"replies tell about which of the four cards it holds (at most 2), Observer how often an ideal observer names "
         r"the card (\%, chance 25\%), and Slope the sensitivity to the card on replies of the untrained patient "
         r"(\%, Figure~\ref{fig:same-replies}).}\label{tab:card-use}",
-        r"\centering\footnotesize\setlength{\tabcolsep}{2pt}",
+        r"\centering\footnotesize\setlength{\tabcolsep}{1.5pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccc@{}}",
         r"\toprule",
         r" & & \multicolumn{2}{c}{\textbf{Bits}} & \multicolumn{2}{c}{\textbf{Observer}} & "

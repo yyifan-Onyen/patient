@@ -1,5 +1,5 @@
 \begin{table*}[t]
-\caption{Information in the replies, computed from the likelihoods of each policy (24 development cases, mean over seeds). Manner is what a reply tells about the four manners, at most 2 bits, and Diff.\ is the difference to the untrained patient with a 95\% interval over cases. Observer is how often (\%) an ideal observer who knows the policy names the manner, where chance is 25\%. Line is what a reply tells about which of two clinician lines it answers, at most 1 bit. Entropy is that of a whole reply in bits. The last two columns repeat the manner right before the reply.}\label{tab:information}
+\caption{Information in the replies, computed from the likelihoods of each policy (24 development cases, mean over seeds). Manner is what a reply tells about the four manners, at most 2 bits, and Diff.\ is the difference to the untrained patient with a 95\% interval over cases. Observer is how often (\%) an ideal observer who knows the policy names the manner, where chance is 25\%. Line is what a reply tells about which of two clinician lines it answers, at most 1 bit. Entropy is that of a whole reply in bits. The last two columns repeat the manner right before the reply. At 8B, the identity reward and the sum add notes that name the manner (Appendix~\ref{app:sum-eight}), so their bits do not show that the spoken words keep the voice.}\label{tab:information}
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}
 \toprule
@@ -19,6 +19,8 @@ Sum of two updates & 1.54 & $+0.29$ $[+0.23, +0.36]$ & 85 & 0.99 & 7.0 & 1.64 & 
 \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
 Untrained & 1.05 &  & 72 & 0.81 & 17.2 & 1.61 & 89 & 2.00 & 100 \\
 Vanilla GRPO & 0.31 & $-0.75$ $[-0.79, -0.71]$ & 45 & 0.96 & 9.1 & 0.50 & 53 & 1.96 & 99 \\
+Identity reward & 2.00 & $+0.94$ $[+0.89, +0.99]$ & 100 & 0.85 & 38.0 & 2.00 & 100 & -- & -- \\
+Sum of two updates & 1.77 & $+0.72$ $[+0.65, +0.78]$ & 93 & 0.97 & 18.9 & 1.87 & 96 & -- & -- \\
 \bottomrule
 \end{tabular*}
 \end{table*}

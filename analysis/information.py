@@ -217,7 +217,9 @@ def table(got):
         r"difference to the untrained patient with a 95\% interval over cases. Observer is how often (\%) an ideal "
         r"observer who knows the policy names the manner, where chance is 25\%. Line is what a reply tells about "
         r"which of two clinician lines it answers, at most 1 bit. Entropy is that of a whole reply in bits. The last "
-        r"two columns repeat the manner right before the reply.}\label{tab:information}",
+        r"two columns repeat the manner right before the reply. At 8B, the identity reward and the sum add notes that "
+        r"name the manner (Appendix~\ref{app:sum-eight}), so their bits do not show that the spoken words keep the "
+        r"voice.}\label{tab:information}",
         r"\centering\footnotesize\setlength{\tabcolsep}{3pt}",
         r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccccccc@{}}",
         r"\toprule",
