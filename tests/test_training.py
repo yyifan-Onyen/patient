@@ -48,7 +48,8 @@ def test_schedule_mixes_the_practices_evenly():
     cards, pairs = schedule(SEED)
     families = Counter(it["family"] for it in pairs)
     assert len(pairs) == STEPS * LINES // 2 == 12_800 and families.pop(NULL) == TRAINING["nulls"] * len(pairs)
-    assert len(families) == 6 and max(families.values()) - min(families.values()) <= 1
+    # equal up to one contrast in every block
+    assert len(families) == 6 and max(families.values()) - min(families.values()) <= STEPS // TRAINING["block"]
     uses = Counter(it["item_id"] for it in pairs)
     assert max(uses.values()) <= 4 and all(it["patient_id"] in cards for it in pairs)
     assert schedule(SEED)[1] == pairs != schedule(SEED + 1)[1]
