@@ -1,53 +1,57 @@
-\section{Training for Reaction and Identity}
+\section{Reaction GRPO}
 \label{sec:method}
 
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. If all replies are correct, there is no gradient. (c) The frozen base model compares the assigned patient with three patients of another manner and three with another case. (d) A KL penalty holds the policy close to this frozen model (snowflake). (e) A sum adds to it the updates learned without (c), in red, and with (c), in green. Values are illustrative.}
+    \caption{Overview of \Ours{}. (a) The patient answers two versions of a clinician turn, and the frozen policy itself marks each reply that shows the behavior called for by that turn. (b) GRPO turns these marks into advantages. When all replies react as intended, the reaction reward gives no signal. (c) The identity reward then asks who would have said the reply, by comparing the assigned patient with three patients of another manner and three with another case. (d) The two LoRA updates are added to the same base. Marks and bars are illustrative.}
     \label{fig:method}
 \end{figure*}
 
-\subsection{Rewarding the Reaction}
+Our method rests on one intuition: the score of a reply should change with what the clinician has just said. It combines a reaction reward (Section~\ref{sec:target}), an identity reward that applies once the reaction is right (Section~\ref{sec:speaker}), and a merge of the two resulting updates (Section~\ref{sec:sum}). Figure~\ref{fig:method} gives an overview. Both rewards are computed by the frozen policy $\pi_0$ itself, so training needs no stronger external model.
+
+\subsection{Reaction Reward}
 \label{sec:target}
 
-The practice label specifies which behavior to expect after each clinician turn. We convert it into a target $t(y)\in\{0,\frac12,1\}$ for a single reply. For binary behaviors, $t(y)=g_e(y)$ on the side where the behavior is expected and $1-g_e(y)$ on the other side. Appendix~\ref{app:training} covers the other two. Let $f(y)\in\{0,1\}$ mark a complete reply that is consistent with the case. The reward is
+Consider the reply ``No, it is more like 45 minutes.'' It is right after a clinician has misquoted the patient and wrong after an accurate summary. The words are the same, and only the clinician turn decides. We therefore define the reward through the paired turns of Section~\ref{sec:practices}. A judge first reads the behavior $b(y)\in[0,1]$ from the reply, and the side of the pair then determines the target score
 \begin{equation}
-    r(y)=f(y)\,t(y).
+    t(y\mid a)=
+    \begin{cases}
+        b(y), & \text{if } a \text{ calls for the behavior},\\
+        1-b(y), & \text{otherwise}.
+    \end{cases}
+    \label{eq:target}
+\end{equation}
+For new facts we use $b(y)=\min(n/2,1)$ with $n$ facts stated for the first time, and for willingness to change we map resistance, neutral talk and change talk to $0$, $\frac12$ and $1$. The other behaviors are binary. The judge also checks whether the reply is complete and agrees with the case card, which gives $f(y)\in\{0,1\}$. The reaction reward is
+\begin{equation}
+    r_{\mathrm{react}}(y\mid a)=f(y)\,t(y\mid a).
     \label{eq:reaction_reward}
 \end{equation}
-We call GRPO with this reward Vanilla GRPO. It optimizes DA directly, since the reward and DA measure the same reaction.
+The judge only answers whether a behavior is present and never rates how good a reply is. The target is fixed when the pair is written, so no human preference labels are needed.
 
-\subsection{Staying Close to the Untrained Patient}
-\label{sec:kl}
-
-This reward ignores the manner, so it neither asks for the loss of the voice nor prevents it. The original GRPO ties the policy to the frozen base model $\pi_0$ with a KL penalty~\citep{shao2024deepseekmath}, which later recipes drop so that the policy can move further~\citep{yu2025dapo}. We train with and without it. For a patient with manner $m$, the objective $\mathbb E_{\pi}[r(y)]-\lambda\,\mathrm{KL}(\pi\,\|\,\pi_0)$ has the optimum~\citep{korbak2022rl}
-\begin{equation}
-    \pi^*(y\mid m)\propto\pi_0(y\mid m)\,e^{r(y)/\lambda}.
-    \label{eq:kl}
-\end{equation}
-This policy only reweights the replies of the untrained patient, by the same factor for every manner. At the optimum, the log-likelihood ratio between two manners thus changes by the same constant for every reply (Proposition~\ref{prop:voice}). A finite run need not reach this optimum, so we measure in Section~\ref{sec:interchangeable} how much of these differences remains.
-
-\subsection{Rewarding Identity}
-\label{sec:silent}
+\subsection{Identity Reward}
 \label{sec:speaker}
-\label{sec:reward}
 
-We call a reply fully correct if it earns the full reward of 1. In 49\% of the 4B prompt groups, all replies are fully correct and thus give no gradient (Table~\ref{tab:groups}, Figure~\ref{fig:method}b). We rank these replies by how well they fit the assigned patient. For a patient with card $c_0$, we build a lineup of seven cards with the same conversation. It contains the assigned card, three cards with the same case and another manner, and three cards of other training patients with the same manner and symptom dimension. Let $\ell_j(y)$ be the mean log-likelihood per token of the reply under $\pi_0$ with card $c_j$. The speaker score is the posterior probability of the assigned patient under a uniform prior~\citep{oord2019representation}:
+The reaction reward does not say who is reacting. As training proceeds, all replies in a group may react as intended. The reward is then constant, the advantages in Equation~\ref{eq:advantage} vanish, and a generic reply scores as well as one that suits the patient. The identity reward adds a second question: \emph{would the same reply be as natural from another patient?}
+
+For a patient with card $c_0$, we build a lineup of seven cards. Besides $c_0$, it contains three cards with the same case and another manner of speaking, and three cards of other patients with the same manner. Let $\ell_j(y)$ be the mean log-likelihood per token of the reply under $\pi_0$ when card $c_j$ replaces $c_0$ in the prompt. The identity score is the posterior probability of the assigned patient under a uniform prior~\citep{oord2019representation},
 \begin{equation}
-    s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},
+    s(y)=\frac{\exp(\beta\,\ell_0(y))}{\sum_{j=0}^{6}\exp(\beta\,\ell_j(y))},\qquad \beta=5.
     \label{eq:posterior}
 \end{equation}
-where averaging over tokens keeps long replies from dominating and $\beta=5$ (Appendix~\ref{app:score}).
+Cards that change only the manner keep the policy from passing by reciting the case, and cards that change only the case keep it from passing with one template per manner. The score refines the reaction reward without overriding it:
+\begin{equation}
+    r_{\mathrm{id}}(y\mid a)=r_{\mathrm{react}}(y\mid a)\cdot\frac{1+\varepsilon\,s(y)}{1+\varepsilon}.
+    \label{eq:identity_reward}
+\end{equation}
+With $\varepsilon=\frac{1}{2K-1}=\frac1{15}$, a reply that meets the target never falls below the mean of a group in which another reply misses it, whatever the identity scores are (Appendix~\ref{app:priority}). We halve the advantages of groups in which all replies receive the same reaction reward, so that identity does not outweigh the reaction late in training.
 
-We multiply the reaction reward by $(1+\varepsilon s(y))/(1+\varepsilon)$ and halve the advantages of groups in which all replies are fully correct. The weight $\varepsilon=1/15$ keeps identity secondary to the reaction. We call this the identity reward. It is the third of seven versions that we tried (Table~\ref{tab:history}).
-
-\subsection{Adding Both Updates}
+\subsection{Merging the Two Updates}
 \label{sec:sum}
 
-Let $\Delta_{\mathrm{react}}$ and $\Delta_{\mathrm{id}}$ be the LoRA updates that Vanilla GRPO and the identity reward add to the same base weights $\theta_0$. Following work that adds the updates of fine-tuned models~\citep{ilharco2023editing,rame2023rewarded}, we also evaluate their sum
+The reaction reward learns the reaction quickly, and the identity reward protects the manner of speaking. We train one LoRA update~\citep{hu2022lora} with each reward from the same base weights $\theta_0$ and add them~\citep{ilharco2023editing,rame2023rewarded}:
 \begin{equation}
-    \theta=\theta_0+w_1\,\Delta_{\mathrm{react}}+w_2\,\Delta_{\mathrm{id}}.
+    \theta=\theta_0+0.50\,\Delta_{\mathrm{react}}+0.75\,\Delta_{\mathrm{id}}.
     \label{eq:sum}
 \end{equation}
-We choose $w_1=0.5$ and $w_2=0.75$ on development cases with one seed and keep them for all others (Appendix~\ref{app:sum}).
+The weights were chosen once on the development set, in an earlier round of 4B runs with another training judge, and we keep them for all runs and both model sizes. We refer to the merged policy as \Ours{}.

@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+
+% "review" gives the anonymous version, "final" the camera-ready one.
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{dsfont}
+\usepackage{amsthm}
+\usepackage{fvextra}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{tcolorbox}
+\usepackage{mleftright}
+
+\mleftright
+\tcbuselibrary{breakable}
+\newtheorem{proposition}{Proposition}
+
+% Prompts in the appendix. Only variable slots use typewriter text.
+\definecolor{PromptInk}{HTML}{214F63}
+\newcommand{\PromptField}[1]{\mbox{\color{PromptInk}\ttfamily\fontsize{8.6}{10.4}\selectfont <#1>}}
+\newenvironment{Prompt}[2]{%
+  \par\addvspace{7pt}\noindent\begin{minipage}{\linewidth}
+  \color{PromptInk}\hrule height .5pt\vspace{3pt}
+  \noindent{\normalcolor\fontsize{10.4}{12}\selectfont\bfseries #1}\hfill
+  {\sffamily\fontsize{7.5}{9}\selectfont\MakeUppercase{#2}}\par\vspace{3pt}
+  \normalcolor\fontsize{8.8}{10.0}\selectfont
+  \raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+}{\end{minipage}\par\addvspace{7pt}}
+
+% Text columns of tables.
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Names.
+\newcommand{\Ours}{\mbox{Reaction GRPO}}
+\newcommand{\Vanilla}{\mbox{Vanilla GRPO}}
+\newcommand{\Bench}{\mbox{OCD-Bench}}
+
+% Numbers. analysis/tables.py writes tables/values.tex, and the text quotes them by name, so no number is typed by
+% hand: \val{4b}{merged}{DA} is a mean, \gap{4b}{merged}{reaction}{DA} a difference with its interval, and \size the
+% absolute difference. A reading that is missing prints as a red dash.
+\newcommand{\sd}[1]{{\scriptsize$\pm$#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\second}[1]{\underline{#1}}
+\definecolor{PendingRed}{HTML}{A92B29}
+\newcommand{\setvalue}[2]{\expandafter\gdef\csname value-#1\endcsname{#2}}
+\newcommand{\getvalue}[1]{\ifcsname value-#1\endcsname\csname value-#1\endcsname\else\textcolor{PendingRed}{\textbf{--}}\fi}
+\newcommand{\val}[3]{\getvalue{#1-#2-#3}}
+\newcommand{\gap}[4]{\getvalue{gap-#1-#2-#3-#4}}
+\newcommand{\size}[4]{\getvalue{size-#1-#2-#3-#4}}
+\input{tables/values}
+
+\title{Reaction GRPO: Training Simulated Patients to React to Clinicians in Their Own Voice}
+\hypersetup{pdftitle={Reaction GRPO: Training Simulated Patients to React to Clinicians in Their Own Voice}}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\input{contents/00_abstract}
+
+\input{contents/01_introduction}
+\input{contents/02_related_work}
+\input{contents/03_preliminaries}
+\input{contents/04_benchmark}
+\input{contents/05_method}
+\input{contents/06_experiments}
+\input{contents/07_conclusion}
+
+\input{contents/08_limitations}
+\input{contents/09_ethical_considerations}
+
+\bibliography{acl_bibtex}
+
+\appendix
+\input{contents/11_appendix}
+
+\end{document}

@@ -93,8 +93,8 @@ class Generator:
             max_lora_rank=2 * TRAINING["rank"],
         )
 
-    def replies(self, rows, mode, weights=None):
-        """One reply per row, with the row's keys but without its prompt."""
+    def outputs(self, rows, mode, weights=None, **options):
+        """What vLLM returns for each row, sampled with the row's seed."""
         from vllm import SamplingParams
         from vllm.lora.request import LoRARequest
 
@@ -102,11 +102,15 @@ class Generator:
         if weights:
             lora = LoRARequest(str(weights), self.loaded.setdefault(weights, len(self.loaded) + 1), str(weights))
         tok = self.engine.get_tokenizer()
-        params = [SamplingParams(**SAMPLING[mode], seed=r["seed"]) for r in rows]
+        params = [SamplingParams(**SAMPLING[mode], seed=r["seed"], **options) for r in rows]
         outs = self.engine.generate(
             [render(tok, r["messages"]) for r in rows], params, lora_request=lora, use_tqdm=False
         )
-        return [reply(r, o.outputs[0]) for r, o in zip(rows, outs, strict=True)]
+        return [o.outputs[0] for o in outs]
+
+    def replies(self, rows, mode, weights=None):
+        """One reply per row, with the row's keys but without its prompt."""
+        return [reply(r, o) for r, o in zip(rows, self.outputs(rows, mode, weights), strict=True)]
 
 
 def reply(row, out):

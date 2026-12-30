@@ -1,0 +1,21 @@
+% Written by analysis/tables.py. Do not edit.
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.6pt}
+\caption{Ways to keep the manner of speaking with Qwen3-4B (test set, \%). ``Lost'' counts the seeds in which Manner
+is significantly below the untrained patient and Classifier is lower as well.}
+\label{tab:keep}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Method} & \textbf{DA} & \textbf{Manner} & \textbf{Classifier} & \textbf{Joint} & \textbf{Lost} \\
+\midrule
+Untrained & -- & -- & -- & -- & -- \\
+\midrule
+Reaction reward & -- & -- & -- & -- & -- \\
+Reaction reward + KL & -- & -- & -- & -- & -- \\
+Reaction reward + reminder & -- & -- & -- & -- & -- \\
+Identity reward, not merged & -- & -- & -- & -- & -- \\
+\midrule
+\textbf{\Ours{}} & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

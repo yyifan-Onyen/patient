@@ -1,0 +1,22 @@
+% Written by analysis/tables.py. Do not edit.
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\caption{What each part of \Ours{} contributes (test set, \%, three seeds). ``Twice the budget'' averages the updates of two reaction runs, which uses as many replies as the two runs behind \Ours{}.}
+\label{tab:rewards}
+\begin{tabular}{@{}lcccc@{\hskip 9pt}cccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Qwen3-4B}} & \multicolumn{4}{c}{\textbf{Qwen3-8B}} \\
+\cmidrule(r{9pt}){2-5}\cmidrule{6-9}
+\textbf{Method} & \textbf{DA} & \textbf{Manner} & \textbf{Classifier} & \textbf{Joint} & \textbf{DA} & \textbf{Manner} & \textbf{Classifier} & \textbf{Joint} \\
+\midrule
+Untrained & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\Vanilla{} & -- & -- & -- & -- & -- & -- & -- & -- \\
+Reaction reward & -- & -- & -- & -- & -- & -- & -- & -- \\
+Reaction reward, twice the budget & -- & -- & -- & -- & -- & -- & -- & -- \\
+Reaction + identity, not merged & -- & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\textbf{\Ours{}} & -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}

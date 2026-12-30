@@ -1,6 +1,0 @@
-\begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{figures/learning_cost.pdf}
-\caption{4B patients. Development DA for the first training seed (left) and elapsed minutes per run averaged over seeds (right). Every 25 updates use 6,400 replies. Scoring includes waits for the shared reader. The offline methods also require data preparation (Appendix~\ref{app:training}).\framed{ \pendingnote{add \Ours{}}}{}}
-\label{fig:cost}
-\end{figure*}
-Vanilla GRPO still improves over the final 25 updates (Figure~\ref{fig:cost}). The online 4B baselines take about 94 minutes per run, 14 of them waiting for the reader. With the updates it shares, \Ours{} takes 111 and 109 minutes with its two seeds, against 93 and 95 for Vanilla GRPO of the same seeds. Scoring under seven cards adds 10 and 9 minutes over its 50 updates, and optimization takes 6 to 7 minutes longer with the smaller microbatch.

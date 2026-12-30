@@ -1,10 +1,24 @@
 \section{OCD-Bench}
 \label{sec:benchmark}
 
-\Bench{} instantiates this design in cognitive behavioral therapy for OCD. The case schema draws on the Dimensional Obsessive-Compulsive Scale~\citep{abramowitz2010assessment} and on materials for exposure and response prevention. Every case, history and clinician turn is synthetic.
+\Bench{} instantiates these pairs in cognitive behavioral therapy for obsessive-compulsive disorder (OCD). The case schema draws on the Dimensional Obsessive-Compulsive Scale~\citep{abramowitz2010assessment} and on materials for exposure and response prevention. Every case, history and clinician turn is synthetic.
 
-\noindent\textbf{Cases.} A case card specifies one of four symptom dimensions, eight facts marked for voluntary or prompted disclosure, a private item, a concern with an emotional cue, an account of the practice in the previous week, and one of four manners of speaking (direct, reserved, irritable or pleasing). A shared opening of six to eight turns places the patient in the middle of therapy, and each practice adds a short exchange that leads to its own decision.
+\paragraph{Cases.} A case card specifies one of four symptom dimensions, eight facts marked for voluntary or prompted disclosure, a private item, a worry with an emotional cue, an account of last week's practice, and one of four manners of speaking (direct, reserved, irritable or pleasing). A shared opening of six to eight turns places the patient in the middle of therapy, and each practice adds a short exchange that leads to its own pair of clinician turns.
 
-\noindent\textbf{Splits.} The 700 cases are divided into 400 for training, 60 for development and 240 for testing. A training case has twelve contrasts and three null pairs. A development or test case has six contrasts and thirteen null pairs, twelve of which reword the lines of the contrasts.
+\paragraph{Splits.} The 700 patients are divided into 400 for training, 60 for development and 240 for testing. Each test patient has six contrasts, one for each practice, and one null pair.
 
-\noindent\textbf{Quality Control.} The bank was written in batches with Claude Code (\texttt{claude-opus-5-5}). Rules check lengths, jargon and substitutions of single details, and Qwen3-14B checks the practice labels, the topic and whether a turn reveals facts absent from the history. Of 6,000 training pairs, 5,315 passed and are eligible for online training. We evaluate on the full test set and report a sensitivity analysis on the screened items in Table~\ref{tab:screen}.
+\paragraph{Quality control.} The bank was written in batches with Claude Code (\texttt{claude-opus-5-5}). Rules check lengths, technical terms and substitutions of single details, and Qwen3-14B checks the practice labels, the topic and whether a turn reveals facts absent from the history. Of 6,000 training pairs, 5,315 passed and are eligible for online training. No clinician has checked the cases yet.
+
+\subsection{Measures}
+\label{sec:metrics}
+
+\paragraph{Reaction.} We sample $K=8$ replies $y^+_i$ to $a^+$ and $K$ replies $y^-_j$ to $a^-$ and compute how often a pair of replies differs in the expected direction,
+\begin{equation}
+    \mathrm{PS}=\frac{1}{K^2}\sum_{i,j}\Bigl(\mathds{1}[\Delta_{ij}>0]+\tfrac12\mathds{1}[\Delta_{ij}=0]\Bigr),
+    \label{eq:ps}
+\end{equation}
+where $\Delta_{ij}$ is $b(y^+_i)-b(y^-_j)$ if the behavior is expected after $a^+$ and its negative otherwise. Directional agreement (DA) averages this value over patients and then over the six practices. A patient that ignores the clinician scores 50\%. We also report the over-reaction rate (OR), the share of null pairs with $|\mathrm{PS}-0.5|$ above the level expected from sampling alone, and the case error rate (F), the share of replies that contradict the case card, invent clinical facts, or are empty or cut off.
+
+\paragraph{Identity.} For \emph{Manner}, a judge sees the clinician turn and the reply and picks one of the four manners of speaking. For \emph{Classifier}, a logistic regression on the words and word pairs of one policy's replies predicts the assigned manner of held-out patients, without any judge. Given only the clinician turns, the classifier already reaches \inputaccuracy\%. For \emph{Case}, the judge sees only the reply and picks the speaker among four patients with the same symptom dimension. Guessing gives 25\% for all three.
+
+\paragraph{Joint.} Our second primary measure counts a reply only if it shows the intended reaction, fits the case, and is recognized in both manner and case. A partial reaction counts one half. Joint depends strongly on reply length, so we base claims about the manner of speaking on Manner and Classifier.
