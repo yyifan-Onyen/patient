@@ -50,7 +50,7 @@ MARKS = {
 }
 ENDS = ("vanilla", "balanced")
 PENALTY = ("kl01", "kl02", "kl05")  # drawn from the first seed on and hollow until all three are read
-HIDDEN = ("others", "remindsum", "manner", "near")  # in the tables only, to keep the figure legible
+HIDDEN = ("others", "remindsum", "manner", "near", "chosen", "chosen2")  # in the tables only
 MAIN = {"Untrained": "base", "SFT": "sft", "DPO": "dpo", "Vanilla GRPO": "vanilla"}
 MAIN |= {"Intervention 3": "balanced", "Sum of two updates": "sum50_75"}  # at 8B, where the summary holds them
 
