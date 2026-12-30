@@ -4,7 +4,7 @@
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. If all replies are correct, there is no gradient. (c) The frozen base model compares the assigned patient with three patients of another manner and three with another case. (d) A KL penalty holds the policy close to this frozen model. (e) A sum adds the updates learned without and with (c). Values are illustrative.}
+    \caption{Rewards for reaction and identity. (a) The patient answers two versions of a clinician line, and a reader marks each reply that shows the intended reaction and agrees with the case. (b) GRPO turns these marks into advantages. If all replies are correct, there is no gradient. (c) The frozen base model compares the assigned patient with three patients of another manner and three with another case. (d) A KL penalty holds the policy close to this frozen model (snowflake). (e) A sum adds to it the updates learned without (c), in red, and with (c), in green. Values are illustrative.}
     \label{fig:method}
 \end{figure*}
 
