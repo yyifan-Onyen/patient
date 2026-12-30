@@ -83,6 +83,7 @@ def model():
         path=POLICY,
         lora_rank=TRAINING["rank"],
         lora_alpha=TRAINING["alpha"],
+        enable_gradient_checkpointing=MEMORY["recompute"],
         use_remove_padding=False,  # packed sequences would need flash-attn
         fused_kernel_options=dict(impl_backend="torch"),  # the default TileLang kernel never returns from backward
     )
@@ -187,7 +188,10 @@ def grpo(method, seed, steps, folder, checkpoints, addresses):
         actor_rollout_ref=dict(
             model=model(), actor=actor, rollout=rollout, ref=dict(log_prob_micro_batch_size_per_gpu=micro)
         ),
-        algorithm=dict(adv_estimator="identity" if method == "identity" else "grpo"),
+        algorithm=dict(
+            adv_estimator="identity" if method == "identity" else "grpo",
+            rollout_correction=dict(bypass_mode=True),  # the old log-probabilities are those of the sampler
+        ),
         critic=dict(enable=False),
         reward=dict(
             reward_manager=dict(
