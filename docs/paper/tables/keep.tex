@@ -1,14 +1,15 @@
 % Written by analysis/tables.py. Do not edit.
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{2.6pt}
-\caption{Ways to keep the manner of speaking with Qwen3-4B (test set, \%). ``Lost'' counts the evaluation seeds
+\caption{Ways to keep the manner of speaking with Qwen3-4B (test set, \%, means over three evaluation
+seeds). ``Lost'' counts the evaluation seeds
 in which Manner is significantly below the untrained patient and Classifier is lower as well.}
 \label{tab:keep}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 \textbf{Method} & \textbf{DA} & \textbf{Manner} & \textbf{Classifier} & \textbf{Joint} & \textbf{Lost} \\
 \midrule
-Untrained & 65.3\sd{0.2} & 33.8\sd{0.1} & 69.3\sd{0.3} & 15.8\sd{0.1} & -- \\
+Untrained & 65.3 & 33.8 & 69.3 & 15.8 & -- \\
 \midrule
 Reaction only & -- & -- & -- & -- & -- \\
 Reaction + KL & -- & -- & -- & -- & -- \\

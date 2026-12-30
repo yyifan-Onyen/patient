@@ -63,12 +63,13 @@ def heads(titles):
     return " & ".join(rf"\textbf{{{x}}}" for x in titles)
 
 
-def column(size, rows, key, judge=MAIN, best=True):
+def column(size, rows, key, judge=MAIN, best=True, spreads=True):
     """Row -> cell of one measure. The best mean is set in bold and the second best underlined."""
     found = {row: spread(runs, key) for row in rows if (runs := group(size, row, judge=judge))}
     order = sorted({round(100 * v, 1) for v, _ in found.values()}, reverse=key not in LOWER)
     cells = dict.fromkeys(rows, "--")
     for row, (value, sd) in found.items():
+        sd = sd if spreads else None
         cell = number(value, sd)
         rank = order.index(round(100 * value, 1))
         if best and len(found) > 2 and rank < 2:
@@ -96,7 +97,7 @@ def two_sizes(name, caption, rows, keys, lines=(), wide=True, judge=MAIN):
     write(
         name,
         rf"""\begin{{{env}}}[t]
-\centering\footnotesize\setlength{{\tabcolsep}}{{3.2pt}}
+\centering\footnotesize\setlength{{\tabcolsep}}{{1.9pt}}
 \caption{{{caption}}}
 \label{{tab:{name}}}
 \begin{{tabular}}{{@{{}}l{"c" * n}@{{\hskip 9pt}}{"c" * n}@{{}}}}
@@ -146,12 +147,13 @@ def keep_table():
         runs = group("4b", row)
         done = runs and untrained and row != "untrained"
         losses[row] = f"{lost(runs, untrained)}/{len(runs)}" if done else "--"
-    columns = [*(column("4b", rows, k) for k in keys), losses]
+    columns = [*(column("4b", rows, k, spreads=False) for k in keys), losses]
     write(
         "keep",
         rf"""\begin{{table}}[t]
 \centering\footnotesize\setlength{{\tabcolsep}}{{2.6pt}}
-\caption{{Ways to keep the manner of speaking with Qwen3-4B (test set, \%). ``Lost'' counts the evaluation seeds
+\caption{{Ways to keep the manner of speaking with Qwen3-4B (test set, \%, means over three evaluation
+seeds). ``Lost'' counts the evaluation seeds
 in which Manner is significantly below the untrained patient and Classifier is lower as well.}}
 \label{{tab:keep}}
 \begin{{tabular}}{{@{{}}lccccc@{{}}}}
