@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # One stage of the main study on one GPU:  bash scripts/patient.sh <4b|8b> <GPU|cpu> <stage> [options]
+{  # read the whole file first, so that an edit does not disturb a running job
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
@@ -22,3 +23,5 @@ export TMPDIR=/tmp TMP=/tmp TEMP=/tmp
 unshare --user --map-current-user --keep-caps --mount \
     bash -c 'mount --bind "$0" /tmp && exec "$@"' "$private" "$OCD_PY" -m "${MODULE:-patientrsi}" "$@"
 rm -rf "$private"
+exit
+}
