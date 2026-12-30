@@ -23,6 +23,8 @@ SEEDS = (20261207, 20261208, 20261209)
 ROWS = (
     ("test", "Untrained", "acl21/base"),
     *(("test", f"Vanilla GRPO, seed {i}", f"acl21/vanilla-{s}") for i, s in enumerate(SEEDS, 1)),
+    *(("test", f"KL penalty, seed {i}", f"cross-4b-kl/kl05-{s}") for i, s in enumerate(SEEDS, 1)),
+    *(("test", f"Sum of updates, seed {i}", f"cross-4b-sum/sum50_75-{s}") for i, s in enumerate(SEEDS, 1)),
     ("dev", "Untrained", "acl21/base"),
     *(("dev", f"Vanilla GRPO, seed {i}", f"acl21/vanilla-{s}") for i, s in enumerate(SEEDS, 1)),
     ("dev", "DPO, seed 1", f"acl21/dpo-{SEEDS[0]}"),

@@ -16,7 +16,7 @@ the replies of a policy had become neutral, it would no longer be sure.
 import argparse
 import json
 from collections import Counter
-from math import exp
+from math import exp, log
 from statistics import mean
 
 from patientrsi.protocol import SEEDS
@@ -73,6 +73,20 @@ def listen(replies, scores):
     return dict(heard=100 * mean(right), sure=100 * mean(sure), picks={m: picks[m] / len(replies) for m in manners})
 
 
+def apart(replies, by_writer, by_other):
+    """KL between the manners that two listeners name for the same replies, in nats: ``by_other`` knows only the
+    untrained patient, ``by_writer`` the policy. This is what the listener penalty holds down (analysis.listen)."""
+    manners, gaps = sorted({r["manner"] for r in replies}), []
+    for r, own, other in zip(replies, by_writer, by_other, strict=True):
+        logs = []
+        for s in (other, own):
+            under = [s[f"{m}|{r['side']}"] for m in manners]
+            total = max(under) + log(sum(exp(x - max(under)) for x in under))
+            logs.append([x - total for x in under])
+        gaps.append(sum(exp(q) * (q - p) for q, p in zip(*logs, strict=True)))
+    return mean(gaps)
+
+
 def crossed(speaker, judge):
     path = FOLDER / f"{stem(speaker)}--by--{stem(judge)}-{KIND}.json"
     return json.loads(path.read_text())["result"] if path.exists() else None
@@ -99,6 +113,7 @@ def values(full):
         slope=100 * found(full, KIND)["untrained"]["slope"],
         DA=100 * read["DA"],
         manner=100 * read["manner"],
+        apart=apart(replies, scores, out),
         **listen(replies, out),
     )
 
