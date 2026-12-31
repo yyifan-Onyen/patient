@@ -8,9 +8,10 @@ from statistics import mean
 
 from ocd_bench.spec import FAMILIES
 from ocd_bench.store import read_json, read_jsonl
+from patientrsi.evaluate import SEEDS, STYLES
 from patientrsi.protocol import CONFIG, RUNS
 
-from . import information
+from . import information, surface
 from .classifier import inputs
 from .results import POLICIES, difference, group, lost, spread
 
@@ -201,20 +202,22 @@ judge never judged the training of a run in its block.}}
 
 
 def by_size(rows, cells, width):
-    """Body of a table with one block per model size. ``cells`` turns the runs of a row into its cells."""
+    """Body of a table with one block per model size. ``cells`` turns a policy and its runs into the cells of a row."""
     out = []
     for size, title in (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B")):
         out.append(rf"\midrule \multicolumn{{{width + 1}}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
         for row in (r for r in rows if r in POLICIES[size]):
             runs = group(size, row)
-            out.append(" & ".join([NAMES[row], *(cells(runs) if runs else ["--"] * width)]) + r" \\")
+            out.append(
+                " & ".join([NAMES[row], *(cells(POLICIES[size][row], runs) if runs else ["--"] * width)]) + r" \\"
+            )
     return "\n".join(out)
 
 
 def practices_table():
     """DA by practice, reply length, over-reaction and case errors."""
 
-    def cells(runs):
+    def cells(_, runs):
         out = [number(mean(r["families"][f] for r in runs)) for f in FAMILIES]
         out += [number(mean(r[k] for r in runs)) for k in ("OR", "F")]
         return [*out, f"{mean(r['words'] for r in runs):.1f}"]
@@ -241,7 +244,7 @@ except for words, means over three evaluation seeds).}}
 def case_table():
     """Case after each turn of a pair. A patient that withholds as intended gives the judge little to go by."""
 
-    def cells(runs):
+    def cells(_, runs):
         return [f"{100 * mean(r['turns'][f][side] for r in runs):.0f}" for f in FAMILIES for side in (0, 1)]
 
     rows = ("untrained", "sft", "dpo", "similarity", "reaction", "remind", "merged")
@@ -259,6 +262,37 @@ Guessing gives 25\%.}}
 \textbf{{Method}} & {head} \\
 & {" & ".join(["$a^+$ & $a^-$"] * n)} \\
 {by_size(rows, cells, 2 * n)}
+\bottomrule
+\end{{tabular}}
+\end{{table*}}""",
+    )
+
+
+def surface_table():
+    """Repeated phrases and typography by manner, and Manner without the typography."""
+
+    def cells(policy, _):
+        found = surface.habits(policy)
+        out = [f"{100 * found[m][k]:.0f}" for k in ("share", "curly") for m in STYLES]
+        ready = all(surface.path(policy, seed, MAIN).exists() for seed in SEEDS)
+        return [*out, number(surface.manner(policy, MAIN)) if ready else "--"]
+
+    rows = ("untrained", "similarity", "reaction", "remind", "identity", "merged")
+    manners = heads(m.capitalize() for m in STYLES)
+    write(
+        "surface",
+        rf"""\begin{{table*}}[t]
+\centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
+\caption{{Surface habits of the four manners of speaking (test set, \%, all replies of three evaluation seeds). Repeated
+phrase: share of replies that contain the most frequent five-word sequence of the manner. Curly apostrophes: their
+share among all apostrophes. Manner: read again after making all apostrophes straight.}}
+\label{{tab:surface}}
+\begin{{tabular}}{{@{{}}lccccccccc@{{}}}}
+\toprule
+& \multicolumn{{4}}{{c}}{{\textbf{{Repeated phrase}}}} & \multicolumn{{4}}{{c}}{{\textbf{{Curly apostrophes}}}} & \\
+\cmidrule(lr){{2-5}}\cmidrule(lr){{6-9}}
+\textbf{{Method}} & {manners} & {manners} & \textbf{{Manner}} \\
+{by_size(rows, cells, 2 * len(STYLES) + 1)}
 \bottomrule
 \end{{tabular}}
 \end{{table*}}""",
@@ -403,6 +437,10 @@ def values():
                     for key in ("DA", "manner", "classifier", "case", "joint", "F", "OR"):
                         out.append(rf"\setvalue{{{size}-{row}-{key}{mark}}}{{{number(spread(runs, key)[0])}}}")
                     out.append(rf"\setvalue{{{size}-{row}-words{mark}}}{{{mean(r['words'] for r in runs):.1f}}}")
+                    if not mark:
+                        for m, h in surface.habits(rows[row]).items():
+                            out.append(rf"\setvalue{{{size}-{row}-phrase-{m}}}{{{100 * h['share']:.0f}}}")
+                            out.append(rf"\setvalue{{{size}-{row}-curly-{m}}}{{{100 * h['curly']:.0f}}}")
                     for f, name in PRACTICES.items():
                         for i, side in enumerate(("plus", "minus")):
                             value = f"{100 * mean(r['turns'][f][i] for r in runs):.0f}"
@@ -427,6 +465,7 @@ def main():
     judges_table()
     practices_table()
     case_table()
+    surface_table()
     second_table()
     check_table()
     validation_table()

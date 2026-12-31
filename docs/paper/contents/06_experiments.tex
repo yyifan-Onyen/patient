@@ -15,9 +15,19 @@
 \subsection{Main Results}
 \label{sec:main_result}
 
+\paragraph{Reaction.} Table~\ref{tab:main} compares the methods. With Qwen3-4B, \Ours{} raises DA from \val{4b}{untrained}{DA}\% to \val{4b}{merged}{DA}\%, and every practice reaches at least 93\% (Table~\ref{tab:by_practice}). \Vanilla{} remains at \val{4b}{similarity}{DA}\%, slightly below the untrained patient. It uses the same algorithm, number of updates and optimizer, so the reward and its paired turns make the difference. A reply can resemble the reference and still ignore what the clinician has just said. Writing the expected reactions into the prompt adds only \size{4b}{rules}{untrained}{DA} points.
+
+\paragraph{Voice.} \Ours{} also makes the manners easier to tell apart than before training. Manner rises by \gap{4b}{merged}{untrained}{manner} points and Classifier by \gap{4b}{merged}{untrained}{classifier}. \Vanilla{} reaches a similar Manner (difference \gap{4b}{merged}{similarity}{manner}), because its references were written in the assigned manner, but its Classifier and Case fall below the untrained patient. Joint, which asks for the right reaction in the right voice, rises from \val{4b}{untrained}{joint}\% to \val{4b}{merged}{joint}\% with \Ours{} and stays at \val{4b}{similarity}{joint}\% with \Vanilla{}. The cost is Case, which is \size{4b}{merged}{untrained}{case} points lower than before training. Section~\ref{sec:analysis} explains where it is lost.
+
 \subsection{What Each Reward Contributes}
 \label{sec:ablation_rewards}
 \input{tables/rewards}
+
+\paragraph{The reaction reward alone loses the voice.} It reaches a DA of \val{4b}{reaction}{DA}\% at 4B, but Manner drops to \val{4b}{reaction}{manner}\%, close to the 25\% of guessing (Table~\ref{tab:rewards}). All four manners converge on the same few sentences: about one in five replies of each manner contains the same phrase, such as ``I don't know if I can'' (Table~\ref{tab:surface}).
+
+\paragraph{The identity reward restores it.} The identity reward contains the reaction reward and uses the same number of replies. Its DA is the same (difference \gap{4b}{identity}{reaction}{DA}), while Manner is \size{4b}{identity}{reaction}{manner} points higher. The question ``who would have said this?'' is thus what keeps the voice.
+
+\paragraph{What the merge changes.} Merging adds \size{4b}{merged}{identity}{DA} points of DA to the identity update but gives up \size{4b}{merged}{identity}{manner} points of Manner and \size{4b}{merged}{identity}{joint} of Joint. It also tempers exaggeration. After training with the identity reward alone, \val{4b}{identity}{phrase-pleasing}\% of the replies of pleasing patients contain ``I'm so sorry for being'', compared with \val{4b}{merged}{phrase-pleasing}\% for the most frequent phrase after the merge and \val{4b}{untrained}{phrase-pleasing}\% before training. The identity update alone is therefore a good choice when distinct voices matter most or when only one training run is affordable, and the merge when reactions matter most.
 
 \subsection{Judging Its Own Replies}
 \label{sec:ablation_judges}
@@ -27,7 +37,11 @@
 \label{sec:ablation_keep}
 \input{tables/keep}
 
+Before evaluating any policy, we fixed when a method counts as keeping the voice: its DA is at most 5 points below that of the reaction reward, its Manner at most 3 points below that of the untrained patient, and no evaluation seed is lost in the sense of Table~\ref{tab:keep}. A simple method passes this test. Repeating the manner of speaking in front of every reply (``reminder''), with the weights of the reaction reward, raises Manner from \val{4b}{reaction}{manner}\% to \val{4b}{remind}{manner}\% and costs \size{4b}{remind}{reaction}{DA} points of DA. \Ours{} is better on all measures of Table~\ref{tab:keep}, by \gap{4b}{merged}{remind}{DA} points of DA, \gap{4b}{merged}{remind}{manner} of Manner and \gap{4b}{merged}{remind}{joint} of Joint, and needs no change to the prompt. The reminder brings back the voice that the prompt can elicit from the untrained patient, whereas the identity reward teaches a clearer one.
+
 \subsection{Analysis}
 \label{sec:analysis}
 
 \paragraph{Why Case falls.} Training with GRPO lowers Case, but not for the same reason under both rewards. With the reaction reward, the 4B patient is recognized in \val{4b}{reaction}{case-Asking-plus}\% of its replies to an open question and in \val{4b}{reaction}{case-Disclosure-plus}\% after a normalizing remark. After a closed question and a judgmental remark, the numbers are \val{4b}{reaction}{case-Asking-minus}\% and \val{4b}{reaction}{case-Disclosure-minus}\% (Table~\ref{tab:case_by_turn}). These are the turns after which the patient should hold back, and a reply without details cannot reveal who is speaking. With \Vanilla{}, Case also falls where the patient should talk freely, from \val{4b}{untrained}{case-Asking-plus}\% to \val{4b}{similarity}{case-Asking-plus}\% after an open question. We made this comparison after seeing the overall results.
+
+\paragraph{Does the identity reward exploit surface marks?} In part. The untrained 4B policy uses curly apostrophes more often for reserved and direct patients. The identity reward compares likelihoods and amplifies this habit, up to \val{4b}{identity}{curly-reserved}\% of the apostrophes of reserved patients against \val{4b}{identity}{curly-irritable}\% for irritable ones (Table~\ref{tab:surface}). A reader would hardly notice, and our measures do not depend on it: Classifier ignores the form of apostrophes, and Manner barely changes when the judge reads all replies again with straight ones. The repeated phrases are a more serious limitation, since they turn a manner into a caricature.

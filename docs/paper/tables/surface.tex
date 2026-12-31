@@ -1,0 +1,28 @@
+% Written by analysis/tables.py. Do not edit.
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Surface habits of the four manners of speaking (test set, \%, all replies of three evaluation seeds). Repeated
+phrase: share of replies that contain the most frequent five-word sequence of the manner. Curly apostrophes: their
+share among all apostrophes. Manner: read again after making all apostrophes straight.}
+\label{tab:surface}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Repeated phrase}} & \multicolumn{4}{c}{\textbf{Curly apostrophes}} & \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Method} & \textbf{Direct} & \textbf{Reserved} & \textbf{Irritable} & \textbf{Pleasing} & \textbf{Direct} & \textbf{Reserved} & \textbf{Irritable} & \textbf{Pleasing} & \textbf{Manner} \\
+\midrule \multicolumn{10}{@{}l}{\textit{Qwen3-4B}} \\
+Untrained & 12 & 13 & 5 & 7 & 20 & 45 & 8 & 8 & 34.0 \\
+\Vanilla{} & 19 & 17 & 22 & 24 & 0 & 1 & 0 & 0 & -- \\
+Reaction reward & 21 & 22 & 23 & 17 & 0 & 0 & 0 & 0 & 27.0 \\
+Reaction reward + reminder & 20 & 19 & 34 & 21 & 0 & 0 & 0 & 0 & 34.6 \\
+Identity reward, not merged & 9 & 17 & 10 & 80 & 85 & 99 & 14 & 15 & 55.8 \\
+\textbf{\Ours{}} & 14 & 18 & 10 & 49 & 40 & 68 & 3 & 5 & 41.2 \\
+\midrule \multicolumn{10}{@{}l}{\textit{Qwen3-8B}} \\
+Untrained & 4 & 6 & 2 & 7 & 2 & 2 & 3 & 0 & -- \\
+\Vanilla{} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Reaction reward & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+Identity reward, not merged & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\textbf{\Ours{}} & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
