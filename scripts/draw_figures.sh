@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Redraw the teaser and the method figure from their TikZ sources. The quotes of the teaser are in teaser_quotes.tex.
+# Redraw the teaser and the method figure from their TikZ sources. analysis.figures writes the quotes and numbers they show.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh

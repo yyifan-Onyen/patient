@@ -4,7 +4,7 @@
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{Overview of \Ours{}. (a) The patient answers two versions of a clinician turn, and the frozen policy itself marks each reply that shows the behavior called for by that turn. (b) GRPO turns these marks into advantages. When all replies react as intended, the reaction reward gives no signal. (c) The identity reward then asks who would have said the reply, by comparing the assigned patient with three patients of another manner and three with another case. (d) The two LoRA updates are added to the same base. Marks and bars are illustrative.}
+    \caption{Overview of \Ours{}, following one training contrast with its actual replies, marks and scores. (a) Two versions of a clinician's summary differ in one detail. The frozen policy $\pi_0$ answers whether the patient corrects the summary, which is right only after the wrong one. (b) GRPO compares eight replies to the same turn. Once all eight react as intended, the reaction reward cannot rank them. Training with it raises the share of such turns from \val{4b}{untrained}{settled}\% to \val{4b}{reaction}{settled}\% on the test set (Qwen3-4B). (c) $\pi_0$ also scores who would have said the reply, by comparing the assigned patient with three patients of another manner and three with another case. (d) The two resulting LoRA updates are added to the same base.}
     \label{fig:method}
 \end{figure*}
 

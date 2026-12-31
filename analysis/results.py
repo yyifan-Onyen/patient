@@ -77,6 +77,12 @@ def joint(records, speaker):
     return mean(mean(v) for v in cells.values()), {p: mean(v) for p, v in patients.items()}
 
 
+def settled(records):
+    """Share of the clinician turns after which all K replies react as intended, so that r_react cannot rank them."""
+    rows = [(r, dict(family=r["family"], base_family=r["base_family"])) for r in records if r["family"] != NULL]
+    return mean(all(target(item, side, m) == 1 for m in r[f"m_{side}"]) for r, item in rows for side in "ab")
+
+
 def by_patient(rows, key):
     out = defaultdict(list)
     for r in rows:
@@ -122,6 +128,7 @@ def measure(split, policy, seed, judge):
         turns=case_by_turn(records, speaker),
         classifier=mean(by["classifier"].values()),
         joint=total,
+        settled=settled(records),
         F=1 - mean(fits),
         OR=metrics.over_reaction(records, threshold(judge)),
         words=mean(len(r["text"].split()) for r in replies),

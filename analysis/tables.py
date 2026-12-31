@@ -358,6 +358,7 @@ def values():
                 continue
             found = {key: number(spread(runs, key)[0]) for key in (*SHORT, "OR")}
             found["words"] = f"{mean(r['words'] for r in runs):.1f}"
+            found["settled"] = f"{100 * spread(runs, 'settled')[0]:.0f}"
             for manner, h in surface.habits(policy).items():
                 found[f"phrase-{manner}"], found[f"curly-{manner}"] = (f"{100 * h[k]:.0f}" for k in ("share", "curly"))
             for f, name in PRACTICES.items():
