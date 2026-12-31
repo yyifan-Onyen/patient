@@ -421,7 +421,13 @@ def values():
         for other in ("untrained", "rules", "sft", "dpo", "similarity", "reaction", "identity", "merged_other")
     ]
     pairs += [(m, "untrained") for m in ("rules", "sft", "dpo", "similarity", "reaction", "identity", "longer", "kl")]
-    pairs += [("remind", "untrained"), ("remind", "reaction"), ("kl", "reaction"), ("longer", "reaction")]
+    pairs += [
+        ("merged", "remind"),
+        ("remind", "untrained"),
+        ("remind", "reaction"),
+        ("kl", "reaction"),
+        ("longer", "reaction"),
+    ]
     pairs += [
         ("identity", "reaction"),
         ("unchecked", "reaction"),
