@@ -39,4 +39,4 @@ bash scripts/patient.sh 4b 4 generate merged-20261207        # 测试集采样�
 bash scripts/patient.sh 4b 4 read merged-20261207            # gpt-oss-20b 读数
 ```
 
-第一个参数是规模（`4b` 或 `8b`），第二个是显卡。只用物理卡 4、5、6、7。多个任务写进一个文件，用 [scripts/lane.sh](scripts/lane.sh) 排队。模型权重和运行产物在 RAID 上，不随仓库发布。
+第一个参数是规模（`4b` 或 `8b`），第二个是显卡。只用物理卡 4、5、6、7。多个任务写进一个文件，用 [scripts/lane.sh](scripts/lane.sh) 排队。命令前加 `bash scripts/room.sh {gpu} 66 &&`，会等到这张卡空出 66 GiB 再开始。8B 训练存盘时要用约 62 GiB。模型权重和运行产物在 RAID 上，不随仓库发布。

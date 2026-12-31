@@ -88,7 +88,7 @@ def results():
             texts[m] = replies[(2 * n + 1) * K]["text"]
         for m in STYLES:
             out[f"{name}-{m}"] = quote(texts[m], [t for other, t in texts.items() if other != m])
-    for row in ("untrained", "sft", "similarity", "reaction", OURS):
+    for row in ("untrained", "sft", "dpo", "similarity", "reaction", OURS):
         for key in ("DA", "manner"):
             out[f"{'ours' if row == OURS else row}-{key}"] = f"{100 * spread(group(SIZE, row), key)[0]:.1f}"
     for row in ("untrained", "reaction"):

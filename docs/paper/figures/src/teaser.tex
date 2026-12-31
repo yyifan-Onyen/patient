@@ -60,14 +60,15 @@
   \node[font=\rmfamily\figsize{7.6}{7.6}] at (34,15.5) {right reaction (DA)};
   \node[anchor=west,font=\rmfamily\figsize{7.6}{7.6}] at (-9,-133) {own voice (Manner)};
   \draw[greyD,densely dotted,line width=.6bp] (0,-22.5) -- (66,-22.5); \node[anchor=west,text=greyD,font=\rmfamily\figsize{7}{7}] at (2,-17.5) {chance};
-  \foreach \name/\row in {u/untrained,r/reaction,o/ours,v/similarity,s/sft} {
+  \foreach \name/\row in {u/untrained,r/reaction,o/ours,v/similarity,s/sft,d/dpo} {
     \coordinate (\name) at ({\real{\row-DA}*1.24-62},{90-\real{\row-manner}*4.5});}
   \draw[arrow,draw=redD,line width=1bp,shorten >=4bp,shorten <=3bp] (u) -- (r); \draw[arrow,draw=greenD,line width=1.3bp,shorten >=5bp,shorten <=3bp] (u) -- (o);
-  \foreach \p in {u,v,s} {\filldraw[draw=white,fill=greyD,line width=.5bp] (\p) circle[radius=2.8bp];}
+  \foreach \p in {u,v,s,d} {\filldraw[draw=white,fill=greyD,line width=.5bp] (\p) circle[radius=2.8bp];}
   \filldraw[draw=white,fill=redD,line width=.5bp] (r) circle[radius=3.4bp];
   \filldraw[draw=white,fill=greenD,line width=.5bp] (o) circle[radius=4.4bp];
-  \node[anchor=west,font=\rmfamily\figsize{7}{7}] at ($(u)+(10.5,0)$) {untrained};
+  \node[anchor=west,font=\rmfamily\figsize{7}{7}] at ($(u)+(-18,10.5)$) {untrained};
   \node[font=\rmfamily\figsize{7}{7}] at ($(s)+(2,-6.5)$) {SFT};
+  \node[anchor=west,font=\rmfamily\figsize{7}{7}] at ($(d)+(3,0)$) {DPO};
   \node[anchor=west,font=\rmfamily\figsize{7}{7}] at ($(v)+(-11,-7)$) {vanilla GRPO};
   \node[text=redD,anchor=east,font=\rmfamily\figsize{7.2}{7.2}] at ($(r)+(-5,2.5)$) {reaction reward};
   \node[text=greenD,anchor=east,font=\rmfamily\bfseries\figsize{7.6}{7.6}] at ($(o)+(6,-10)$) {ours};
