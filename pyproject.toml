@@ -1,7 +1,7 @@
 [project]
 name = "virtual-patient"
 version = "0.1.0"
-description = "OCD-Bench and PatientRSI: training simulated patients with counterfactual clinician turns"
+description = "OCD-Bench and Reaction GRPO: training simulated patients to react to clinicians in their own voice"
 requires-python = ">=3.11"
 
 [tool.ruff]

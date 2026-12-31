@@ -4,7 +4,7 @@
 
 [LaTeX 主文件](Reaction-GRPO.tex) · [目标](../../.agent/GOAL.md) · [实验记录](../experiment/2026-12-30_reaction.md) · [引用规则](AGENTS.md) · [投稿前核查](submission-checks.md)
 
-**状态（2026-12-30）**　方法、基准、实验设置、局限和附录已写。摘要、结果和 teaser 的引文等测试读数。上一版论文（Responsive but Interchangeable）归档在 [legacy/v6/docs/paper](../../legacy/v6/docs/paper)。
+**状态（2026-12-30）**　方法、基准、实验设置、局限和附录已写。摘要、结果和 teaser 的引文等测试读数。上一版论文（Responsive but Interchangeable）在 [legacy/v6/docs/paper](../../legacy/v6/docs/paper)。
 
 ## 数字和图表从哪里来
 
@@ -15,7 +15,6 @@
 | `bash scripts/run.sh analysis.results` | 打印所有策略的读数，不写文件 |
 | `bash scripts/run.sh analysis.tables` | `tables/` 下所有结果表和 `values.tex` |
 | `bash scripts/run.sh analysis.prompts` | 附录里评委的问法，直接取自代码 |
-| `bash scripts/run.sh analysis.examples ...` | 打印四种说话方式的回复，用来挑 teaser 的引文 |
 | `bash scripts/draw_figures.sh` | teaser 和方法图 |
 | `bash scripts/package_paper.sh` | 编译 PDF，打包源码并独立复编，检查页数和引用 |
 
@@ -28,5 +27,5 @@
 - gpt-oss-20b 认说话方式的能力有限：未训练 4B 在测试集上只有 33.7%，随机猜是 25%。结论要同时看 Classifier。
 - Joint 和病例识别受回复长度影响，不用它们单独说明说话方式。
 - 合并权重来自上一轮 4B 实验的开发集，不能写成在本轮选出。
-- Reaction GRPO 用的回复是其他方法的两倍，对照是 Twice the budget。
+- Reaction GRPO 用的回复是其他方法的两倍，局限里要写明。
 - 区间只覆盖患者的抽样，不覆盖训练种子。

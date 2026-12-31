@@ -23,7 +23,8 @@
 | [patientrsi/evaluate.py](patientrsi/evaluate.py) | 采样和评委读数 |
 | [analysis/](analysis/) | 指标、表和图 |
 | [ocd_bench/](ocd_bench/) | 数据、行为定义和推理 |
-| [legacy/](legacy/) | 以前的研究，只供复核 |
+| [docs/experiment/](docs/experiment/README.md) | 全部实验记录，包括失败和停止的 |
+| [legacy/](legacy/) | 以前的论文稿。旧代码在标签里，见[归档说明](docs/experiment/archive.md) |
 
 ## 运行
 

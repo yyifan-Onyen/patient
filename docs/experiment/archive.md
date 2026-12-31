@@ -8,9 +8,13 @@
 
 ```bash
 git worktree add ../patient-archive archive/pre-cleanup-2026-12-31   # 在另一个目录检出，不影响当前代码
-export OCD_ENV=patient-rsi                                           # 旧代码用 TRL 环境
-cd ../patient-archive/legacy/v6 && source ../../scripts/env.sh && export PYTHONPATH="$PWD:$OCD_REPO"
+cd ../patient-archive && rm -r analysis patientrsi                   # 标签里的新版同名目录会盖住旧版
+export OCD_ENV=patient-rsi && source scripts/env.sh                  # 旧代码用 TRL 环境
+cd legacy/v6 && export PYTHONPATH="$PWD:$OCD_REPO"
+export R="$OCD_RAID" OUT="$OCD_RAID/runs/bind27" PY="$OCD_PY"        # 只有 binding/ 需要这一行
 ```
+
+2026-12-31 按这几步在 CPU 上试过：`python -m binding.aside_score test` 通过，测试结果见[清理记录](2026-12-31_cleanup.md)。
 
 | 标签内路径 | 内容 | 对应记录 |
 |---|---|---|

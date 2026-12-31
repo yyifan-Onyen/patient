@@ -26,7 +26,7 @@
 
 ## 机器可复核的检查
 
-上一版稿件的检查结果见 [归档](../../legacy/v6/docs/paper/submission-checks.md)。本稿的结果齐了以后重新填写。
+上一版稿件的检查结果见 [旧稿](../../legacy/v6/docs/paper/submission-checks.md)。本稿的结果齐了以后重新填写。
 
 - `bash scripts/check.sh`：代码检查和测试。
 - `bash scripts/run.sh analysis.tables`：从存盘的回复和读数重算所有表。
