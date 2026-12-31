@@ -1,4 +1,4 @@
-"""Judge checks of bench quality (GOAL §2.2 verification questions, §3.1 bank admission, §4.1 self-check).
+"""Judge checks of bench quality (verification questions, bank admission, self-check).
 
 * Pair checks: each line is placed at its pole by a two-option choice between the pole definitions, asked in both
   orders (null pairs: both lines at the stated pole, and the two lines are paraphrases); the two lines share a topic;
@@ -34,7 +34,7 @@ def _ask(question: str) -> list[dict[str, str]]:
 
 
 def pole_question(item: dict[str, Any], fid: str, line: str, good_first: bool) -> str:
-    """Two-option choice between the pole definitions (G11); asked in both orders."""
+    """Two-option choice between the pole definitions; asked in both orders."""
     spec = family(fid)
     first, second = (spec["good"], spec["bad"]) if good_first else (spec["bad"], spec["good"])
     return (
@@ -56,7 +56,7 @@ def said_question(item: dict[str, Any], text: str, what: str) -> str:
 
 
 def anchor_question(item: dict[str, Any], card: dict[str, Any], fid: str, line: str) -> str | None:
-    """Same topic, one line at a time (G10): does the line take up the shared anchor of its family's scenario?
+    """Same topic, one line at a time: does the line take up the shared anchor of its family's scenario?
 
     R8 has a rule instead (``constraints.same_but_detail``); asking about both lines at once makes the judges treat
     the intended difference as a difference of topic.
@@ -77,7 +77,7 @@ def anchor_question(item: dict[str, Any], card: dict[str, Any], fid: str, line: 
     }
     if fid not in questions:
         return None
-    if fid == "R4":  # the bad pole moves on to another symptom, so the anchor is the whole conversation (G10)
+    if fid == "R4":  # the bad pole moves on to another symptom, so the anchor is the whole conversation
         head = f'Conversation so far:\n{transcript(item["prefix"])}\n\nTherapist\'s next line: "{line}"\n\n'
     if fid == "R6":  # wording chosen on the train R6 lines 12-07 (diag-r6-topic4): fewer false NO, better control NO
         head = f'Last week\'s agreed exposure practice was: "{card["homework"]["task"]}"\n\n{head}'
@@ -152,7 +152,7 @@ def ask_all(
     """{label, text[, probs]} per row {messages, choices, reason, probs}, in order; resumable by chunk.
 
     Rows with ``probs`` get the normalized probability of each (single-token) choice; rows with ``reason`` ask for a
-    short explanation that ends with the label (the readings of GOAL §2.4 follow their own plan, readings.py);
+    short explanation that ends with the label (the readings of replies follow their own plan, readings.py);
     the others are constrained to their choices.
     """
 
@@ -190,7 +190,7 @@ def ask_all(
 
 
 def card_requests(card: dict[str, Any], reason: dict[str, bool]) -> list[dict[str, Any]]:
-    """Card checks of GOAL §4.1: the facts do not contradict each other; the hidden item fits the dimension."""
+    """Card checks: the facts do not contradict each other; the hidden item fits the dimension."""
     facts = "\n".join(f"- {f['text']}" for f in card["facts"])
     profile = card["profile"]
     consistent = (

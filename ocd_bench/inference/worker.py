@@ -1,8 +1,8 @@
-"""A single-GPU vLLM worker that serves chat batches over a Unix socket (GOAL §2.5: all inference uses vLLM).
+"""A single-GPU vLLM worker that serves chat batches over a Unix socket.
 
 Thinking mode is disabled: a rendered Qwen3 prompt must end with the empty thinking block, and a
 reply that still contains a thinking marker is returned as empty text. A request may restrict the output to a fixed
-set of choices (judge readings, GOAL §2.4). Started by ``scripts/worker.sh`` through ``ocd_bench.inference.client``.
+set of choices (judge readings). Started by ``scripts/worker.sh`` through ``ocd_bench.inference.client``.
 """
 
 import argparse

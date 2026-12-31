@@ -1,4 +1,4 @@
-"""Balanced writing assignments for one split (GOAL §4.1 balance). Pure function.
+"""Balanced writing assignments for one split. Pure function.
 
 Every patient gets a dimension x style cell (cells repeat evenly), a hidden-item kind and homework status that
 alternate within each dimension, null-pair base families and poles that rotate through all twelve combinations (one

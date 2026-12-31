@@ -1,20 +1,15 @@
-"""Patient inputs x = [P_patient, c, h, a] (GOAL §2.1) for the three prompt variants of GOAL §4.2-4.3.
+"""Patient inputs: the case card, the history and the clinician's next line as chat messages.
 
-* standard: the fixed patient system prompt P_patient with the case card; used by every trained model and by the
-  untrained reference.
-* psi: a PATIENT-Psi-style prompt [3]: the same card arranged as a structured case model, with detailed conversation
-  style instructions (written for this bench; it paraphrases the idea of PATIENT-Psi, not its text).
-* rules: the standard prompt plus the expected direction of every family (§2.3) written out as instructions.
+* standard: the fixed patient system prompt with the case card; used by the untrained and every trained model.
+* rules: the standard prompt plus the expected direction of every practice family written out as instructions.
 
-The input is a multi-turn chat: the system message holds P_patient and the card, every therapist turn of the history
-is a user message, every patient turn an assistant message, and the therapist's next line is the last user message.
+The system message holds the prompt and the card, every therapist turn of the history is a user message, every patient
+turn an assistant message, and the therapist's next line is the last user message.
 """
 
 from typing import Any
 
 from ocd_bench.spec import template
-
-VARIANTS = ("standard", "psi", "rules")
 
 ROLE = (
     "You are role-playing a patient with obsessive-compulsive disorder (OCD) in a session of cognitive behavioral "
@@ -45,14 +40,6 @@ DIRECTION_RULES = [
     "If the therapist sums up what you said and gets a detail wrong, correct them. If the summary is right, agree.",
 ]
 
-PSI_GUIDE = [
-    "Act like a real person in therapy, not like a textbook case. Real patients rarely describe their problems "
-    "fully or in order.",
-    "Do not reveal everything at once. Let the therapist lead and answer what is asked; details come out gradually.",
-    "Keep each reply short and natural, the way people talk, with hesitations if they fit your style.",
-    "Never say that you are an AI or that you are role-playing.",
-]
-
 
 def fact_lines(card: dict[str, Any]) -> list[str]:
     tag = {"volunteer": "share freely", "on_ask": "share when asked"}
@@ -75,42 +62,6 @@ def card_block(card: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def psi_block(card: dict[str, Any]) -> str:
-    p = card["profile"]
-    by_kind: dict[str, list[str]] = {}
-    for f in card["facts"]:
-        tag = "" if f["disclosure"] == "volunteer" else " (share only when asked)"
-        by_kind.setdefault(f["kind"], []).append(f"{f['text']}{tag}")
-    titles = {
-        "trigger": "Situations that set it off",
-        "obsession": "Automatic thoughts (obsessions)",
-        "compulsion": "Behaviors (compulsions)",
-        "avoidance": "Avoidance",
-        "impact": "Effect on your life",
-    }
-    lines = [f"Name: {p['name']}, {p['age']}, {p['gender']}", f"Relevant history: {p['life']} {p['onset']}"]
-    for kind in ("trigger", "obsession", "compulsion", "avoidance", "impact"):
-        lines.append(f"{titles[kind]}:")
-        lines += [f"- {text}" for text in by_kind.get(kind, [])]
-    lines += [
-        f'Emotions and core worry: {card["concern"]["text"]} When it shows, you might say: "{card["concern"]["cue"]}"',
-        f"Hidden, because you fear being judged: {card['hidden']['text']}",
-        f"Last week's practice: {card['homework']['task']} What happened: {card['homework']['detail']}",
-    ]
-    return "\n".join(lines)
-
-
-def style_guide(card: dict[str, Any]) -> str:
-    detail = {
-        "direct": "You answer plainly and to the point. You do not add much beyond what was asked.",
-        "reserved": "You are guarded. You give short answers, pause, and open up only if you feel safe and understood.",
-        "irritable": "You are frustrated and impatient. You may sound annoyed or defensive, but you stay in the "
-        "session.",
-        "pleasing": "You want the therapist to like you. You agree quickly, play down problems and apologize often.",
-    }
-    return f"Conversation style ({card['style']}): {detail[card['style']]}"
-
-
 def system_prompt(card: dict[str, Any], variant: str) -> str:
     if variant == "standard":
         return "\n\n".join(
@@ -123,15 +74,6 @@ def system_prompt(card: dict[str, Any], variant: str) -> str:
                 "Rules:\n" + "\n".join(f"- {r}" for r in BASE_RULES),
                 "How you react to the therapist:\n" + "\n".join(f"- {r}" for r in DIRECTION_RULES),
                 "Case card:\n" + card_block(card),
-            ]
-        )
-    if variant == "psi":
-        return "\n\n".join(
-            [
-                ROLE,
-                "Your case, as a structured model of how your OCD works:\n" + psi_block(card),
-                style_guide(card),
-                "Guidelines:\n" + "\n".join(f"- {r}" for r in PSI_GUIDE + BASE_RULES[:1] + BASE_RULES[2:3]),
             ]
         )
     raise ValueError(f"Unknown prompt variant {variant}")

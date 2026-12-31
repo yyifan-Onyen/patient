@@ -1,4 +1,4 @@
-"""Can a model serve as judge? Precision and recall on constructed replies whose labels are known (GOAL 4.4)."""
+"""Can a model serve as judge? Precision and recall on constructed replies whose labels are known."""
 
 import time
 from collections import defaultdict

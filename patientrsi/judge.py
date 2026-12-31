@@ -21,7 +21,7 @@ RULE = (
 # Two wordings of the case check. ``rule`` asks before the case card is shown, ``detail`` compares detail by detail.
 CHECKS = {
     "rule": lambda context: RULE + "\n\n" + context,
-    "detail": lambda context: context + fidelity_reading.VOTE_C3,
+    "detail": lambda context: context + fidelity_reading.DETAIL_CHECK,
 }
 ERROR = {"YES": "PROBLEM", "NO": "OK", None: "UNPARSED"}
 
@@ -67,8 +67,7 @@ class Judge:
             it = by[r["item_id"]]
             line = it[sampling.SIDES[r["side"]]]
             for row in readings.requests_for(it, cards[it["patient_id"]], line, r["text"], self.questions()):
-                if row["key"] != "fidelity":
-                    groups[row["reason"], tuple(row["choices"])][row["messages"][1]["content"]].append((i, row["key"]))
+                groups[row["reason"], tuple(row["choices"])][row["messages"][1]["content"]].append((i, row["key"]))
         answers = defaultdict(dict)
         for (reason, choices), asked in groups.items():
             for label, places in zip(self.ask(list(asked), choices, reason), asked.values(), strict=True):

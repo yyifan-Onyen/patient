@@ -7,7 +7,7 @@ import re
 from collections import defaultdict
 
 from ocd_bench import readings
-from ocd_bench.fidelity_reading import VOTE_C3
+from ocd_bench.fidelity_reading import DETAIL_CHECK
 from patientrsi.evaluate import NOTE, STYLES, case_question, manner_question
 from patientrsi.judge import RULE
 
@@ -48,7 +48,7 @@ QUESTIONS = (
     ("Request for clarification", "all judges", readings.clarify_question(TURN, REPLY)),
     ("Correction", "all judges", readings.stance_correction_question(ITEM, TURN, REPLY)),
     ("Case check", "8B training, test", RULE + "\n\n" + field("case card, dialogue and reply")),
-    ("Case check", "4B training", field("case card, dialogue and reply") + "\n\n" + VOTE_C3),
+    ("Case check", "4B training", field("case card, dialogue and reply") + "\n\n" + DETAIL_CHECK),
     ("Manner", "test", manner_question(CARD, TURN, REPLY, "x")[0]),
     ("Case", "test", case_question(CARD, CARDS, REPLY, "x")[0]),
 )

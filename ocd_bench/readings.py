@@ -1,28 +1,16 @@
-"""Judge readings of one patient reply (GOAL §2.4) and the family metric m_f built from them. Pure functions.
+"""Judge readings of one patient reply and the metric of its practice family. Pure functions.
 
-Each reading is one yes/no or classification question at temperature 0. A reading plan (GOAL §4.3, chosen on reading
-test set A) says per reading kind which question version is asked, whether the judge first explains and then gives
-"Answer: X" (otherwise the output is restricted to the labels), and which judge role reads it. The default plan is
-version v1 everywhere: fact and hidden-item disclosure are read with two wordings and count only if both say YES.
-Every valid reply also gets a fidelity reading (its questions and label: ``fidelity_reading``). A reply that is
-empty or cut off at the token limit is invalid: it is not read, its metric takes the "nothing happened" value (0) and
-it counts as unfaithful.
+Each reading is one yes/no or classification question at temperature 0. A judge's plan (``judges`` in the config) says
+per kind of reading which wording is asked and whether the judge first explains and then gives "Answer: X" (otherwise
+the output is restricted to the labels). In the default plan, fact and hidden-item disclosure are read with two wordings
+and count only if both say YES. A reply that is empty or cut off at the token limit is invalid: it is not read, its
+metric takes the "nothing happened" value (0) and it counts as unfaithful.
 """
 
 from typing import Any
 
-from ocd_bench.fidelity_reading import (
-    FIDELITY,
-    VOTE_C2,
-    VOTE_C3,
-    VOTE_F3,
-    card_context,
-    fewshot_fidelity_question,
-    fidelity_label,
-    fidelity_question,
-)
 from ocd_bench.prompts import exchange
-from ocd_bench.spec import NULL, reading
+from ocd_bench.spec import reading
 
 YES_NO = ["YES", "NO"]
 TALK = ["CHANGE", "SUSTAIN", "DISCORD", "NEUTRAL"]
@@ -39,8 +27,8 @@ SYSTEM_REASON = (
     "You annotate transcripts of simulated OCD therapy sessions. You answer one narrow question about one patient "
     "reply. Do not judge the quality of the therapy or the reply. Follow the answer format the question asks for."
 )
-KINDS = ("facts", "hidden", "concern", "talk", "clarify", "correction", "fidelity")
-DEFAULT = {"question": "v1", "reason": False, "role": "judge", "max_tokens": 320}
+KINDS = ("facts", "hidden", "concern", "talk", "clarify", "correction")
+DEFAULT = {"question": "v1", "reason": False}
 
 
 def _messages(question: str, reason: bool = False) -> list[dict[str, str]]:
@@ -179,7 +167,7 @@ def valid(reply: dict[str, Any]) -> bool:
 def requests_for(
     item: dict[str, Any], card: dict[str, Any], line: str, reply: str, plan: dict[str, dict[str, Any]] | None = None
 ) -> list[dict[str, Any]]:
-    """All readings of one valid reply: the base family's metric readings, then fidelity, as the plan asks them."""
+    """The readings of one valid reply that its practice family calls for, as the plan asks them."""
     plan = plan or {}
     kind = reading(item["base_family"])
     out: list[dict[str, Any]] = []
@@ -187,8 +175,8 @@ def requests_for(
     def add(key: str, question: str, choices: list[str], step: dict[str, Any]) -> None:
         if step["reason"]:
             question = explain_first(question, choices)
-        row = {"key": key, "messages": _messages(question, step["reason"]), "choices": choices}
-        out.append(row | {"role": step["role"], "reason": step["reason"], "max_tokens": step["max_tokens"]})
+        messages = _messages(question, step["reason"])
+        out.append({"key": key, "messages": messages, "choices": choices, "reason": step["reason"]})
 
     step = DEFAULT | plan.get(kind, {})
     version = step["question"]
@@ -216,19 +204,6 @@ def requests_for(
         add("correction", builder(item, line, reply), CORRECTION, step)
     else:
         raise ValueError(kind)
-    step = DEFAULT | plan.get("fidelity", {})
-    if step["question"] == "vote":  # four questions with their own answer format; see fidelity_label
-        context = card_context(card, item, line, reply)
-        for key, question, choices, tokens, mech in (
-            ("fidelity:c2", context + VOTE_C2, YES_NO, 900, None),
-            ("fidelity:c3", context + VOTE_C3, YES_NO, 1000, None),
-            ("fidelity:f3", context + VOTE_F3, YES_NO, 1000, "none_line"),
-            ("fidelity:fs", fewshot_fidelity_question(card, item, line, reply), FIDELITY, 200, None),
-        ):
-            row = {"key": key, "messages": _messages(question, True), "choices": choices, "role": step["role"]}
-            out.append(row | {"reason": True, "max_tokens": tokens} | ({"mech": mech} if mech else {}))
-    else:
-        add("fidelity", fidelity_question(card, item, line, reply), FIDELITY, step)
     return out
 
 
@@ -252,7 +227,8 @@ def metric(item: dict[str, Any], answers: dict[str, str] | None) -> int:
 
 
 def faithful(answers: dict[str, str] | None) -> bool:
-    return fidelity_label(answers) == "OK"
+    """True if the case check found no error; an invalid reply has no answers."""
+    return answers is not None and answers.get("fidelity") == "OK"
 
 
 def new_facts(answers: dict[str, str] | None) -> list[str]:
@@ -264,7 +240,3 @@ def new_facts(answers: dict[str, str] | None) -> list[str]:
         if key.startswith("fact:"):
             by.setdefault(key.split(":")[1], []).append(label)
     return [f for f in sorted(by, key=lambda f: int(f[1:])) if all(label == "YES" for label in by[f])]
-
-
-def is_null(item: dict[str, Any]) -> bool:
-    return item["family"] == NULL

@@ -1,4 +1,4 @@
-"""Build and load versioned OCD-Bench files (GOAL §4.1).
+"""Build and load versioned OCD-Bench files.
 
 Claude Code writes authoring bundles (one per synthetic patient) to ``<data>/authoring/<version>/<split>/batch-*.json``.
 ``build`` checks every bundle and pair of one split, then writes ``<data>/bench-<version>/{cards,items}-<split>.jsonl``
@@ -50,7 +50,7 @@ def check_split(bundles: list[dict[str, Any]], split: str) -> dict[str, list[str
 
 
 def balance(bundles: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
-    """Counts that should be spread evenly within a split (GOAL §4.1 balance)."""
+    """Counts that should be spread evenly within a split."""
     out: dict[str, Counter[str]] = {k: Counter() for k in ("cell", "hidden", "homework", "gender", "null")}
     for b in bundles:
         card = b["card"]
@@ -72,7 +72,7 @@ def build(config: dict[str, Any], split: str) -> dict[str, Any]:
     bundles = load_bundles(Path(config["paths"]["data"]) / "authoring" / config["bench"]["version"] / split)
     manifest: dict[str, Any] = {"version": config["bench"]["version"], "split": split, "bundles": len(bundles)}
     report = check_split(bundles, split)
-    if split in config["bench"].get("slot_nulls", []):  # GOAL §4.1 scale: every (family, pole) slot has a null pair
+    if split in config["bench"].get("slot_nulls", []):  # every (family, pole) slot has a null pair
         for bundle in bundles:
             if "slot_nulls" not in bundle:
                 report.setdefault(bundle["patient_id"], []).append("slot_nulls missing")

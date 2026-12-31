@@ -1,6 +1,6 @@
 # Reading-test cases: generation instructions
 
-Part of the generation notes of GOAL §4.1 ("读取检验"). Claude Code (model `claude-opus-5-5`, in this session or
+Part of the generation notes. Claude Code (model `claude-opus-5-5`, in this session or
 its subagents, no API) writes constructed patient replies whose correct reading is known by construction. Every
 judge reading is then run on them; a reading is used only if precision and recall both reach 0.9
 (`ocd_bench/readtest.py`). Notes version `readtest-v1` (2026-12-07).
@@ -55,6 +55,6 @@ reply between the sets.
 
 ## Rules
 
-Everything is invented and must fit the card; no real sessions (do not read `interview_annotation/`,
-`patient_sft/outputs/` or `legacy/`). Write the cases yourself; do not call any model. Check every label against
+Everything is invented and must fit the card; no real sessions (do not read `interview_annotation/`
+or `patient_sft/outputs/`). Write the cases yourself; do not call any model. Check every label against
 the reading question in `ocd_bench/readings.py` before handing a set in.

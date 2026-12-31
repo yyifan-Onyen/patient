@@ -1,6 +1,6 @@
 # OCD-Bench generation instructions
 
-Generation notes required by GOAL §4.1. Every card, opening, tail and contrast line of OCD-Bench is written by
+Every card, opening, tail and contrast line of OCD-Bench is written by
 Claude Code inside its own session, in batches, following this file. No model API is called (no Claude API, no
 `claude -p`, no local model). Writer: Claude Code, model `claude-opus-5-5` (the session itself or Claude Code
 subagents it starts in the same session; `writers.json` in each split's authoring folder records which). Notes version: `instructions-v1`
@@ -11,7 +11,7 @@ unchanged on 2026-12-07 19:05; where this file and them disagree, they win.
 ## 0. Hard rules
 
 1. **Everything is invented.** Do not open, read or search `interview_annotation/`, `patient_sft/outputs/` or any
-   file with real sessions. Use only GOAL.md, the spec files above and public material (DOCS, the Y-BOCS symptom
+   file with real sessions. Use only the spec files above and public material (DOCS, the Y-BOCS symptom
    checklist categories, the ERP/CBT manuals in `knowledge_sources/`). Do not copy sentences from the manuals.
    Use invented first names only (no surnames, no famous names), generic places ("the supermarket", "the bus"), no
    real employers, hospitals, towns or dates.

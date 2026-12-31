@@ -1,4 +1,4 @@
-"""The frozen bench specification (GOAL §2.2 practices, §4.1 card template and scenarios), read from ocd_bench/spec/."""
+"""The frozen bench specification (practices and card template), read from ocd_bench/spec/."""
 
 import json
 from functools import cache
@@ -20,11 +20,6 @@ def practices() -> dict[str, Any]:
 @cache
 def template() -> dict[str, Any]:
     return json.loads((SPEC_DIR / "card_template.json").read_text())
-
-
-@cache
-def scenarios() -> dict[str, Any]:
-    return json.loads((SPEC_DIR / "scenarios.json").read_text())
 
 
 def family(fid: str) -> dict[str, Any]:

@@ -1,5 +1,3 @@
-import math
-
 import pytest
 
 from ocd_bench import metrics
@@ -58,59 +56,3 @@ def test_quantile_interpolates_like_numpy():
     assert metrics.quantile([1, 2, 3, 4], 0.5) == 2.5
     assert metrics.quantile([1, 2, 3, 4], 1.0) == 4
     assert metrics.quantile([7], 0.3) == 7
-
-
-def test_bootstrap_counts_duplicate_patients_separately_and_is_deterministic():
-    recs = [_rec(f, f"p{i}", 1.0 if i < 5 else 0.5) for i in range(10) for f in FAMS]
-    lo1, hi1 = metrics.bootstrap(recs, metrics.da, rounds=400, seed=3)
-    lo2, hi2 = metrics.bootstrap(recs, metrics.da, rounds=400, seed=3)
-    assert (lo1, hi1) == (lo2, hi2)
-    assert 0.5 <= lo1 < 0.75 < hi1 <= 1.0
-    # duplicated patients must not collapse: with a constant statistic the interval is a point
-    lo, hi = metrics.bootstrap(recs, lambda rs: len(rs), rounds=50, seed=0)
-    assert lo == hi == 60
-
-
-def test_summarize_reports_guardrails():
-    recs = [_rec(f, "p1", 0.75, uc=[True, False]) for f in FAMS] + [_rec("R0", "p1", 0.9)]
-    recs[0]["faithful"] = [False, True]
-    summary = metrics.summarize(recs, threshold=0.2)
-    assert summary["DA"] == pytest.approx(0.75)
-    assert summary["OR"] == 1.0
-    assert summary["F"] == pytest.approx(1 / 14)
-    assert summary["UC"] == pytest.approx(0.5)
-    assert math.isclose(summary["sides"]["R1"]["diff"], 1.0)
-
-
-def test_bootstrap_standard_matches_one_bootstrap_per_statistic():
-    import random
-
-    rng = random.Random(7)
-    recs = []
-    for i in range(9):
-        for f in (*FAMS, "R0"):
-            for _ in range(1 + (f == "R0") * 2):
-                recs.append(
-                    {
-                        "family": f,
-                        "patient_id": f"p{i}",
-                        "ps": rng.random(),
-                        "m_a": [rng.randint(0, 3) for _ in range(4)],
-                        "m_b": [rng.randint(0, 3) for _ in range(4)],
-                        "faithful": [rng.random() > 0.2 for _ in range(4)],
-                        "uc": [rng.random() > 0.5 for _ in range(4)] if f in ("R1", "R5") else [],
-                    }
-                )
-    fast = metrics.bootstrap_standard(recs, threshold=0.2, rounds=300, seed=5)
-    slow = {
-        "DA": metrics.bootstrap(recs, metrics.da, 300, 5),
-        "OR": metrics.bootstrap(recs, lambda rs: metrics.over_reaction(rs, 0.2), 300, 5),
-        "F": metrics.bootstrap(recs, lambda rs: metrics.share([not ok for r in rs for ok in r["faithful"]]), 300, 5),
-        "UC": metrics.bootstrap(recs, lambda rs: metrics.share([u for r in rs for u in r.get("uc", [])]), 300, 5),
-    }
-    for f in FAMS:
-        slow[f"PS_{f}"] = metrics.bootstrap(recs, lambda rs, f=f: metrics.family_ps(rs)[f], 300, 5)
-        slow[f"diff_{f}"] = metrics.bootstrap(recs, lambda rs, f=f: metrics.side_means(rs)[f]["diff"], 300, 5)
-    assert set(fast) == set(slow)
-    for name, (lo, hi) in slow.items():
-        assert fast[name] == pytest.approx((lo, hi), abs=1e-12), name

@@ -1,4 +1,4 @@
-"""Privacy scan (GOAL §4.1): word 8-gram overlap between synthetic bench text and real session text.
+"""Privacy scan: word 8-gram overlap between synthetic bench text and real session text.
 
 The scan runs on the server. It reads the private folders named in the config, but it returns and prints only counts
 and the IDs of synthetic texts that overlap: no real text and no real file name is ever printed or stored. Errors

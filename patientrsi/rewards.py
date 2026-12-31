@@ -1,4 +1,4 @@
-"""The two rewards of GOAL section 3. Pure functions, no models."""
+"""The reaction reward and the identity reward. Pure functions, no models."""
 
 from ocd_bench.readings import faithful, metric, valid
 from ocd_bench.spec import NULL, direction

@@ -1,4 +1,4 @@
-"""Rule checks of a contrast pair (GOAL §2.2 common constraints, §3.1 bank admission). Pure functions.
+"""Rule checks of a contrast pair (common constraints, bank admission). Pure functions.
 
 Only the parts a rule can decide are here: word-count ratio, jargon presence for R7, the changed detail for R8 (the
 right detail is what the patient just said, the wrong one is not, and the two summaries are otherwise the same word

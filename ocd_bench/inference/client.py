@@ -3,18 +3,14 @@
 A role (``patient``, ``judge``) is served by one or more workers, each pinned to one physical GPU with a memory share
 taken from the config (``workers`` section). Requests are split across a role's workers and sent in chunks. A worker is
 stopped only after its PID is matched against this run's own launch records (AGENTS.md: never stop other processes).
-``boosted`` adds replicas of one role for a phase (the fidelity reads), on memory the idle roles free.
 """
 
 import json
 import os
 import socket
 import subprocess
-import sys
 import time
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -49,7 +45,6 @@ class Workers:
         self.max_model_len = int(config["inference"]["max_model_len"])
         self.max_num_seqs = int(config["inference"]["max_num_seqs"])
         self.chunk = int(config["inference"]["chunk"])
-        self.boost: dict[str, Any] | None = None  # inside ``boosted``: {role, free (roles stopped), base (replicas)}
         for role in self.placements.values():
             for place in role:
                 if int(place["gpu"]) not in self.allowed:
@@ -64,52 +59,11 @@ class Workers:
         except (FileNotFoundError, ConnectionRefusedError):
             return None
 
-    @contextmanager
-    def boosted(self, boost: dict[str, Any] | None) -> Iterator[None]:
-        """Within the block, ``boost["role"]`` also has the ``boost["extra"]`` replicas. They start when the role is
-        next used, after the ``boost["free"]`` roles are stopped to make room (those restart when next used after the
-        block; using one inside the block is an error). An extra replica that fails to start is dropped and the base
-        replicas carry on alone. On exit the extra replicas stop and the placements return."""
-        if not boost or boost["role"] not in self.placements:
-            yield
-            return
-        role, extra = boost["role"], [dict(p) for p in boost["extra"]]
-        if any(int(p["gpu"]) not in self.allowed for p in extra):
-            raise ValueError(f"boost GPUs must be in the allowed set {sorted(self.allowed)}")
-        base = list(self.placements[role])
-        self.placements[role] = base + extra
-        self.boost = {"role": role, "free": [str(r) for r in boost["free"]], "base": len(base)}
-        try:
-            yield
-        finally:
-            for index in range(len(base), len(base) + len(extra)):
-                self._stop_one(role, index)
-            self.placements[role] = base
-            self.boost = None
-
     def ensure(self, role: str, model: str) -> None:
-        boost = self.boost
-        if boost and role in boost["free"]:
-            raise RuntimeError(f"role {role} is stopped while {boost['role']} is boosted")
         model = os.path.realpath(model)
-        count = boost["base"] if boost and role == boost["role"] else len(self.placements[role])
+        count = len(self.placements[role])
         with ThreadPoolExecutor(count) as pool:
             list(pool.map(lambda i: self._ensure_one(role, i, model), range(count)))
-        if count < len(self.placements[role]):
-            self._ensure_extra(role, count, model)
-
-    def _ensure_extra(self, role: str, base: int, model: str) -> None:
-        assert self.boost is not None
-        for name in self.boost["free"]:
-            self.stop(name)
-        try:
-            for index in range(base, len(self.placements[role])):
-                self._ensure_one(role, index, model)
-        except (RuntimeError, TimeoutError) as error:  # optional replicas: the base ones carry on alone
-            print(f"[workers] extra {role} replicas dropped: {error}", file=sys.stderr, flush=True)
-            for index in range(base, len(self.placements[role])):
-                self._stop_one(role, index)
-            del self.placements[role][base:]
 
     def _ensure_one(self, role: str, index: int, model: str) -> None:
         info = self.info(role, index)
