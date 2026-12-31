@@ -4,7 +4,7 @@
 
 [LaTeX 主文件](Reaction-GRPO.tex) · [目标](../../.agent/GOAL.md) · [实验记录](../experiment/2026-12-30_reaction.md) · [引用规则](AGENTS.md) · [投稿前核查](submission-checks.md)
 
-**状态（2026-12-30）**　方法、基准、实验设置、局限和附录已写。摘要、结果和 teaser 的引文等测试读数。上一版论文（Responsive but Interchangeable）在 [legacy/v6/docs/paper](../../legacy/v6/docs/paper)。
+**状态（2026-12-31）**　方法、基准、实验设置、局限、附录和两张图已完成，4B 结果已写。摘要、结论和 8B 结果等测试读数。上一版论文（Responsive but Interchangeable）在 [legacy/v6/docs/paper](../../legacy/v6/docs/paper)。
 
 ## 数字和图表从哪里来
 
@@ -15,10 +15,13 @@
 | `bash scripts/run.sh analysis.results` | 打印所有策略的读数，不写文件 |
 | `bash scripts/run.sh analysis.tables` | `tables/` 下所有结果表和 `values.tex` |
 | `bash scripts/run.sh analysis.prompts` | 附录里评委的问法，直接取自代码 |
+| `bash scripts/run.sh analysis.figures` | `figures/src/data.tex`，即两张图里的引文和数字。例子按事先写明的规则选取 |
 | `bash scripts/draw_figures.sh` | teaser 和方法图 |
 | `bash scripts/package_paper.sh` | 编译 PDF，打包源码并独立复编，检查页数和引用 |
 
 `tables/practices.tex` 和 `tables/specification.tex` 是手写的。
+
+最终方法若改成只用身份奖励，把 `analysis/figures.py` 的 `OURS` 改为 `"identity"`，把 `figures/src/method.tex` 的 `\mergedtrue` 改为 `\mergedfalse`，重跑上面两条命令。图和文字的做法见 [ACL oral 笔记](../oral-papers.md)。
 
 ## 写作时要守住的边界
 

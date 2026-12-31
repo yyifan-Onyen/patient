@@ -4,7 +4,7 @@
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/method.pdf}
-    \caption{Overview of \Ours{}, following one training contrast with its actual replies, marks and scores. (a) Two versions of a clinician's summary differ in one detail. The frozen policy $\pi_0$ answers whether the patient corrects the summary, which is right only after the wrong one. (b) GRPO compares eight replies to the same turn. Once all eight react as intended, the reaction reward cannot rank them. Training with it raises the share of such turns from \val{4b}{untrained}{settled}\% to \val{4b}{reaction}{settled}\% on the test set (Qwen3-4B). (c) $\pi_0$ also scores who would have said the reply, by comparing the assigned patient with three patients of another manner and three with another case. (d) The two resulting LoRA updates are added to the same base.}
+    \caption{\Ours{} on one training example, with its actual replies and scores. (a) The clinician sums up what the patient said, accurately ($a^+$) or with a wrong detail ($a^-$). The frozen policy $\pi_0$ reads whether the patient corrects the summary ($b=1$), which is right only after $a^-$. (b) GRPO learns from the advantages $A_i$ within a group of eight replies. If all are right, there is no signal. Training with the reaction reward makes such groups more common. (c) $\pi_0$ compares the patient itself ($\ell_0$) with the same case (A) in other manners and with other cases (B--D). The dotted line is chance. (d) One LoRA update $\Delta$ is trained with each reward, and both are added to the base $\theta_0$. Percentages in (b) and the numbers in (d) are test results of Qwen3-4B.}
     \label{fig:method}
 \end{figure*}
 

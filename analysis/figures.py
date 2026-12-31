@@ -133,7 +133,6 @@ def contrast():
     posterior = torch.tensor(known[FOLLOWED], dtype=torch.float64).mul(speaker.BETA).softmax(0).tolist()
     out["lineup"] = ",".join(f"{x:.2f}" for x in posterior)
     out["s"] = f"{posterior[0]:.2f}"
-    out["r-id"] = f"{rewards.identity(scores[FOLLOWED], posterior[0]):.2f}"
     for i, text in enumerate(r["text"] for r in replies):
         print(i, scores[i], text)
     print([c["style"] for c in line], line[0]["profile"])

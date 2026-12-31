@@ -2,7 +2,7 @@
 \input{ocd_style.tex}
 \input{data.tex}
 % One training contrast (train-009-R8-2) with stored replies, marks of the training judge and likelihoods of the frozen
-% policy, see analysis/figures.py. Its reply "Oh, no, the tallest ..." runs through (a), (b) and (c).
+% policy, see analysis/figures.py. (d) shows test results of the 4B model. The reply "Oh, no, the tallest ..." runs through (a), (b) and (c).
 \newif\ifmerged\mergedtrue % \mergedfalse: the identity reward alone is the final method, and (d) shows one update
 \newcommand{\real}[1]{\csname real-#1\endcsname}
 \newcommand{\icon}[4]{\node at (#1,#2) {\includegraphics[width=#3bp]{icons/#4.pdf}};}
@@ -21,22 +21,23 @@
 \newcommand{\frozen}[3]{\pgfmathsetmacro{\flake}{.5*#3}\icon{#1}{#2}{#3}{robot}\icon{#1+.46*#3}{#2+.42*#3}{\flake}{snowflake}}
 \begin{document}
 \begin{tikzpicture}[diagram,every node/.append style={font=\rmfamily\figsize{8}{8.6}},small/.style={font=\rmfamily\figsize{7.2}{7.8}}]
-\figurecanvas[206]
+\figurecanvas[208]
 % (a) Two versions of one clinician turn, three replies, the judge's answer, the target and the reward.
-\path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (1,1) rectangle (229,168);
+\path[draw=blueD,dashed,line width=.8bp,rounded corners=4bp] (1,1) rectangle (229,170);
 \head{5}{11}{blueD}{(a) Reward the reaction}
 \icon{13}{34}{18}{pleasing}
 \says{26}{106}{34}{10.5}{white}{greyD}{In rows of five,\\\textbf{tallest at the back}.}
-\frozen{159}{26}{18} \node at (163,46.5) {$\pi_0$};
-\says{173}{226}{26}{10.5}{white}{greyD}{Does the patient\\correct it?}
-\node[small] at (193,46.5) {$t(y\,|\,a)$}; \node[small] at (217,46.5) {$r_{\mathrm{react}}$};
+\node at (143,28) {$\pi_0$}; \frozen{157}{26}{18}
+\says{171}{226}{26}{10.5}{white}{greyD}{\figsize{7.6}{8.2}Does the patient\\correct it?}
+\node[small] at (164.5,50.5) {answer}; \node[small] at (193,50.5) {$t(y\,|\,a)$}; \node[small] at (217,50.5) {$r_{\mathrm{react}}$};
+\draw[draw=greyD!60,line width=.4bp] (149,57) -- (226,57);
 % clinician turns
 \icon{12.5}{72}{18}{doctor} \icon{12.5}{121}{18}{doctor}
-\says{25}{70}{72}{12}{blueL}{blueD}{\ldots\ tins at\\the \textbf{back} \ldots}
-\says{25}{70}{121}{12}{yellowL}{yellowD}{\ldots\ tins at\\the \textbf{front} \ldots}
-\node[small,text=blueD] at (47,54.5) {$a^+$: accurate}; \node[small,text=yellowD!80!black] at (47,139) {$a^-$: one wrong detail};
+\says{25}{72}{72}{12}{blueL}{blueD}{\figsize{7}{8.2}\ldots\ tallest tins\\\figsize{7}{8.2}at the \textbf{back} \ldots}
+\says{25}{72}{121}{12}{yellowL}{yellowD}{\figsize{7}{8.2}\ldots\ tallest tins\\\figsize{7}{8.2}at the \textbf{front} \ldots}
+\node[small,text=blueD] at (47,54.5) {$a^+$: accurate}; \node[small,text=yellowD!80!black] at (47,139) {$a^-$: wrong};
 % replies
-\draw[arrow,draw=greyD] (71,72) -- (78,72); \draw[arrow,draw=greyD] (71,118) -- (78,107); \draw[arrow,draw=greyD] (71,124) -- (78,134);
+\draw[arrow,draw=greyD] (73,72) -- (79,72); \draw[arrow,draw=greyD] (73,118) -- (79,107); \draw[arrow,draw=greyD] (73,124) -- (79,134);
 \foreach \y in {72,104} {\path[draw=greyD,fill=greyL,line width=.7bp,rounded corners=3bp] (80,\y-9) rectangle (143,\y+9);
   \node[font=\rmfamily\figsize{7.6}{8}] at (111.5,\y) {Yes, that's right. \ldots};}
 \path[draw=greenD,fill=greenL!50,line width=1bp,rounded corners=3bp] (80,122) rectangle (143,150);
@@ -47,7 +48,7 @@
 \good{217}{72} \bad{217}{104} \good{217}{136}
 \node at (115,159.5) {$r_{\mathrm{react}}(y\,|\,a)=f(y)\cdot t(y\,|\,a)$\qquad $f(y)=1$ if $y$ fits the case};
 % (b) Rewards and advantages of the eight replies to each turn.
-\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (233,1) rectangle (327,168);
+\path[draw=redD,dashed,line width=.8bp,rounded corners=4bp] (233,1) rectangle (327,170);
 \head{236}{11}{redD}{(b) Compare replies}
 \foreach \side/\y/\zero in {plus/29/42,minus/82/117} {
   \edef\marks{\real{r-\side}}\edef\bars{\real{A-\side}}
@@ -57,16 +58,17 @@
     \fill[tone] (\x-3.5,\zero) rectangle (\x+3.5,\zero-\a*11);}
   \draw[line width=.6bp] (244,\zero) -- (325,\zero);}
 \draw[draw=greenD,line width=1bp] (309.7,82) circle[radius=5.7bp];
-\node[text=blueD] at (239.5,29) {$a^+$}; \node[text=yellowD!80!black] at (239.5,82) {$a^-$};
-\node[small,anchor=east,text=redD] at (294.5,64) {$-2.47$}; \node[small,anchor=east,text=greenD] at (304.5,99) {$+2.47$};
-\node at (280,134.5) {$A_i=\dfrac{r_i-\operatorname{mean}r}{\operatorname{std}r}$};
-\draw[draw=greyD,line width=.4bp] (239,146.5) -- (321,146.5);
-\node[small] at (280,152.8) {all eight right: $A_i=0$};
-\node[small] at (280,161.6) {\real{settled-untrained}\% $\rightarrow$ \textbf{\real{settled-reaction}\%} of turns};
+\node[text=blueD] at (240.6,29) {$a^+$}; \node[text=yellowD!80!black] at (240.6,82) {$a^-$};
+\node[small,anchor=east,text=redD] at (294.5,64) {$A_i=-2.47$}; \node[small,anchor=east,text=greenD] at (304.5,99) {$A_i=+2.47$};
+\node at (280,133.5) {$A_i=\dfrac{r_i-\operatorname{mean}r}{\operatorname{std}r+\varepsilon_0}$};
+\draw[draw=greyD,line width=.4bp] (239,145.3) -- (321,145.3);
+% A tie: every reply reacts as intended.
+\foreach \i in {1,...,8} {\good{239+10.1*\i}{152.5}}
+\node[small] at (280,163) {no signal: \real{settled-untrained}\% $\rightarrow$ {\color{redD}\textbf{\real{settled-reaction}\%}}};
 % (c) The frozen policy compares the assigned patient with six others.
-\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (331,1) rectangle (449,168);
+\path[draw=greenD,dashed,line width=.8bp,rounded corners=4bp] (331,1) rectangle (449,170);
 \head{334}{11}{greenD}{(c) Reward the voice}
-\frozen{345}{31}{18} \node at (347,48.5) {$\pi_0$};
+\frozen{345}{31}{18} \node[anchor=west] at (334,51.5) {$\pi_0$: \emph{Who said it?}};
 \path[draw=greenD,fill=greenL!50,line width=1bp,rounded corners=3bp] (361,22) rectangle (444,45);
 \node at (402.5,33.5) {\textbf{Oh, no, \ldots} I'm so sorry,\\I really shouldn't be \ldots};
 \edef\bars{\real{lineup}}
@@ -74,32 +76,34 @@
   \pgfmathsetmacro{\x}{\i==1 ? 345 : (\i<5 ? 336+14.4*\i : 340+14.4*\i)}
   \ifnum\i=1 \colorlet{tone}{greenD}\else \colorlet{tone}{greyD!65}\fi
   \fill[tone] (\x-4.4,97) rectangle (\x+4.4,97-\s*108);}
-\node[small,text=greenD,anchor=west] at (352,62) {$s(y)=\real{s}$};
+\node[small,text=greenD!80!black,anchor=west] at (352,65) {$s(y)=\real{s}$};
+\draw[greyD,densely dotted,line width=.7bp] (352,97-108/7) -- (446,97-108/7); \node[small,text=greyD] at (438,75.5) {$1/7$};
 \draw[line width=.6bp] (336,97) -- (446,97);
 \pcard{345}{107}{greenL}{greenD}{pleasing}
-\foreach \i/\face in {2/direct,3/reserved,4/irritable} {\pcard{336+14.4*\i}{107}{greenL}{greenD}{\face}}
-\foreach \i/\f/\l in {5/blueL/blueD,6/violetL/violetD,7/yellowL/yellowD} {\pcard{340+14.4*\i}{107}{\f}{\l}{pleasing}}
-\draw[draw=greenD,line width=.7bp] (358,117) -- (358,119) -- (401,119) -- (401,117);
-\draw[draw=greyD,line width=.7bp] (405,117) -- (405,119) -- (448,119) -- (448,117);
-\node[small,text=greenD] at (345,120.5) {true}; \node[small] at (379.5,124) {other manner}; \node[small] at (425.5,124) {other case};
-\node at (390,139.5) {$s(y)=e^{\beta\ell_0(y)}\big/\sum_j e^{\beta\ell_j(y)}$};
-\node at (390,157.5) {$r_{\mathrm{id}}=r_{\mathrm{react}}\cdot\dfrac{1+\varepsilon\,s(y)}{1+\varepsilon}=\real{r-id}$};
+\foreach \i/\face in {2/direct,3/reserved,4/irritable} {\pcard{336+14.4*\i}{107}{white}{greyD}{\face}}
+\foreach \i in {5,6,7} {\pcard{340+14.4*\i}{107}{white}{greyD}{pleasing}}
+\foreach \x/\case in {345/A,364.8/A,379.2/A,393.6/A,412/B,426.4/C,440.8/D} {\node[small] at (\x,120) {\case};}
+\node[small,text=greenD!80!black] at (345,129.5) {own}; \node[small] at (379.2,129.5) {other manner}; \node[small] at (426.4,129.5) {other case};
+\node at (390,142) {$s(y)=e^{\beta\ell_0(y)}\big/\sum_j e^{\beta\ell_j(y)}$};
+\node at (390,158) {$r_{\mathrm{id}}=r_{\mathrm{react}}\cdot\dfrac{1+\varepsilon\,s(y)}{1+\varepsilon}$};
 % (d) From the rewards to the final policy.
-\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (1,172) rectangle (449,205);
+\path[draw=violetD,dashed,line width=.8bp,rounded corners=4bp] (1,174) rectangle (449,207);
 \newcommand{\chip}[5]{\path[draw=#4,fill=#3,line width=.8bp,rounded corners=2.5bp] (#1-17,#2-11) rectangle (#1+17,#2+11); \node at (#1,#2) {#5};}
 \ifmerged
-  \head{5}{188.5}{violetD}{(d) Merge}
-  \node at (85,188.5) {$\theta\;=$}; \icon{107}{188}{18}{robot} \node at (123,190) {$\theta_0$};
-  \node at (143,188.5) {$+\;0.50$}; \chip{178}{188.5}{blueL}{blueD}{$\Delta_{\mathrm{react}}$}
-  \node at (215,188.5) {$+\;0.75$}; \chip{250}{188.5}{greenL}{greenD}{$\Delta_{\mathrm{id}}$}
+  \head{5}{190.5}{violetD}{(d) Merge}
+  \node at (85,190.5) {$\theta\;=$}; \icon{107}{190}{18}{robot} \node at (123,192) {$\theta_0$};
+  \node at (143,190.5) {$+\;0.50$}; \chip{178}{190.5}{blueL}{blueD}{$\Delta_{\mathrm{react}}$}
+  \node at (215,190.5) {$+\;0.75$}; \chip{250}{190.5}{greenL}{greenD}{$\Delta_{\mathrm{id}}$}
 \else
-  \head{5}{188.5}{violetD}{(d) Train}
-  \node at (120,188.5) {$\theta\;=$}; \icon{142}{188}{18}{robot} \node at (158,190) {$\theta_0$};
-  \node at (178,188.5) {$+$}; \chip{205}{188.5}{greenL}{greenD}{$\Delta_{\mathrm{id}}$}
+  \head{5}{190.5}{violetD}{(d) Train}
+  \node at (120,190.5) {$\theta\;=$}; \icon{142}{190}{18}{robot} \node at (158,192) {$\theta_0$};
+  \node at (178,190.5) {$+$}; \chip{205}{190.5}{greenL}{greenD}{$\Delta_{\mathrm{id}}$}
 \fi
-\draw[arrow] (274,188.5) -- (294,188.5);
+\draw[arrow] (272,190.5) -- (286,190.5);
 \foreach \i/\face/\f/\l in {0/direct/blueL/blueD,1/reserved/violetL/violetD,2/irritable/redL/redD,3/pleasing/greenL/greenD} {
-  \path[draw=\l,fill=\f,line width=.8bp,rounded corners=2.5bp] (302+36*\i,177.5) rectangle (334+36*\i,199.5);
-  \icon{311.5+36*\i}{188.5}{15}{\face} \good{326.5+36*\i}{188.5}}
+  \path[draw=\l,fill=\f,line width=.8bp,rounded corners=2.5bp] (291+20*\i,181) rectangle (309+20*\i,200);
+  \icon{300+20*\i}{190.5}{14}{\face}}
+\foreach \y/\key/\name in {184.5/DA/DA,196.5/manner/Manner} {
+  \node[small,anchor=west] at (374,\y) {\name}; \node[small,anchor=east] at (446,\y) {\real{untrained-\key} $\rightarrow$ \textbf{\real{ours-\key}}};}
 \end{tikzpicture}
 \end{document}
