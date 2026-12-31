@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Create or verify an environment of the project:  bash scripts/setup_envs.sh [patient-rsi|patient-verl]
-# patient-verl runs everything but DPO. patient-rsi has the same versions with TRL in place of verl, which does not work
-# next to TRL 1.17.1 (it imports a class that TRL has removed).
+# patient-verl runs everything. patient-rsi is the earlier environment with TRL, kept to check earlier runs. verl does
+# not work next to TRL 1.17.1 (it imports a class that TRL has removed).
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 root="$(sed -n 's/^raid: *//p' "$repo/configs/base.yaml")"

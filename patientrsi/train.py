@@ -1,4 +1,4 @@
-"""One run of one method on one GPU: SFT and GRPO with verl's trainers, DPO with TRL's, which verl does not have.
+"""One run of one method on one GPU with the trainers of verl. DPO is verl's SFT trainer with another loss.
 
 Every method gets the same updates: their number, the replies in each, the optimizer and the LoRA rank. A step of GRPO
 samples 2,048 replies with vLLM and learns from them in 8 updates. Checkpoints are saved as PEFT adapters.
@@ -44,7 +44,6 @@ from .server import Server
 # "similarity" is Vanilla GRPO. "reaction" and "identity" are the two updates that Reaction GRPO merges. "unchecked"
 # (no case check) and "kl" are ablations of "reaction".
 GRPO = ("similarity", "reaction", "identity", "longer", "unchecked", "kl")
-METHODS = ("sft", "dpo", *GRPO)
 MEMORY = CONFIG["memory"]  # sizes that only have to fit the card and do not change the result
 LENGTH = CONFIG["inference"]["max_model_len"]
 SAVE = 10  # steps between checkpoints
@@ -93,26 +92,28 @@ def model():
 SDPA = dict(override_config=dict(attn_implementation="sdpa"))
 
 
-def sft(seed, steps, folder, checkpoints):
-    from verl.trainer.sft_trainer import run_sft
+def encode(tok, messages):
+    return tok.encode(render(tok, messages), add_special_tokens=False)
 
-    tok, updates = AutoTokenizer.from_pretrained(POLICY), steps * PER_STEP
-    rows = [
-        dict(
-            prompt=tok.encode(render(tok, r["messages"]), add_special_tokens=False),
-            reply=[*tok.encode(r["text"], add_special_tokens=False), tok.eos_token_id],
-        )
-        for r in epochs(data.references(), BATCH * updates, random.Random(seed))
-    ]
+
+def ending(tok, text):
+    return [*tok.encode(text, add_special_tokens=False), tok.eos_token_id]
+
+
+def offline(rows, examples, batch, folder, checkpoints, **extra):
+    """verl's configuration for updates from fixed replies. ``batch`` rows make one update."""
+    updates, rest = divmod(len(rows), batch)
+    if rest:
+        raise ValueError("The rows must fill the last update")
     settings = dict(
         model=model(),
-        optim=optimizer(TRAINING["warmup"] * PER_STEP),  # verl counts every update of SFT as a step
+        optim=optimizer(TRAINING["warmup"] * PER_STEP),  # here verl counts every update as a step
         data=dict(
             train_files=table(folder / "train.parquet", rows),
-            custom_cls=dict(path="pkg://patientrsi.plugin", name="Turns"),
-            train_batch_size=BATCH,
+            custom_cls=dict(path="pkg://patientrsi.plugin", name=examples),
+            train_batch_size=batch,
             use_dynamic_bsz=False,
-            micro_batch_size_per_gpu=MEMORY["micro"]["sft"],
+            micro_batch_size_per_gpu=MEMORY["micro"]["offline"],
             num_workers=0,
         ),
         trainer=dict(
@@ -124,7 +125,33 @@ def sft(seed, steps, folder, checkpoints):
         ),
     )
     os.environ |= dict(RANK="0", LOCAL_RANK="0", WORLD_SIZE="1", MASTER_ADDR="127.0.0.1")
-    run_sft(compose("sft_trainer_engine", settings, model=SDPA, checkpoint=dict(save_lora_only=True)))
+    return compose("sft_trainer_engine", settings, model=SDPA, checkpoint=dict(save_lora_only=True), **extra)
+
+
+def sft(seed, steps, folder, checkpoints):
+    from verl.trainer.sft_trainer import run_sft
+
+    tok = AutoTokenizer.from_pretrained(POLICY)
+    rows = [
+        dict(prompt=encode(tok, r["messages"]), reply=ending(tok, r["text"]))
+        for r in epochs(data.references(), BATCH * PER_STEP * steps, random.Random(seed))
+    ]
+    run_sft(offline(rows, "Turns", BATCH, folder, checkpoints))
+
+
+def dpo(seed, steps, folder, checkpoints):
+    from .preference import run_dpo
+
+    tok, batch = AutoTokenizer.from_pretrained(POLICY), BATCH // 2
+    pairs = [
+        dict(pair=n, prompt=encode(tok, r["messages"]), **{k: ending(tok, r[k]) for k in ("chosen", "rejected")})
+        for n, r in enumerate(data.pairs())
+    ]
+    rows = epochs(pairs, batch * PER_STEP * steps, random.Random(seed))
+    run_dpo(offline(rows, "Pairs", batch, folder, checkpoints, patient=dict(beta=TRAINING["dpo_beta"])))
+
+
+OFFLINE = dict(sft=sft, dpo=dpo)
 
 
 def lines(method, seed, steps):
@@ -226,49 +253,6 @@ def grpo(method, seed, steps, folder, checkpoints, addresses):
     run_ppo(config, TaskRunnerV1)
 
 
-def dpo(seed, steps, checkpoints):
-    from datasets import Dataset
-    from peft import LoraConfig
-    from trl import DPOConfig, DPOTrainer
-
-    tok, pairs, micro = AutoTokenizer.from_pretrained(POLICY), BATCH // 2, MEMORY["micro"]["dpo"]
-    rows = [
-        dict(prompt=render(tok, r["messages"]), chosen=r["chosen"], rejected=r["rejected"])
-        for r in epochs(data.pairs(), pairs * steps * PER_STEP, random.Random(seed))
-    ]
-    args = DPOConfig(
-        output_dir=str(checkpoints),
-        beta=TRAINING["dpo_beta"],
-        max_steps=steps * PER_STEP,
-        per_device_train_batch_size=micro,
-        gradient_accumulation_steps=pairs // micro,
-        learning_rate=TRAINING["lr"],
-        lr_scheduler_type="constant_with_warmup",
-        warmup_steps=TRAINING["warmup"] * PER_STEP,
-        optim="adamw_torch_fused",
-        weight_decay=0.0,
-        max_grad_norm=1.0,
-        seed=seed,
-        data_seed=seed,
-        bf16=True,
-        gradient_checkpointing=False,
-        model_init_kwargs=dict(dtype="bfloat16", attn_implementation="sdpa"),
-        max_length=LENGTH,
-        logging_steps=1,
-        report_to="none",
-        save_steps=steps * PER_STEP,
-        disable_tqdm=True,
-    )
-    lora = LoraConfig(
-        r=TRAINING["rank"], lora_alpha=TRAINING["alpha"], target_modules="all-linear", task_type="CAUSAL_LM"
-    )
-    trainer = DPOTrainer(
-        model=POLICY, processing_class=tok, peft_config=lora, args=args, train_dataset=Dataset.from_list(rows)
-    )
-    trainer.train(resume_from_checkpoint=any(checkpoints.glob("checkpoint-*/trainer_state.json")) or None)
-    return trainer.state.log_history
-
-
 @contextmanager
 def served(method, judge, folder):
     """The judge and, for the identity reward, the untrained policy. In the main study they are the same model."""
@@ -336,20 +320,16 @@ def train(method, seed, judge=None, smoke=False):
     if log.exists():  # verl begins a new log when it resumes a run
         log.rename(folder / f"metrics-{start:.0f}.jsonl")
     os.environ["VERL_FILE_LOGGER_PATH"] = str(log)
-    if method == "dpo":
-        history = dpo(seed, steps, checkpoints)
+    if method in OFFLINE:
+        OFFLINE[method](seed, steps, folder, checkpoints)
     else:
-        if method == "sft":
-            sft(seed, steps, folder, checkpoints)
-        else:
-            if method == "longer":  # goes on from the end of the reaction run, with the state of its optimizer
-                method = "reaction"
-                start_from(CHECKPOINTS / RUN / f"{method}-{seed}", checkpoints)
-            with served(method, judge, folder) if judged else nullcontext({}) as addresses:
-                grpo(method, seed, steps, folder, checkpoints, addresses)
-        export(checkpoints, PER_STEP if method == "sft" else 1)
-        rows = [
-            json.loads(x) for f in (*sorted(folder.glob("metrics-*.jsonl")), log) for x in f.read_text().splitlines()
-        ]
-        history = list({r["step"]: r for r in rows}.values())
+        if method == "longer":  # goes on from the end of the reaction run, with the state of its optimizer
+            method = "reaction"
+            start_from(CHECKPOINTS / RUN / f"{method}-{seed}", checkpoints)
+        with served(method, judge, folder) if judged else nullcontext({}) as addresses:
+            grpo(method, seed, steps, folder, checkpoints, addresses)
+    export(checkpoints, PER_STEP if method in OFFLINE else 1)
+    logs = (*sorted(folder.glob("metrics-*.jsonl")), log)
+    rows = [json.loads(x) for f in logs for x in f.read_text().splitlines()]
+    history = list({r["step"]: r for r in rows}.values())
     write_json(folder / "done.json", spec | dict(gpu=gpu, seconds=time.time() - start, history=history))

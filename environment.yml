@@ -1,4 +1,4 @@
-# Shared environment for TRL SFT, DPO and GRPO, vLLM inference, analysis and tests.
+# The earlier environment with TRL. Nothing in the main study uses it.
 # Run bash scripts/setup_envs.sh from the repository root.
 name: patient-rsi
 channels:

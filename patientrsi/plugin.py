@@ -1,4 +1,4 @@
-"""What verl loads from this project: the rewards, the advantages of the identity reward and the examples of SFT.
+"""What verl loads from this project: rewards, the advantages of the identity reward, and examples of SFT and DPO.
 
 The trainer, the rollouts and the losses are verl's own. ``train`` names these classes in verl's configuration, and
 VERL_USE_EXTERNAL_MODULES makes every process of a run import this file.
@@ -101,8 +101,17 @@ class Contrast(Reward):
         return speaker.prompts(self.tokenizer, item, side, line)
 
 
+def example(prompt, reply):
+    """One tokenized reply. Only the reply is learned."""
+    return dict(
+        input_ids=torch.tensor(prompt + reply),
+        position_ids=torch.arange(len(prompt) + len(reply)),
+        loss_mask=torch.tensor([0] * len(prompt) + [1] * len(reply)),
+    )
+
+
 class Turns(torch.utils.data.Dataset):
-    """Examples of SFT, already tokenized. Only the reply is learned."""
+    """Examples of SFT."""
 
     def __init__(self, parquet_files, **_):
         self.rows = pq.read_table(parquet_files).to_pylist()
@@ -111,9 +120,23 @@ class Turns(torch.utils.data.Dataset):
         return len(self.rows)
 
     def __getitem__(self, i):
-        prompt, reply = self.rows[i]["prompt"], self.rows[i]["reply"]
-        return dict(
-            input_ids=torch.tensor(prompt + reply),
-            position_ids=torch.arange(len(prompt) + len(reply)),
-            loss_mask=torch.tensor([0] * len(prompt) + [1] * len(reply)),
-        )
+        return example(self.rows[i]["prompt"], self.rows[i]["reply"])
+
+
+class Pairs(Turns):
+    """Examples of DPO: the chosen and the rejected reply. ``reference`` maps a pair to their untrained likelihoods."""
+
+    reference = None
+
+    def unique(self):
+        """The rows without repetition, in the order of their numbers."""
+        rows = {r["pair"]: r for r in self.rows}
+        return [rows[n] for n in sorted(rows)]
+
+    def pair(self, row):
+        return [example(row["prompt"], row[k]) for k in ("chosen", "rejected")]
+
+    def __getitem__(self, i):
+        row = self.rows[i]
+        known = self.reference[row["pair"]]
+        return [x | dict(reference=torch.tensor([v])) for x, v in zip(self.pair(row), known, strict=True)]

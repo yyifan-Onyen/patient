@@ -56,3 +56,42 @@ def test_schedule_mixes_the_practices_evenly():
     longer = schedule(SEED, 2 * STEPS)[1]
     assert len(longer) == 2 * len(pairs) and longer[: len(pairs)] == pairs and longer[len(pairs) :] != pairs
     assert schedule(SEED, 2)[1] == pairs[:LINES] and schedule(SEED, TRAINING["block"])[1] == pairs[:6400]
+
+
+def test_dpo_loss_is_the_log_sigmoid_of_the_margin_over_the_reference():
+    from patientrsi.preference import dpo_loss, likelihoods
+
+    prompts, replies = (3, 2, 4, 1), (2, 3, 1, 2)
+    mask = [torch.tensor([0] * p + [1] * r) for p, r in zip(prompts, replies, strict=True)]
+    rng = torch.Generator().manual_seed(3)
+    logs = [-torch.rand(len(m), generator=rng) for m in mask]
+    # position i holds the log-probability of token i + 1, so the reply begins one position early
+    want = torch.stack([x[p - 1 : p - 1 + r].sum() for x, p, r in zip(logs, prompts, replies, strict=True)])
+
+    def nested(parts):
+        return torch.nested.as_nested_tensor(parts, layout=torch.jagged)
+
+    assert torch.allclose(likelihoods(nested(logs), nested(mask)), want)
+    reference = torch.tensor([-1.0, -2.0, -0.5, -0.25])
+    data = dict(loss_mask=nested(mask), reference=nested(list(reference.view(-1, 1))))
+    loss, _ = dpo_loss(dict(log_probs=nested(logs)), data, beta=0.1, pairs=2)
+    margin = (want - reference).view(2, 2)
+    assert torch.allclose(loss, -torch.log(torch.sigmoid(0.1 * (margin[:, 0] - margin[:, 1]))).mean())
+
+
+def test_an_update_of_dpo_keeps_the_two_replies_of_a_pair_together(tmp_path):
+    from verl.utils.dataset.dataset_utils import DatasetPadMode, SFTTensorCollator
+
+    from patientrsi.plugin import Pairs
+    from patientrsi.preference import PreferenceTrainer
+    from patientrsi.train import table
+
+    rows = [dict(pair=5 * (n % 2), prompt=[7] * 3, chosen=[1, 2], rejected=[3]) for n in range(4)]
+    examples = Pairs(table(tmp_path / "pairs.parquet", rows))
+    assert [r["pair"] for r in examples.unique()] == [0, 5]
+    examples.reference = {0: (-1.0, -2.0), 5: (-3.0, -4.0)}
+    trainer = object.__new__(PreferenceTrainer)
+    trainer.collate_fn = SFTTensorCollator(DatasetPadMode.NO_PADDING)
+    batch = trainer.collate([examples[0], examples[1]])
+    assert [x.tolist() for x in batch["input_ids"].unbind()] == [[7, 7, 7, 1, 2], [7, 7, 7, 3]] * 2
+    assert batch["reference"].values().tolist() == [-1.0, -2.0, -3.0, -4.0]

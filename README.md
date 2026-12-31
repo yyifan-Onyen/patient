@@ -15,8 +15,9 @@
 | [patientrsi/judge.py](patientrsi/judge.py) | 评委：读行为，查病例 |
 | [patientrsi/speaker.py](patientrsi/speaker.py) | 身份分：冻结策略下本人的后验概率 |
 | [patientrsi/similarity.py](patientrsi/similarity.py) | Vanilla GRPO 的相似度奖励 |
-| [patientrsi/train.py](patientrsi/train.py) | 训练入口：SFT 和 GRPO 用 verl，DPO 用 TRL |
-| [patientrsi/plugin.py](patientrsi/plugin.py) | verl 加载的部分：奖励管理器、身份优势和 SFT 数据 |
+| [patientrsi/train.py](patientrsi/train.py) | 训练入口，所有方法都用 verl |
+| [patientrsi/preference.py](patientrsi/preference.py) | DPO：verl 的 SFT 训练器换成 DPO 损失 |
+| [patientrsi/plugin.py](patientrsi/plugin.py) | verl 加载的部分：奖励管理器、身份优势，SFT 和 DPO 的数据 |
 | [patientrsi/server.py](patientrsi/server.py) | 训练时的评委和未训练策略，各是一个 vLLM 服务 |
 | [patientrsi/merge.py](patientrsi/merge.py) | 合并两份 LoRA 更新 |
 | [patientrsi/evaluate.py](patientrsi/evaluate.py) | 采样和评委读数 |

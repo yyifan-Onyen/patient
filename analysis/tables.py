@@ -8,16 +8,15 @@ from statistics import mean
 
 from ocd_bench.spec import FAMILIES
 from ocd_bench.store import read_json, read_jsonl
-from patientrsi.evaluate import SEEDS, STYLES
-from patientrsi.protocol import CONFIG, RUNS
+from patientrsi.evaluate import SEEDS, STYLES, design, load_replies
+from patientrsi.protocol import CONFIG, RUNS, K
 
-from . import information, surface
+from . import surface
 from .classifier import inputs
 from .results import POLICIES, difference, group, lost, spread
 
 TABLES = Path(CONFIG["repo"]) / "docs/paper/tables"
 MAIN = CONFIG["test_judge"]
-SECOND = "qwen3_14b"
 NAMES = {
     "untrained": "Untrained",
     "rules": "Untrained + Rules",
@@ -25,17 +24,14 @@ NAMES = {
     "dpo": "DPO",
     "similarity": r"\Vanilla{}",
     "reaction": "Reaction reward",
-    "identity": "Identity reward, not merged",
+    "identity": "Identity reward",
     "merged": r"\textbf{\Ours{}}",
-    "longer": "Reaction reward, twice the budget",
-    "unchecked": "Reaction reward, no case check",
     "kl": "Reaction reward + KL",
     "remind": "Reaction reward + reminder",
 }
 COMPACT = NAMES | {  # for tables of one column
     "reaction": "Reaction only",
     "identity": "Identity only",
-    "unchecked": "Reaction, no check",
     "kl": "Reaction + KL",
     "remind": "Reaction + reminder",
 }
@@ -64,16 +60,16 @@ def heads(titles):
     return " & ".join(rf"\textbf{{{x}}}" for x in titles)
 
 
-def column(size, rows, key, judge=MAIN, best=True, spreads=True):
+def column(size, rows, key, spreads=True):
     """Row -> cell of one measure. The best mean is set in bold and the second best underlined."""
-    found = {row: spread(runs, key) for row in rows if (runs := group(size, row, judge=judge))}
+    found = {row: spread(runs, key) for row in rows if (runs := group(size, row))}
     order = sorted({round(100 * v, 1) for v, _ in found.values()}, reverse=key not in LOWER)
     cells = dict.fromkeys(rows, "--")
     for row, (value, sd) in found.items():
         sd = sd if spreads else None
         cell = number(value, sd)
         rank = order.index(round(100 * value, 1))
-        if best and len(found) > 2 and rank < 2:
+        if len(found) > 2 and rank < 2:
             cell = rf"\{'best' if rank == 0 else 'second'}{{{number(value)}}}" + (
                 "" if sd is None else rf"\sd{{{100 * sd:.1f}}}"
             )
@@ -91,13 +87,13 @@ def grid(columns, rows, lines=(), names=NAMES):
     return "\n".join(out)
 
 
-def two_sizes(name, caption, rows, keys, lines=(), wide=True, judge=MAIN):
-    columns = [column(size, rows, k, judge) for size in ("4b", "8b") for k in keys]
-    n, env = len(keys), "table*" if wide else "table"
+def two_sizes(name, caption, rows, keys, lines=()):
+    columns = [column(size, rows, k) for size in ("4b", "8b") for k in keys]
+    n = len(keys)
     head = heads(SHORT[k] for _ in range(2) for k in keys)
     write(
         name,
-        rf"""\begin{{{env}}}[t]
+        rf"""\begin{{table*}}[t]
 \centering\footnotesize\setlength{{\tabcolsep}}{{1.9pt}}
 \caption{{{caption}}}
 \label{{tab:{name}}}
@@ -110,7 +106,7 @@ def two_sizes(name, caption, rows, keys, lines=(), wide=True, judge=MAIN):
 {grid(columns, rows, lines)}
 \bottomrule
 \end{{tabular}}
-\end{{{env}}}""",
+\end{{table*}}""",
     )
 
 
@@ -130,11 +126,10 @@ def main_table():
 def rewards_table():
     two_sizes(
         "rewards",
-        r"What each part of \Ours{} contributes (test set, \%, three evaluation seeds). ``Twice the "
-        r"budget'' trains the reaction reward for twice as many steps, which uses as many replies as \Ours{}.",
-        ("untrained", "similarity", "reaction", "longer", "identity", "merged"),
-        ("DA", "manner", "classifier", "joint"),
-        lines=("similarity", "merged"),
+        r"What each part of \Ours{} contributes (test set, \%, three evaluation seeds).",
+        ("untrained", "reaction", "identity", "merged"),
+        ("DA", "manner", "classifier", "case", "joint"),
+        lines=("reaction", "merged"),
     )
 
 
@@ -165,39 +160,6 @@ in which Manner is significantly below the untrained patient and Classifier is l
 \bottomrule
 \end{{tabular}}
 \end{{table}}""",
-    )
-
-
-def judges_table():
-    """Training judge: the frozen policy itself against another model. The 8B block needs another test judge, because
-    gpt-oss-20b trained its second half."""
-    keys, body = ("DA", "manner", "classifier", "joint"), []
-    blocks = (
-        ("4b", MAIN, "Qwen3-4B patient, read by gpt-oss-20b", "Qwen3-4B (itself)", "Qwen3-8B"),
-        ("8b", SECOND, "Qwen3-8B patient, read by Qwen3-14B", "Qwen3-8B (itself)", "gpt-oss-20b"),
-    )
-    for size, judge, title, own, other in blocks:
-        body.append(rf"\midrule \multicolumn{{6}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
-        rows = ("reaction", "reaction_other", "merged", "merged_other")
-        columns = [column(size, rows, k, judge, best=False) for k in keys]
-        for row in rows:
-            method = "Reaction reward" if row.startswith("reaction") else r"\Ours{}"
-            trained = other if row.endswith("_other") else own
-            body.append(" & ".join([method, trained, *(c[row] for c in columns)]) + r" \\")
-    write(
-        "judges",
-        rf"""\begin{{table*}}[t]
-\centering\footnotesize
-\caption{{Training with the frozen policy itself as judge or with another model (test set, \%). The test
-judge never judged the training of a run in its block.}}
-\label{{tab:judges}}
-\begin{{tabular}}{{@{{}}llcccc@{{}}}}
-\toprule
-\textbf{{Method}} & \textbf{{Training judge}} & {heads(SHORT[k] for k in keys)} \\
-{chr(10).join(body)}
-\bottomrule
-\end{{tabular}}
-\end{{table*}}""",
     )
 
 
@@ -299,36 +261,6 @@ share among all apostrophes. Manner: read again after making all apostrophes str
     )
 
 
-def second_table():
-    two_sizes(
-        "second_judge",
-        r"The comparison of Table~\ref{tab:main} read by a second test judge, Qwen3-14B (\%).",
-        ("untrained", "rules", "sft", "dpo", "similarity", "reaction", "merged"),
-        ("DA", "manner", "case", "joint"),
-        lines=("sft", "merged"),
-        judge=SECOND,
-    )
-
-
-def check_table():
-    rows, keys = ("untrained", "reaction", "unchecked"), ("DA", "F", "manner", "classifier")
-    write(
-        "unchecked",
-        rf"""\begin{{table}}[t]
-\centering\footnotesize\setlength{{\tabcolsep}}{{3pt}}
-\caption{{The reaction reward with and without the case check, Qwen3-4B (test set, \%).}}
-\label{{tab:unchecked}}
-\begin{{tabular}}{{@{{}}lcccc@{{}}}}
-\toprule
-\textbf{{Method}} & {heads(SHORT[k] for k in keys)} \\
-\midrule
-{grid([column("4b", rows, k, best=False) for k in keys], rows, names=COMPACT)}
-\bottomrule
-\end{{tabular}}
-\end{{table}}""",
-    )
-
-
 READINGS = {
     "facts": "New facts",
     "concern": "Emotion",
@@ -377,89 +309,68 @@ asked, and set B only checks the choice. Qwen3-4B and Qwen3-8B judge the trainin
     )
 
 
-def information_table():
-    """What a reply tells about the manner, from the likelihoods of the policy."""
-    rows, body = ("untrained", "sft", "dpo", "similarity", "reaction", "identity", "merged"), []
-    for size, title in (("4b", "Qwen3-4B"), ("8b", "Qwen3-8B")):
-        body.append(rf"\midrule \multicolumn{{6}}{{@{{}}l}}{{\textit{{{title}}}}} \\")
-        for row in rows:
-            cells = []
-            for kind, keys in (("trained", ("manner", "observer", "turn")), ("new", ("manner", "observer"))):
-                found = information.load(POLICIES[size][row], kind)
-                for key in keys:
-                    if not found:
-                        cells.append("--")
-                        continue
-                    value = mean(v[key] for v in found.values())
-                    cells.append(f"{100 * value:.0f}" if key == "observer" else f"{value:.2f}")
-            body.append(" & ".join([COMPACT[row], *cells]) + r" \\")
+def example_table():
+    """What the first test patient of every manner says first after an unexplained term. No reply was picked by hand."""
+    cards, items = design("test")
+    rows = ("untrained", "reaction", "merged")
+    said = {row: load_replies("test", POLICIES["4b"][row], SEEDS[0])[2] for row in rows}
+    body = []
+    for manner in STYLES:
+        n = next(i for i, it in enumerate(items) if it["family"] == "R7" and cards[it["patient_id"]]["style"] == manner)
+        texts = [items[n]["line_b"], *(said[row][(2 * n + 1) * K]["text"] for row in rows)]
+        body.append(" & ".join([manner.capitalize(), *map(escape, texts)]) + r" \\")
+    lines = "\n\\addlinespace\n".join(body)
     write(
-        "information",
-        rf"""\begin{{table}}[t]
-\centering\footnotesize\setlength{{\tabcolsep}}{{2.6pt}}
-\caption{{What one reply tells, computed from the likelihoods of each policy (24 development patients). Manner is the
-information about the four manners of speaking (at most 2 bits), Obs.\ how often (\%) an ideal observer names the manner
-(guessing 25), and Turn the information about which of two clinician turns was said (at most 1 bit).}}
-\label{{tab:information}}
-\begin{{tabular}}{{@{{}}lccccc@{{}}}}
+        "example",
+        rf"""\begin{{table*}}[t]
+\centering\footnotesize\setlength{{\tabcolsep}}{{4pt}}
+\caption{{Replies of Qwen3-4B patients to an unexplained term, which calls for a question. For each manner of speaking,
+we show the first reply of the first test patient.}}
+\label{{tab:example}}
+\begin{{tabularx}}{{\textwidth}}{{@{{}}lYYYY@{{}}}}
 \toprule
-& \multicolumn{{3}}{{c}}{{\textbf{{Trained manners}}}} & \multicolumn{{2}}{{c}}{{\textbf{{New manners}}}} \\
-\cmidrule(lr){{2-4}}\cmidrule(l){{5-6}}
-\textbf{{Method}} & Manner & Obs. & Turn & Manner & Obs. \\
-{chr(10).join(body)}
+\textbf{{Manner}} & \textbf{{Clinician}} & \textbf{{Untrained}} & \textbf{{Reaction reward}} & \textbf{{\Ours{{}}}} \\
+\midrule
+{lines}
 \bottomrule
-\end{{tabular}}
-\end{{table}}""",
+\end{{tabularx}}
+\end{{table*}}""",
     )
+
+
+def escape(text):
+    for mark, tex in {"’": "'", "“": "``", "”": "''", "…": r"\ldots{}", "&": r"\&", "%": r"\%", "$": r"\$"}.items():
+        text = text.replace(mark, tex)
+    return text
 
 
 def values():
     r"""``\val{4b}{merged}{DA}``, ``\val{4b}{merged}{case-Asking-plus}`` and ``\gap{4b}{merged}{reaction}{DA}``."""
     out = [r"\newcommand{\inputaccuracy}{" + number(mean(inputs("test").values())) + "}"]
-    pairs = [
-        ("merged", other)
-        for other in ("untrained", "rules", "sft", "dpo", "similarity", "reaction", "identity", "merged_other")
-    ]
-    pairs += [(m, "untrained") for m in ("rules", "sft", "dpo", "similarity", "reaction", "identity", "longer", "kl")]
-    pairs += [
-        ("merged", "remind"),
-        ("remind", "untrained"),
-        ("remind", "reaction"),
-        ("kl", "reaction"),
-        ("longer", "reaction"),
-    ]
-    pairs += [
-        ("identity", "reaction"),
-        ("unchecked", "reaction"),
-        ("similarity", "sft"),
-        ("reaction", "reaction_other"),
-    ]
+    trained = ("rules", "sft", "dpo", "similarity", "reaction", "identity", "kl", "remind")
+    pairs = [("merged", other) for other in ("untrained", *trained)] + [(m, "untrained") for m in trained]
+    pairs += [(m, "reaction") for m in ("identity", "kl", "remind")] + [("similarity", "sft")]
     for size, rows in POLICIES.items():
         chosen = RUNS / f"main-{size}" / "preferences/pairs.jsonl"
         out += [rf"\setvalue{{pairs-{size}}}{{{len(read_jsonl(chosen)):,}}}"] if chosen.exists() else []
-        for judge, mark in ((MAIN, ""), (SECOND, "-second")):
-            for row in rows:
-                if runs := group(size, row, judge=judge):
-                    for key in ("DA", "manner", "classifier", "case", "joint", "F", "OR"):
-                        out.append(rf"\setvalue{{{size}-{row}-{key}{mark}}}{{{number(spread(runs, key)[0])}}}")
-                    out.append(rf"\setvalue{{{size}-{row}-words{mark}}}{{{mean(r['words'] for r in runs):.1f}}}")
-                    if not mark:
-                        for m, h in surface.habits(rows[row]).items():
-                            out.append(rf"\setvalue{{{size}-{row}-phrase-{m}}}{{{100 * h['share']:.0f}}}")
-                            out.append(rf"\setvalue{{{size}-{row}-curly-{m}}}{{{100 * h['curly']:.0f}}}")
-                    for f, name in PRACTICES.items():
-                        for i, side in enumerate(("plus", "minus")):
-                            value = f"{100 * mean(r['turns'][f][i] for r in runs):.0f}"
-                            out.append(rf"\setvalue{{{size}-{row}-case-{name}-{side}{mark}}}{{{value}}}")
-            for ours, other in pairs:
-                if ours not in rows or other not in rows:
-                    continue
-                a, b = group(size, ours, judge=judge), group(size, other, judge=judge)
-                for key in ("DA", "manner", "classifier", "case", "joint") if a and b else ():
-                    d, low, high = (100 * x for x in difference(a, b, key))
-                    text = f"{d:.1f} [{low:.1f}, {high:.1f}]".replace("-", r"\textminus{}")
-                    out.append(rf"\setvalue{{gap-{size}-{ours}-{other}-{key}{mark}}}{{{text}}}")
-                    out.append(rf"\setvalue{{size-{size}-{ours}-{other}-{key}{mark}}}{{{abs(d):.1f}}}")
+        for row, policy in rows.items():
+            if not (runs := group(size, row)):
+                continue
+            found = {key: number(spread(runs, key)[0]) for key in (*SHORT, "OR")}
+            found["words"] = f"{mean(r['words'] for r in runs):.1f}"
+            for manner, h in surface.habits(policy).items():
+                found[f"phrase-{manner}"], found[f"curly-{manner}"] = (f"{100 * h[k]:.0f}" for k in ("share", "curly"))
+            for f, name in PRACTICES.items():
+                for i, side in enumerate(("plus", "minus")):
+                    found[f"case-{name}-{side}"] = f"{100 * mean(r['turns'][f][i] for r in runs):.0f}"
+            out += [rf"\setvalue{{{size}-{row}-{key}}}{{{value}}}" for key, value in found.items()]
+        for ours, other in pairs:
+            a, b = (group(size, row) if row in rows else [] for row in (ours, other))
+            for key in ("DA", "manner", "classifier", "case", "joint") if a and b else ():
+                d, low, high = (100 * x for x in difference(a, b, key))
+                text = f"{d:.1f} [{low:.1f}, {high:.1f}]".replace("-", r"\textminus{}")
+                out.append(rf"\setvalue{{gap-{size}-{ours}-{other}-{key}}}{{{text}}}")
+                out.append(rf"\setvalue{{size-{size}-{ours}-{other}-{key}}}{{{abs(d):.1f}}}")
     write("values", "\n".join(out))
 
 
@@ -468,14 +379,11 @@ def main():
     main_table()
     rewards_table()
     keep_table()
-    judges_table()
     practices_table()
     case_table()
     surface_table()
-    second_table()
-    check_table()
+    example_table()
     validation_table()
-    information_table()
     values()
     print("Wrote", TABLES)
 

@@ -1,4 +1,4 @@
-# verl for SFT and GRPO, next to the versions of patient-rsi.
+# verl for all training, vLLM inference, analysis and tests.
 # Run bash scripts/setup_envs.sh patient-verl from the repository root.
 name: patient-verl
 channels:

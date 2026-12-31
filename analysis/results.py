@@ -22,18 +22,14 @@ ROUNDS = 10000
 
 
 TRAINED = ("sft", "dpo", "similarity", "reaction", "identity", "merged")
-ABLATIONS = {"4b": ("longer", "unchecked", "kl", "remind"), "8b": ("longer",)}
-OTHER = {"4b": "qwen3_8b", "8b": "oss_20b"}  # the training judge that replaces the policy's own base
+ABLATIONS = {"4b": ("kl", "remind"), "8b": ()}
 
 
 def policies(size):
     """Row of a table -> policy."""
     folder = f"main-{size}"
-    return (
-        {"untrained": f"{folder}/base", "rules": f"{folder}/rules"}
-        | {m: f"{folder}/{m}-{SEED}" for m in (*TRAINED, *ABLATIONS[size])}
-        | {f"{m}_other": f"{folder}/{m}.{OTHER[size]}-{SEED}" for m in ("reaction", "identity", "merged")}
-    )
+    trained = {m: f"{folder}/{m}-{SEED}" for m in (*TRAINED, *ABLATIONS[size])}
+    return {"untrained": f"{folder}/base", "rules": f"{folder}/rules"} | trained
 
 
 POLICIES = {size: policies(size) for size in ("4b", "8b")}

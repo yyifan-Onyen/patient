@@ -28,7 +28,7 @@ The scores of adjacent levels differ by $\frac12$ in our reaction reward, so the
 \section{Training Details}
 \label{app:training}
 
-\paragraph{Software and models.} We use Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, PEFT 0.20.0, verl 0.10.0, TRL 1.17.1 (only for DPO) and vLLM 0.22.1~\citep{kwon2023efficient}. The checkpoints are Qwen3-4B (revision \texttt{1cfa9a72}), Qwen3-8B (\texttt{b968826d}), Qwen3-14B (\texttt{40c06982}), gpt-oss-20b (\texttt{6cee5e81}) and BGE-M3 (\texttt{5617a9f6}). Every run uses one H100 GPU with 80\,GB.
+\paragraph{Software and models.} We use Python 3.11, PyTorch 2.11.0, Transformers 5.5.4, PEFT 0.20.0, verl 0.10.0 and vLLM 0.22.1~\citep{kwon2023efficient}. The checkpoints are Qwen3-4B (revision \texttt{1cfa9a72}), Qwen3-8B (\texttt{b968826d}), Qwen3-14B (\texttt{40c06982}), gpt-oss-20b (\texttt{6cee5e81}) and BGE-M3 (\texttt{5617a9f6}). Every run uses one H100 GPU with 80\,GB.
 
 \paragraph{Shared settings.} LoRA has rank 16, scale 32, no dropout, and covers all linear layers. We train in bfloat16 with AdamW, a learning rate of $10^{-4}$, no weight decay, and gradients clipped at norm 1. The learning rate rises over the first 40 of the 800 updates, which are five steps of GRPO. Every update covers 256 replies, or 128 pairs for DPO, accumulated over microbatches that fit in memory. The training seed is 20261207 and the evaluation seeds are 71103, 71104 and 71105. We evaluate only the last checkpoint. The runs were planned with 50 steps. We decided in advance to double this number for all methods if the DA of Qwen3-4B trained with the reaction reward still rose on the development patients between steps 40 and 50. It rose by 2.8 points (95\% CI 1.5 to 4.1), so all methods train for 100 steps.
 
@@ -36,7 +36,7 @@ The scores of adjacent levels differ by $\frac12$ in our reaction reward, so the
 
 \paragraph{Identity reward.} The three other patients of the lineup are drawn from the training cases with the same symptom dimension and the same manner, once per patient and seed. An empty reply receives $s=\frac17$. The LoRA update is switched off when the likelihoods are computed.
 
-\paragraph{Preferences for DPO.} The untrained policy of each size draws eight replies to both clinician turns of the 5,315 pairs that \Ours{} trains on, and the training judge scores them with the reaction reward. For every turn whose replies differ in reward, we keep the pair with the largest difference. This gives \getvalue{pairs-4b} pairs for Qwen3-4B and \getvalue{pairs-8b} for Qwen3-8B, which a run cycles through in random order. DPO uses the sigmoid loss with $\beta=0.1$.
+\paragraph{Preferences for DPO.} The untrained policy of each size draws eight replies to both clinician turns of the 5,315 pairs that \Ours{} trains on, and the training judge scores them with the reaction reward. For every turn whose replies differ in reward, we keep the pair with the largest difference. This gives \getvalue{pairs-4b} pairs for Qwen3-4B and \getvalue{pairs-8b} for Qwen3-8B, which a run cycles through in random order. DPO uses the sigmoid loss with $\beta=0.1$. We add this loss to the SFT trainer of verl, which keeps the pair in one microbatch, and compute the likelihoods under the untrained policy once. On one update of 128 pairs, loss and gradient norm agree with the DPO trainer of TRL 1.17.1~\citep{vonwerra2020trl} to within 0.4\%.
 
 \paragraph{Weights of the merge.} We chose the weights 0.50 and 0.75 on the 60 development patients in an earlier round of shorter runs, in which Qwen3-8B judged a 4B policy. We fixed the weights before training the runs of the main table.
 
@@ -59,9 +59,8 @@ The scores of adjacent levels differ by $\frac12$ in our reaction reward, so the
 \input{tables/by_practice}
 \input{tables/case_by_turn}
 \input{tables/surface}
-\input{tables/second_judge}
-\input{tables/information}
-\input{tables/unchecked}
+
+\paragraph{Surface marks.} The identity reward compares likelihoods and can therefore also learn marks that a reader would hardly notice. The untrained 4B policy uses curly apostrophes more often for reserved and direct patients, and training with the identity reward amplifies this habit, up to \val{4b}{identity}{curly-reserved}\% of the apostrophes of reserved patients against \val{4b}{identity}{curly-irritable}\% for irritable ones (Table~\ref{tab:surface}). Our measures do not depend on it. Classifier ignores the form of apostrophes, and Manner changes by at most 0.3 points when the judge reads the replies again with straight ones.
 
 \raggedbottom
 \section{Prompts}

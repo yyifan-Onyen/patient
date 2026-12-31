@@ -3,7 +3,7 @@ run: main-8b
 policy: qwen3_8b
 judge: qwen3_8b
 memory:
-  micro: {sft: 8, dpo: 1, grpo: 8}
+  micro: {offline: 8, grpo: 8}
   offload: true
   rollout: 0.45
   judges: {qwen3_8b: 0.30, oss_20b: 0.27}  # still awake when the updates begin
