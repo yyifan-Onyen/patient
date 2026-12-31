@@ -28,6 +28,24 @@ def phrases(text):
     return {" ".join(seen[i : i + LENGTH]) for i in range(len(seen) - LENGTH + 1)}
 
 
+def common(texts):
+    """The phrase that most texts contain, and the share of texts with it."""
+    phrase, n = Counter(p for t in texts for p in phrases(t)).most_common(1)[0]
+    return phrase, n / len(texts)
+
+
+@cache
+def by_turn(policy, split="test"):
+    """(practice, side) -> the most repeated phrase after these clinician turns and the share of replies with it."""
+    texts = defaultdict(list)
+    for seed in SEEDS:
+        _, items, replies = load_replies(split, policy, seed)
+        family = {it["item_id"]: it["family"] for it in items}
+        for r in replies:
+            texts[family[r["item_id"]], r["side"]].append(r["text"])
+    return {turn: common(t) for turn, t in texts.items()}
+
+
 @cache
 def habits(policy, split="test"):
     """Manner -> its most repeated phrase, the share of replies with it, and the share of curly apostrophes."""
@@ -38,9 +56,9 @@ def habits(policy, split="test"):
         for r in replies:
             texts[style[r["item_id"]]].append(r["text"])
     for manner in STYLES:
-        phrase, n = Counter(p for t in texts[manner] for p in phrases(t)).most_common(1)[0]
+        phrase, share = common(texts[manner])
         curly, straight = (sum(t.count(mark) for t in texts[manner]) for mark in "’'")
-        out[manner] = dict(phrase=phrase, share=n / len(texts[manner]), curly=curly / (curly + straight))
+        out[manner] = dict(phrase=phrase, share=share, curly=curly / (curly + straight))
     return out
 
 

@@ -364,6 +364,7 @@ def values():
             for f, name in PRACTICES.items():
                 for i, side in enumerate(("plus", "minus")):
                     found[f"case-{name}-{side}"] = f"{100 * mean(r['turns'][f][i] for r in runs):.0f}"
+                    found[f"repeat-{name}-{side}"] = f"{100 * surface.by_turn(policy)[f, 'ab'[i]][1]:.0f}"
             out += [rf"\setvalue{{{size}-{row}-{key}}}{{{value}}}" for key, value in found.items()]
         for ours, other in pairs:
             a, b = (group(size, row) if row in rows else [] for row in (ours, other))
