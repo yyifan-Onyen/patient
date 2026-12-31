@@ -32,4 +32,4 @@ bash scripts/patient.sh 4b cpu --help
 
 ## 历史兼容
 
-`configs/base.yaml` 中的 `envs.sft` 属于已锁定实验的配置哈希。保留该值是为了核验原实验。v6 无需安装或加载旧环境。旧版依赖和代码位置见[历史归档](archive.md)。
+`configs/base.yaml` 中的 `envs.sft` 属于已锁定实验的配置哈希。保留该值是为了核验原实验。v6 无需安装或加载旧环境。旧版依赖和代码位置见[归档说明](experiment/archive.md)。
