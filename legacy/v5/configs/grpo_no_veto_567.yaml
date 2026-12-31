@@ -1,3 +1,0 @@
-extends: grpo_variants_567.yaml
-run: grpo-no_veto-20261214-567
-grpo: {variant: no_veto}

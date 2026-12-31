@@ -1,4 +1,0 @@
-# Runs of cross-4b with the listener penalty (analysis.listen), copied by analysis.soup adopt. A folder with its own
-# test lock.
-extends: four.yaml
-run: cross-4b-listen

@@ -1,4 +1,0 @@
-# Qwen3-8B with the manner repeated before the reply (analysis.remind). No training. A folder with its own test lock,
-# since the lock of cross-8b was sealed before this idea and stays as it is.
-extends: eight.yaml
-run: cross-8b-note

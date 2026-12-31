@@ -1,6 +1,6 @@
 # 更改采样先后能否收齐四个正例
 
-2026-12-28 UTC · `bind27` 的事后训练池研究 · [总体方案](protocol.md) · [实现](../../../binding/supply.py) · [重算](../../../binding/supply_run.py) · [顺序复核](../../../binding/supply_order.py) · [独立包](../../../binding/supply_package.py)
+2026-12-28 UTC · `bind27` 的事后训练池研究 · [总体方案](protocol.md) · [实现](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/binding/supply.py) · [重算](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/binding/supply_run.py) · [顺序复核](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/binding/supply_order.py) · [独立包](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/binding/supply_package.py)
 
 ## 研究问题
 

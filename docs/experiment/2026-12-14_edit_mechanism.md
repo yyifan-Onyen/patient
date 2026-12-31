@@ -6,7 +6,7 @@
 
 ## 1. 有改写标签就一定能区分回复吗？
 
-[复算脚本](../../analysis/counterfactual.py)按原顺序核对全部 50 批 GRPO 记录和每批的平均奖励。前次的[分母和筛选说明](2026-12-12_counterfactual.md)仍适用。
+[复算脚本](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/analysis/counterfactual.py)按原顺序核对全部 50 批 GRPO 记录和每批的平均奖励。前次的[分母和筛选说明](2026-12-12_counterfactual.md)仍适用。
 
 ```bash
 export CUDA_VISIBLE_DEVICES=5,6,7
@@ -25,7 +25,7 @@ bash scripts/run.sh analysis.counterfactual configs/performance.yaml
 
 ## 2. 医生两句话都换种说法，模型还会区分吗？
 
-[配对重组脚本](../../analysis/rephrasing.py)使用 v5 开发集，沿用原有 35 对排除清单。从同一患者、同一历史下的两个同义对照各取改写侧，构成一组新的有方向对比。两条原句也各有独立种子的重复采样。原始对比与两个对照必须全部保留，脚本核对历史、已披露事实、原句、样本数及原始分数。
+[配对重组脚本](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/analysis/rephrasing.py)使用 v5 开发集，沿用原有 35 对排除清单。从同一患者、同一历史下的两个同义对照各取改写侧，构成一组新的有方向对比。两条原句也各有独立种子的重复采样。原始对比与两个对照必须全部保留，脚本核对历史、已披露事实、原句、样本数及原始分数。
 
 ```bash
 bash scripts/run.sh analysis.rephrasing configs/performance.yaml
@@ -46,7 +46,7 @@ bash scripts/run.sh analysis.rephrasing configs/performance.yaml
 
 ## 3. 同一句话有多种改法，模型反应一样吗？
 
-[固定候选计分脚本](../../analysis/stance_probe.py)核对 [12 月 12 日设计](2026-12-12_counterfactual.md)中每个题目的完整内容。设计摘要为 `bab2eddf28719023137869a19f13548f024f125f4651358d2b8ec94d5779472d`。沿用当时的 58 段 R5 历史、42 段 R8 历史，合计 59 名患者，其中 41 名都有两种情境。258 对比较共享参考句，共 358 条不同的情境与医生话语组合。R8 的 42 组是能在同一准确复述中引入两种错误的历史，其中一条改写沿用原开发题。
+[固定候选计分脚本](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/analysis/stance_probe.py)核对 [12 月 12 日设计](2026-12-12_counterfactual.md)中每个题目的完整内容。设计摘要为 `bab2eddf28719023137869a19f13548f024f125f4651358d2b8ec94d5779472d`。沿用当时的 58 段 R5 历史、42 段 R8 历史，合计 59 名患者，其中 41 名都有两种情境。258 对比较共享参考句，共 358 条不同的情境与医生话语组合。R8 的 42 组是能在同一准确复述中引入两种错误的历史，其中一条改写沿用原开发题。
 
 ```bash
 export CUDA_VISIBLE_DEVICES=5,6,7
@@ -83,7 +83,7 @@ export OMP_NUM_THREADS=12 MKL_NUM_THREADS=12
 
 这是看到第 3 项 R5 反向结果后追加的探索性检查。候选取自第三个模型 DPO 的原始 v5 开发回复。对每一段 R5 历史，在同一句原始医生话语的 8 个样本中找一条披露、一条未披露，要求两位评委在该标签上意见一致，而且两条都通过原保真判读。优先从正常化一侧选取，若不齐再看评判一侧，按原样本序号取首条。没有合格配对就排除整段历史。两个被测模型使用完全相同的候选文本。
 
-58 段历史中符合条件的有 34 段，其中 22 组候选来自正常化侧，12 组来自评判侧。候选摘要为 `bab594a9993de55b79cf8f64c3096974ae9bb5b0478e2d7e6577511e679f3d3d`。用[复核脚本](../../analysis/disclosure_check.py)在相同的 34 段上重算通用句和病例回复两种分数。候选筛选会偏向同一提问能引出两类回复的情境。候选长短与内容不同，比较的是同一组文本在不同医生措辞下的分数变化，不把不同候选的绝对分值当作可直接比较的概率。
+58 段历史中符合条件的有 34 段，其中 22 组候选来自正常化侧，12 组来自评判侧。候选摘要为 `bab594a9993de55b79cf8f64c3096974ae9bb5b0478e2d7e6577511e679f3d3d`。用[复核脚本](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/analysis/disclosure_check.py)在相同的 34 段上重算通用句和病例回复两种分数。候选筛选会偏向同一提问能引出两类回复的情境。候选长短与内容不同，比较的是同一组文本在不同医生措辞下的分数变化，不把不同候选的绝对分值当作可直接比较的概率。
 
 ```bash
 export CUDA_VISIBLE_DEVICES=5,6,7
@@ -128,7 +128,7 @@ bash scripts/run.sh analysis.rephrasing configs/performance.yaml --nonselection 
 
 CPU 诊断读取原始合成开发记录、训练缓存及本地模型。没有向外部服务传输任何会谈材料。当前会话没有 NVIDIA 设备，项目 RAID 只读。没有重训模型，没有运行保留测试集或新题的 14B 准入和 vLLM 自由生成。上述新题的固定候选分数与原有自由生成的披露率分开报告。
 
-[三卡配置](../../configs/counterfactual_567.yaml)仅允许 5、6、7，患者使用 5，两个评委分别使用 6 和 7。已逐条核对 258 对题与原设计一致。原设计文件保持不变。以下为具备 CUDA 和项目 RAID 写权限时的独立复现命令，本次未执行。
+[三卡配置](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v5/configs/counterfactual_567.yaml)仅允许 5、6、7，患者使用 5，两个评委分别使用 6 和 7。已逐条核对 258 对题与原设计一致。原设计文件保持不变。以下为具备 CUDA 和项目 RAID 写权限时的独立复现命令，本次未执行。
 
 ```bash
 export CUDA_VISIBLE_DEVICES=5,6,7

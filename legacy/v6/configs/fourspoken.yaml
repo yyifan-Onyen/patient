@@ -1,3 +1,0 @@
-# As eightspoken.yaml, for the Qwen3-4B policies.
-extends: four.yaml
-run: cross-4b-spoken

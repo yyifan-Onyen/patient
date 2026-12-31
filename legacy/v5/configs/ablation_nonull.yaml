@@ -1,4 +1,0 @@
-# Ablation (GOAL §4.4) No null pairs: p0 = 0, everything else as PatientRSI.
-extends: base.yaml
-run: ablation_nonull
-rsi: {null_share: 0.0}

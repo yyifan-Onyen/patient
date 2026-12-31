@@ -30,6 +30,6 @@
 
 ## 复核
 
-在项目根目录执行 `CUDA_VISIBLE_DEVICES="" bash scripts/run.sh analysis.grpo_curve`。脚本从 [performance.yaml](../../configs/performance.yaml) 读取主运行名，对照各批 `summary.json` 与训练器 `state.json`，打印表中统计并重绘曲线。两个复验种子只读取到第 200 步后采样的那一批。
+在项目根目录执行 `CUDA_VISIBLE_DEVICES="" bash scripts/run.sh analysis.grpo_curve`。脚本从 [performance.yaml](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v5/configs/performance.yaml) 读取主运行名，对照各批 `summary.json` 与训练器 `state.json`，打印表中统计并重绘曲线。两个复验种子只读取到第 200 步后采样的那一批。
 
-[采样代码](../../patientrsi/baselines/grpo.py) 用采样时的 `global_step` 给批次编号。第 100、200 步对应 `gen-0020`、`gen-0040`，TRL 在随后第 101、201 次更新时记录奖励。最后一次训练采样使用第 245 步的策略，供第 246–250 步更新。图上没有第 250 步的单批训练奖励。
+[采样代码](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v5/patientrsi/baselines/grpo.py) 用采样时的 `global_step` 给批次编号。第 100、200 步对应 `gen-0020`、`gen-0040`，TRL 在随后第 101、201 次更新时记录奖励。最后一次训练采样使用第 245 步的策略，供第 246–250 步更新。图上没有第 250 步的单批训练奖励。

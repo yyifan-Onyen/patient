@@ -1,4 +1,0 @@
-# Policies of cross-4b that met the development rule, and what they are made of (analysis.soup adopt). No training.
-# A folder with its own test lock.
-extends: four.yaml
-run: cross-4b-sum

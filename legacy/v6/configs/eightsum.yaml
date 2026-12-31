@@ -1,3 +1,0 @@
-# As foursum.yaml, for the policies of cross-8b.
-extends: eight.yaml
-run: cross-8b-sum

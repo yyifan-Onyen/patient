@@ -12,7 +12,7 @@
 bash scripts/run.sh analysis.counterfactual configs/performance.yaml
 ```
 
-[分析脚本](../../analysis/counterfactual.py)读取 [12 月 7 日实验](2026-12-07_ocd_rsi.md) 的三批记录。每侧 8 条回复。两侧共 16 条回复形成 64 次交叉比较，比较之间共享样本。以下比例的分母随问题而变。
+[分析脚本](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/analysis/counterfactual.py)读取 [12 月 7 日实验](2026-12-07_ocd_rsi.md) 的三批记录。每侧 8 条回复。两侧共 16 条回复形成 64 次交叉比较，比较之间共享样本。以下比例的分母随问题而变。
 
 ### 多少组可以区分回复？
 
@@ -34,7 +34,7 @@ R8 按改前、改后片段里的数字、英文基数词以及 once、twice 的
 
 在 v5 开发集上，方向一致性从 65.5% 升到 91.4%，每 8 条中不同回复数从 6.16 降至 3.75。按训练评委的读数，R5 中受到评判后仍披露的比例从 74.1% 降到 23.9%，正常化表达后披露的比例从 85.1% 升到 98.1%。
 
-R6 中，面对指令时，讨好型病例（15 名）的平均话语分数从 +0.67 降到 −0.98，易怒型（14 名）从 −0.79 降到 −1.00。分数范围为 −1 至 +1，正值代表更偏向改变。训练后两组在指令下的表现趋同。这是按合成病例风格做的探索性比较。更多指标见[主结果](../performance/tables.md)和[论文附录 E](../paper/Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients.pdf)。
+R6 中，面对指令时，讨好型病例（15 名）的平均话语分数从 +0.67 降到 −0.98，易怒型（14 名）从 −0.79 降到 −1.00。分数范围为 −1 至 +1，正值代表更偏向改变。训练后两组在指令下的表现趋同。这是按合成病例风格做的探索性比较。更多指标见[主结果](2026-12-14_tables.md)和[论文附录 E](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v6/docs/paper/Learning-Behavioral-Responsiveness-in-LLM-Based-Virtual-Patients.pdf)。
 
 ## 另一批共享同一句原话的对照
 
@@ -53,10 +53,10 @@ R8 的 42 名按能否从患者上一句和准确复述中找到第二处可改�
 
 ### 模型评测入口
 
-在获分配的 GPU 与[配置](../../configs/counterfactual.yaml)的 worker 设置一致时运行。该阶段需要 vLLM、原模型和训练好的权重。本次未运行。
+在获分配的 GPU 与[配置](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/legacy/v5/configs/counterfactual.yaml)的 worker 设置一致时运行。该阶段需要 vLLM、原模型和训练好的权重。本次未运行。
 
 ```bash
 bash scripts/run.sh ocd_bench counterfactual-eval configs/counterfactual.yaml
 ```
 
-[评测代码](../../ocd_bench/counterfactual.py)先让 14B 评委检查题目。任一分支被拒绝时移除整组。每个模型在每组只生成和判读一次参考侧的 8 条回复，供各分支共享。结果保存在各模型目录的 `summary.json`，包括每种改写的行为均值、病例不一致比例和患者配对区间。比较惊讶与明确否定时看披露率，比较数字与其他改动时看纠正率。改写标签不进入患者提示。
+[评测代码](https://github.com/yyifan-Onyen/patient/blob/archive/pre-cleanup-2026-12-31/ocd_bench/counterfactual.py)先让 14B 评委检查题目。任一分支被拒绝时移除整组。每个模型在每组只生成和判读一次参考侧的 8 条回复，供各分支共享。结果保存在各模型目录的 `summary.json`，包括每种改写的行为均值、病例不一致比例和患者配对区间。比较惊讶与明确否定时看披露率，比较数字与其他改动时看纠正率。改写标签不进入患者提示。
